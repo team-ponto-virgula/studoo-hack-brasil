@@ -136,13 +136,15 @@ test('app: o fragmento chega em params["#"], e o e-mail fica no SecureStore até
   await app.esquecerEmailDoCodigo();
 });
 
-test('app: sem sessão, o link abre a tela dele; com sessão, o app abre como sempre', () => {
+test('app: sem sessão ou com sessão vencida, o link abre a tela dele; com sessão válida, o app abre como sempre', () => {
   const sessao = ler('apps/mobile/src/sessao.tsx');
   assert.match(sessao, /if \(!token\) \{\s*const inicial = await telaDoLink\(acesso\);\s*if \(ativo\) setSessao\(inicial\);\s*return;\s*\}/);
-  assert.equal(sessao.match(/telaDoLink\(/g).length, 2, 'só a restauração sem token usa o link');
+  assert.match(sessao, /await cliente\.sessao\(\);\s*if \(ativo\) setSessao\(\{ tipo: 'ativa', cliente, visitante: dados\.visitante \}\);/);
+  assert.match(sessao, /if \(sessaoInvalida\(erro\)\) \{\s*const entrada = await encerrarNoAparelho\(mensagens\.erros\.nao_autenticado\);\s*const inicial = await telaDoLink\(acesso, entrada\);\s*if \(ativo\) setSessao\(inicial\);/);
+  assert.match(sessao, /if \(!acesso\) return entrada;/);
   assert.match(sessao, /if \(acesso\.tela === 'cadastro'\) return \{ tipo: 'cadastro', email, codigo \};/);
   assert.match(sessao, /if \(acesso\.tela === 'recuperar'\) return \{ tipo: 'recuperar', email, codigo \};/);
-  assert.match(sessao, /return \{ tipo: 'entrada', email \};/);
+  assert.match(sessao, /return \{ \.\.\.entrada, email \};/);
   assert.match(sessao, /<CriarConta emailInicial=\{sessao\.email\} codigoInicial=\{sessao\.codigo\}/);
   assert.match(sessao, /<RecuperarAcesso emailInicial=\{sessao\.email\} codigoInicial=\{sessao\.codigo\}/);
   assert.match(sessao, /<Entrada erroInicial=\{sessao\.erro\} emailInicial=\{sessao\.email\}/);
