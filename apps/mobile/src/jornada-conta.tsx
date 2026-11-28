@@ -4,9 +4,9 @@ import { METAS_VISUAIS_ONBOARDING, VISUAL_ONBOARDING } from '@studoo/contratos/o
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Image, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Campo, Tela, TecladoAberto, Titulo } from './interface';
-import { Icone } from './icone';
+import { Botao, Campo, Tela, TecladoAberto, Titulo } from './interface';
 import { mensagemDeErro } from './mensagens';
+import { cores, fontes, raios } from './tema';
 import { ouvirVoltar } from './voltar';
 
 export const OBJETIVO_MATERIAL_ONBOARDING = 'Quero estudar a partir de um material';
@@ -23,13 +23,14 @@ function CorpoPreparacao({ children }: { children: ReactNode }) {
   return <View style={{ minHeight: teclado ? 0 : alturaLivre }}>{children}</View>;
 }
 
+/** A ação principal é o botão da Jornada Azul (face de 52, degrau de 4, seta colada ao rótulo); as outras são ações de texto com alvo de 44. */
 function Acao({ children, acao, testID, secundaria = false, discreta = false, desativada = false, seta = false }: {
-  children: ReactNode; acao: () => void; testID: string; secundaria?: boolean; discreta?: boolean; desativada?: boolean; seta?: boolean;
+  children: string; acao: () => void; testID: string; secundaria?: boolean; discreta?: boolean; desativada?: boolean; seta?: boolean;
 }) {
+  if (!secundaria) return <Botao rotulo={children} acao={acao} testID={testID} desativado={desativada} icone={seta ? 'seta' : undefined} />;
   return <Pressable accessibilityRole="button" disabled={desativada} accessibilityState={{ disabled: desativada }}
-    testID={testID} onPress={acao} style={({ pressed }) => [s.acao, secundaria && s.acaoSecundaria, pressed && !desativada && s.pressionada, desativada && s.desativada]}>
-    <Text style={[s.acaoTexto, secundaria && s.acaoTextoSecundaria, discreta && s.acaoTextoDiscreta]}>{children}</Text>
-    {seta && <Icone nome="seta" tamanho={20} cor="#fff" />}
+    testID={testID} onPress={acao} style={({ pressed }) => [s.acaoSecundaria, pressed && !desativada && s.pressionada, desativada && s.desativada]}>
+    <Text style={[s.acaoTextoSecundaria, discreta && s.acaoTextoDiscreta]}>{children}</Text>
   </Pressable>;
 }
 
@@ -182,46 +183,46 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', minHeight: 47, marginBottom: 0 },
   logo: { width: 144, height: 47 },
   passos: { flexDirection: 'row', gap: 6, marginTop: 20 },
-  passo: { flex: 1, height: 4, borderRadius: 3, backgroundColor: VISUAL_ONBOARDING.cores.borda },
+  passo: { flex: 1, height: 8, borderRadius: 999, backgroundColor: VISUAL_ONBOARDING.cores.borda },
   passoAtivo: { backgroundColor: VISUAL_ONBOARDING.cores.azul },
-  introducao: { alignItems: 'flex-start', marginTop: 32 },
-  contexto: { fontFamily: 'Inter', fontSize: 13, lineHeight: 20, color: '#626b7e', marginTop: 0, marginBottom: 10 },
-  titulo: { fontFamily: 'Inter', fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra, color: '#17213d', marginTop: 0 },
-  descricao: { fontFamily: 'Inter', fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, color: '#626b7e', marginTop: 12, marginBottom: 28 },
+  introducao: { alignItems: 'flex-start', marginTop: 24 },
+  contexto: { fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800', color: cores.textoSecundario, marginTop: 0, marginBottom: 8 },
+  titulo: { fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra, color: cores.texto, marginTop: 0 },
+  descricao: { fontFamily: fontes.corpo, fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, color: cores.textoSecundario, marginTop: 8, marginBottom: 24 },
   conteudo: { gap: 12 },
-  rotulo: { fontFamily: 'Inter', fontWeight: '600', fontSize: 14, lineHeight: 21, color: '#17213d' },
-  campo: { fontFamily: 'Inter', fontSize: 16, lineHeight: 24, minHeight: 120, borderWidth: 1, borderRadius: VISUAL_ONBOARDING.raio.campo, borderColor: '#8590a6', color: '#17213d', backgroundColor: '#fafbfe', padding: 16 },
+  rotulo: { fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21, color: cores.texto },
+  campo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, minHeight: 120, borderWidth: 1.5, borderRadius: VISUAL_ONBOARDING.raio.campo, borderColor: cores.bordaCampo, color: cores.texto, backgroundColor: cores.fundo, paddingVertical: 12, paddingHorizontal: 16 },
   acoes: { gap: 4, marginTop: 'auto', paddingTop: 24 },
-  acao: { minHeight: 56, borderRadius: VISUAL_ONBOARDING.raio.botao, boxShadow: '0 4px 12px rgba(40, 84, 244, 0.14)', paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2854f4' },
-  acaoTexto: { flexShrink: 1, fontFamily: 'Inter', fontSize: 16, lineHeight: 24, fontWeight: '600', color: '#fff', textAlign: 'center' },
-  acaoSecundaria: { backgroundColor: 'transparent', boxShadow: [], minHeight: 44, paddingVertical: 10 },
-  acaoTextoSecundaria: { color: '#2854f4', fontWeight: '600', fontSize: 14, lineHeight: 21 },
-  acaoTextoDiscreta: { color: '#626b7e', fontWeight: '400' },
+  // As ações de texto ("Tenho um material", "Voltar", "Mais tarde"): alvo de 44, azul 800 como os links de ação da web.
+  acaoSecundaria: { minHeight: 44, borderRadius: raios.campo, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  acaoTextoSecundaria: { fontFamily: fontes.corpo, color: cores.acao, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  acaoTextoDiscreta: { color: cores.textoSecundario, fontWeight: '700' },
   pressionada: { opacity: .78 }, desativada: { opacity: .55 },
-  erro: { color: '#b32735', fontFamily: 'Inter', fontSize: 14, lineHeight: 22, marginTop: 8 },
-  opcao: { minHeight: 78, paddingHorizontal: 16, paddingVertical: 15, borderWidth: 1, borderColor: VISUAL_ONBOARDING.cores.borda, borderRadius: VISUAL_ONBOARDING.raio.cartao, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  opcaoSelecionada: { borderWidth: 2, borderColor: '#2854f4', backgroundColor: VISUAL_ONBOARDING.cores.superficie, paddingHorizontal: 15, paddingVertical: 14 },
+  erro: { color: cores.erro, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '700', marginTop: 8 },
+  // A escolha de meta é o cartão de opção da aula: borda de 2, degrau de 3 embaixo, selecionada em névoa.
+  opcao: { minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderBottomWidth: 5, borderColor: VISUAL_ONBOARDING.cores.borda, borderRadius: VISUAL_ONBOARDING.raio.campo, backgroundColor: cores.fundo, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  opcaoSelecionada: { borderColor: cores.acao, borderBottomColor: cores.destaqueBorda, backgroundColor: cores.nevoa },
   numeroMeta: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: VISUAL_ONBOARDING.cores.azulSuave },
   numeroMetaSelecionado: { backgroundColor: VISUAL_ONBOARDING.cores.azul },
-  numeroMetaTextoSelecionado: { color: '#fff' },
-  numeroMetaTexto: { fontFamily: 'Inter', fontSize: 22, lineHeight: 28, fontWeight: '700', color: VISUAL_ONBOARDING.cores.azul },
+  numeroMetaTextoSelecionado: { color: cores.fundo },
+  numeroMetaTexto: { fontFamily: fontes.titulo, fontSize: 22, lineHeight: 28, fontWeight: '700', color: VISUAL_ONBOARDING.cores.azul },
   opcaoTextos: { flex: 1, gap: 2 },
-  opcaoTitulo: { fontFamily: 'Inter', fontSize: 15, lineHeight: 22, fontWeight: '600', color: '#17213d' },
-  opcaoTexto: { fontFamily: 'Inter', fontSize: 14, lineHeight: 21, color: '#626b7e' },
-  radio: { width: 20, height: 20, borderWidth: 1, borderRadius: 10, borderColor: '#8590a6', alignItems: 'center', justifyContent: 'center' },
-  radioSelecionado: { borderWidth: 2, borderColor: '#2854f4' }, radioCentro: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#2854f4' },
+  opcaoTitulo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', color: cores.texto },
+  opcaoTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '600', color: cores.textoSecundario },
+  radio: { width: 22, height: 22, borderWidth: 1.5, borderRadius: 11, borderColor: cores.bordaCampo, backgroundColor: cores.fundo, alignItems: 'center', justifyContent: 'center' },
+  radioSelecionado: { borderWidth: 2, borderColor: cores.acao }, radioCentro: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.acao },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
-  linkTexto: { fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#2854f4', fontWeight: '500' },
+  linkTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.acao, fontWeight: '800' },
   meta: { gap: 4 }, metaCompacta: { paddingVertical: 4 },
   metaCabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 },
-  metaTitulo: { fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#17213d', fontWeight: '600', flexShrink: 1 },
-  metaTexto: { fontFamily: 'Inter', fontSize: 13, lineHeight: 20, color: '#626b7e' },
-  metaLink: { fontFamily: 'Inter', fontSize: 13, lineHeight: 20, color: '#2854f4', fontWeight: '500' },
-  trilho: { height: 5, borderRadius: 4, overflow: 'hidden', backgroundColor: '#e3e9f6' },
-  preenchimento: { height: 5, borderRadius: 4, backgroundColor: '#2854f4' },
+  metaTitulo: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.texto, fontWeight: '800', flexShrink: 1 },
+  metaTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.textoSecundario },
+  metaLink: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.acao, fontWeight: '800' },
+  trilho: { height: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: cores.gelo },
+  preenchimento: { height: 8, borderRadius: 999, backgroundColor: cores.acao },
   editor: { gap: 12, marginVertical: 8 },
   opcoesCompactas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcaoCompacta: { flex: 1, minWidth: 78, minHeight: 68, borderWidth: 1, borderColor: '#b5bdcf', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  metaOpcaoNumero: { fontFamily: 'Inter', fontSize: 18, lineHeight: 24, fontWeight: '600', color: '#17213d' },
-  metaOpcaoNome: { fontFamily: 'Inter', fontSize: 12, lineHeight: 18, color: '#626b7e' },
+  opcaoCompacta: { flex: 1, minWidth: 78, minHeight: 68, borderWidth: 1.5, borderColor: cores.bordaCampo, borderRadius: raios.campo, paddingHorizontal: 8, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  metaOpcaoNumero: { fontFamily: fontes.titulo, fontSize: 18, lineHeight: 24, fontWeight: '700', color: cores.texto },
+  metaOpcaoNome: { fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, color: cores.textoSecundario },
 });

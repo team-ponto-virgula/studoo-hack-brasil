@@ -340,7 +340,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         acao={{ rotulo: 'Tentar novamente', testID: 'tentar-jornada', acao: () => { void carregarJornadaInicial(); } }} />}
       {pendente && <Pressable accessibilityRole="button" testID="retomar-onboarding" disabled={salvandoJornada || ocupado}
         onPress={() => void retomarPrimeiroEstudo()} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#2854f4', fontWeight: '500' }}>
+        <Text style={{ fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao, fontWeight: '800' }}>
           {salvandoJornada ? 'Retomando…' : 'Continuar primeiro estudo'}
         </Text>
       </Pressable>}
@@ -2739,7 +2739,7 @@ function TelaPlano({ etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao,
           <View style={estudoEstilos.barraPlanoTexto}>
             <Text style={[estudoEstilos.barraPlanoRotulo, caixaAlta]}>{mensagens.trilha.suaTrilha}</Text>
             <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estudoEstilos.barraPlanoTitulo}>{plano.titulo}</Titulo>
-            {retencao && <Text testID="meta-hoje" style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#626b7e', marginTop: 4 }}>
+            {retencao && <Text testID="meta-hoje" style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '600', color: cores.textoSecundario, marginTop: 6 }}>
               Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
             </Text>}
             {marcaDoTopo}
@@ -2768,7 +2768,7 @@ function TelaPlano({ etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao,
           <View style={estudoEstilos.topoTrilhaTexto}>
             <Text style={[estudoEstilos.topoTrilhaRotulo, caixaAlta]}>{mensagens.trilha.suaTrilha}</Text>
             <Titulo testID="titulo-plano" foco equilibrado estilo={estudoEstilos.tituloTopo}>{plano.titulo}</Titulo>
-            {retencao && <Text testID="meta-hoje" style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#626b7e', marginTop: 4 }}>
+            {retencao && <Text testID="meta-hoje" style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '600', color: cores.textoSecundario, marginTop: 6 }}>
               Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
             </Text>}
             {marcaDoTopo}
@@ -3213,22 +3213,22 @@ function TelaConcluida({ etapa, acoes, mensagem, rodape, ocupado, visitante, com
 }
 
 const primeiroPassoEstilos = StyleSheet.create({
-  pagina: { paddingTop: 24, paddingHorizontal: 28, paddingBottom: 24, maxWidth: 620, gap: 0 },
+  pagina: { paddingTop: 24, paddingHorizontal: 24, paddingBottom: 24, maxWidth: 620, gap: 0 },
   heroi: { gap: 0 },
-  titulo: { fontFamily: 'Inter', fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -1.1, color: '#17213d', marginTop: 16, ...(Platform.OS === 'web' ? { outlineStyle: 'solid' as const, outlineWidth: 0 } : {}) },
-  texto: { fontFamily: 'Inter', fontSize: 15, lineHeight: 23, color: '#626b7e', marginTop: 10 },
-  licao: { fontFamily: 'Inter', fontSize: 15, lineHeight: 22, fontWeight: '600', color: '#17213d' },
-  painel: { marginTop: 20, padding: 16, borderWidth: 1, borderColor: VISUAL_ONBOARDING.cores.borda, backgroundColor: VISUAL_ONBOARDING.cores.superficie, borderRadius: VISUAL_ONBOARDING.raio.cartao },
+  titulo: { fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra, color: cores.texto, marginTop: 16, ...(Platform.OS === 'web' ? { outlineStyle: 'solid' as const, outlineWidth: 0 } : {}) },
+  texto: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.textoSecundario, marginTop: 8 },
+  licao: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', color: cores.texto },
+  painel: { marginTop: 20, padding: 16, borderWidth: 1.5, borderColor: VISUAL_ONBOARDING.cores.azulLinha, backgroundColor: VISUAL_ONBOARDING.cores.azulSuave, borderRadius: VISUAL_ONBOARDING.raio.cartao },
   meta: { gap: 4 },
-  trilha: { fontFamily: 'Inter', fontSize: 13, lineHeight: 20, color: '#626b7e', marginTop: 10 },
+  trilha: { fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800', color: cores.textoSecundario, marginTop: 10 },
   proxima: { marginTop: 20, marginBottom: 16, gap: 6 },
   acoes: { gap: 8 },
-  rotulo: { fontFamily: 'Inter', fontSize: 13, lineHeight: 20, color: '#626b7e' },
-  proximaTitulo: { fontFamily: 'Inter', fontSize: 18, lineHeight: 26, fontWeight: '600', color: '#17213d' },
+  rotulo: { fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800', color: cores.textoSecundario },
+  proximaTitulo: { fontFamily: fontes.titulo, fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.4, color: cores.texto },
   detalhesBotao: { minHeight: 44, marginTop: 12, justifyContent: 'center' },
-  detalhesRotulo: { fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#2854f4', fontWeight: '500' },
+  detalhesRotulo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao, fontWeight: '800' },
   detalhes: { gap: 12, paddingTop: 8 },
-  textoDetalhes: { fontFamily: 'Inter', fontSize: 15, lineHeight: 24, color: '#626b7e' },
+  textoDetalhes: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.textoSecundario },
 });
 
 /** Um cartão da história da lição; o da ponte traz as tábuas da travessia, o do ensino, o tom verde. Entram em sequência. */
