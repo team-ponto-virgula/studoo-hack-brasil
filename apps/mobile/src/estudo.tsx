@@ -345,7 +345,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         acao={{ rotulo: 'Tentar novamente', testID: 'tentar-jornada', acao: () => { void carregarJornadaInicial(); } }} />}
       {pendente && <Pressable accessibilityRole="button" testID="retomar-onboarding" disabled={salvandoJornada || ocupado}
         onPress={() => void retomarPrimeiroEstudo()} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#2854f4', fontWeight: '500' }}>
+        <Text style={{ fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao, fontWeight: '500' }}>
           {salvandoJornada ? 'Retomando…' : 'Continuar primeiro estudo'}
         </Text>
       </Pressable>}
@@ -2962,7 +2962,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
           <View style={estudoEstilos.barraPlanoTexto}>
             <Text style={[estudoEstilos.barraPlanoRotulo, caixaAlta]}>{mensagens.trilha.suaTrilha}</Text>
             <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estudoEstilos.barraPlanoTitulo}>{plano.titulo}</Titulo>
-            {retencao && <Text testID="meta-hoje" style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#626b7e', marginTop: 4 }}>
+            {retencao && <Text testID="meta-hoje" style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.textoSecundario, marginTop: 4 }}>
               Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
             </Text>}
             {marcaDoTopo}
@@ -2991,7 +2991,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
           <View style={estudoEstilos.topoTrilhaTexto}>
             <Text style={[estudoEstilos.topoTrilhaRotulo, caixaAlta]}>{mensagens.trilha.suaTrilha}</Text>
             <Titulo testID="titulo-plano" foco equilibrado estilo={estudoEstilos.tituloTopo}>{plano.titulo}</Titulo>
-            {retencao && <Text testID="meta-hoje" style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#626b7e', marginTop: 4 }}>
+            {retencao && <Text testID="meta-hoje" style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.textoSecundario, marginTop: 4 }}>
               Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
             </Text>}
             {marcaDoTopo}
@@ -3217,12 +3217,12 @@ function CartaoDestaque({ plano, indice, sincronia, ocupado, abrir, apagar, comp
         {retencao && <MetaDoDiaMobile resumo={retencao} mudarMeta={mudarMeta} />}
         <BarraProgresso progresso={plano.progresso} comPercentual />
         {retencao?.proximoPasso?.planoId === plano.id && <Text testID="proxima-licao-retencao"
-          style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#626b7e' }}>Próxima: {retencao.proximoPasso.licaoTitulo}</Text>}
+          style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.textoSecundario }}>Próxima: {retencao.proximoPasso.licaoTitulo}</Text>}
         {/* 14 da linha do progresso (21) até o botão, como .plano-destaque na web (o corpo tem vão de 8). */}
         <Botao rotulo={continuar ? 'Continuar' : acao} testID="abrir-destaque" icone="seta" nomeAcessivel={`${continuar ? 'Continuar' : acao}: ${plano.titulo}`} desativado={ocupado} acao={continuar ?? abrir}
           estilo={{ marginTop: 6 }} />
         {continuar && <Pressable testID="ver-caminho-destaque" accessibilityRole="button" onPress={abrir} disabled={ocupado}
-          style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontFamily: 'Inter', fontSize: 14, lineHeight: 22, color: '#2854f4' }}>Meu caminho</Text></Pressable>}
+          style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao }}>Meu caminho</Text></Pressable>}
       </View>
     </View>
     </Animated.View>
