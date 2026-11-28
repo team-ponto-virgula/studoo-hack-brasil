@@ -68,7 +68,8 @@ test('item 10 atualizado: login limpo e cena de boas-vindas com as dimensões co
   assert.equal(heroi.props.importantForAccessibility, 'no-hide-descendants');
   assert.ok(nos.includes(exemplo), 'o exemplo faz parte da composição sem ser ocultado junto da arte decorativa');
   assert.ok(!nosDaCena(heroi).includes(exemplo), 'o conteúdo do exemplo fica fora da região decorativa oculta');
-  assert.match(componente('TituloAcesso'), /width < 375 && \{ fontSize: 30, lineHeight: 36 \}/);
-  assert.match(acesso, /titulo: \{[^}]*fontSize: 32, lineHeight: 38/);
+  // Refino de 28/11/2026: o título é o da Jornada Azul (Quicksand 30/38) em qualquer largura, igual ao da web.
+  assert.doesNotMatch(componente('TituloAcesso'), /width < 375/);
+  assert.match(acesso, /titulo: \{[^}]*fontFamily: fontes\.titulo, fontSize: VISUAL_ONBOARDING\.titulo\.tamanho, lineHeight: VISUAL_ONBOARDING\.titulo\.linha/);
   assert.doesNotMatch(acesso, /allowFontScaling=\{false\}|maxFontSizeMultiplier=/, 'mantém a ampliação de texto do aparelho');
 });

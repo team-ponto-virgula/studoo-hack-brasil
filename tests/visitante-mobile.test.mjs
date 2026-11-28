@@ -80,6 +80,7 @@ test('visitante: falha ao guardar encerra no servidor a sessão recém-criada', 
 const { mensagens } = await import('../packages/contratos/src/experiencia.ts');
 const { normalizarEmailEntrada } = await import('../packages/contratos/src/autenticacao.ts');
 const visualOnboarding = await import('../packages/contratos/src/onboarding-visual.ts');
+const { jornadaAzul } = await import('../packages/contratos/src/jornada-azul.ts');
 const acessoJs = ts.transpileModule(await readFile(new URL('../apps/mobile/src/acesso-mobile.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
@@ -124,6 +125,8 @@ function entrada({ visitante, entrarVisitante = async () => {} } = {}) {
     './marca-google': {}, './icone': {}, './interface': {}, './movimento': {}, './foco': {}, './mascote': {},
     './mensagens': { mensagens: { ...mensagens, entrada: mensagens.login }, mensagemDeErro: erro => mensagens.erros[erro.codigo] ?? mensagens.erros.falha },
     './seguranca': {}, './voltar': {},
+    // O acesso lê as cores, os raios e as fontes do tema (Jornada Azul), como o resto do app.
+    './tema': { cores: jornadaAzul.cores, raios: jornadaAzul.raios, fontes: { titulo: 'StudooTitulo', corpo: 'StudooCorpo' } },
     '../assets/marca/logo-com-sorriso.png': 0, '../assets/marca/abertura-oculos-hd.png': 0,
   };
   const api = {};

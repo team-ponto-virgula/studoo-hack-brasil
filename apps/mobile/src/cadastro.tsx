@@ -4,6 +4,7 @@ import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { criarClienteNativo, origemConfigurada } from './api-nativa';
+import { cores, fontes } from './tema';
 import { AcessoTela, BotaoAcesso, CampoAcesso, ErroAcesso, LinkAcesso, ProvedoresAcesso, RodapeAcesso, TituloAcesso, acessoEstilos, useConfigAcesso } from './acesso-mobile';
 import { Icone } from './icone';
 import { mensagemDeErro, mensagens } from './mensagens';
@@ -120,7 +121,7 @@ export function CriarConta({ emailInicial, voltar, criar, google, apple }: {
         </>}
         {etapa === 'senha' && <>
           <CampoAcesso rotulo={m.senha} testID="cadastro-senha" campoRef={senhaRef} value={senha} erro={erroCampo.senha} onChangeText={v => { setSenha(v); setErroCampo({}); setErro(undefined); }} secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" maxLength={256} editable={!ocupado} returnKeyType="next" onSubmitEditing={() => confirmacaoRef.current?.focus()}
-            acessorio={<Pressable accessibilityRole="button" accessibilityLabel={mostrar ? 'Ocultar senha' : 'Mostrar senha'} accessibilityState={{ selected: mostrar, disabled: ocupado }} testID="cadastro-mostrar-senha" disabled={ocupado} onPress={() => setMostrar(v => !v)} style={acessoEstilos.olho}><Icone nome={mostrar ? 'olhoFechado' : 'olho'} tamanho={22} cor="#626b7e" /></Pressable>} />
+            acessorio={<Pressable accessibilityRole="button" accessibilityLabel={mostrar ? 'Ocultar senha' : 'Mostrar senha'} accessibilityState={{ selected: mostrar, disabled: ocupado }} testID="cadastro-mostrar-senha" disabled={ocupado} onPress={() => setMostrar(v => !v)} style={acessoEstilos.olho}><Icone nome={mostrar ? 'olhoFechado' : 'olho'} tamanho={22} cor={cores.textoSecundario} /></Pressable>} />
           <Text style={s.dica}>{m.dicaSenha}</Text>
           <CampoAcesso rotulo={m.confirmarSenha} testID="cadastro-confirmacao" campoRef={confirmacaoRef} value={confirmacao} erro={erroCampo.confirmacao} onChangeText={v => { setConfirmacao(v); setErroCampo({}); setErro(undefined); }} secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" maxLength={256} editable={!ocupado} returnKeyType="go" onSubmitEditing={concluir} />
         </>}
@@ -140,5 +141,5 @@ export function CriarConta({ emailInicial, voltar, criar, google, apple }: {
 }
 
 const s = StyleSheet.create({
-  cabeca: { marginTop: 36, gap: 12 }, formulario: { marginTop: 32, gap: 14 }, links: { marginTop: 20, gap: 4 }, dica: { color: '#626b7e', fontFamily: 'Inter', fontSize: 13, lineHeight: 20 },
+  cabeca: { marginTop: 36, gap: 12 }, formulario: { marginTop: 32, gap: 14 }, links: { marginTop: 20, gap: 4 }, dica: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21 },
 });
