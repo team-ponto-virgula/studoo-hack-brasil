@@ -66,8 +66,10 @@
 .acesso__provedor:disabled { color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); }
 .acesso__alternativas { margin-top: 20px; text-align: center; }
 .acesso__cadastro-link { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: 6px; margin: 0; color: var(--acesso-muted); font-size: .9375rem; line-height: 1.5; }
-.acesso__visitante { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 auto; padding: 10px 4px; border: none; border-radius: 4px; background: none; color: var(--texto2); font-size: .9375rem; line-height: 1.5; font-weight: 700; }
-@media (hover: hover) { .acesso__visitante:hover { color: var(--acesso-blue); } }
+/* "Experimentar sem conta" é uma entrada de verdade (é por ela que quem ainda não tem conta conhece o Studoo): tem cor e peso de ação, como "Criar conta". */
+.acesso__visitante { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 auto; padding: 10px 4px; border: none; border-radius: 4px; background: none; color: var(--acesso-blue); font-size: 1rem; line-height: 1.5; font-weight: 800; }
+.acesso__visitante:disabled { color: var(--texto2); }
+@media (hover: hover) { .acesso__visitante:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; } }
 .acesso__rodape { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: auto; padding-top: 24px; }
 .acesso__rodape a { display: flex; align-items: center; min-height: 44px; padding: 12px 4px; color: var(--texto2); font-size: .8125rem; line-height: 1.25rem; font-weight: 700; text-decoration: none; }
 @media (hover: hover) { .acesso__rodape a:hover { color: var(--acesso-ink); text-decoration: underline; } }

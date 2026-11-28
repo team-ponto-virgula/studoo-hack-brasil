@@ -79,3 +79,9 @@ test('web: o realce de "passar por cima" só existe onde há ponteiro (no toque 
     }
   }
 });
+
+test('"Experimentar sem conta" aparece como ação (azul, peso de ação) na web e no app', async () => {
+  assert.match(css.acesso, /\.acesso__visitante \{[^}]*color: var\(--acesso-blue\); font-size: 1rem; line-height: 1\.5; font-weight: 800; \}/);
+  const app = await ler('apps/mobile/src/acesso-mobile.tsx');
+  assert.match(app, /<LinkAcesso rotulo="Experimentar sem conta" acao=/, 'no app o link não é mais o discreto (cinza)');
+});

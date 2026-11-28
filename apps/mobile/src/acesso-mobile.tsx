@@ -210,7 +210,7 @@ export function EntradaMobile({ entrar, google, apple, criarConta, visitante, re
       <ProvedoresAcesso config={config} google={google} apple={apple} ocupado={ocupado} executar={acao => void executar(acao)} />
       <View style={s.outros}>
         {(config.cadastro || config.google || config.apple) && <View style={s.cadastroLinha}><Text style={s.outrosTexto}>Ainda não tem conta?</Text><LinkAcesso rotulo="Criar conta" acao={() => criarConta(email)} desativado={ocupado} testID="criar-conta" /></View>}
-        {config.visitante && <><LinkAcesso rotulo="Experimentar sem conta" discreto acao={() => setAvisoVisitante(v => !v)} desativado={ocupado} testID="experimentar-sem-conta" />{avisoVisitante && <View style={s.avisoVisitante}><Text style={s.descricao}>Seu progresso fica por até 24 horas neste aparelho e não é transferido para uma conta.</Text><LinkAcesso rotulo="Começar como visitante" acao={() => void executar(visitante)} desativado={ocupado} testID="confirmar-visitante" /></View>}</>}
+        {config.visitante && <><LinkAcesso rotulo="Experimentar sem conta" acao={() => setAvisoVisitante(v => !v)} desativado={ocupado} testID="experimentar-sem-conta" />{avisoVisitante && <View style={s.avisoVisitante}><Text style={s.descricao}>Seu progresso fica por até 24 horas neste aparelho e não é transferido para uma conta.</Text><LinkAcesso rotulo="Começar como visitante" acao={() => void executar(visitante)} desativado={ocupado} testID="confirmar-visitante" /></View>}</>}
       </View>
     </>}
     <RodapeAcesso />
