@@ -1,4 +1,6 @@
-import { origemDoConteudo } from "@/dominio/aprendizado/plano";
+import { dataLocalDoEstudo } from './progresso-perfil';
+import { perfilDiagnosticoValido, type PerfilDiagnostico } from '@studoo/contratos';
+import { ORIGEM_GERADA, origemDoConteudo } from "@/dominio/aprendizado/plano";
 import { conteudosDoMaterial } from '../estudio/materiais';
 import type {
   AutoAvaliacao,
@@ -16,13 +18,17 @@ import {
   avaliarResposta,
   calcularProgresso,
   conteudoValido,
+  type AmostraDemonstrada,
   type ConteudoLicao,
   type EsqueletoPlano,
 } from "@/dominio/aprendizado/plano";
 import { FalhaApi } from "@/servidor/acesso/http";
 import { banco } from "@/servidor/banco/cliente";
 import type { Prisma } from "@/servidor/banco/gerado/client";
-import { obterGerador } from "@/servidor/ia/gerador";
+import { exigirLicoesSeguras, exigirTrilhaSegura } from "@/servidor/ia/seguranca-trilhas";
+import { GERADOR_OPENAI } from "@/servidor/ia/openai";
+import { consumirLimite } from "@/servidor/acesso/seguranca";
+import { obterGerador, provedorIaAtivo } from "@/servidor/ia/gerador";
 import { podeUsarIa } from "@/servidor/privacidade/consentimento";
 import { emitirComprovante, lerComprovante } from "./comprovantes";
 import { refinarAvaliacao } from "./correcao";
@@ -40,16 +46,10 @@ export function geracaoParalela(): number {
   return Number.isInteger(valor) && valor >= 1 && valor <= 10 ? valor : 10;
 }
 
-/**
- * Tempo para criar o conteúdo de todas as lições no aceite. As lições (de 7 a 10) saem em ondas de até
- * `geracaoParalela()` chamadas; cada onda cabe nos 75 s de sempre (o que valia para todas em paralelo: uma chamada tem
- * prazo próprio de 40 s, a segunda tentativa de formato e as novas tentativas do 429, até 8 s, cabem quase sempre
- * aí). Teto = 75 s × ondas, limitado a 240 s: com o padrão (10) e até 10 lições, 1 onda = 75 s, como antes; com 3 e 8
- * lições, 3 ondas = 225 s; com 1 (em série), 240 s.
- */
+/** Prazo compartilhado pelas lições e reparos. Uma onda tem até 220 s, com teto total de 240 s. */
 export function tempoDoAceite(licoes: number, paralelas = geracaoParalela()): number {
   const ondas = Math.max(1, Math.ceil(licoes / paralelas));
-  return Math.min(240_000, 75_000 * ondas);
+  return Math.min(240_000, 220_000 * ondas);
 }
 const DURACAO_AVALIACAO = 15 * 60 * 1000;
 
@@ -59,6 +59,7 @@ const selecaoPlano = {
   capa: true,
   tema: true,
   objetivo: true,
+  diagnostico: true,
   origem: true,
   origemNome: true,
   origemPerfilId: true,
@@ -84,8 +85,8 @@ const selecaoPlano = {
 type PlanoPersistido = Prisma.PlanoAprendizadoGetPayload<{ select: typeof selecaoPlano }>;
 
 /** Proposta de uma vez, para o cliente que não acompanha a geração (POST /propostas). */
-export async function gerarProposta(usuarioId: string, objetivo: string): Promise<PropostaPlano> {
-  const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false });
+export async function gerarProposta(usuarioId: string, objetivo: string, diagnostico?: PerfilDiagnostico, amostrasDemonstradas?: AmostraDemonstrada[]): Promise<PropostaPlano> {
+  const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false, diagnostico, amostrasDemonstradas });
   if (!(await consumirGeracaoPersistente(usuarioId))) {
     throw new FalhaApi("limite_geracoes");
   }
@@ -129,6 +130,7 @@ function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
     id: plano.id,
     titulo: plano.titulo,
     objetivo: plano.objetivo,
+    ...(perfilDiagnosticoValido(plano.diagnostico) && { diagnostico: plano.diagnostico }),
     origem: origemDoConteudo(plano.origem),
     ...(plano.capa ? { capa: plano.capa } : {}),
     ...(plano.tema && (TEMAS as readonly string[]).includes(plano.tema) ? { tema: plano.tema as Tema } : {}),
@@ -187,14 +189,23 @@ export async function listarPlanos(usuarioId: string): Promise<PlanoResumo[]> {
 
   const marcas = await marcasDasTrilhas(usuarioId, planos);
   return planos.map((plano) => {
-    const { id, titulo, progresso, capa, tema } = apresentarPlano(plano);
-    return { id, titulo, progresso, ...(capa ? { capa } : {}), ...(tema ? { tema } : {}), ...marcas.get(id) };
+    const { id, titulo, progresso, capa, tema, diagnostico } = apresentarPlano(plano);
+    return { id, titulo, progresso, ...(capa ? { capa } : {}), ...(tema ? { tema } : {}), ...(diagnostico && { diagnostico }), ...marcas.get(id) };
   });
 }
 
 /** Pede ao gerador o conteúdo de cada lição do esqueleto aceito e valida o que voltou. */
-export async function gerarConteudos(usuarioId: string, plano: EsqueletoPlano): Promise<ConteudoLicao[][]> {
-  if (plano.gerador === "material-v1" && plano.materialId) return conteudosDoMaterial(usuarioId, plano.materialId);
+async function gerarConteudos(usuarioId: string, plano: EsqueletoPlano): Promise<ConteudoLicao[][]> {
+  const pedido = {
+    titulo: plano.titulo, objetivo: plano.objetivo, diagnostico: plano.diagnostico,
+    amostrasDemonstradas: plano.amostrasDemonstradas, fluxos: plano.fluxos,
+  };
+  if (plano.gerador === "material-v1" && plano.materialId) {
+    const conteudos = await conteudosDoMaterial(usuarioId, plano.materialId);
+    await exigirLicoesSeguras(pedido, conteudos.flat());
+    return conteudos;
+  }
+  await exigirTrilhaSegura({ plano: pedido });
   const gerador = obterGerador();
   // Uma chamada por lição, no máximo `geracaoParalela()` em andamento. Contas com limite baixo por minuto (a OpenAI do
   // dono: 10 mil tokens/min) usam 1 ou 2; com todas juntas, as chamadas estouram o limite ao mesmo tempo (429 em todas).
@@ -206,10 +217,10 @@ export async function gerarConteudos(usuarioId: string, plano: EsqueletoPlano): 
   let proxima = 0;
   let falhou = false;
   async function trabalhar() {
-    while (!falhou && proxima < tarefas.length) {
+    while (!falhou && !sinal.aborted && proxima < tarefas.length) {
       const { indiceFluxo, indiceLicao } = tarefas[proxima++];
       try {
-        conteudos[indiceFluxo][indiceLicao] = await gerador.gerarConteudo(plano, indiceFluxo, indiceLicao, sinal);
+        conteudos[indiceFluxo][indiceLicao] = await gerador.gerarConteudo(plano, indiceFluxo, indiceLicao, sinal, { prazoCompartilhado: true });
       } catch (erro) {
         falhou = true;
         throw erro;
@@ -217,10 +228,13 @@ export async function gerarConteudos(usuarioId: string, plano: EsqueletoPlano): 
     }
   }
   await Promise.all(Array.from({ length: Math.min(paralelas, tarefas.length) }, trabalhar));
-  if (!conteudos.every((licoes) => licoes.every(conteudoValido))) {
+  if (sinal.aborted) throw new FalhaApi("ia_indisponivel", undefined, "tempo");
+  const revisados = gerador.revisarConteudos ? await gerador.revisarConteudos(plano, conteudos, sinal) : conteudos;
+  if (!revisados.every((licoes) => licoes.every(conteudoValido))) {
     throw new FalhaApi("ia_indisponivel", undefined, "conteudo_invalido");
   }
-  return conteudos;
+  await exigirLicoesSeguras(pedido, revisados.flat());
+  return revisados;
 }
 
 /**
@@ -253,6 +267,12 @@ export async function aceitarProposta(usuarioId: string, token: string): Promise
 }
 
 async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoPlano): Promise<PlanoDetalhe> {
+  if (provedorIaAtivo() === "openai") {
+    const permitido = await banco.$transaction(tx => consumirLimite(tx, `ia:aceite:${usuarioId}`, 20, 60 * 60_000));
+    if (!permitido) throw new FalhaApi("limite_geracoes");
+    // O token preserva a proposta; a origem e o adaptador refletem quem realmente escreve as lições no aceite.
+    if (plano.gerador !== "material-v1") plano = { ...plano, gerador: GERADOR_OPENAI, origem: ORIGEM_GERADA };
+  }
   const conteudos = await gerarConteudos(usuarioId, plano);
   const fluxos = plano.fluxos.map(({ titulo }, indice) => ({
     usuarioId,
@@ -277,7 +297,8 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
   try {
     await banco.$transaction([
       banco.planoAprendizado.create({
-        data: { usuarioId, id, titulo: plano.titulo, objetivo: plano.objetivo, origem: origemDoConteudo(plano.origem) },
+        data: { usuarioId, id, titulo: plano.titulo, objetivo: plano.objetivo, origem: origemDoConteudo(plano.origem),
+          ...(plano.diagnostico && { diagnostico: plano.diagnostico as unknown as Prisma.InputJsonValue }) },
       }),
       banco.fluxo.createMany({ data: fluxos }),
       banco.licao.createMany({ data: licoes }),
@@ -445,9 +466,19 @@ export async function concluirLicao(
       throw new FalhaApi("avaliacao_invalida");
     }
 
-    await banco.registroEstudo.createMany({
-      data: [{ usuarioId, licaoId: id, pratica: pratica ?? null, ...(resumo ?? {}) }],
-      skipDuplicates: true,
+    await banco.$transaction(async tx => {
+      const concluidoEm = new Date();
+      const criada = await tx.registroEstudo.createMany({
+        data: [{ usuarioId, licaoId: id, concluidoEm, pratica: pratica ?? null, ...(resumo ?? {}) }],
+        skipDuplicates: true,
+      });
+      if (criada.count) {
+        const { fuso } = await tx.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { fuso: true } });
+        await tx.diaDeEstudo.createMany({
+          data: [{ usuarioId, dia: dataLocalDoEstudo(concluidoEm, fuso) }],
+          skipDuplicates: true,
+        });
+      }
     });
     conclusao = await banco.registroEstudo.findUniqueOrThrow({
       where: { usuarioId_licaoId: { usuarioId, licaoId: id } },

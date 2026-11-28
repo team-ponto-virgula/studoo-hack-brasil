@@ -1,3 +1,5 @@
+import type { EstudoNoPerfil, PassoDiagnostico, PerfilDiagnostico } from './diagnostico';
+export * from './diagnostico';
 import type { ArquivoEstudo, MaterialEstudo, ReferenciaMaterial, ApoioEstudo, FeedbackEnsino, SessaoVozAoVivo } from './estudio';
 import type { MotivoRever } from './licao';
 import type { LinkCompartilhado, MarcasCompartilhar, Perfil, PerfilPublico, PreviaCompartilhar, TrilhaAdicionada, TrilhaCompartilhada, CorPerfil, Tema } from './compartilhar';
@@ -40,6 +42,7 @@ export interface Progresso {
 }
 
 export interface PropostaPlano {
+  diagnostico?: PerfilDiagnostico;
   token: string;
   titulo: string;
   objetivo: string;
@@ -49,6 +52,7 @@ export interface PropostaPlano {
 }
 
 export interface PlanoResumo extends MarcasCompartilhar {
+  diagnostico?: PerfilDiagnostico;
   id: string;
   titulo: string;
   progresso: Progresso;
@@ -250,6 +254,7 @@ const codigosErro = [
   "limite_login",
   "limite_visitante",
   "ia_indisponivel",
+  "conteudo_nocivo",
   "limite_geracoes",
   "link_inativo",
   "limite_compartilhar",
@@ -428,6 +433,7 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     enviarCapa: (id: string, base64: string) => solicitar<ConfiguracoesTrilha>(`/aprendizado/planos/${encodeURIComponent(id)}/capa`, "PUT", { base64 }),
     removerCapa: (id: string) => solicitar<ConfiguracoesTrilha>(`/aprendizado/planos/${encodeURIComponent(id)}/capa`, "DELETE"),
     /** Perfil e compartilhar trilha (spec 09; com `compartilhar` no config). */
+    estudoNoPerfil: () => solicitar<EstudoNoPerfil>("/perfil/estudo"),
     obterPerfil: () => solicitar<Perfil>("/perfil"),
     /** Sem `resumo` ou `interesses`, o que já existe fica como está. */
     salvarPerfil: (nome: string, cor: CorPerfil, extra?: { resumo?: string; interesses?: Tema[] }) => solicitar<Perfil>("/perfil", "PUT", { nome, cor, ...extra }),
@@ -464,6 +470,9 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     trilhaCompartilhada: (codigo: string) => solicitar<TrilhaCompartilhada>(`/compartilhar/${encodeURIComponent(codigo)}`),
     adicionarTrilha: (codigo: string) => solicitar<TrilhaAdicionada>(`/compartilhar/${encodeURIComponent(codigo)}/adicionar`, "POST", {}),
     perfilPublico: (perfilId: string) => solicitar<PerfilPublico>(`/perfis/${encodeURIComponent(perfilId)}`),
+    iniciarDiagnostico: (objetivo: string) => solicitar<PassoDiagnostico>('/aprendizado/diagnostico', 'POST', { objetivo }),
+    responderDiagnostico: (id: string, perguntaId: string, opcaoId: string) =>
+      solicitar<PassoDiagnostico>('/aprendizado/diagnostico', 'POST', { id, perguntaId, opcaoId }),
     obterLicao: (id: string) => solicitar<LicaoDetalhe>(`/aprendizado/licoes/${encodeURIComponent(id)}`),
     /** `indice`: qual exercício da lição (0 é o primeiro). */
     avaliarLicao: (id: string, resposta: string, indice = 0) => solicitar<Avaliacao>(`/aprendizado/licoes/${encodeURIComponent(id)}/avaliar`, "POST", { resposta, indice }),
@@ -473,7 +482,7 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
   };
 }
 
-export type ProvedorIa = "falsa" | "openai" | "deepseek";
+export type ProvedorIa = "falsa" | "openai";
 
 function normalizarAssuntoTrilha(titulo: string): string {
   return titulo.split(':')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

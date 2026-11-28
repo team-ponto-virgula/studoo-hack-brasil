@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { VISUAL_ONBOARDING } from '../packages/contratos/src/onboarding-visual.ts';
+import { renderizarCenaStu, nosDaCena, estiloDaCena } from './auxiliares/render-cena-mobile.mjs';
 
 // Spec 16 (refinamento de UI), P1 do app, lotes 1 a 3: itens 5, 6, 8, 9 (com a apresentação sem selo), 16 e 17.
 const ler = (caminho) => readFile(new URL(`../apps/mobile/src/${caminho}`, import.meta.url), 'utf8');
@@ -124,14 +126,15 @@ test('item 32: com trilhas com link, a linha diz que só quem tem o link abre e 
   assert.match(contrato, /compartilhadasTotal: \(n: number\) => `Trilhas com link/);
 });
 
-test('item 14: o aviso "Música de fundo ligada." fica no alto, 8 abaixo do que está preso, em todas as telas', async () => {
+test('item 14: o aviso "Música de fundo ligada." fica no alto e pode reservar espaço no conteúdo', async () => {
   const som = await ler('som.tsx');
   const interfaceApp = await ler('interface.tsx');
   assert.match(som, /avisar\(t\.musicaAviso, \{ som: null, noAlto: true, acao:/);
   // A Tela desenha o aviso do alto dentro da área abaixo da área segura e da barra fixa; o de baixo continua para os outros.
-  assert.match(interfaceApp, /\{aviso\?\.noAlto && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} alto=\{altoDoAviso\} \/>\}/);
+  assert.match(interfaceApp, /\{aviso\?\.noAlto && !avisoEmFluxo && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} alto=\{altoDoAviso\} \/>\}/);
   assert.match(interfaceApp, /\{aviso && !aviso\.noAlto && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} baixo=\{baixoDoAviso\} \/>\}/);
   assert.match(interfaceApp, /const altoDoAviso = 8 \+ \(faixaFixa\n\s*\? Math\.max\(0, inicioDaFaixa - roladoDoAviso\) \+ alturaFaixa\n\s*: cabecalhoNaRolagem \? Math\.max\(0, alturaCabecalho - roladoDoAviso\) : 0\);/);
+  assert.match(interfaceApp, /<FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} emFluxo \/>/);
   assert.match(interfaceApp, /deCima \? \{ top: alto \} : \{ bottom: baixo \}/);
 });
 
@@ -146,27 +149,48 @@ test('item 4: com folga (regra do contrato), o Exemplo ganha o stu-feliz de 72 a
   assert.match(licao, /<Stu nome="stu-feliz" tamanho=\{STU_DA_ETAPA\} \/>/);
 });
 
-test('item 10: na entrada do celular, o stu-acolhida de 72 acena à direita do título (parado com movimento reduzido)', async () => {
-  const sessao = await ler('sessao.tsx');
-  assert.match(sessao, /<View testID="entrada-stu" style=\{entradaEstilos\.stuDoTitulo\} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>\n\s*<Stu nome="stu-acolhida" tamanho=\{STU_DO_TITULO\} animado="laco" pausado=\{recolher\} \/>/);
-  assert.match(sessao, /const STU_DO_TITULO = 72;/);
-  assert.match(sessao, /tituloComStu: \{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 \}/);
-  // Com a paisagem (tela alta), o Stu já está nela: não aparece duas vezes.
-  assert.match(sessao, /\{ilustracao > 0 \? \(\n\s*<Titulo foco testID="titulo-entrada"/);
-  // O laço do Stu para com movimento reduzido (o próprio componente do mascote).
-  assert.match(await ler('mascote.tsx'), /useMovimentoReduzido/);
+test('item 10 atualizado: Stu expressivo nas boas-vindas, login limpo e animações breves respeitando movimento reduzido', async () => {
+  const acesso = await ler('acesso-mobile.tsx');
+  const ast = ts.createSourceFile('acesso.tsx', acesso, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const componente = nome => ast.statements.find(no => ts.isFunctionDeclaration(no) && no.name?.text === nome)?.getText(ast);
+  const entrada = componente('EntradaMobile');
+  const boas = componente('BoasVindasMobile');
+  assert.doesNotMatch(entrada, /<Stu\b|entrada-stu|STU_DO_TITULO/);
+  assert.match(boas, /<CenaStuOnboarding nome=\{atual\.stu\}/);
+  const vitoria = nosDaCena(renderizarCenaStu({ nome: 'stu-celebrando', compacto: true }));
+  const stuVitoria = vitoria.find(no => no.type === 'Stu');
+  const heroiVitoria = vitoria.find(no => no.props?.pointerEvents === 'none');
+  assert.equal(stuVitoria.props.nome, 'stu-celebrando');
+  assert.equal(stuVitoria.props.tamanho, VISUAL_ONBOARDING.vitoria.stu);
+  assert.equal(estiloDaCena(heroiVitoria.props.style).height, VISUAL_ONBOARDING.vitoria.altura);
+  assert.equal(stuVitoria.props.animado, undefined, 'a composição não adiciona um laço ao mascote aprovado');
+  assert.match(boas, /<TransicaoAcesso chave=\{pagina\}/);
+  const logo = acesso.slice(acesso.indexOf('export function LogoAcesso'), acesso.indexOf('export function AcessoTela'));
+  const transicao = acesso.slice(acesso.indexOf('export function TransicaoAcesso'), acesso.indexOf('export function TituloAcesso'));
+  for (const animacao of [logo, transicao]) {
+    assert.match(animacao, /useMovimentoReduzido\(\)/);
+    assert.match(animacao, /if \(reduzir === null\) return;/, 'espera conhecer a preferência antes de animar');
+    assert.match(animacao, /if \(reduzir \|\|[^}]*progresso\.stopAnimation\(\); progresso\.setValue\(1\); return;/);
+    assert.match(animacao, /animacao\.stop\(\)/, 'limpa a animação ao sair');
+    assert.doesNotMatch(animacao, /Animated\.loop|setInterval|animado="laco"/);
+  }
+  assert.match(logo, /vistos\.current\.has\(acontecimento\)/, 'a saudação não recomeça ao redesenhar');
+  assert.match(transicao, /ultimo\.current === chave/, 'a transição não recomeça na mesma etapa');
 });
 
-test('item 24: compacto em tela larga; no mobile a ação permanece inteira, sem repetir o texto', async () => {
+test('a explicação tem etapa própria, mantém o envio no rodapé e deixa seguir após o retorno ou pular', async () => {
   const licao = await ler('licao.tsx');
-  assert.match(licao, /compacto=\{expliqueAberto\}/);
-  assert.match(licao, /const linhaCompacta = Boolean\(compacto && certa && janela\.width > 600\);/);
-  assert.match(licao, /linhaCompacta && licaoEstilos\.painelLinha\]\}>/);
-  // O texto do retorno já fica fora no compacto; o "Continuar" sai da metade e vai à direita do título.
-  assert.match(licao, /\{!compacto && \(\n\s*<View style=\{licaoEstilos\.encolhe\}>/);
-  assert.match(licao, /<View style=\{certa && !linhaCompacta \? licaoEstilos\.metade : undefined\}>/);
-  assert.match(licao, /painelLinha: \{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 \}/);
-  assert.match(licao, /retornoTituloLinha: \{ fontFamily: fontes\.corpo, fontWeight: '800', fontSize: 16, lineHeight: 22, letterSpacing: 0, color: cores\.sucesso \}/);
+  const apoio = await ler('estudio-adaptativo.tsx');
+  assert.doesNotMatch(licao, /convite-explique/);
+  assert.match(licao, /const ensinando = etapa\.tipo === 'ensino';/);
+  assert.match(licao, /else if \(ensinando\) \{[\s\S]+?\{rodapeEnsino\}[\s\S]+?testID="ensino-seguir"/);
+  assert.match(licao, /ensinou \? \(ultima \? 'Concluir lição' : 'Ir para a prática'\) : \(ultima \? 'Pular e concluir' : 'Pular'\)/);
+  assert.match(apoio, /testID="enviar-explicacao"/);
+  assert.match(apoio, /definirRodapeEnsino\?\.\(prenderEnvio \? botaoEnviar : null\)/);
+  assert.match(licao, /migrarPassoAula\(etapas, salvo\.passo, salvo\.versao\)/);
+  // Jornada Azul: o retorno segue nos tokens da direção (o modo compacto saiu com a etapa própria do Explique).
+  assert.doesNotMatch(licao, /linhaCompacta|retornoAcoesCompacto|painelLinha/);
+  assert.match(licao, /retornoAcoes: \{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 \}/);
   assert.match(await ler('tema.ts'), /export const cores = jornadaAzul\.cores;/);
   assert.equal((await import('../packages/contratos/src/jornada-azul.ts')).jornadaAzul.cores.sucesso, '#1F7A5A');
 });
@@ -197,7 +221,7 @@ test('item 14 (ee85828): o balão do nó fecha o aviso do alto na hora; o aviso 
   assert.match(interfaceApp, /const dispensar = useCallback\(\(\) => setAviso\(null\), \[\]\);/);
   // (2) O lugar do aviso deixa passar o toque (box-none); dentro da faixa, o único tocável é a ação ("Desligar").
   const faixa = interfaceApp.slice(interfaceApp.indexOf('function FaixaDoAviso('), interfaceApp.indexOf('export function AvisoSobreAFolha('));
-  assert.match(faixa, /<View pointerEvents="box-none" style=\{\[estilos\.avisoLugar,/);
+  assert.match(faixa, /<View pointerEvents="box-none" style=\{emFluxo \? [^\n]+ : \[estilos\.avisoLugar,/);
   assert.equal((faixa.match(/<Pressable /g) ?? []).length, 1, 'só a ação é tocável');
   assert.match(faixa, /<Pressable testID="aviso-acao" accessibilityRole="button"/);
   assert.doesNotMatch(faixa, /onPress=\{dispensar\}|onTouch/);

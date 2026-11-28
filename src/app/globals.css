@@ -1,4 +1,12 @@
 @import "../ui/jornada-tokens.css";
+/* Acesso e onboarding usam a tipografia da direção aprovada, sem mudar as telas existentes. */
+@font-face {
+  font-family: Inter;
+  src: url('/marca/inter-wght.woff2') format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 100 900;
+}
 
 /*
  * Cada fonte em duas partes (o navegador só baixa a parte que a página usa). A "latim" tem o latim, a pontuação, as setas e TODOS os caracteres
@@ -467,6 +475,7 @@ button, input, textarea { font: inherit; }
 @keyframes planos-vazio-pular { 50% { transform: translateY(-8px); } }
 .painel--planos { display: grid; gap: 12px; max-width: 960px; }
 .painel--planos > .introducao { margin-top: 0; }
+.painel--planos > .trilha-aviso { margin-top: 0; }
 
 .plano-destaque {
   position: relative;

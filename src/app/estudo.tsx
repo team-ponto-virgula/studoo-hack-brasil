@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   ErroStudoo,
+  mesmoDiagnostico,
   estadoDoCompartilhamento,
   recebidaTemNome,
   trilhaRepetida,
@@ -17,7 +18,8 @@ import {
   type PlanoResumo,
   type Progresso,
 } from '@studoo/contratos';
-import { clienteStudooWeb as cliente, responderSuaVez } from '../contratos/cliente-web';
+import { clienteStudooWeb as cliente, clienteOnboardingWeb, responderSuaVez } from '../contratos/cliente-web';
+import type { AcaoOnboarding, MetaLicoesDia, RespostaOnboarding, ResumoRetencao } from '@studoo/contratos/onboarding';
 import { invalidarElegibilidadeVozAoVivo } from './estudio';
 import { mensagens, textoParaRever } from '../mensagens/pt-BR';
 import {
@@ -64,11 +66,18 @@ import { medirAcaoFixa, medirIlha } from '../ui/rodape-movel';
 import { CartaoStudoo, ProgressoStudoo } from '../ui/jornada';
 import './aula.css';
 import './trilha.css';
+import { DiagnosticoDoPedido, ResumoDiagnostico } from './diagnostico';
+import { MetaDiariaDoEstudo, PrepararPrimeiroEstudo, type PreparacaoPrimeiroEstudo } from './onboarding/jornada';
+import { CenaStuOnboarding, estiloVisualOnboarding } from './onboarding/visual';
+import { PRIMEIRA_VITORIA_VISUAL } from '@studoo/contratos/onboarding-visual';
+import { SemMusica } from './conheca/ilhas/sem-musica';
 
 type Tela =
+  | { tipo: 'preparacao-onboarding' }
+  | { tipo: 'diagnostico-onboarding' }
   | { tipo: 'apresentacao'; primeiraVez: boolean }
   | { tipo: 'planos' }
-  | { tipo: 'objetivo'; focarCampo?: boolean }
+  | { tipo: 'objetivo'; focarCampo?: boolean; material?: boolean }
   | { tipo: 'geracao' }
   | { tipo: 'abrindo-criada'; plano: PlanoDetalhe }
   /** `concluida`: a lição que a pessoa acabou de concluir, para o caminho comemorar no nó dela. */
@@ -78,7 +87,7 @@ type Tela =
   /** Configurações da trilha (lote 4): `volta` é de onde a pessoa veio (o mapa ou Minhas trilhas). */
   | { tipo: 'configuracoes'; planoId: string; volta: 'planos' | 'plano' }
   | { tipo: 'licao'; plano: PlanoDetalhe; licao: LicaoDetalhe }
-  | { tipo: 'concluida'; plano: PlanoDetalhe; antes: Progresso; licao: LicaoDetalhe; liberadas: string[]; resumo?: ResumoLicao };
+  | { tipo: 'concluida'; plano: PlanoDetalhe; antes: Progresso; licao: LicaoDetalhe; liberadas: string[]; resumo?: ResumoLicao; primeiroEstudo?: boolean; primeiraVitoria?: boolean; retencao?: ResumoRetencao };
 
 type TelaPlano = Extract<Tela, { tipo: 'plano' }>;
 type Acao = 'plano' | 'abrir' | 'avaliar' | 'concluir' | 'sair' | 'apagar';
@@ -129,7 +138,7 @@ function rotaDaTela(tela: Tela, filtroExplorar: FiltroExplorarUrl): EstadoRotaWe
   }
 }
 
-export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abrirNoExplorar?: boolean; filtroExplorarInicial?: FiltroExplorarUrl }) {
+export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciarOnboarding = false }: { abrirNoExplorar?: boolean; filtroExplorarInicial?: FiltroExplorarUrl; iniciarOnboarding?: boolean }) {
   const [inicio, setInicio] = useState<'carregando' | 'pronto' | 'falha'>('carregando');
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
@@ -145,6 +154,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   filtroExplorarRef.current = filtroExplorar;
   const navegandoPorHistorico = useRef(false);
   const ultimaUrlSincronizada = useRef('');
+  const listaVersao = useRef(0);
   const [planos, setPlanos] = useState<PlanoResumo[]>([]);
   const [tinhaTrilhas, setTinhaTrilhas] = useState(false);
   const [puloVazio, setPuloVazio] = useState(0);
@@ -159,7 +169,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   const aceiteAtual = useRef<AbortController | null>(null);
   const montado = useRef(true);
   const [falhaGeracao, setFalhaGeracao] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string; trilhaId?: string } | null>(null);
   const [anuncio, setAnuncio] = useState('');
   const [sincronia, setSincronia] = useState<Sincronia>({ estado: 'atualizando', em: null });
   const [agora, setAgora] = useState(() => Date.now());
@@ -177,12 +187,25 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   const vezes = useRef(criarVezes<Acao>()).current;
   const ultimaBusca = useRef(0);
   const geracaoAtiva = useRef<AbortController | null>(null);
+  const ultimoPedido = useRef<{ texto: string; diagnosticoId?: string } | null>(null);
   const cacheLicoes = useRef<Map<string, Promise<LicaoDetalhe>>>(new Map());
   const principal = useRef<HTMLElement>(null);
   const objetivoRef = useRef(objetivo);
   objetivoRef.current = objetivo;
   const abriuComRascunho = useRef(false);
   const [visitante, setVisitante] = useState(false);
+  const [jornada, setJornada] = useState<RespostaOnboarding | null>(null);
+  const jornadaRef = useRef(jornada);
+  jornadaRef.current = jornada;
+  const [onboardingAtivo, setOnboardingAtivo] = useState(false);
+  const [jornadaPendente, setJornadaPendente] = useState(false);
+  const jornadaEmCurso = useRef(false);
+  const intencaoOnboarding = useRef(iniciarOnboarding);
+  const requisicaoJornada = useRef(0);
+  const filaJornada = useRef<Promise<unknown>>(Promise.resolve());
+  const [erroJornada, setErroJornada] = useState<string | null>(null);
+  const [falhaRetencao, setFalhaRetencao] = useState(false);
+  const destinoAposOnboarding = useRef<string | null>(null);
   /** Os recursos sociais do Perfil dependem do compartilhamento. */
   const [compartilhar, setCompartilhar] = useState(false);
   /** Comunidade (spec 10, etapa B): Explorar, publicar, Valeu e Denunciar; só com `comunidade` no config. */
@@ -229,21 +252,50 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
     router.refresh();
   }, [router]);
 
+  const abrirCheckpointOnboarding = useCallback(async (dados: RespostaOnboarding, cancelado: () => boolean = () => false) => {
+    const estado = dados.onboarding;
+    if (!estado || estado.concluidoEm) return false;
+    if (estado.planoId) {
+      const plano = await cliente.obterPlano(estado.planoId);
+      const id = proximaDoCaminho(plano);
+      const licao = id ? await cliente.obterLicao(id) : null;
+      if (cancelado()) return false;
+      setOnboardingAtivo(true);
+      setTela(licao ? { tipo: 'licao', plano, licao } : { tipo: 'plano', plano });
+    } else {
+      if (cancelado()) return false;
+      setOnboardingAtivo(true);
+      setObjetivo(estado.objetivo ?? '');
+      setTela(estado.etapa === 'trilha' && estado.objetivo
+        ? estado.modo === 'material' ? { tipo: 'objetivo', material: true } : { tipo: 'diagnostico-onboarding' }
+        : { tipo: 'preparacao-onboarding' });
+      // A URL conserva a intenção numa recarga; o checkpoint continua pertencendo à conta no servidor.
+      window.history.replaceState(window.history.state, '', '/onboarding');
+    }
+    setErroJornada(null);
+    voltarAoTopo();
+    return true;
+  }, []);
+
   const carregar = useCallback(async (cancelado: () => boolean) => {
     invalidarElegibilidadeVozAoVivo();
     setSincronia((anterior) => ({ estado: 'atualizando', em: anterior.em }));
     try {
       const sessao = await cliente.sessao();
-      // Voltou do login para concluir um link de trilha (adicionar): segue para a página dele.
-      const depois = abrirNoExplorar ? null : caminhoDepoisDoLogin();
-      if (depois) {
-        router.replace(depois);
-        return;
-      }
-      const [ativos, config] = await Promise.all([cliente.listarPlanos(), cliente.configuracaoAcesso().catch(() => null)]);
+      // O convite só é consumido quando for entregue. Conta recém-criada pode passar primeiro pelo onboarding.
+      const depois = abrirNoExplorar ? null : caminhoDepoisDoLogin(false);
+      const [ativos, config, dadosJornada] = await Promise.all([
+        cliente.listarPlanos(), cliente.configuracaoAcesso().catch(() => null),
+        sessao.visitante ? Promise.resolve(null) : clienteOnboardingWeb.obterOnboarding().catch(falha => {
+          if (intencaoOnboarding.current) throw falha;
+          return null;
+        }),
+      ]);
       if (cancelado()) return;
       setPlanos(ativos);
       setVisitante(Boolean(sessao.visitante));
+      setJornada(dadosJornada);
+      setFalhaRetencao(!sessao.visitante && !dadosJornada);
       const comCompartilhar = Boolean(config?.compartilhar);
       setCompartilhar(comCompartilhar);
       setComunidade(comCompartilhar && Boolean(config?.comunidade));
@@ -252,6 +304,24 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
       ultimaBusca.current = momento;
       setAgora(momento);
       setSincronia({ estado: 'atualizado', em: momento });
+      if (dadosJornada?.onboarding && !dadosJornada.onboarding.concluidoEm
+        && (intencaoOnboarding.current || dadosJornada.iniciarAutomaticamente)) {
+        destinoAposOnboarding.current = depois;
+        const assumida = await gravarJornada({ acao: dadosJornada.iniciarAutomaticamente ? 'iniciar' : 'retomar' });
+        if (cancelado()) return;
+        setJornada(assumida);
+        if (await abrirCheckpointOnboarding(assumida, cancelado)) {
+          intencaoOnboarding.current = false;
+          if (!cancelado()) setInicio('pronto');
+          return;
+        }
+      }
+      if (depois) {
+        caminhoDepoisDoLogin();
+        router.replace(depois);
+        return;
+      }
+      if (window.location.pathname === '/onboarding') window.history.replaceState(window.history.state, '', '/');
       // Recarregou no meio de uma aula (o histórico guarda a marca da lição aberta): reabre a lição, e o andamento salvo
       // a retoma na etapa em que estava, em vez de voltar ao mapa e perder a etapa.
       const marcada = (window.history.state as { studooLicao?: string } | null)?.studooLicao;
@@ -357,18 +427,28 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
       setSincronia((anterior) => ({ estado: 'offline', em: anterior.em }));
       setInicio('falha');
     }
-  }, [abrirNoExplorar, filtroExplorarInicial, irParaLogin, router]);
+  }, [abrirNoExplorar, filtroExplorarInicial, iniciarOnboarding, abrirCheckpointOnboarding, irParaLogin, router]);
 
   const sincronizarAgora = useCallback(async () => {
     if (emExecucao.current || inicio !== 'pronto') return;
     if (tela.tipo !== 'planos' && tela.tipo !== 'plano') return;
     if (Date.now() - ultimaBusca.current < 5_000) return;
     setSincronia((anterior) => ({ estado: 'atualizando', em: anterior.em }));
+    const versao = ++listaVersao.current;
+    const leituraJornada = ++requisicaoJornada.current;
     try {
-      const ativos = await cliente.listarPlanos();
+      const [ativos, dadosJornada] = await Promise.all([
+        cliente.listarPlanos(), visitante ? Promise.resolve(null) : clienteOnboardingWeb.obterOnboarding().catch(() => null),
+      ]);
+      if (!montado.current || versao !== listaVersao.current) return;
       setPlanos(ativos);
+      if (leituraJornada === requisicaoJornada.current) {
+        if (dadosJornada) { setJornada(dadosJornada); setFalhaRetencao(false); }
+        else if (!visitante) setFalhaRetencao(true);
+      }
       if (tela.tipo === 'plano') {
         const atualizado = await cliente.obterPlano(tela.plano.id);
+        if (!montado.current || versao !== listaVersao.current) return;
         setTela((atual) => (atual.tipo === 'plano' && atual.plano.id === atualizado.id ? { ...atual, plano: atualizado } : atual));
       }
       const momento = Date.now();
@@ -376,9 +456,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
       setAgora(momento);
       setSincronia({ estado: 'atualizado', em: momento });
     } catch {
-      setSincronia((anterior) => ({ estado: 'offline', em: anterior.em }));
+      if (versao === listaVersao.current) setSincronia((anterior) => ({ estado: 'offline', em: anterior.em }));
     }
-  }, [inicio, tela]);
+  }, [inicio, tela, visitante]);
 
   useEffect(() => {
     const id = window.setInterval(() => setAgora(Date.now()), 30_000);
@@ -615,6 +695,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
         const resultado = await executar('apagar', () => cliente.apagarPlano(plano.id));
         if (!resultado.ok) return;
         void tocaSons.tocarEfeito('apagar');
+        listaVersao.current++;
         setPlanos((anteriores) => anteriores.filter((item) => item.id !== plano.id));
         anunciar(mensagens.planos.apagada(plano.titulo));
         depois?.();
@@ -623,9 +704,11 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   }
 
   function atualizarPlano(plano: PlanoDetalhe) {
+    listaVersao.current++;
     setPlanos((anteriores) => {
       const resumo: PlanoResumo = {
         id: plano.id, titulo: plano.titulo, progresso: plano.progresso,
+        ...(plano.diagnostico && { diagnostico: plano.diagnostico }),
         ...(plano.capa ? { capa: plano.capa } : {}), ...(plano.tema ? { tema: plano.tema } : {}),
         ...(plano.link ? { link: plano.link } : {}), ...(plano.recebida ? { recebida: plano.recebida } : {}),
       };
@@ -639,16 +722,17 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
    * Geração ao vivo: a tela troca para a trilha vazia e cada evento do fluxo entra no caminho assim que chega.
    * Um erro, antes ou durante a geração, volta ao pedido com o texto mantido e a mensagem do código.
    */
-  async function gerar(texto: string) {
+  async function gerar(texto: string, diagnosticoId?: string) {
     if (emExecucao.current || geracaoAtiva.current) return;
     const controle = new AbortController();
     geracaoAtiva.current = controle;
-    let trilha: TrilhaEmGeracao = { objetivo: texto, titulo: null, fluxos: [], proposta: null };
+    ultimoPedido.current = { texto, diagnosticoId };
+    let trilha: TrilhaEmGeracao = { objetivo: texto, diagnosticoId, titulo: null, fluxos: [], proposta: null };
     navegar({ tipo: 'geracao' });
     setGeracao(trilha);
 
     try {
-      for await (const evento of gerarTrilhaAoVivo(texto, controle.signal)) {
+      for await (const evento of gerarTrilhaAoVivo(texto, controle.signal, diagnosticoId)) {
         if (controle.signal.aborted) return;
         if (evento.tipo === 'erro') throw new ErroStudoo(evento.codigo);
         trilha = aplicarEvento(trilha, evento);
@@ -671,20 +755,25 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
     }
   }
 
+  function repetirGeracao() {
+    const pedido = ultimoPedido.current;
+    if (pedido?.texto === objetivo.trim()) void gerar(pedido.texto, pedido.diagnosticoId);
+  }
+
   function cancelarGeracao() {
     navegar({ tipo: 'objetivo' });
-    setAviso(mensagens.pedido.cancelada);
+    setAviso({ texto: mensagens.pedido.cancelada });
     anunciar(mensagens.pedido.cancelada);
   }
 
   /** O token identifica o aceite no servidor, inclusive se a resposta se perder e houver nova tentativa. */
-  async function comecar(painel: HTMLElement) {
+  async function comecar(painel: HTMLElement, iniciar = true) {
     if (aceiteAtual.current || !geracao?.proposta) return;
     const tentativa = new AbortController();
     const somDoAceite = tocaSons.sinalDosEfeitos;
     aceiteAtual.current = tentativa;
-    setAceite('salvando');
-    anunciar(mensagens.geracao.anuncioCriando);
+    setAceite(iniciar ? 'iniciando' : 'salvando');
+    anunciar(iniciar ? mensagens.geracao.anuncioCriando : mensagens.geracao.anuncioSalvando);
     let plano: PlanoDetalhe;
     try {
       // O cliente pode sair, mas o pedido já enviado continua no servidor.
@@ -694,13 +783,37 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
       aceiteAtual.current = null;
       const codigo = falha instanceof ErroStudoo ? falha.codigo : 'rede';
       if (codigo === 'nao_autenticado') { irParaLogin(true); return; }
+      if (codigo === 'conteudo_nocivo') {
+        navegar({ tipo: 'objetivo' });
+        setFalhaGeracao(codigo);
+        return;
+      }
       setAnuncio('');
-      setAceite(codigo === 'proposta_invalida' ? 'expirada' : 'erro');
+      setAceite(codigo === 'proposta_invalida' ? 'expirada' : iniciar ? 'erro' : 'erro-salvar');
       return;
     }
     if (!montado.current) return;
     atualizarPlano(plano);
+    if (onboardingAtivo && jornadaRef.current?.onboarding && !jornadaRef.current.onboarding.concluidoEm) {
+      // O plano já foi salvo. O checkpoint não bloqueia a primeira aula e pode ser reconciliado pelo servidor se a rede cair.
+      void gravarJornada({ acao: 'vincular-plano', planoId: plano.id }).then(dados => {
+        if (montado.current) setJornada(atual => atual?.onboarding?.concluidoEm ? atual : dados);
+      }).catch(() => { if (montado.current) setFalhaRetencao(true); });
+    }
+    const salvoEm = Date.now();
+    ultimaBusca.current = salvoEm;
+    setSincronia({ estado: 'atualizado', em: salvoEm });
     if (tentativa.signal.aborted) return;
+    if (!iniciar) {
+      navegar({ tipo: 'planos' });
+      setObjetivo('');
+      const texto = visitante
+        ? 'Trilha salva em Minhas trilhas. Disponível por até 24 h a partir da entrada neste navegador.'
+        : 'Trilha salva em Minhas trilhas. Comece quando quiser.';
+      setAviso({ texto, trilhaId: plano.id });
+      anunciar('Trilha salva em Minhas trilhas.');
+      return;
+    }
     const primeira = proximaDoCaminho(plano);
     if (!primeira) { navegar({ tipo: 'plano', plano }); return; }
     const busca = obterLicaoComCache(primeira);
@@ -748,7 +861,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   /** Trilha adicionada pelo link (ou já tinha): abre o mapa dela, com o aviso de quem compartilhou. */
   async function aoAdicionarPorLink(planoId: string, nomeDono: string, jaTinha: boolean) {
     try {
-      setPlanos(await cliente.listarPlanos());
+      const versao = ++listaVersao.current;
+      const atual = await cliente.listarPlanos();
+      if (montado.current && versao === listaVersao.current) setPlanos(atual);
     } catch { /* A lista se atualiza na próxima sincronia. */ }
     void abrirPlano(planoId, undefined, jaTinha ? undefined : mensagens.compartilhar.adicionada(nomeDono));
   }
@@ -773,6 +888,8 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   }
 
   async function concluir(plano: PlanoDetalhe, licao: LicaoDetalhe, comprovante: string, resumo?: ResumoLicao, pratica?: AutoAvaliacao) {
+    requisicaoJornada.current += 1;
+    const estavaNoPrimeiroEstudo = Boolean(jornadaRef.current?.onboarding && !jornadaRef.current.onboarding.concluidoEm);
     const resultado = await executar('concluir', () => cliente.concluirLicao(licao.id, comprovante, pratica,
       resumo && { segundos: resumo.segundos, acertosDePrimeira: resumo.acertosDePrimeira, exercicios: resumo.exercicios }));
     if (resultado.ok) {
@@ -786,7 +903,12 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
       ultimaBusca.current = momento;
       setAgora(momento);
       setSincronia({ estado: 'atualizado', em: momento });
-      navegar({ tipo: 'concluida', plano: atualizado, antes: plano.progresso, licao, liberadas: liberadasEntre(plano, atualizado), resumo });
+      navegar({ tipo: 'concluida', plano: atualizado, antes: plano.progresso, licao, liberadas: liberadasEntre(plano, atualizado), resumo, primeiroEstudo: estavaNoPrimeiroEstudo });
+      if (!visitante) {
+        // Não mostrar o contador anterior (0 de 1) ao lado de uma conclusão confirmada. A meta só volta com a leitura real.
+        setJornada(null);
+        void atualizarJornadaAgora();
+      }
       return true;
     }
     return false;
@@ -813,6 +935,140 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
     navegar({ tipo: 'objetivo' });
   }
 
+  async function atualizarJornadaAgora() {
+    // Conclusão/leitura vê os checkpoints já enviados; uma leitura anterior a uma escrita não pode desfazer a meta confirmada.
+    await filaJornada.current.catch(() => undefined);
+    const vez = ++requisicaoJornada.current;
+    try {
+      const dados = await clienteOnboardingWeb.obterOnboarding();
+      if (!montado.current || vez !== requisicaoJornada.current) return null;
+      setJornada(dados);
+      setFalhaRetencao(false);
+      if (dados.onboarding?.concluidoEm) setOnboardingAtivo(false);
+      const atual = telaRef.current;
+      if (atual.tipo === 'concluida' && atual.primeiroEstudo && !atual.primeiraVitoria && dados.onboarding?.concluidoEm) {
+        anunciar(`${PRIMEIRA_VITORIA_VISUAL.titulo} ${PRIMEIRA_VITORIA_VISUAL.descricao}`);
+      }
+      setTela(atual => atual.tipo === 'concluida'
+        ? { ...atual, primeiraVitoria: Boolean(atual.primeiroEstudo && dados.onboarding?.concluidoEm), retencao: dados.retencao } : atual);
+      return dados;
+    } catch (falha) {
+      if (!montado.current || vez !== requisicaoJornada.current) return null;
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado') irParaLogin(true);
+      else setFalhaRetencao(true);
+      return null;
+    }
+  }
+
+  function gravarJornada(acao: AcaoOnboarding) {
+    requisicaoJornada.current += 1;
+    const operacao = filaJornada.current.catch(() => undefined).then(async () => {
+      if (!montado.current) throw new ErroStudoo('nao_autenticado');
+      requisicaoJornada.current += 1;
+      try { return await clienteOnboardingWeb.atualizarOnboarding(acao); }
+      finally { requisicaoJornada.current += 1; }
+    });
+    filaJornada.current = operacao;
+    return operacao;
+  }
+
+  async function salvarMetaDiaria(metaLicoesDia: MetaLicoesDia) {
+    try {
+      const dados = await gravarJornada({ acao: 'definir-meta', metaLicoesDia,
+        fuso: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (montado.current) {
+        setJornada(dados); setFalhaRetencao(false);
+        setTela(atual => atual.tipo === 'concluida' ? { ...atual, retencao: dados.retencao } : atual);
+      }
+    } catch (falha) {
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado' && montado.current) irParaLogin(true);
+      throw falha;
+    }
+  }
+
+  function entregarDestinoPendente() {
+    const destino = caminhoDepoisDoLogin() ?? destinoAposOnboarding.current;
+    destinoAposOnboarding.current = null;
+    if (!destino) return false;
+    router.replace(destino);
+    return true;
+  }
+
+  async function prepararPrimeiroEstudo(preparacao: PreparacaoPrimeiroEstudo) {
+    if (jornadaEmCurso.current) return;
+    jornadaEmCurso.current = true;
+    setJornadaPendente(true); setErroJornada(null);
+    try {
+      const dados = await gravarJornada({ acao: 'preparar',
+        objetivo: preparacao.objetivo, metaLicoesDia: preparacao.metaLicoesDia,
+        modo: preparacao.material ? 'material' : 'assunto',
+        fuso: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (!montado.current) return;
+      setJornada(dados);
+      setOnboardingAtivo(true);
+      setObjetivo(preparacao.objetivo);
+      navegar(preparacao.material ? { tipo: 'objetivo', material: true } : { tipo: 'diagnostico-onboarding' });
+    } catch (falha) {
+      if (!montado.current) return;
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado') irParaLogin(true);
+      else setErroJornada('Não foi possível salvar seu começo. Tente novamente.');
+    } finally {
+      jornadaEmCurso.current = false;
+      if (montado.current) setJornadaPendente(false);
+    }
+  }
+
+  async function adiarPrimeiroEstudo() {
+    if (jornadaEmCurso.current) return;
+    jornadaEmCurso.current = true;
+    setJornadaPendente(true); setErroJornada(null);
+    try {
+      const dados = await gravarJornada({ acao: 'adiar' });
+      if (!montado.current) return;
+      setJornada(dados);
+      setOnboardingAtivo(false);
+      intencaoOnboarding.current = false;
+      if (!entregarDestinoPendente()) navegar(planos.length ? { tipo: 'planos' } : { tipo: 'objetivo' });
+    } catch (falha) {
+      if (!montado.current) return;
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado') irParaLogin(true);
+      else setErroJornada('Não foi possível guardar seu ponto de partida. Tente novamente.');
+    } finally {
+      jornadaEmCurso.current = false;
+      if (montado.current) setJornadaPendente(false);
+    }
+  }
+
+  async function retomarPrimeiroEstudo() {
+    if (jornadaEmCurso.current) return;
+    jornadaEmCurso.current = true;
+    setJornadaPendente(true); setErroJornada(null);
+    try {
+      const dados = await gravarJornada({ acao: 'retomar' });
+      if (!montado.current) return;
+      setJornada(dados);
+      destinoAposOnboarding.current ??= caminhoDepoisDoLogin(false);
+      await abrirCheckpointOnboarding(dados, () => !montado.current);
+    } catch (falha) {
+      if (!montado.current) return;
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado') irParaLogin(true);
+      else setErroJornada('Não foi possível retomar seu primeiro estudo. Tente novamente.');
+    } finally {
+      jornadaEmCurso.current = false;
+      if (montado.current) setJornadaPendente(false);
+    }
+  }
+
+  async function continuarProximoPasso() {
+    const proximo = jornadaRef.current?.retencao.proximoPasso;
+    if (!proximo || emExecucao.current) return;
+    const resultado = await executar('plano', () => cliente.obterPlano(proximo.planoId));
+    if (resultado.ok) {
+      atualizarPlano(resultado.dados);
+      await abrirLicao(resultado.dados, proximo.licaoId);
+    }
+  }
+
   const ocupado = pendente !== null;
   const planoAtual = 'plano' in tela ? tela.plano.id : null;
   const carregandoTrilha = pendente === 'plano';
@@ -837,11 +1093,36 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
         {mensagens.tentarNovamente}
       </Botao>
     );
+  const ofertaRetomar = inicio === 'pronto' && !onboardingAtivo && jornada?.onboarding && !jornada.onboarding.concluidoEm
+    ? <div className="retencao-retomar" data-testid="retomar-primeiro-estudo">
+      <p>Seu primeiro estudo está guardado. Continue de onde parou.</p>
+      <button type="button" data-testid="retomar-primeiro-estudo-acao" disabled={jornadaPendente || ocupado}
+        onClick={() => void retomarPrimeiroEstudo()}>Continuar primeiro estudo</button>
+      {erroJornada && <p role="alert" className="jornada-erro">{erroJornada}</p>}
+    </div> : null;
+
+  if (inicio === 'pronto' && tela.tipo === 'preparacao-onboarding' && jornada?.onboarding) {
+    return <PrepararPrimeiroEstudo estado={jornada.onboarding} ocupado={jornadaPendente} erro={erroJornada}
+      preparar={dados => void prepararPrimeiroEstudo(dados)} adiar={() => void adiarPrimeiroEstudo()} />;
+  }
+  if (inicio === 'pronto' && tela.tipo === 'diagnostico-onboarding') {
+    return <main className="jornada-preparo jornada-preparo--diagnostico" id="conteudo-principal" data-sem-musica>
+      <SemMusica />
+      <header className="jornada-marca"><img src="/marca/logo-com-sorriso.png" width={144} height={47} alt="Studoo" /></header>
+      <DiagnosticoDoPedido objetivo={objetivo} ativo continuar={id => void gerar(objetivo, id)}
+        cancelar={() => { setErroJornada(null); navegar({ tipo: 'preparacao-onboarding' }); }}
+        aoRecusar={() => { navegar({ tipo: 'preparacao-onboarding' }); setErroJornada(mensagens.erros.conteudo_nocivo); }}
+        aoDesconectar={() => irParaLogin(true)} />
+      {erroJornada && <p className="jornada-erro" role="alert">{erroJornada}</p>}
+      <button className="jornada-texto jornada-texto--discreto" type="button" disabled={jornadaPendente}
+        data-testid="onboarding-adiar" onClick={() => void adiarPrimeiroEstudo()}>Mais tarde</button>
+    </main>;
+  }
 
   return (
     <PostarNoPerfil ativo={inicio === 'pronto' && comunidade && !visitante} planos={planos} perfil={perfil}
       atualizarPerfil={setPerfil} mudarLink={mudarLink} novaTrilha={() => navegar({ tipo: 'objetivo' })} editarNome={() => navegar({ tipo: 'perfil', focoNome: Date.now() })}>
-    <div className="estudo" data-direcao="jornada-azul" data-navegacao={comNavegacao || undefined}>
+    <div className="estudo" data-direcao="jornada-azul" data-onboarding={onboardingAtivo || undefined} data-navegacao={comNavegacao || undefined}>
       <a className="pular" href="#conteudo-principal">{mensagens.pular}</a>
       <aside className="barra-lateral" inert={!!passagem}>
         <div className="barra-marca"><Logo /></div>
@@ -909,8 +1190,10 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
             <Apresentacao primeiraVez={tela.primeiraVez} concluir={concluirApresentacao} />
           )}
           {visivel && tela.tipo === 'objetivo' && (
-            <Pedido onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
-              focarCampo={tela.focarCampo} aoMudar={setObjetivo} anunciar={anunciar} gerar={(texto) => void gerar(texto)}
+            <Pedido onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
+              modoInicial={tela.material ? 'material' : 'ideia'}
+              focarCampo={tela.focarCampo} aoMudar={texto => { setObjetivo(texto); setFalhaGeracao(null); }} anunciar={anunciar} gerar={(texto, id) => void gerar(texto, id)}
+              repetirGeracao={repetirGeracao}
               verPlanos={() => navegar({ tipo: 'planos' })}
               comoFunciona={() => navegar({ tipo: 'apresentacao', primeiraVez: false })}
               aoDesconectar={() => irParaLogin(true)}
@@ -934,7 +1217,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
           )}
           {/* Com a abertura falha (o cartão de erro acima), a lista não aparece junto: o "Tentar novamente" busca tudo de novo. */}
           {visivel && inicio !== 'falha' && tela.tipo === 'planos' && planos.length > 0 && (() => {
-            const destaque = planoInicial(planos);
+            const salvo = aviso?.trilhaId ? planos.find(p => p.id === aviso.trilhaId) : undefined;
+            const proximo = jornada?.retencao.proximoPasso;
+            const destaque = salvo ?? planos.find(p => p.id === proximo?.planoId) ?? planoInicial(planos);
             const restantes = destaque ? planos.filter((item) => item.id !== destaque.id) : planos;
             return (
               <section className="painel painel--planos">
@@ -944,10 +1229,13 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
                     <span aria-hidden="true">+</span> {mensagens.planos.novo}
                   </Botao>
                 </div>
-                <p className="introducao">{mensagens.planos.subtitulo}</p>
+                {salvo && aviso ? <p className="trilha-aviso" role="status">{aviso.texto}</p>
+                  : <p className="introducao">{mensagens.planos.subtitulo}</p>}
                 {destaque && (
                   <CartaoDestaque plano={destaque} regiao={planos.findIndex((p) => p.id === destaque.id)}
-                    ocupado={ocupado} abrir={() => void abrirPlano(destaque.id)} apagar={() => apagarPlano(destaque)}
+                    ocupado={ocupado} abrir={() => void (proximo?.planoId === destaque.id ? continuarProximoPasso() : abrirPlano(destaque.id))} apagar={() => apagarPlano(destaque)}
+                    retencao={!visitante ? jornada?.retencao : undefined} salvarMeta={salvarMetaDiaria}
+                    verCaminho={proximo?.planoId === destaque.id ? () => void abrirPlano(destaque.id) : undefined}
                     compartilhar={abrirFolha && !destaque.recebida ? () => abrirFolha(destaque.id) : undefined}
                     configurar={() => navegar({ tipo: 'configuracoes', planoId: destaque.id, volta: 'planos' })} />
                 )}
@@ -972,12 +1260,13 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
           {previa && (
             <PreviaTrilha geracao={previa} aceite={aceite} passagem={passagem}
               cancelar={cancelarGeracao} sair={() => navegar({ tipo: 'planos' })} ajustar={() => navegar({ tipo: 'objetivo' })}
-              aceitar={painel => void comecar(painel)} remontar={() => void gerar(objetivo || previa.objetivo)}
-              existente={previa.proposta ? planos.find(plano => trilhaRepetida(plano.titulo, previa.proposta!.titulo)) : undefined}
+              aceitar={painel => void comecar(painel)} salvar={painel => void comecar(painel, false)}
+              visitante={visitante} remontar={() => void gerar(previa.objetivo, previa.diagnosticoId)}
+              existente={previa.proposta ? planos.find(plano => trilhaRepetida(plano.titulo, previa.proposta!.titulo) && mesmoDiagnostico(plano.diagnostico, previa.proposta!.diagnostico)) : undefined}
               abrirExistente={id => void abrirPlano(id)} />
           )}
           {visivel && tela.tipo === 'plano' && (
-            <Plano tela={tela} ocupado={ocupado} abrindo={abrindo}
+            <Plano tela={tela} ocupado={ocupado} abrindo={abrindo} retencao={!visitante ? jornada?.retencao : undefined} retomarPrimeiroEstudo={ofertaRetomar}
               selo={inicio === 'pronto' ? <SeloSincronia sincronia={sincronia} agora={agora} temProgresso={planos.length > 0} /> : null}
               precarregarLicao={(id) => { void obterLicaoComCache(id).catch(() => undefined); }}
               abrirLicao={(id) => void abrirLicao(tela.plano, id)}
@@ -999,11 +1288,13 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
                 apagar={() => { if (resumo) apagarPlano(resumo, () => navegar({ tipo: 'planos' })); }} />
             );
           })()}
-          {visivel && tela.tipo === 'perfil' && (
-            <TelaPerfil focoNome={tela.focoNome} perfil={compartilhar ? perfil : null} compartilhar={compartilhar} visitante={visitante} aoMudarPerfil={setPerfil} aoMudarLink={mudarLink} anunciar={anunciar}
+          {visivel && tela.tipo === 'perfil' && (() => {
+            const retomar = planos.find(plano => plano.progresso.concluidas < plano.progresso.total
+              && (temAndamentoNoPlano(plano.id) || plano.progresso.concluidas > 0));
+            return <TelaPerfil continuarEstudo={retomar ? () => void abrirPlano(retomar.id) : undefined} focoNome={tela.focoNome} perfil={compartilhar ? perfil : null} compartilhar={compartilhar} visitante={visitante} aoMudarPerfil={setPerfil} aoMudarLink={mudarLink} anunciar={anunciar}
               abrirPlano={(id) => void abrirPlano(id)} registrarGuarda={registrarGuarda} sair={() => void sair()}
               comunidade={comunidade} aoAdicionado={(id, nome, ja) => void aoAdicionarPorLink(id, nome, ja)} irParaTrilhas={() => navegar({ tipo: 'planos' })} />
-          )}
+         })()}
           {visivel && tela.tipo === 'explorar' && comunidade && (
             <Explorar logado visitante={visitante} aoSair={() => void sair()}
               temaInicial={filtroExplorar.tema} abaInicial={filtroExplorar.aba} buscaInicial={filtroExplorar.busca}
@@ -1024,11 +1315,19 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
           )}
           {visivel && tela.tipo === 'concluida' && (
             <LicaoConcluida plano={tela.plano} antes={tela.antes} licao={tela.licao} liberadas={tela.liberadas} resumo={tela.resumo} ocupado={ocupado} visitante={visitante}
+              primeiraVitoria={tela.primeiraVitoria} retencao={tela.retencao}
+              destinoCompartilhado={destinoAposOnboarding.current ? () => { entregarDestinoPendente(); } : undefined}
               abrirLicao={(id) => void abrirLicao(tela.plano, id)}
               voltar={() => navegar({ tipo: 'plano', plano: tela.plano, origem: tela.licao.id, liberadas: tela.liberadas, concluida: tela.licao.id })}
               novoAssunto={() => navegar({ tipo: 'objetivo' })}
               compartilhar={abrirFolha && !tela.plano.recebida ? () => abrirFolha(tela.plano.id) : undefined} />
           )}
+          {inicio === 'pronto' && visivel && !visitante && ['planos', 'objetivo', 'plano', 'concluida'].includes(tela.tipo) && falhaRetencao && (
+            <p className="retencao-falha" role="status">Não foi possível atualizar sua meta.
+              <button type="button" onClick={() => void atualizarJornadaAgora()}>Tentar novamente</button>
+            </p>
+          )}
+          {visivel && ['planos', 'objetivo'].includes(tela.tipo) && ofertaRetomar}
         </main>
         {comNavegacao && <nav className="navegacao-mobile" aria-label={mensagens.navegacao} ref={medirIlha}>
           <button type="button" disabled={ocupado} aria-current={!abaNovaTrilha && !['perfil', 'explorar'].includes(tela.tipo) ? 'page' : undefined}
@@ -1128,7 +1427,7 @@ function rotuloDoEstado(estado: ReturnType<typeof estadoDoCompartilhamento>): st
   }
 }
 
-function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, configurar }: {
+function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, configurar, retencao, salvarMeta, verCaminho }: {
   plano: PlanoResumo;
   regiao: number;
   ocupado: boolean;
@@ -1136,6 +1435,9 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
   apagar: () => void;
   compartilhar?: () => void;
   configurar?: () => void;
+  retencao?: ResumoRetencao;
+  salvarMeta: (meta: MetaLicoesDia) => Promise<void>;
+  verCaminho?: () => void;
 }) {
   const { concluidas, total } = plano.progresso;
   const concluido = total > 0 && concluidas === total;
@@ -1161,13 +1463,16 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
           <span className="plano-destaque__rotulo">{concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}</span>
         </div>
         <h2>{plano.titulo}</h2>
+        {retencao?.proximoPasso?.planoId === plano.id && <p className="plano-destaque__proxima">Próxima: {retencao.proximoPasso.licaoTitulo}</p>}
         <MarcaCompartilhar plano={plano} />
+        {retencao && <MetaDiariaDoEstudo resumo={retencao} salvar={salvarMeta} />}
       </div>
       <ProgressoStudoo className="plano-destaque__progresso" concluidas={concluidas} total={total} />
       <div className="plano-destaque__acoes">
         <Botao variante="primario" aria-label={`${acao}: ${plano.titulo}`} disabled={ocupado} onClick={abrir}>
           {acao}<Icone nome="seta" />
         </Botao>
+        {verCaminho && <button className="plano-destaque__caminho" type="button" disabled={ocupado} onClick={verCaminho}>Meu caminho</button>}
       </div>
     </article>
   );
@@ -1356,7 +1661,7 @@ function montarTrilha(plano: PlanoDetalhe) {
   return { nos, proximo };
 }
 
-function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar }: {
+function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar, retencao, retomarPrimeiroEstudo }: {
   tela: TelaPlano;
   /** O selo de sincronia, que no celular (até 767 px) sai da barra da marca e fica no cabeçalho da trilha (spec 16, item 15). */
   selo: ReactNode;
@@ -1367,6 +1672,8 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
   novoPlano: () => void;
   compartilhar?: () => void;
   configurar?: () => void;
+  retencao?: ResumoRetencao;
+  retomarPrimeiroEstudo?: ReactNode;
 }) {
   const { plano, origem, liberadas = [] } = tela;
   const topoDoMapa = useRef<HTMLElement>(null);
@@ -1386,6 +1693,7 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
 
   return (
     <section className="painel painel--trilha">
+      {plano.diagnostico && <ResumoDiagnostico perfil={plano.diagnostico} />}
       {plano.capa && <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} className="trilha-capa" grande />}
       <header className="trilha-topo" ref={topoDoMapa}>
         <div className="trilha-topo__texto">
@@ -1395,6 +1703,9 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
             {selo && <div className="trilha-topo__selo">{selo}</div>}
           </div>
           <h1 tabIndex={-1}>{plano.titulo}</h1>
+          {retencao && <p className="trilha-topo__meta" data-testid="meta-diaria-mapa">{retencao.metaAtingida
+            ? `Meta atingida · ${retencao.licoesHoje} ${retencao.licoesHoje === 1 ? 'lição' : 'lições'} hoje`
+            : `Hoje: ${retencao.licoesHoje} de ${retencao.metaLicoesDia} ${retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}`}</p>}
           {/* Sem o nome de quem compartilhou (conta excluída, link parado) não há "Esta trilha é de …": a linha some, e só sobra o link original, se ainda existir. */}
           {plano.recebida && (recebidaTemNome(plano.recebida) || plano.recebida.codigoAtivo) ? (
             <p className="trilha-recebida">
@@ -1423,6 +1734,7 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
         </div>
         <AnelProgresso progresso={plano.progresso} />
       </header>
+      {retomarPrimeiroEstudo}
       {nos.length > 0 && !proximo && (
         <div className="trilha-concluida">
           <p className="trilha-concluida__titulo"><Icone nome="trofeu" />{mensagens.trilha.concluido}</p>
@@ -1518,7 +1830,7 @@ function Contador({ valor, formatar }: { valor: number; formatar: (valor: number
  * Lição concluída: progresso confirmado, aprendizado e próximo passo primeiro; detalhes da prática depois.
  * A presença do Stu é uma única reação ao acontecimento, sem camadas de movimento concorrendo com a leitura.
  */
-function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visitante, abrirLicao, voltar, novoAssunto, compartilhar }: {
+function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visitante, abrirLicao, voltar, novoAssunto, compartilhar, primeiraVitoria = false, retencao, destinoCompartilhado }: {
   plano: PlanoDetalhe;
   antes: Progresso;
   licao: LicaoDetalhe;
@@ -1530,12 +1842,46 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
   voltar: () => void;
   novoAssunto: () => void;
   compartilhar?: () => void;
+  primeiraVitoria?: boolean;
+  retencao?: ResumoRetencao;
+  destinoCompartilhado?: () => void;
 }) {
   const proxima = proximaDoCaminho(plano);
   const liberada = plano.fluxos.flatMap((fluxo) => fluxo.licoes).find((item) => item.id === liberadas[0]);
   const textos = mensagens.licao.resumo;
   // A última lição fecha a trilha: a comemoração é da trilha inteira.
   const trilhaFeita = plano.progresso.total > 0 && plano.progresso.concluidas === plano.progresso.total;
+  const paraRever = trilhaFeita ? plano.fluxos.flatMap(fluxo => fluxo.licoes).find(item => item.rever) : undefined;
+
+  if (primeiraVitoria) {
+    const tituloProxima = proxima ? plano.fluxos.flatMap(fluxo => fluxo.licoes).find(item => item.id === proxima)?.titulo : null;
+    return <section className="primeira-vitoria" data-testid="primeira-vitoria" aria-labelledby="primeira-vitoria-titulo" style={estiloVisualOnboarding}>
+      <CenaStuOnboarding nome="stu-celebrando" compacto />
+      <h1 tabIndex={-1} id="primeira-vitoria-titulo">{PRIMEIRA_VITORIA_VISUAL.titulo}</h1>
+      <p className="primeira-vitoria__introducao">{PRIMEIRA_VITORIA_VISUAL.descricao}</p>
+      <div className="primeira-vitoria__estado">
+        {retencao && <MetaDiariaDoEstudo resumo={retencao} compacto />}
+        <p className="primeira-vitoria__trilha">Sua trilha · {mensagens.planos.contagem(plano.progresso.concluidas, plano.progresso.total)}</p>
+      </div>
+      {tituloProxima && <div className="primeira-vitoria__proxima"><p>Próxima lição</p><h2>{tituloProxima}</h2></div>}
+      <div className="primeira-vitoria__acoes">
+        <button type="button" className="jornada-primario" disabled={ocupado} onClick={proxima ? () => abrirLicao(proxima) : novoAssunto}>
+          {proxima ? mensagens.licao.avancar : 'Começar outra trilha'}<Icone nome="seta" />
+        </button>
+        <button type="button" className="jornada-texto" disabled={ocupado} onClick={voltar}>Ver meu caminho</button>
+        {destinoCompartilhado && <button type="button" className="jornada-texto" disabled={ocupado} onClick={destinoCompartilhado}>Ver conteúdo compartilhado</button>}
+      </div>
+      <details className="primeira-vitoria__detalhes">
+        <summary>O que você praticou</summary>
+        <p className="primeira-vitoria__licao">{licao.titulo}</p>
+        <TextoComFormulas como="p" texto={licao.objetivo} />
+        {resumo && <p>{formatarTempo(resumo.segundos)} · {textos.acertos(resumo.acertosDePrimeira, resumo.exercicios)}</p>}
+        {resumo?.rever && <p>{textoParaRever(resumo)}</p>}
+        {resumo?.ponteConstruida && <p>{mensagens.licao.historia.ponteTexto}</p>}
+        {resumo?.ensinouStu && <p>{mensagens.licao.historia.ensinoTexto}</p>}
+      </details>
+    </section>;
+  }
 
   return (
     <section className="painel painel--concluida">
@@ -1548,6 +1894,7 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
         <h1 tabIndex={-1}>{trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}</h1>
         <p className="conclusao-licao">{licao.titulo}</p>
       </div>
+      {retencao && <div className="conclusao-meta-diaria"><MetaDiariaDoEstudo resumo={retencao} compacto /></div>}
       <div className="conclusao-nucleo">
         <CartaoStudoo className="conclusao-progresso" tom="destaque">
           <h2>{mensagens.planos.progressoPlano}</h2>
@@ -1617,8 +1964,13 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
         <AcaoPrincipal>
           {/* Com uma próxima lição, seguir é a ação principal; voltar à trilha fica como alternativa. */}
           {proxima && <Botao disabled={ocupado} onClick={() => abrirLicao(proxima)}>{mensagens.licao.avancar}</Botao>}
-          <Botao variante={proxima ? 'secundario' : 'primario'} disabled={ocupado} onClick={voltar}>{mensagens.licao.voltar}</Botao>
-          {trilhaFeita && <Botao variante="secundario" disabled={ocupado} onClick={novoAssunto}>{mensagens.licao.novoAssunto}</Botao>}
+          {trilhaFeita && <Botao disabled={ocupado} onClick={paraRever ? () => abrirLicao(paraRever.id) : novoAssunto}>
+            {paraRever ? 'Rever uma lição' : 'Começar outra trilha'}
+          </Botao>}
+          <Botao variante={proxima || trilhaFeita ? 'secundario' : 'primario'} disabled={ocupado} onClick={voltar}>
+            {trilhaFeita ? 'Ver mapa da trilha' : mensagens.licao.voltar}
+          </Botao>
+          {destinoCompartilhado && <Botao variante="secundario" disabled={ocupado} onClick={destinoCompartilhado}>Ver conteúdo compartilhado</Botao>}
         </AcaoPrincipal>
       </div>
     </section>

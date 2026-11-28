@@ -3,6 +3,7 @@ import { fetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
 import { codigoDaResposta, lerEventos } from './geracao-ao-vivo';
 import { tocaSons } from './sons';
+import { criarClienteOnboarding } from '@studoo/contratos/onboarding';
 
 /**
  * O que ESTE app sabe desenhar (spec 15): vai em toda chamada no cabeçalho `X-Studoo-Capacidades`. É uma constante do app, não a
@@ -13,8 +14,24 @@ import { tocaSons } from './sons';
 export const CAPACIDADES_DO_APP = 'visuais@2,resolucao@1';
 
 const tempoLimiteMs = 15_000;
-/** O aceite cria o conteúdo de todas as lições; com a IA real, isso leva mais que um pedido comum. */
-const tempoLimiteDoAceiteMs = 90_000;
+const tempoLimiteDoEstudioMs = 90_000;
+// As etapas de geração e revisão da IA têm prazos próprios no servidor; aguardar também a resposta HTTP de erro.
+const temposDaCriacaoMs: Readonly<Record<string, number>> = {
+  '/api/aprendizado/diagnostico': 85_000,
+  '/api/aprendizado/propostas': 120_000,
+  '/api/aprendizado/planos': 300_000,
+  '/api/estudio/materiais': 120_000,
+};
+
+function tempoDoPedido(caminho: string, metodo: string) {
+  if (metodo === 'POST') {
+    if (Object.hasOwn(temposDaCriacaoMs, caminho)) return temposDaCriacaoMs[caminho];
+    if (/^\/api\/estudio\/materiais\/[^/]+\/proposta$/.test(caminho)) return 150_000;
+    if (caminho.startsWith('/api/estudio/')) return tempoLimiteDoEstudioMs;
+  }
+  if (metodo === 'PUT' && caminho === '/api/perfil/foto') return tempoLimiteDoEstudioMs;
+  return tempoLimiteMs;
+}
 
 export class FalhaMobile extends Error {
   constructor(public readonly codigo: 'conexao' | 'configuracao' | 'armazenamento') {
@@ -90,10 +107,7 @@ function transporteNativo(token?: string): TransporteStudoo {
   return async (caminho, opcoes) => {
     const origem = origemConfigurada().origin;
     const controle = new AbortController();
-    // O aceite e o estúdio geram conteúdo; a foto do perfil sobe até 2 MB em base64: os três ganham o tempo longo.
-    const aceite = (opcoes.method === 'POST' && (caminho === '/api/aprendizado/planos' || caminho.startsWith('/api/estudio/')))
-      || (opcoes.method === 'PUT' && caminho === '/api/perfil/foto');
-    const limite = setTimeout(() => controle.abort(), aceite ? tempoLimiteDoAceiteMs : tempoLimiteMs);
+    const limite = setTimeout(() => controle.abort(), tempoDoPedido(caminho, opcoes.method));
 
     try {
       const resposta = await fetch(`${origem}${caminho}`, {
@@ -112,6 +126,10 @@ function transporteNativo(token?: string): TransporteStudoo {
 
       const corpo = resposta.status === 204 ? null : await resposta.json().catch(() => null);
       if (controle.signal.aborted) throw new FalhaMobile('conexao');
+      // Uma API sem essa rota pode devolver 404 em HTML. Um erro JSON continua a cargo do contrato.
+      if (caminho === '/api/aprendizado/diagnostico' && resposta.status === 404 && corpo === null) {
+        throw new ErroStudoo('nao_encontrado');
+      }
       return { status: resposta.status, ok: resposta.ok, json: async () => corpo };
     } catch (erro) {
       if (erro instanceof ErroStudoo || erro instanceof FalhaMobile) throw erro;
@@ -132,8 +150,9 @@ export function criarClienteNativo(token?: string) {
 
   return {
     ...cliente,
+    ...criarClienteOnboarding(transporteNativo(token)),
     configuracaoAcesso: semSessao.configuracaoAcesso,
-    gerarTrilhaAoVivo: (objetivo: string, sinal: AbortSignal) => gerarTrilhaAoVivo(objetivo, sinal, token),
+    gerarTrilhaAoVivo: (objetivo: string, sinal: AbortSignal, diagnosticoId?: string) => gerarTrilhaAoVivo(objetivo, sinal, token, diagnosticoId),
     responderSuaVez: (id: string, escolha: EscolhaNoSuaVez) => responderSuaVez(transporteNativo(token), id, escolha),
   };
 }
@@ -156,7 +175,7 @@ async function responderSuaVez(transporte: TransporteStudoo, id: string, escolha
  * vira um evento validado pelo contrato. O tempo limite vale até a resposta começar; depois, a trilha segue chegando enquanto
  * a pessoa acompanha, e `sinal` (Cancelar, sair da tela) interrompe o pedido, como na web. O servidor não guarda nada até o aceite.
  */
-async function* gerarTrilhaAoVivo(objetivo: string, sinal: AbortSignal, token?: string): AsyncGenerator<EventoGeracao> {
+async function* gerarTrilhaAoVivo(objetivo: string, sinal: AbortSignal, token?: string, diagnosticoId?: string): AsyncGenerator<EventoGeracao> {
   const origem = origemConfigurada().origin;
   const controle = new AbortController();
   const interromper = () => controle.abort();
@@ -177,14 +196,14 @@ async function* gerarTrilhaAoVivo(objetivo: string, sinal: AbortSignal, token?: 
         Accept: 'application/x-ndjson',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ objetivo }),
+      body: JSON.stringify({ objetivo, diagnosticoId }),
     });
     if (token && resposta.status === 401) throw new ErroStudoo('nao_autenticado');
     // Erro antes do início (validação, limite, sessão): o servidor responde no JSON de erro de sempre.
     if (!resposta.ok || !resposta.body || !resposta.headers.get('content-type')?.includes('application/x-ndjson')) {
       const corpo: unknown = await resposta.json().catch(() => null);
       if (controle.signal.aborted) throw new FalhaMobile('conexao');
-      throw new ErroStudoo(codigoDaResposta(corpo));
+      throw new ErroStudoo(codigoDaResposta(corpo), corpo);
     }
     clearTimeout(limite);
     yield* lerEventos(resposta.body);
