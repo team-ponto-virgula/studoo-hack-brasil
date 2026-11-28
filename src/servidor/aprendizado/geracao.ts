@@ -1,3 +1,4 @@
+import { demoNaFalha, esqueletoDaDemo, eventosDaDemo } from './demo-visitante';
 import { origemDoConteudo } from "@/dominio/aprendizado/plano";
 import { randomUUID } from "node:crypto";
 import { LIMITES_GERACAO, type EventoGeracao, type PerfilDiagnostico } from "@studoo/contratos";
@@ -23,19 +24,20 @@ export interface Geracao {
 export function iniciarGeracao(
   usuarioId: string,
   objetivo: string,
-  opcoes?: { verificarLimite?: boolean; diagnostico?: PerfilDiagnostico; amostrasDemonstradas?: AmostraDemonstrada[] },
+  opcoes?: { visitante?: boolean; verificarLimite?: boolean; diagnostico?: PerfilDiagnostico; amostrasDemonstradas?: AmostraDemonstrada[] },
 ): Geracao {
   const texto = objetivo.trim();
   if (texto.length < LIMITES_GERACAO.objetivoMin || texto.length > LIMITES_GERACAO.objetivoMax) {
     throw new FalhaApi("invalido");
   }
-  const gerador = obterGerador();
+  const gerador = opcoes?.visitante ? undefined : obterGerador();
   if (opcoes?.verificarLimite !== false && !registrarGeracao(usuarioId)) {
     throw new FalhaApi("limite_geracoes");
   }
 
   const { diagnostico, amostrasDemonstradas } = opcoes ?? {};
-  return { eventos: (sinal, opcoes) => emitirEventos(gerador, usuarioId, texto, sinal, opcoes?.aoVivo ?? true, diagnostico, amostrasDemonstradas) };
+  const visitante = opcoes?.visitante === true;
+  return { eventos: (sinal, opcoes) => emitirEventos(gerador, usuarioId, texto, sinal, opcoes?.aoVivo ?? true, diagnostico, amostrasDemonstradas, visitante) };
 }
 
 /** Confere que cada evento segue o anterior: plano, fluxo 0, suas lições, fluxo 1, e assim por diante. */
@@ -59,16 +61,20 @@ function seguirEstrutura(esqueleto: { fluxos: EsqueletoPlano["fluxos"]; tem: boo
 }
 
 async function* emitirEventos(
-  gerador: GeradorTrilha,
+  gerador: GeradorTrilha | undefined,
   usuarioId: string,
   objetivo: string,
-  sinal: AbortSignal,
+  cliente: AbortSignal,
   aoVivo: boolean,
   diagnostico?: PerfilDiagnostico,
   amostrasDemonstradas?: AmostraDemonstrada[],
+  visitante = false,
 ): AsyncGenerator<EventoGeracao> {
-  const estrutura = gerador.gerarEstrutura(objetivo, sinal, { aoVivo, diagnostico, amostrasDemonstradas });
+  const prazo = visitante && provedorIaAtivo() === 'openai' ? AbortSignal.timeout(35_000) : undefined;
+  const sinal = prazo ? AbortSignal.any([cliente, prazo]) : cliente;
+  let estrutura: ReturnType<GeradorTrilha['gerarEstrutura']> | undefined;
   try {
+    estrutura = (gerador ?? obterGerador()).gerarEstrutura(objetivo, sinal, { aoVivo, diagnostico, amostrasDemonstradas });
     let plano: { titulo: string; objetivo: string } | undefined;
     const acumulado = { fluxos: [] as EsqueletoPlano["fluxos"], tem: false };
     let meta: MetaPlano | undefined;
@@ -90,7 +96,8 @@ async function* emitirEventos(
       if (simulado) yield evento;
       else eventosParaRevisao.push(evento);
     }
-    if (sinal.aborted) return;
+    if (cliente.aborted) return;
+    if (prazo?.aborted) throw new FalhaApi('ia_indisponivel', undefined, 'tempo');
 
     if (!meta) throw new FalhaApi("falha");
     const completo = { ...meta, origem: origemDoConteudo(meta.origem), ...plano, ...(diagnostico && { diagnostico }),
@@ -131,13 +138,24 @@ async function* emitirEventos(
         ...(diagnostico && { diagnostico }),
       },
     };
-  } catch (erro) {
-    if (sinal.aborted) return;
+  } catch (causa) {
+    if (cliente.aborted) return;
+    const erro = prazo?.aborted ? new FalhaApi('ia_indisponivel', undefined, 'tempo') : causa;
     const codigo = erro instanceof FalhaApi ? erro.codigo : "falha";
     // Sem objetivo, e-mail ou conteúdo no log (SEGURANCA.md §8).
     console.error(JSON.stringify({ correlationId: randomUUID(), codigo, rota: "geracao-ao-vivo" }));
-    yield { tipo: "erro", codigo };
+    const demo = visitante && provedorIaAtivo() === 'openai' ? demoNaFalha(erro, objetivo) : undefined;
+    if (demo) {
+      const plano = esqueletoDaDemo(demo);
+      const pedidoId = randomUUID();
+      const token = emitirComprovante('proposta', usuarioId, { id: pedidoId, expiraEm: Date.now() + DURACAO_PROPOSTA, plano });
+      yield* eventosDaDemo(plano);
+      const { titulo, objetivo: tema, origem, fluxos } = plano;
+      yield { tipo: 'pronto', proposta: { titulo, objetivo: tema, origem, fluxos, pedidoId, token, validaPorMs: DURACAO_PROPOSTA } };
+    } else {
+      yield { tipo: "erro", codigo };
+    }
   } finally {
-    await estrutura.return(undefined);
+    await estrutura?.return(undefined);
   }
 }

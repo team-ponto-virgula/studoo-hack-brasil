@@ -25,7 +25,7 @@ Com `IA=falsa`, a geração não chama nenhum serviço externo. Objetivos de SQL
 
 ## IA da OpenAI
 
-Com `IA=openai`, a [Responses API](https://developers.openai.com/api/docs/models/gpt-6-luna) usa `gpt-6-luna` e `reasoning.effort=max` em todos os pedidos de texto e imagem. A seleção antiga ou ausente de provedor resolve para OpenAI. Só `IA=falsa` ativa a demonstração. Falhas da OpenAI avisam que a geração está indisponível. A configuração antiga de modelo, esforço e reserva não altera esses pedidos.
+Com `IA=openai`, `OPENAI_MODELO` define o modelo da Responses API (padrão `gpt-6-luna`) e `OPENAI_ESFORCO` define o esforço de raciocínio (padrão `max`, com `low` na primeira lição prioritária). Um valor explícito de esforço também se aplica à primeira lição. Use um valor aceito pelo modelo escolhido. A configuração vale para pedidos de texto e imagem. Quando a OpenAI está indisponível, visitantes podem estudar uma trilha pronta rotulada como demonstração. Uma recusa de segurança encerra o pedido.
 
 O `npm run db:local` prepara um ambiente determinístico. Para testar a OpenAI, defina `IA=openai` e `OPENAI_API_KEY` em seu ambiente local (ou `.env.local`, fora do Git). A chave fica no servidor. Use `OPENAI_BASE_URL` com um servidor HTTP em loopback para testes simulados. Com a API oficial, o endereço padrão é `https://api.openai.com/v1`.
 

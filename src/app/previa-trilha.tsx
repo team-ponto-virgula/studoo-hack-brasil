@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
+import { origemDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Desenho, Fronteira, Icone, Mascote, coresDaRegiao } from '../ui';
 import { desenhosQueBalancam, enfeitesDaLinha } from '../ui/mundo-desenhos';
@@ -282,6 +282,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
       <h1 tabIndex={-1}>{geracao.titulo || geracao.objetivo}</h1>
     </header>
     <div className="previa-palco">
+      {visitante && proposta && origemDemonstracao(proposta.origem) && <p role="status">{mensagens.geracao.demonstracao}</p>}
       <PlacaDaGeracao texto={placa} anunciado={placaAnunciada} />
       {!proposta && <span className="somente-leitor" role="status">{licaoAnunciada}</span>}
       <div className="previa-mapa" ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {

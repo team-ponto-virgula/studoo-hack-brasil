@@ -275,7 +275,7 @@ Sem as flags, nada disso aparece e as rotas respondem 404. Os detalhes estão no
 
 - **Ainda não fizemos um piloto com estudantes.** O [protocolo](docs/DEMO-HACKATHON.md) está escrito, e a tabela de resultados fica vazia até a coleta. Não publicamos percentual nem depoimento que não medimos.
 - **A citação prova a fonte, não a interpretação.** O servidor garante que o trecho existe no material. Não garante que a explicação da IA está certa.
-- **A IA real leva tempo e depende da OpenAI.** Montar a trilha e abrir a primeira lição pode levar algumas dezenas de segundos. Se a OpenAI falhar, o Studoo avisa que a geração está indisponível e não troca por conteúdo simulado.
+- **A IA real leva tempo e depende da OpenAI.** Montar a trilha e abrir a primeira lição pode levar algumas dezenas de segundos. Se a OpenAI falhar ao montar a trilha por assunto de um visitante, o Studoo oferece uma trilha pronta do catálogo com o rótulo Modo demonstração.
 - **O material tem limite.** Arquivos de até 5 MB e PDF de até seis páginas.
 - **O app ainda está fora das lojas.** No Android, a instalação é por APK. No iPhone, pelo TestFlight.
 

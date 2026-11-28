@@ -1,3 +1,4 @@
+import { contaVisitante, demoNaFalha, esqueletoDaDemo } from './demo-visitante';
 import { agendarLicoes, gerarLicaoValidada, novaValidade } from './preparo';
 import { PRAZO_PRIMEIRA_LICAO_MS } from './pedidos';
 import { dataLocalDoEstudo } from './progresso-perfil';
@@ -93,7 +94,7 @@ type PlanoPersistido = Prisma.PlanoAprendizadoGetPayload<{ select: typeof seleca
 
 /** Proposta de uma vez, para o cliente que não acompanha a geração (POST /propostas). */
 export async function gerarProposta(usuarioId: string, objetivo: string, diagnostico?: PerfilDiagnostico, amostrasDemonstradas?: AmostraDemonstrada[]): Promise<PropostaPlano> {
-  const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false, diagnostico, amostrasDemonstradas });
+  const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false, visitante: await contaVisitante(usuarioId), diagnostico, amostrasDemonstradas });
   if (!(await consumirGeracaoPersistente(usuarioId))) {
     throw new FalhaApi("limite_geracoes");
   }
@@ -371,28 +372,36 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
   const pararRenovacao = manterDono(usuarioId, id, tentativa);
   try {
     etapa("triagem");
+    let demo = plano.gerador.startsWith('catalogo-') ? demoPelaChave(plano.gerador.slice('catalogo-'.length)) : undefined;
     if (provedorIaAtivo() === "openai") {
       const permitido = await banco.$transaction(tx => consumirLimite(tx, `ia:aceite:${usuarioId}`, 20, 60 * 60_000));
       if (!permitido) throw new FalhaApi("limite_geracoes");
       // O token preserva a proposta; a origem e o adaptador refletem quem realmente escreve as lições no aceite.
-      if (plano.gerador !== "material-v1") plano = { ...plano, gerador: GERADOR_OPENAI, origem: ORIGEM_GERADA };
+      if (!demo && plano.gerador !== "material-v1") plano = { ...plano, gerador: GERADOR_OPENAI, origem: ORIGEM_GERADA };
     }
     const progressivo = agendar && plano.gerador === GERADOR_OPENAI;
     let conteudos: ConteudoLicao[][];
-    if (progressivo) {
-      const sinal = AbortSignal.timeout(Math.max(1, PRAZO_PRIMEIRA_LICAO_MS - decorrido()));
+    if (demo) {
+      conteudos = demo.plano.fluxos.map(f => f.licoes);
+    } else if (progressivo) {
+      const visitante = await contaVisitante(usuarioId);
+      const prazo = visitante ? 35_000 : PRAZO_PRIMEIRA_LICAO_MS;
+      const sinal = AbortSignal.timeout(Math.max(1, prazo - decorrido()));
       try {
         await exigirTrilhaSegura({ plano }, { sinal });
         etapa('licoes');
         conteudos = [[await gerarLicaoValidada(plano, 0, 0, sinal)]];
       } catch (erro) {
-        if (sinal.aborted) throw new FalhaApi('ia_indisponivel', undefined, 'tempo');
-        throw erro;
+        const falha = sinal.aborted ? new FalhaApi('ia_indisponivel', undefined, 'tempo') : erro;
+        demo = visitante ? demoNaFalha(falha, plano.objetivo) : undefined;
+        if (!demo) throw falha;
+        plano = esqueletoDaDemo(demo);
+        conteudos = demo.plano.fluxos.map(f => f.licoes);
       }
     } else {
       conteudos = await gerarConteudos(usuarioId, plano, etapa);
     }
-    const validade = progressivo && plano.fluxos.some((f, i) => i > 0 || f.licoes.length > 1) ? novaValidade() : null;
+    const validade = !demo && progressivo && plano.fluxos.some((f, i) => i > 0 || f.licoes.length > 1) ? novaValidade() : null;
     etapa("gravacao");
     const fluxos = plano.fluxos.map(({ titulo }, indice) => ({
       usuarioId,

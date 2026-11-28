@@ -1,5 +1,6 @@
 'use client';
 
+import { origemDemonstracao } from '@studoo/contratos';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import {
   AUTOAVALIACOES,
@@ -810,6 +811,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         ) : (
           <p className="aula-etapa" data-etapa={etapa.tipo}><Icone nome={etapa.tipo === 'exemplo' && resolva.ativo ? 'lapis' : iconesDaEtapa[etapa.tipo]} />{nomeEtapa}</p>
         )}
+        {etapa.tipo === 'conceito' && origemDemonstracao(licao.origem) && <p className="estudio-selo">{mensagens.geracao.demonstracao}</p>}
         {etapa.tipo === 'conceito' && <h1 tabIndex={-1}>{semQuebrarHifen(textoSemFormulas(licao.titulo))}</h1>}
         {etapa.tipo === 'pratica' && <h1 tabIndex={-1}>{semQuebrarHifen(textoSemFormulas(licao.titulo))}</h1>}
         {avisoRetomada && (

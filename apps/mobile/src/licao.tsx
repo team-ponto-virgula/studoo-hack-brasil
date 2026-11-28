@@ -1,3 +1,4 @@
+import { origemDemonstracao } from '@studoo/contratos';
 import { ApoioDaLicao } from './estudio-adaptativo';
 import { focarSemRolar } from './foco';
 import type { ClienteEstudio, NomeStu } from '@studoo/contratos';
@@ -852,6 +853,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
         </View>
         {/* Rodada 4B da web: o nome da lição é o título no conceito e na prática; no exemplo, o título é "Exemplo" e, no
             exercício, a própria pergunta. O nome continua pequeno no topo. */}
+        {etapa.tipo === 'conceito' && origemDemonstracao(licao.origem) && <Text style={estilos.textoSecundario}>{mensagens.geracao.demonstracao}</Text>}
         {(etapa.tipo === 'conceito' || etapa.tipo === 'pratica') && <Titulo testID="titulo-licao" foco={passo === 0} equilibrado estilo={licaoEstilos.tituloLicao}>{textoSemFormulas(licao.titulo)}</Titulo>}
         {/* Como na web: o erro (rede no Verificar, conclusão) fica no alto, em foco, e a tela sobe até ele. */}
         {/* O cartão de erro da web (3A), sem ação: na lição, a nova tentativa é o próprio botão do rodapé (Verificar, Concluir). */}
