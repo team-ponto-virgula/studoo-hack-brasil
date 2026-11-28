@@ -157,7 +157,8 @@ function rodar(item, vaga) {
         ...item, vaga, ms: performance.now() - inicio, codigo: codigo ?? sinal, saida,
         testes: conta('tests'), pass: conta('pass'), fail: conta('fail'), cancelled: conta('cancelled'), skipped: conta('skipped') + conta('todo'),
       };
-      // Um arquivo sem nenhum teste contado também é falha: ele não carregou, ou o resumo mudou de formato.
+      // Nenhum teste contado também é falha: o resumo do reporter mudou de formato, e a contagem deixou de valer. (Um
+      // arquivo que não carrega já sai como falha, e um sem `test()` conta como um teste, igual ao `npm run`.)
       r.ok = codigo === 0 && r.fail === 0 && r.cancelled === 0 && r.testes > 0;
       pronto(r);
     });

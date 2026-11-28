@@ -4,7 +4,7 @@
 #   - banco: os testes com banco, quatro arquivos por vez, cada um num PostgreSQL só dele e num banco novo a cada arquivo;
 #   - http: tipos da web e do app, o build (com a cache do Next) e os percursos HTTP contra o `next start`, inclusive a
 #     sessão do app em HTTPS.
-# Um runner de 4 vCPU rende uns 2,5 núcleos: as suítes estão divididas para nenhum job passar de uns 90 s.
+# Um runner de 4 vCPU rende uns 2,5 núcleos: as suítes estão divididas para cada job levar de 1 a 2 minutos.
 # Usa só os adaptadores falsos (IA=falsa, EMAIL=falso) e credenciais geradas na hora. As suítes, os arquivos e o que fica
 # de fora (com o motivo) estão em scripts/ci/rodar-testes.mjs.
 name: Verificação
