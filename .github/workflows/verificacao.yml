@@ -1,8 +1,10 @@
 # Verificação de cada PR e de development/main, em três jobs paralelos (meta: tudo em menos de 5 minutos de relógio):
-#   - checagens: tipos da web e do app, fluxos nativos contra o código do app, toda a pasta tests/ numa suíte, e os
-#     testes sem banco;
+#   - checagens: fluxos nativos contra o código do app, toda a pasta tests/ numa suíte, e os testes sem banco;
 #   - banco: os testes com banco, quatro arquivos por vez, cada um num PostgreSQL só dele e num banco novo a cada arquivo;
-#   - http: o build (com a cache do Next) e os percursos HTTP contra o `next start`, inclusive a sessão do app em HTTPS.
+#   - http: tipos da web e do app, o build (com a cache do Next) e os percursos HTTP contra o `next start`, inclusive a
+#     sessão do app em HTTPS.
+# Os dois primeiros são presos pelo arquivo mais longo de cada suíte (motor-visuais e codigo-folga, uns 40 s cada em
+# paralelo); os tipos ficam no terceiro, que tem folga.
 # Usa só os adaptadores falsos (IA=falsa, EMAIL=falso) e credenciais geradas na hora. As suítes, os arquivos e o que fica
 # de fora (com o motivo) estão em scripts/ci/rodar-testes.mjs.
 name: Verificação
@@ -24,7 +26,7 @@ env:
 
 jobs:
   checagens:
-    name: Tipos, fluxos e testes sem banco
+    name: Fluxos e testes sem banco
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,14 +49,11 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
+      # O cliente gerado do Prisma: vários testes sem banco importam módulos que o carregam.
       - name: Ambiente do piloto local (adaptadores falsos)
-        run: bash scripts/ci/ambiente.sh
-
-      - name: Tipos da web
-        run: npm run typecheck
-
-      - name: Tipos do app
-        run: npm run typecheck --workspace apps/mobile
+        run: |
+          bash scripts/ci/ambiente.sh
+          npm run db:generate
 
       - name: Testes sem banco (domínio, formatos, interface, e-mail, IA simulada, beta)
         run: node scripts/ci/rodar-testes.mjs sem-banco --paralelo 4
@@ -94,7 +93,7 @@ jobs:
         run: node scripts/ci/rodar-testes.mjs com-banco --bancos ${PORTAS// /,}
 
   http:
-    name: Build e percursos HTTP
+    name: Tipos, build e percursos HTTP
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -123,6 +122,12 @@ jobs:
 
       - name: Ambiente do piloto local (adaptadores falsos)
         run: bash scripts/ci/ambiente.sh
+
+      - name: Tipos da web
+        run: npm run typecheck
+
+      - name: Tipos do app
+        run: npm run typecheck --workspace apps/mobile
 
       - name: Build
         run: npm run build
