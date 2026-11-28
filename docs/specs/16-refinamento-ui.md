@@ -158,6 +158,7 @@ Os quatro momentos da demo ficam para o lote 3, com as capturas do Mobile & QA.
   - Não troquei por "aviso menor" nem por "só sobre área vazia": o menor continuaria cobrindo o título em 768, e a área vazia muda de lugar a cada tela.
   - **Etapas da lição** (conferido em `84eda5d`): avançar de etapa conta como troca de contexto, e a etapa nova vem sem o vão. O toque em "Avançar" troca o conteúdo inteiro, então não há botão que mude de lugar debaixo do dedo. Não precisa religar o espaço ao miolo novo.
   - **Mapa a partir de 768**, aberto já rolado até o nó, sem cabeçalho à vista: nada é reservado. O aviso fica sobre o céu do mapa, longe do nó e do balão. Está certo.
+  - **Barra parada da aula** (AR8 da Jornada Azul, 28/11): na aula o conteúdo rola por baixo da barra do alto, e o aviso ficava sobre o que passava ali (no retorno do Explique, sobre parte de "Enviar minha explicação"). Enquanto o aviso está à vista, a barra ganha atrás dele um fundo da mesma cor, até 8 px abaixo do aviso: o que rola some inteiro sob a barra, como sob qualquer cabeçalho preso. Nada desce nem sobe no conteúdo, e a música e as preferências não mudam. Na web é a faixa do cabeçalho preso (`data-aviso-musica-faixa`); no app, o `FundoDoAvisoNoAlto` da `Tela` com `topo`. O toque no fundo não chega ao que está escondido.
 - **Onde:** as três plataformas.
 
 **15. Dois cabeçalhos empilhados no mapa da web em 390** (web `explorar-1`)
