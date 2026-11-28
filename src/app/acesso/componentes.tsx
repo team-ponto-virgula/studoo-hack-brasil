@@ -2,10 +2,6 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
-import google from '../../../packages/contratos/assets/google-g.png';
-import google2x from '../../../packages/contratos/assets/google-g@2x.png';
-import google3x from '../../../packages/contratos/assets/google-g@3x.png';
-import { mensagens } from '../../mensagens/pt-BR';
 import { SemMusica } from '../conheca/ilhas/sem-musica';
 import './acesso.css';
 
@@ -69,13 +65,6 @@ export function MarcaAcesso({ gesto = 0 }: { gesto?: number }) {
 
 export function SetaAcesso() {
   return <svg className="acesso__seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
-}
-
-export function GoogleAcesso({ ocupado, iniciar }: { ocupado: boolean; iniciar: () => void }) {
-  return <button className="acesso__provedor" type="button" disabled={ocupado} onClick={iniciar}>
-    <img src={google.src} srcSet={`${google2x.src} 2x, ${google3x.src} 3x`} width={20} height={20} alt="" aria-hidden="true" />
-    <span>{mensagens.acesso.google}</span>
-  </button>;
 }
 
 export function EstruturaAcesso({ children, gesto = 0, variante = 'login', rodape = true, voltar, ocupado = false }: {

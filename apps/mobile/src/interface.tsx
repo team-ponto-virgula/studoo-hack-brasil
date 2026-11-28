@@ -34,7 +34,7 @@ export { useMovimentoReduzido } from './movimento';
 
 import { Icone } from './icone';
 import { mensagens } from './mensagens';
-import { cores, fontes } from './tema';
+import { cores, fontes, raios } from './tema';
 import type { NomeIcone } from './trilha';
 import { focarSemRolar, focoVisivel } from './foco';
 import { Stu } from './mascote';
@@ -1543,13 +1543,13 @@ export const estilos = StyleSheet.create({
   campo: { gap: 8 },
   rotulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   entrada: {
-    minHeight: 52, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderRadius: 14,
+    minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1.5, borderRadius: raios.campo,
     borderColor: cores.bordaCampo, color: cores.texto, backgroundColor: cores.fundo,
     fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24,
   },
   entradaMultilinha: { minHeight: 132, textAlignVertical: 'top' },
   entradaErro: { borderColor: cores.erro },
-  entradaFocada: { borderColor: cores.acao, outlineColor: 'rgba(37, 99, 255, 0.18)', outlineWidth: 4, outlineOffset: 0, outlineStyle: 'solid' },
+  entradaFocada: { borderColor: cores.acao, outlineColor: 'rgba(36, 87, 221, 0.16)', outlineWidth: 4, outlineOffset: 0, outlineStyle: 'solid' },
   entradaErroFocada: { outlineColor: 'rgba(194, 59, 78, 0.14)' },
   entradaComAcessorio: { paddingRight: 52 },
   // O campo dentro da caixa do Android: a caixa desenha borda, fundo e respiro; o campo preenche o que sobra.

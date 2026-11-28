@@ -1,22 +1,14 @@
-import { ErroStudoo } from '@studoo/contratos';
-import { normalizarEmailEntrada } from '@studoo/contratos/autenticacao';
 import { BENEFICIOS_ONBOARDING, VISUAL_ONBOARDING } from '@studoo/contratos/onboarding-visual';
-import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Animated, Easing, Image, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type ViewStyle, type TextStyle, type TextInputProps } from 'react-native';
-import * as AppleAuthentication from 'expo-apple-authentication';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarClienteNativo } from './api-nativa';
-import { appleDisponivelNoAparelho } from './apple-nativo';
-import { googleNoAparelho } from './google-nativo';
-import { LOGO_GOOGLE } from './marca-google';
 import { Icone } from './icone';
-import { Botao, RolagemDaTela, Tela } from './interface';
+import { Botao, Tela } from './interface';
 import { useMovimentoReduzido } from './movimento';
 import { focarSemRolar } from './foco';
 import { CenaStuOnboarding } from './onboarding-visual';
-import { mensagemDeErro, mensagens } from './mensagens';
-import { abrirPaginaDoStudoo, enderecoDoStudoo } from './seguranca';
-import { cores, fontes, raios } from './tema';
+import { cores, fontes } from './tema';
 import { ouvirVoltar } from './voltar';
 
 /** Jornada Azul: o acesso usa os mesmos tokens, fontes e botão do restante do app (refino de 28/11/2026). */
@@ -90,27 +82,20 @@ export function LinkAcesso({ rotulo, acao, testID, desativado = false, discreto 
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: desativado }} disabled={desativado} testID={testID} onPress={acao} style={({ pressed }) => [s.link, pressed && { opacity: .65 }]}><Text style={[s.linkTexto, discreto && s.linkDiscreto]}>{rotulo}</Text></Pressable>;
 }
 
-export function useConfigAcesso() {
-  const [tentativa, setTentativa] = useState(0);
-  const [config, setConfig] = useState({ google: false, apple: false, cadastro: false, recuperacao: false, visitante: false, carregada: false, erro: false });
-  useEffect(() => {
-    let ativo = true;
-    void Promise.all([criarClienteNativo().configuracaoAcesso(), appleDisponivelNoAparelho().catch(() => false)])
-      .then(([c, podeApple]) => { if (ativo) setConfig({ google: c.google && googleNoAparelho(), apple: c.apple === true && podeApple, cadastro: c.cadastro === true, recuperacao: c.recuperacao, visitante: c.visitante === true, carregada: true, erro: false }); })
-      .catch(() => { if (ativo) setConfig((c) => ({ ...c, carregada: true, erro: true })); });
-    return () => { ativo = false; };
-  }, [tentativa]);
-  return { ...config, tentar: () => setTentativa(t => t + 1) };
-}
-
 const beneficios = BENEFICIOS_ONBOARDING;
 
 export function BoasVindasMobile({ entrar, criarConta }: { entrar: () => void; criarConta: () => void }) {
   const [pagina, setPagina] = useState(0);
-  const config = useConfigAcesso();
+  const [podeCriar, setPodeCriar] = useState(false);
+  useEffect(() => {
+    let ativo = true;
+    void criarClienteNativo().configuracaoAcesso().then(config => {
+      if (ativo) setPodeCriar(config.cadastro === true);
+    }).catch(() => undefined);
+    return () => { ativo = false; };
+  }, []);
   const atual = beneficios[pagina];
   const [primeiraLinha, segundaLinha] = atual.titulo.split('\n');
-  const podeCriar = config.cadastro;
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const assinatura = ouvirVoltar(() => { if (pagina > 0) setPagina(p => p - 1); else entrar(); return true; }, true);
@@ -137,27 +122,39 @@ export function BoasVindasMobile({ entrar, criarConta }: { entrar: () => void; c
   </AcessoTela>;
 }
 
-export const acessoEstilos = StyleSheet.create({ descricao: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 }, bloco: { gap: 14 }, espaco: { marginTop: 32 }, contexto: { flexDirection: 'row', alignItems: 'center', gap: 12 }, contextoTexto: { flex: 1, color: cor.secundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21 }, olho: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' } });
 
 const s = StyleSheet.create({
-  conteudo: { maxWidth: 430, paddingTop: 28, paddingBottom: 20, backgroundColor: cores.fundo }, pagina: { width: '100%' },
-  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }, voltar: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 144, height: 144 * 184 / 560 }, palavra: { position: 'absolute', left: 0, top: 0, width: 144 * 348 / 560, height: 144 * 184 / 560, overflow: 'hidden' }, logoInteira: { width: 144, height: 144 * 184 / 560 },
-  oculos: { position: 'absolute', left: 144 * 348 / 560, top: 0, width: 144 * 212 / 560, height: 144 * 184 / 560 }, imagemOculos: { position: 'absolute', left: -144 * 348 / 560, top: 0, width: 144, height: 144 * 184 / 560 },
-  titulo: { color: cor.texto, fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra }, centro: { textAlign: 'center' },
-  boas: { marginTop: 36, gap: 8 }, descricao: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 }, formulario: { marginTop: 32, gap: 14 },
-  campo: { gap: 8 }, rotulo: { color: cor.texto, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '800' }, caixaCampo: { borderWidth: 1.5, borderColor: cores.bordaCampo, borderRadius: raios.campo, backgroundColor: cores.fundo },
-  // Como o campo da web: borda azul e um anel de 3 px no foco; no erro, a borda do erro.
-  caixaCampoFocada: { borderColor: cor.azul, boxShadow: '0 0 0 3px rgba(36, 87, 221, 0.16)' }, caixaCampoErro: { borderColor: cor.erro },
-  entrada: { minHeight: 49, paddingVertical: 12, paddingHorizontal: 16, color: cor.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 }, acessorio: { position: 'absolute', right: 3, top: 0, bottom: 0, justifyContent: 'center' }, olho: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  erro: { color: cor.erro, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '700' }, link: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' }, linkTexto: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textAlign: 'center' }, linkDiscreto: { color: cor.secundario, fontWeight: '700' },
-  alternativas: { gap: 10 }, divisor: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 10, marginBottom: 10 }, linha: { height: 1.5, flex: 1, backgroundColor: cores.gelo }, ou: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800' }, provedor: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: cores.bordaCampo, borderRadius: raios.campo, backgroundColor: cores.fundo }, provedorTexto: { color: cor.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', flexShrink: 1 },
-  outros: { marginTop: 22 }, cadastroLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 5 }, outrosTexto: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22 }, rodape: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 'auto', paddingTop: 28 }, emailContexto: { flexDirection: 'row', alignItems: 'center', gap: 12 }, emailTexto: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, flex: 1 }, labelSenha: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }, avisoVisitante: { padding: 16, borderRadius: raios.campo, borderWidth: 1.5, borderColor: cores.destaqueBorda, backgroundColor: cores.nevoa, gap: 8 },
+  conteudo: { maxWidth: 430, paddingTop: 28, paddingBottom: 20, backgroundColor: cores.fundo },
+  pagina: { width: '100%' },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  voltar: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 144, height: 144 * 184 / 560 },
+  palavra: { position: 'absolute', left: 0, top: 0, width: 144 * 348 / 560, height: 144 * 184 / 560, overflow: 'hidden' },
+  logoInteira: { width: 144, height: 144 * 184 / 560 },
+  oculos: { position: 'absolute', left: 144 * 348 / 560, top: 0, width: 144 * 212 / 560, height: 144 * 184 / 560 },
+  imagemOculos: { position: 'absolute', left: -144 * 348 / 560, top: 0, width: 144, height: 144 * 184 / 560 },
+  titulo: { color: cor.texto, fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra },
+  centro: { textAlign: 'center' },
+  descricao: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
+  link: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+  linkTexto: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  linkDiscreto: { color: cor.secundario, fontWeight: '700' },
   beneficio: { alignItems: 'stretch', marginTop: 24 },
   tituloBeneficio: { fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra },
   tituloBeneficioAzul: { color: cor.azul },
   descricaoBeneficio: { fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, minHeight: 69, marginTop: 12, textAlign: 'left' },
   cenaBeneficio: { marginTop: 20 },
   exemplo: { paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: 12, minHeight: 108, borderRadius: VISUAL_ONBOARDING.raio.cartao, backgroundColor: cores.fundo, borderWidth: 1.5, borderColor: VISUAL_ONBOARDING.cores.borda, gap: 9, marginTop: -8 },
-  seloExemplo: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800' }, linhaExemplo: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }, exemploTexto: { color: cor.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 21 }, exemploResultado: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 }, exemploDetalhe: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '600' }, trilho: { height: 8, borderRadius: 999, backgroundColor: cores.gelo, overflow: 'hidden' }, progresso: { height: 8, width: '20%', borderRadius: 999, backgroundColor: cor.azul }, acoesBeneficio: { marginTop: 'auto', paddingTop: 5 }, paginas: { flexDirection: 'row', justifyContent: 'center', minHeight: 44 }, pontoAlvo: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }, ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: cores.bordaCampo }, pontoAtual: { width: 24, backgroundColor: cor.azul },
+  seloExemplo: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800' },
+  linhaExemplo: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  exemploTexto: { color: cor.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 21 },
+  exemploResultado: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
+  exemploDetalhe: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '600' },
+  trilho: { height: 8, borderRadius: 999, backgroundColor: cores.gelo, overflow: 'hidden' },
+  progresso: { height: 8, width: '20%', borderRadius: 999, backgroundColor: cor.azul },
+  acoesBeneficio: { marginTop: 'auto', paddingTop: 5 },
+  paginas: { flexDirection: 'row', justifyContent: 'center', minHeight: 44 },
+  pontoAlvo: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: cores.bordaCampo },
+  pontoAtual: { width: 24, backgroundColor: cor.azul },
 });

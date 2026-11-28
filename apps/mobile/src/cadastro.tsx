@@ -109,7 +109,7 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
     rodape={<Botao rotulo={etapa === 'email' ? ocupado ? m.enviando : m.enviar : ocupado ? m.criando : m.criar}
       testID="cadastro-enviar" ocupado={ocupado} carregando={ocupado} acao={etapa === 'email' ? enviar : concluir} />}>
     <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome="cadeado" tamanho={28} cor={cores.acao} /></View>
-    <Titulo key={etapa} foco testID="titulo-cadastro">{m.titulo}</Titulo>
+    <Titulo key={etapa} foco testID="titulo-cadastro" estilo={visual.titulo}>{m.titulo}</Titulo>
     {/* Spec 06 (4e944df): com o Google, a instrução desce para logo acima do campo, depois do divisor. */}
     {!comProvedor && <Text testID="cadastro-instrucao" style={estilos.introducao}>{etapa === 'email' ? m.instrucao : m.validade}</Text>}
     <View style={{ gap: 20, marginTop: 24 }}>
@@ -163,6 +163,7 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
 }
 
 const visual = StyleSheet.create({
+  titulo: { fontSize: 30, lineHeight: 38 },
   divisor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linha: { flex: 1, height: 1, backgroundColor: cores.gelo },
   apple: { width: '100%', height: 52 },

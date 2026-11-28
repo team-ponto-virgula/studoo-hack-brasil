@@ -80,7 +80,7 @@ export function Cadastro({ googleDisponivel }: { googleDisponivel: boolean }) {
     });
   }
 
-  return <main className="recuperar" id="conteudo-principal">
+  return <main className="recuperar cadastro-jornada" id="conteudo-principal">
     <header className="recuperar-topo"><Logo /><div className="recuperar-acoes"><BotaoSom /><Link className="botao botao--texto" href="/login">{mensagens.voltar}</Link></div></header>
     <section className="recuperar-cartao">
       <div className="recuperar-simbolo" aria-hidden="true"><Icone nome="cadeado" /></div>
