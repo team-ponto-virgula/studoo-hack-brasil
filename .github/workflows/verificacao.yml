@@ -1,5 +1,10 @@
-# Verificação de cada PR e de development/main: tipos da web e do app, testes sem servidor, build e os percursos HTTP
-# com um PostgreSQL de serviço. Usa só os adaptadores falsos (IA=falsa, EMAIL=falso) e credenciais geradas na hora.
+# Verificação de cada PR e de development/main, em três jobs paralelos (meta: tudo em menos de 5 minutos de relógio):
+#   - checagens: tipos da web e do app, fluxos nativos contra o código do app, toda a pasta tests/ numa suíte, e os
+#     testes sem banco;
+#   - banco: os testes com banco, quatro arquivos por vez, cada um num PostgreSQL só dele e num banco novo a cada arquivo;
+#   - http: o build (com a cache do Next) e os percursos HTTP contra o `next start`, inclusive a sessão do app em HTTPS.
+# Usa só os adaptadores falsos (IA=falsa, EMAIL=falso) e credenciais geradas na hora. As suítes, os arquivos e o que fica
+# de fora (com o motivo) estão em scripts/ci/rodar-testes.mjs.
 name: Verificação
 
 on:
@@ -14,51 +19,36 @@ concurrency:
   group: verificacao-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  verificar:
+  checagens:
+    name: Tipos, fluxos e testes sem banco
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: studoo
-          POSTGRES_PASSWORD: studoo-ci
-          POSTGRES_DB: studoo_local
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U studoo -d studoo_local"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
 
+      # Segundos, sem dependências: um `testID` que sumiu do app e ficou num fluxo do Maestro, e um arquivo de teste
+      # novo que não entrou em nenhuma suíte.
+      - name: Fluxos nativos e arquivos de teste
+        run: |
+          node apps/mobile/conferencia-nativa/conferir-fluxos.mjs
+          node scripts/ci/rodar-testes.mjs --conferir
+
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Ambiente do piloto local (adaptadores falsos)
-        run: |
-          {
-            echo "DATABASE_URL=postgresql://studoo:studoo-ci@127.0.0.1:5432/studoo_local"
-            echo "STUDOO_ORIGEM=http://localhost:3000"
-            echo "STUDOO_DOMINIO_EMAIL=example.test"
-            echo "STUDOO_EMAIL=piloto@example.test"
-            echo "STUDOO_SENHA=$(openssl rand -base64 18 | tr '+/' '-_')"
-            echo "STUDOO_CHAVE_ASSINATURA=$(openssl rand -hex 32)"
-            echo "STUDOO_SESSAO_MOBILE_PILOTO=0"
-            echo "IA=falsa"
-            echo "EMAIL=falso"
-          } > .env
+        run: bash scripts/ci/ambiente.sh
 
       - name: Tipos da web
         run: npm run typecheck
@@ -66,41 +56,93 @@ jobs:
       - name: Tipos do app
         run: npm run typecheck --workspace apps/mobile
 
-      - name: Testes sem servidor (domínio, formatos da lição, paridade e IA da OpenAI simulada)
+      - name: Testes sem banco (domínio, formatos, interface, e-mail, IA simulada, beta)
+        run: node scripts/ci/rodar-testes.mjs sem-banco --paralelo 4
+
+  banco:
+    name: Testes com banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PORTAS: 5432 5433 5434 5435
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Em segundo plano: a imagem baixa e os quatro bancos ligam enquanto o Node e o `npm ci` correm.
+      - name: Ligar os PostgreSQL (um por vaga)
+        run: bash scripts/ci/postgres.sh ligar $PORTAS
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Ambiente do piloto local (adaptadores falsos)
         run: |
-          npm run test:dominio
-          npm run test:formatos
-          npm run test:paridade
-          npm run test:estudio:interface
-          npm run test:movimento
-          npm run test:google-mobile
-          npm run test:email
-          npm run test:ia
+          bash scripts/ci/ambiente.sh
+          npm run db:generate
+
+      - name: Bancos (migrações e conta de demonstração em cada um)
+        run: bash scripts/ci/postgres.sh preparar $PORTAS
+
+      - name: Testes com banco (material, reforço, ensino, acesso, privacidade, cadastro)
+        run: node scripts/ci/rodar-testes.mjs com-banco --bancos ${PORTAS// /,}
+
+  http:
+    name: Build e percursos HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ligar o PostgreSQL
+        run: bash scripts/ci/postgres.sh ligar 5432
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # A cache de compilação do Next (Turbopack e TypeScript): o build cai de uns 24 s para uns 8 s quando ela vem
+      # inteira. A chave muda com o código; sem a exata, vale a última com o mesmo package-lock.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'packages/contratos/**', 'public/**', 'next.config.ts', 'tsconfig.json', 'prisma/schema.prisma') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Ambiente do piloto local (adaptadores falsos)
+        run: bash scripts/ci/ambiente.sh
 
       - name: Build
         run: npm run build
 
       - name: Banco (migrações e conta de demonstração)
-        run: |
-          npm run db:migrate
-          npm run db:seed
+        run: bash scripts/ci/postgres.sh preparar 5432
 
-      - name: Material, reforço e ensino (provedores simulados, banco real)
-        run: npm run test:estudio
-
-      - name: Google e recuperação (provedores simulados, banco real)
-        run: npm run test:acesso
+      - name: Servidores (web e, atrás do proxy HTTPS, o do app)
+        run: bash scripts/ci/servidores.sh
 
       - name: Percursos HTTP (marco e trilha ao vivo)
-        run: |
-          STUDOO_IA_FALSA_PAUSA_MS=0 npm start > servidor.log 2>&1 &
-          for tentativa in $(seq 1 60); do
-            curl -sf http://localhost:3000/api/saude > /dev/null && break
-            sleep 1
-          done
-          npm run test:marco
-          npm run test:trilha
+        run: node scripts/ci/rodar-testes.mjs http --paralelo 1
 
-      - name: Log do servidor
+      - name: Sessão do app em HTTPS (test:mobile)
+        env:
+          STUDOO_TESTE_PORTA: "3001"
+          STUDOO_ORIGEM: https://127.0.0.1:3443
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/.studoo-local/ci-tls/ca.crt
+        run: node scripts/ci/rodar-testes.mjs http-mobile --paralelo 1
+
+      - name: Registros dos servidores
         if: failure()
-        run: tail -n 200 servidor.log || true
+        run: tail -n 200 servidor-web.log servidor-app.log proxy.log || true
