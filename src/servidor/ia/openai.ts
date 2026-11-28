@@ -50,7 +50,7 @@ const INSTRUCAO_LICAO_CURTA = [
   "Use null nos recursos dispensáveis. Preserve as fórmulas e a resolução curta quando forem necessárias para aprender.",
 ].join(" ");
 
-export type ConfiguracaoOpenAi = { chave: string; base: string };
+export type ConfiguracaoOpenAi = { chave: string; base: string; modelo?: string };
 
 /** Só aceita HTTPS (ou HTTP no próprio computador, para testes). */
 export function configuracaoOpenAi(): ConfiguracaoOpenAi | null {
@@ -68,7 +68,7 @@ export async function pedirRespostaOpenAi(config: ConfiguracaoOpenAi, corpo: Rec
   const enviar = () => fetch(`${config.base}/responses`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.chave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...corpo, model: process.env.OPENAI_MODELO?.trim() || MODELO_PADRAO, reasoning: { effort: process.env.OPENAI_ESFORCO?.trim() || esforco }, store: false }),
+    body: JSON.stringify({ ...corpo, model: config.modelo || process.env.OPENAI_MODELO?.trim() || MODELO_PADRAO, reasoning: { effort: process.env.OPENAI_ESFORCO?.trim() || esforco }, store: false }),
     redirect: "error",
     signal: sinal,
   });
@@ -116,6 +116,7 @@ export type OpcoesDoPedidoJson = {
   matematica?: boolean;
   sinal?: AbortSignal;
   maxTokens?: number;
+  revisao?: boolean;
 };
 
 /** Pedido estruturado com os dados e anexos sempre na mensagem da pessoa. */
@@ -130,7 +131,8 @@ export async function pedirJsonOpenAi(
 ): Promise<unknown> {
   const prazo = AbortSignal.timeout(opcoes.prazoMs ?? 60_000);
   const sinal = opcoes.sinal ? AbortSignal.any([opcoes.sinal, prazo]) : prazo;
-  const resposta = await pedirRespostaOpenAi(config, {
+  const modeloRevisao = opcoes.revisao && process.env.OPENAI_MODELO_REVISAO?.trim();
+  const resposta = await pedirRespostaOpenAi(modeloRevisao ? { ...config, modelo: modeloRevisao } : config, {
     instructions: instrucoes,
     input: [{ role: "user", content: [{ type: "input_text", text: JSON.stringify(dados) }, ...anexos] }],
     text: { format: { type: "json_schema", name: nome, schema: esquema, strict: true } },

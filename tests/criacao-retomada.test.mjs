@@ -35,6 +35,7 @@ const licaoDeEscolha = {
 
 // O servidor que imita a OpenAI: conta os pedidos por tipo e segura as lições num portão que o teste abre.
 const provedor = { triagens: 0, licoes: 0, outros: 0, decisao: 'permitir', modoLicao: 'normal', retryAfter: '120', portao: Promise.resolve(), portaDaChamada: null };
+const chamadas = [];
 let servidor;
 before(async () => {
   servidor = createServer((pedido, resposta) => {
@@ -46,6 +47,12 @@ before(async () => {
       const dados = JSON.parse(corpo || '{}');
       const formato = dados.text?.format?.name;
       const json = (status, objeto, cabecalhos = {}) => { resposta.writeHead(status, { 'Content-Type': 'application/json', ...cabecalhos }); resposta.end(JSON.stringify(objeto)); };
+      chamadas.push({ formato, modelo: dados.model });
+      if (formato === 'diagnostico_verificar_curriculo') {
+        const { licoes } = JSON.parse(dados.input[0].content[0].text);
+        const avaliacoes = licoes.map(({ numero }) => ({ numero, resultado: 'avanca', motivo: '', correcoes: [] }));
+        return json(200, { output_text: JSON.stringify({ avaliacoes }) });
+      }
       if (formato === 'triagem_trilha') {
         provedor.triagens += 1;
         return json(200, { status: 'completed', output_text: JSON.stringify({ decisao: provedor.decisao }) });
@@ -71,6 +78,7 @@ after(async () => {
   await banco.$disconnect();
 });
 beforeEach(() => {
+  chamadas.length = 0;
   Object.assign(provedor, { triagens: 0, licoes: 0, outros: 0, decisao: 'permitir', modoLicao: 'normal', retryAfter: '120', portao: Promise.resolve(), portaDaChamada: null });
   pedidos.configurarTemposDoPedido({ validadeMs: 45_000, renovarMs: 10_000, entranteMs: 100 });
 });
@@ -706,4 +714,49 @@ test('visitante com objetivo recusado ou triagem indeterminada não recebe propo
     await assert.rejects(servico.gerarProposta(conta.id, 'Estudar frações'), { codigo });
   }
   assert.equal(provedor.licoes, 0);
+});
+
+for (const adaptado of [false, true]) {
+  test('nove lições com modelos separados e currículo ' + (adaptado ? 'adaptado' : 'comum'), async () => {
+    const conta = await novaConta();
+    const id = randomUUID();
+    const plano = { ...esqueleto(), ...(adaptado && { curriculoAdaptado: true,
+      diagnostico: { nivel: 'intermediario', escopo: 'Violão', demonstrados: ['Afinar'], lacunas: [] } }),
+      fluxos: [1, 2, 3].map(f => ({ titulo: 'Trecho ' + f,
+        licoes: [1, 2, 3].map(i => ({ titulo: 'Acorde ' + f + '.' + i, resumo: 'Praticar a mudança de acorde.' })) })),
+    };
+    const token = emitirComprovante('proposta', conta.id, { id, expiraEm: Date.now() + 600_000, plano });
+    const tarefas = [];
+    const anterior = process.env.OPENAI_MODELO_REVISAO;
+    process.env.OPENAI_MODELO_REVISAO = 'modelo-revisor';
+    try {
+      await servico.aceitarProposta(conta.id, token, tarefa => tarefas.push(tarefa));
+      await tarefas.shift()();
+      assert.equal((await servico.buscarPlano(conta.id, id)).preparo, undefined);
+      assert.equal(provedor.licoes, 9);
+      assert.equal(provedor.triagens, 4, 'uma antes do aceite e uma por grupo de conteúdo');
+      assert.equal(chamadas.filter(c => c.formato === 'diagnostico_verificar_curriculo').length, adaptado ? 3 : 0);
+      assert.equal(chamadas.length, adaptado ? 16 : 13);
+      for (const { modelo, formato } of chamadas) {
+        assert.equal(modelo, formato.startsWith('licao_studoo') ? process.env.OPENAI_MODELO || 'gpt-6-luna' : 'modelo-revisor');
+      }
+    } finally {
+      if (anterior === undefined) delete process.env.OPENAI_MODELO_REVISAO;
+      else process.env.OPENAI_MODELO_REVISAO = anterior;
+    }
+  });
+}
+
+test('triagem indeterminada no fundo impede a gravação de todo o grupo', async () => {
+  const conta = await novaConta();
+  const { id, token } = novaProposta(conta.id);
+  const tarefas = [];
+  await servico.aceitarProposta(conta.id, token, tarefa => tarefas.push(tarefa));
+  provedor.decisao = 'indeterminado';
+  await tarefas.shift()();
+  const plano = await servico.buscarPlano(conta.id, id);
+  assert.equal(plano.preparo, 'interrompido');
+  assert.equal(plano.fluxos.flatMap(f => f.licoes).filter(l => !l.emPreparo).length, 1);
+  assert.equal(provedor.licoes, 3);
+  assert.equal(provedor.triagens, 3);
 });
