@@ -207,6 +207,7 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
                     {mensagens.acesso.experimentar}
                   </Botao>
                   <p className="acesso-ajuda">{mensagens.acesso.experimentarAviso}</p>
+                  {erro === 'limite_visitante' && <EstadoErro codigo={erro} />}
                 </div>
               )}
               {configuracaoCarregada && googleDisponivel && (
@@ -243,7 +244,7 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
                   <p className="campo-erro" id="senha-erro"><span className="sinal" aria-hidden="true">!</span>{errosCampo.senha}</p>
                 )}
               </div>
-              {erro && <EstadoErro codigo={erro} />}
+              {erro && (erro !== 'limite_visitante' || !visitanteDisponivel) && <EstadoErro codigo={erro} />}
               {/* "Entrar" logo depois da senha, na largura toda, sem rodapé preso (spec 04, banca da noite, item 1): com o
                   visitante ligado é o secundário (o principal é experimentar); sem ele, o principal. */}
               <div className="entrada-entrar">
