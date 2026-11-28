@@ -33,9 +33,11 @@ import { cores, fontes } from './tema';
 
 const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type EntradaDaSessao = { tipo: 'entrada'; erro?: string; email?: string };
+
 type Sessao =
   | { tipo: 'verificando' }
-  | { tipo: 'entrada'; erro?: string; email?: string }
+  | EntradaDaSessao
   | { tipo: 'recuperar'; email: string; codigo?: string }
   | { tipo: 'cadastro'; email: string; codigo?: string }
   | { tipo: 'falha'; erro: string }
@@ -45,13 +47,13 @@ type Sessao =
  * Sem sessão no aparelho, o link do e-mail abre a tela dele (codigo-do-link.ts): entrar, criar conta ou recuperar a
  * senha, com o código do link e o e-mail que pediu o código, se o app lembrar dele. Sem link, a entrada de sempre.
  */
-async function telaDoLink(acesso?: AcessoPeloLink): Promise<Sessao> {
-  if (!acesso) return { tipo: 'entrada' };
+async function telaDoLink(acesso?: AcessoPeloLink, entrada: EntradaDaSessao = { tipo: 'entrada' }): Promise<Sessao> {
+  if (!acesso) return entrada;
   const email = (await emailDoCodigo()) ?? '';
   const codigo = acesso.codigo ?? undefined;
   if (acesso.tela === 'cadastro') return { tipo: 'cadastro', email, codigo };
   if (acesso.tela === 'recuperar') return { tipo: 'recuperar', email, codigo };
-  return { tipo: 'entrada', email };
+  return { ...entrada, email };
 }
 
 export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acesso?: AcessoPeloLink } = {}) {
@@ -89,8 +91,9 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
       } catch (erro) {
         if (!ativo) return;
         if (sessaoInvalida(erro)) {
-          const estado = await encerrarNoAparelho(mensagens.erros.nao_autenticado);
-          if (ativo) setSessao(estado);
+          const entrada = await encerrarNoAparelho(mensagens.erros.nao_autenticado);
+          const inicial = await telaDoLink(acesso, entrada);
+          if (ativo) setSessao(inicial);
         } else {
           setSessao({ tipo: 'falha', erro: mensagemDeErro(erro) });
         }
@@ -221,7 +224,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
   }
 }
 
-async function encerrarNoAparelho(erro?: string): Promise<Sessao> {
+async function encerrarNoAparelho(erro?: string): Promise<EntradaDaSessao> {
   limparAndamentosDaSessao();
   // Como a web ao sair ou com a sessão vencida: some a marca de "tinha trilhas" (o próximo esqueleto fica sem abas).
   await Promise.all([apagarTinhaTrilhas(), guardarRetornoDaTrilha(null)]);
