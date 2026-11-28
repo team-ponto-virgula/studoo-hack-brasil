@@ -222,8 +222,9 @@ export function comProgressaoDiagnostica(gerador: GeradorTrilha): GeradorTrilha 
       const licoes = plano.fluxos.flatMap((f, fluxo) => f.licoes.flatMap((l, indice) => {
         numero += 1;
         const decisao = plano.curriculoAdaptado ? l.resumo : numero === 1 ? plano.desafioInicial : undefined;
-        return decisao ? [{ fluxo, indice, numero, titulo: l.titulo, decisao, conteudo: conteudos[fluxo][indice] }] : [];
+        return decisao && conteudos[fluxo]?.[indice] ? [{ fluxo, indice, numero, titulo: l.titulo, decisao, conteudo: conteudos[fluxo][indice] }] : [];
       }));
+      if (!licoes.length) return conteudos;
       const pendencias = await conferirLicoes(plano, licoes, sinal);
       if (pendencias.length === 0) return conteudos;
       const porNumero = new Map(pendencias.map(p => [p.numero, p]));

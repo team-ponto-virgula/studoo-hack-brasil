@@ -1,3 +1,4 @@
+import { acompanharPreparo, textosPreparo } from '@studoo/contratos';
 import { ESPERA_DA_GERACAO, dicaDaEspera, direcaoDaTroca, estadoDoCompartilhamento, falarTextoComFormulas, faltaParaTrocarADica, pedidoIdValido, type CriacaoPendente } from '@studoo/contratos';
 import { AcompanharCriacao } from './acompanhar-criacao';
 import { MaterialParaTrilha } from './estudio-adaptativo';
@@ -158,6 +159,14 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     if (planos) void guardarTinhaTrilhas(planos.length > 0);
   }, [planos]);
   const [etapa, setEtapa] = useState<Etapa>(() => destino ? { ...destino, voltar: { tipo: 'explorar' } } : { tipo: 'planos' });
+  const emPreparo = etapa.tipo === 'plano' && etapa.plano.preparo === 'gerando' ? etapa.plano.id : null;
+  useEffect(() => {
+    if (!emPreparo) return;
+    return acompanharPreparo(emPreparo, cliente.obterPlano, plano => {
+      setEtapa(atual => atual.tipo === 'plano' && atual.plano.id === plano.id ? { ...atual, plano } : atual);
+    });
+  }, [emPreparo, cliente]);
+
   // Troca de tela com direção (contrato `transicao-de-tela.ts`): quando a etapa muda, a direção da troca vai para a Tela nova,
   // que entra pelo lado de quem avança ou volta. Calculada no próprio render, a partir da etapa anterior.
   const [troca, setTroca] = useState<{ tipo: Etapa['tipo']; direcao: ReturnType<typeof direcaoDaTroca> }>(() => ({ tipo: etapa.tipo, direcao: null }));
@@ -926,6 +935,11 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     anunciar(mensagens.planos.apagada(plano.titulo));
   }
 
+  async function retomarPreparo(id: string) {
+    const resultado = await executar('plano', () => cliente.retomarLicoes(id));
+    if (resultado.ok) setEtapa(atual => atual.tipo === 'plano' && atual.plano.id === id ? { ...atual, plano: resultado.dados } : atual);
+  }
+
   async function abrirPlano(id: string, origem?: string, aviso?: string) {
     const resultado = await executar('plano', () => cliente.obterPlano(id));
     if (!resultado.ok) return;
@@ -1180,7 +1194,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     }
 
     if (etapa.tipo === 'plano') {
-      return <TelaPlano etapa={etapa} acoes={acoes} erro={erro} acaoErro={erro ? acaoDoErro(codigoErro) : undefined} ocupado={ocupado} abrindo={abrindo} sincronia={sincronia}
+      return <TelaPlano retomar={() => void retomarPreparo(etapa.plano.id)} etapa={etapa} acoes={acoes} erro={erro} acaoErro={erro ? acaoDoErro(codigoErro) : undefined} ocupado={ocupado} abrindo={abrindo} sincronia={sincronia}
         abrirLicao={(id) => void abrirLicao(etapa.plano, id)} novoPlano={() => abrir({ tipo: 'objetivo' })}
         compartilhar={abrirFolha && !etapa.plano.recebida ? () => abrirFolha(etapa.plano.id) : undefined}
         configurar={() => abrir({ tipo: 'configuracoes', planoId: etapa.plano.id, volta: 'plano' })} />;
@@ -2581,7 +2595,8 @@ function SkeletonLicao({ texto }: { texto: string }) {
  * Como na web, no celular o próximo passo vira o rodapé fixo e, a partir de 768 px, fica dentro da faixa.
  * Voltando de uma lição, a trilha rola até o nó liberado, o próximo ou a lição de origem, se ele estiver fora da vista.
  */
-function TelaPlano({ etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao, novoPlano, sincronia, compartilhar, configurar }: {
+function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao, novoPlano, sincronia, compartilhar, configurar }: {
+  retomar: () => void;
   /** Abre a folha "Compartilhar trilha" (só na trilha da própria pessoa, com o compartilhar ligado). */
   compartilhar?: () => void;
   /** A engrenagem leva às configurações da trilha (capa, nome, descrição, tema, quem pode ver, apagar). */
@@ -2739,7 +2754,11 @@ function TelaPlano({ etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao,
         </View>
       )}
       {largo && passo}
-      {nos.length > 0 && !proximo && (
+      {plano.preparo && <View>
+        <Text accessibilityLiveRegion="polite" style={estilos.textoSecundario}>{textosPreparo[plano.preparo]}</Text>
+        {plano.preparo === 'interrompido' && <Botao rotulo={textosPreparo.retomar} desativado={ocupado} acao={retomar} />}
+      </View>}
+      {nos.length > 0 && !proximo && !plano.preparo && (
         <View style={estudoEstilos.concluidoCartao}>
           <View style={estudoEstilos.concluidoTitulo}>
             <Icone nome="trofeu" tamanho={22} cor={cores.alerta} />
@@ -2754,7 +2773,7 @@ function TelaPlano({ etapa, acoes, erro, acaoErro, ocupado, abrindo, abrirLicao,
         </View>
       )}
       {nos.length > 0 ? (
-        <Caminho nos={nos} stu={falaDoStu(nos)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
+        <Caminho nos={nos} stu={!proximo && plano.preparo ? textosPreparo[plano.preparo] : falaDoStu(nos)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
           rolarPara={rolarPara} aoRolar={rolar} aoAbrir={(no) => abrirLicao(no.id)} estilo={largo ? undefined : estudoEstilos.caminhoNaTrilha} extraChegada={120}
           aoMedirAtual={(topo, base) => {
             atualNaRolagem.current = { topo, base };

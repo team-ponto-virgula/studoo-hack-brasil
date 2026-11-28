@@ -34,7 +34,7 @@ export interface GeradorTrilha {
   /** Cria uma lição. Com prazo compartilhado, conserva a chamada em andamento até o limite do aceite. */
   gerarConteudo(
     esqueleto: EsqueletoPlano, fluxo: number, licao: number, sinal: AbortSignal,
-    opcoes?: { prazoCompartilhado?: boolean },
+    opcoes?: { prazoCompartilhado?: boolean; prioritaria?: boolean },
   ): Promise<ConteudoLicao>;
   revisarConteudos?(esqueleto: EsqueletoPlano, conteudos: ConteudoLicao[][], sinal: AbortSignal): Promise<ConteudoLicao[][]>;
 }

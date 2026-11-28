@@ -47,7 +47,7 @@ export async function exigirTrilhaSegura(dados: unknown, opcoes: { anexos?: unkn
 }
 
 /** Revisa os campos exibidos e os privados que só aparecem após responder, incluindo as imagens das fontes. */
-export async function exigirLicoesSeguras(pedido: unknown, licoes: ConteudoLicao[]) {
+export async function exigirLicoesSeguras(pedido: unknown, licoes: ConteudoLicao[], sinal?: AbortSignal) {
   const imagens = new Set<string>();
   const conteudo = licoes.map(({ recurso, referencias, ...licao }) => {
     if (recurso?.tipo === 'imagem') imagens.add(recurso.src);
@@ -58,6 +58,6 @@ export async function exigirLicoesSeguras(pedido: unknown, licoes: ConteudoLicao
     };
   });
   await exigirTrilhaSegura({ pedido, conteudo }, {
-    anexos: Array.from(imagens, image_url => ({ type: 'input_image', image_url })),
+    sinal, anexos: Array.from(imagens, image_url => ({ type: 'input_image', image_url })),
   });
 }

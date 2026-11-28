@@ -1522,6 +1522,7 @@ export const mensagens = {
         limite_compartilhar: 'Muitos pedidos de compartilhamento por agora. Tente de novo mais tarde.',
         perfil_incompleto: 'Escolha como você quer aparecer antes de compartilhar.',
         compartilhar_visitante: 'Para compartilhar, entre com uma conta.',
+        trilha_em_preparo: "Espere o preparo das lições terminar para compartilhar esta trilha.",
         trilha_recebida: 'Esta trilha foi compartilhada com você e não pode ser compartilhada de novo.',
         trilha_propria: 'Esta trilha é sua.',
         foto_invalida: 'Use uma foto JPG, PNG ou WebP de até 2 MB.',

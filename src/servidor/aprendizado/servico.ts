@@ -1,3 +1,5 @@
+import { agendarLicoes, gerarLicaoValidada, novaValidade } from './preparo';
+import { PRAZO_PRIMEIRA_LICAO_MS } from './pedidos';
 import { dataLocalDoEstudo } from './progresso-perfil';
 import { perfilDiagnosticoValido, type PerfilDiagnostico } from '@studoo/contratos';
 import { ORIGEM_GERADA, origemDoConteudo } from "@/dominio/aprendizado/plano";
@@ -17,7 +19,7 @@ import {
   apresentarExercicio,
   avaliarResposta,
   calcularProgresso,
-  conteudoValido,
+  conteudoValido, esqueletoValido,
   type AmostraDemonstrada,
   type ConteudoLicao,
   type EsqueletoPlano,
@@ -58,6 +60,7 @@ export function tempoDoAceite(licoes: number, paralelas = geracaoParalela()): nu
 const DURACAO_AVALIACAO = 15 * 60 * 1000;
 
 const selecaoPlano = {
+  preparo: true, preparoAte: true,
   id: true,
   titulo: true,
   capa: true,
@@ -102,7 +105,8 @@ export async function gerarProposta(usuarioId: string, objetivo: string, diagnos
 }
 
 function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
-  const fluxos = plano.fluxos.map(({ id, titulo, licoes }) => {
+  const preparo = esqueletoValido(plano.preparo) ? plano.preparo : null;
+  const fluxos = plano.fluxos.map(({ id, titulo, licoes }, indiceFluxo) => {
     const licoesPublicas = licoes.map(({ id, titulo, conclusao, apoio }) => {
       // Vale rever: a maior parte dos exercícios saiu errada antes do acerto ou a prática ainda não saiu.
       const rever = conclusao ? motivoParaRever(conclusao) : null;
@@ -116,12 +120,16 @@ function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
     });
     const concluidas = licoesPublicas.filter((licao) => licao.concluida).length;
     const proximaLicao = licoesPublicas.find((licao) => !licao.concluida);
+    const previstas = preparo?.fluxos[indiceFluxo]?.licoes ?? [];
+    const pendentes = previstas.slice(licoesPublicas.length).map(({ titulo }, i) => ({
+      id: id + '-' + (licoesPublicas.length + i + 1), titulo, concluida: false, emPreparo: true as const,
+    }));
     return {
       id,
       titulo,
-      progresso: calcularProgresso(concluidas, licoesPublicas.length),
+      progresso: calcularProgresso(concluidas, licoesPublicas.length + pendentes.length),
       proximaLicaoId: proximaLicao?.id ?? null,
-      licoes: licoesPublicas,
+      licoes: [...licoesPublicas, ...pendentes],
     };
   });
 
@@ -131,6 +139,7 @@ function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
   const resumos = plano.fluxos.flatMap(({ licoes }) => licoes.map(({ conclusao }) => conclusao))
     .filter((conclusao) => conclusao?.segundos != null && conclusao.exercicios != null && conclusao.acertosDePrimeira != null);
   return {
+    ...(preparo && { preparo: plano.preparoAte && plano.preparoAte.getTime() > Date.now() ? "gerando" as const : "interrompido" as const }),
     id: plano.id,
     titulo: plano.titulo,
     objetivo: plano.objetivo,
@@ -263,7 +272,9 @@ async function gerarConteudos(usuarioId: string, plano: EsqueletoPlano, aoEtapa:
  */
 const aceitesEmAndamento = new Map<string, Promise<PlanoDetalhe>>();
 
-export async function aceitarProposta(usuarioId: string, token: string): Promise<PlanoDetalhe> {
+type Agendar = (tarefa: () => Promise<void>) => void;
+
+export async function aceitarProposta(usuarioId: string, token: string, agendar?: Agendar): Promise<PlanoDetalhe> {
   const proposta = lerComprovante("proposta", usuarioId, token);
   if (!proposta?.plano) {
     throw new FalhaApi("nao_encontrado");
@@ -282,7 +293,7 @@ export async function aceitarProposta(usuarioId: string, token: string): Promise
   const chave = `${usuarioId}:${id}`;
   const emAndamento = aceitesEmAndamento.get(chave);
   if (emAndamento) return emAndamento;
-  const aceite = executarAceite(usuarioId, id, proposta.plano, new Date(proposta.expiraEm)).finally(() => aceitesEmAndamento.delete(chave));
+  const aceite = executarAceite(usuarioId, id, proposta.plano, new Date(proposta.expiraEm), agendar).finally(() => aceitesEmAndamento.delete(chave));
   aceitesEmAndamento.set(chave, aceite);
   return aceite;
 }
@@ -291,7 +302,7 @@ export async function aceitarProposta(usuarioId: string, token: string): Promise
  * O aceite com o pedido registrado (spec 04, Retomada da criação): um só lote por conta e proposta, em qualquer instância. Quem chega com um lote vivo de outra instância espera o
  * resultado dele; só um lote que falhou ou foi abandonado deixa outro começar, e só por este POST (a consulta nunca começa nada).
  */
-async function executarAceite(usuarioId: string, id: string, plano: EsqueletoPlano, propostaExpiraEm: Date): Promise<PlanoDetalhe> {
+async function executarAceite(usuarioId: string, id: string, plano: EsqueletoPlano, propostaExpiraEm: Date, agendar?: Agendar): Promise<PlanoDetalhe> {
   for (let volta = 0; volta < 4; volta += 1) {
     const posicao = await registrarPedido(usuarioId, id, propostaExpiraEm);
     if (posicao.acao === "pronto") {
@@ -315,7 +326,7 @@ async function executarAceite(usuarioId: string, id: string, plano: EsqueletoPla
       if (resultado === "abandonado") continue;
       throw new FalhaApi(resultado.falha.codigo, undefined, resultado.falha.motivo);
     }
-    return criarPlanoAceito(usuarioId, id, plano, posicao.tentativa, posicao.origem);
+    return criarPlanoAceito(usuarioId, id, plano, posicao.tentativa, posicao.origem, agendar);
   }
   throw new FalhaApi("ia_indisponivel", undefined, "tempo");
 }
@@ -347,7 +358,7 @@ async function descricaoDaFalha(usuarioId: string, erro: unknown): Promise<Falha
   return descricao;
 }
 
-async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoPlano, tentativa: number, origemDoLote: "novo" | "reenvio" | "assumido"): Promise<PlanoDetalhe> {
+async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoPlano, tentativa: number, origemDoLote: "novo" | "reenvio" | "assumido", agendar?: Agendar): Promise<PlanoDetalhe> {
   const inicio = Date.now();
   const decorrido = () => Date.now() - inicio;
   let etapaAtual: EtapaDaCriacao = "triagem";
@@ -366,7 +377,22 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
       // O token preserva a proposta; a origem e o adaptador refletem quem realmente escreve as lições no aceite.
       if (plano.gerador !== "material-v1") plano = { ...plano, gerador: GERADOR_OPENAI, origem: ORIGEM_GERADA };
     }
-    const conteudos = await gerarConteudos(usuarioId, plano, etapa);
+    const progressivo = agendar && plano.gerador === GERADOR_OPENAI;
+    let conteudos: ConteudoLicao[][];
+    if (progressivo) {
+      const sinal = AbortSignal.timeout(Math.max(1, PRAZO_PRIMEIRA_LICAO_MS - decorrido()));
+      try {
+        await exigirTrilhaSegura({ plano }, { sinal });
+        etapa('licoes');
+        conteudos = [[await gerarLicaoValidada(plano, 0, 0, sinal)]];
+      } catch (erro) {
+        if (sinal.aborted) throw new FalhaApi('ia_indisponivel', undefined, 'tempo');
+        throw erro;
+      }
+    } else {
+      conteudos = await gerarConteudos(usuarioId, plano, etapa);
+    }
+    const validade = progressivo && plano.fluxos.some((f, i) => i > 0 || f.licoes.length > 1) ? novaValidade() : null;
     etapa("gravacao");
     const fluxos = plano.fluxos.map(({ titulo }, indice) => ({
       usuarioId,
@@ -377,7 +403,7 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
     }));
     const licoes = plano.fluxos.flatMap((fluxo, indiceFluxo) => {
       const fluxoId = fluxos[indiceFluxo].id;
-      return fluxo.licoes.map(({ titulo }, indiceLicao) => ({
+      return fluxo.licoes.slice(0, conteudos[indiceFluxo]?.length ?? 0).map(({ titulo }, indiceLicao) => ({
         usuarioId,
         id: `${fluxoId}-${indiceLicao + 1}`,
         fluxoId,
@@ -394,6 +420,7 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
         if (!await tomarAVezDeGravar(tx, usuarioId, id, tentativa, decorrido())) throw new PerdeuAVez();
         await tx.planoAprendizado.create({
           data: { usuarioId, id, titulo: plano.titulo, objetivo: plano.objetivo, origem: origemDoConteudo(plano.origem),
+            ...(validade && { preparo: JSON.parse(JSON.stringify(plano)), preparoAte: validade }),
             ...(plano.diagnostico && { diagnostico: plano.diagnostico as unknown as Prisma.InputJsonValue }) },
         });
         await tx.fluxo.createMany({ data: fluxos });
@@ -419,6 +446,7 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
       return apresentarPlano(simultaneo);
     }
 
+    if (validade && agendar) await agendarLicoes(usuarioId, id, validade, agendar);
     // Se a consulta já tinha dado o lote por falho (passou do teto) mas o plano foi salvo, o pedido fecha como pronto.
     void concluirPedido(usuarioId, id, decorrido()).catch(() => undefined);
     registrarCriacao(id, { evento: "resultado", resultado: "pronto", tentativa, duracaoMs: decorrido(), licoes: licoes.length, fluxos: fluxos.length });

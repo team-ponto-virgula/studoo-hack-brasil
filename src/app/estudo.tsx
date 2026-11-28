@@ -1,5 +1,6 @@
 'use client';
 
+import { acompanharPreparo, textosPreparo } from '@studoo/contratos';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -142,6 +143,14 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
   const [tela, setTela] = useState<Tela>({ tipo: 'planos' });
+  const emPreparo = tela.tipo === 'plano' && tela.plano.preparo === 'gerando' ? tela.plano.id : null;
+  useEffect(() => {
+    if (!emPreparo) return;
+    return acompanharPreparo(emPreparo, cliente.obterPlano, plano => {
+      setTela(atual => atual.tipo === 'plano' && atual.plano.id === plano.id ? { ...atual, plano } : atual);
+    });
+  }, [emPreparo]);
+
   const [filtroExplorar, setFiltroExplorar] = useState<FiltroExplorarUrl>(() =>
     filtroExplorarInicial ?? (typeof window !== 'undefined' && window.location.pathname === '/explorar'
       ? lerFiltroExplorarDaUrl(window.location.search)
@@ -905,6 +914,11 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
     }
   }
 
+  async function retomarPreparo(id: string) {
+    const resultado = await executar('plano', () => cliente.retomarLicoes(id));
+    if (resultado.ok) setTela(atual => atual.tipo === 'plano' && atual.plano.id === id ? { ...atual, plano: resultado.dados } : atual);
+  }
+
   async function abrirPlano(id: string, origem?: string, aviso?: string) {
     if (emExecucao.current) return;
     if (tela.tipo === 'geracao') navegar({ tipo: 'planos' });
@@ -1274,7 +1288,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
               abrirExistente={id => void abrirPlano(id)} />
           )}
           {visivel && tela.tipo === 'plano' && (
-            <Plano tela={tela} ocupado={ocupado} abrindo={abrindo}
+            <Plano retomar={() => void retomarPreparo(tela.plano.id)} tela={tela} ocupado={ocupado} abrindo={abrindo}
               selo={inicio === 'pronto' ? <SeloSincronia sincronia={sincronia} agora={agora} temProgresso={planos.length > 0} /> : null}
               precarregarLicao={(id) => { void obterLicaoComCache(id).catch(() => undefined); }}
               abrirLicao={(id) => void abrirLicao(tela.plano, id)}
@@ -1627,7 +1641,7 @@ function montarTrilha(plano: PlanoDetalhe) {
     if (licao.concluida) estado = 'concluida';
     else if (licao.id === atual) estado = 'atual';
     return {
-      id: licao.id, titulo: licao.titulo, estado, trecho, ponte: licao.ponte,
+      id: licao.id, titulo: licao.titulo, estado, trecho, ...(licao.emPreparo && { emPreparo: true as const }), ponte: licao.ponte,
       ...(estado === 'atual' && temAndamento(licao.id) ? { andamento: true } : {}),
       ...(licao.rever ? { rever: licao.rever } : {}),
     };
@@ -1637,7 +1651,8 @@ function montarTrilha(plano: PlanoDetalhe) {
   return { nos, proximo };
 }
 
-function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar }: {
+function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar }: {
+  retomar: () => void;
   tela: TelaPlano;
   /** O selo de sincronia, que no celular (até 767 px) sai da barra da marca e fica no cabeçalho da trilha (spec 16, item 15). */
   selo: ReactNode;
@@ -1657,7 +1672,7 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
   const rolarPara = origem ? liberadas[0] ?? proximo?.no.id ?? origem : proximo?.no.id ?? null;
   const concluidas = nos.filter((no) => no.estado === 'concluida').length;
   let falaStu: string = mensagens.trilha.stuMeio;
-  if (!proximo) falaStu = mensagens.trilha.stuFim;
+  if (!proximo) falaStu = plano.preparo ? textosPreparo[plano.preparo] : mensagens.trilha.stuFim;
   else if (concluidas === 0 && proximo.no.andamento) falaStu = mensagens.trilha.stuInicioEmAndamento;
   else if (concluidas === 0) falaStu = mensagens.trilha.stuInicio;
 
@@ -1705,7 +1720,11 @@ function Plano({ tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, nov
         </div>
         <AnelProgresso progresso={plano.progresso} />
       </header>
-      {nos.length > 0 && !proximo && (
+      {plano.preparo && <div>
+        <p role="status">{textosPreparo[plano.preparo]}</p>
+        {plano.preparo === 'interrompido' && <Botao disabled={ocupado} onClick={retomar}>{textosPreparo.retomar}</Botao>}
+      </div>}
+      {nos.length > 0 && !proximo && !plano.preparo && (
         <div className="trilha-concluida">
           <p className="trilha-concluida__titulo"><Icone nome="trofeu" />{mensagens.trilha.concluido}</p>
           <p>{mensagens.trilha.concluidoTexto}</p>

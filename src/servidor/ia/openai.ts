@@ -64,11 +64,11 @@ function registrar(codigo: string, detalhe: Record<string, unknown>) {
   console.error(JSON.stringify({ rota: "ia-openai", codigo, ...detalhe }));
 }
 
-export async function pedirRespostaOpenAi(config: ConfiguracaoOpenAi, corpo: Record<string, unknown>, sinal: AbortSignal, repetir429 = true): Promise<Response> {
+export async function pedirRespostaOpenAi(config: ConfiguracaoOpenAi, corpo: Record<string, unknown>, sinal: AbortSignal, repetir429 = true, esforco: "low" | "max" = ESFORCO_OPENAI): Promise<Response> {
   const enviar = () => fetch(`${config.base}/responses`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.chave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...corpo, model: MODELO_PADRAO, reasoning: { effort: ESFORCO_OPENAI }, store: false }),
+    body: JSON.stringify({ ...corpo, model: MODELO_PADRAO, reasoning: { effort: esforco }, store: false }),
     redirect: "error",
     signal: sinal,
   });
@@ -289,13 +289,13 @@ export function criarGeradorOpenAi(config: ConfiguracaoOpenAi): GeradorTrilha {
       // A primeira lição válida cuja resolução foi recusada (estrutura, formato ou conta): a segunda tentativa, uma só, pede a lição de novo com
       // o motivo e só a substitui se for melhor. Qualquer falha dela (prazo, erro, formato) devolve esta: nunca pior do que a primeira.
       let reserva: { conteudo: ConteudoLicao; valor: number } | undefined;
-      let correcao = "";
+      let correcao = opcoes?.prioritaria ? INSTRUCAO_LICAO_CURTA : "";
       for (let tentativa = 0; tentativa < 2; tentativa += 1) {
         const prazoLocal = opcoes?.prazoCompartilhado ? undefined
           : sinalComPrazo(sinal, matematica ? TEMPO_CONTEUDO_DE_MATEMATICA_MS : TEMPO_CONTEUDO_MS);
         let corpo: unknown;
         try {
-          const resposta = await pedirRespostaOpenAi(config, corpoDaLicao(esqueleto, fluxo, licao, correcao, matematica), prazoLocal?.sinal ?? sinal);
+          const resposta = await pedirRespostaOpenAi(config, corpoDaLicao(esqueleto, fluxo, licao, correcao, matematica), prazoLocal?.sinal ?? sinal, true, opcoes?.prioritaria ? "low" : ESFORCO_OPENAI);
           corpo = await resposta.json();
         } catch (erro) {
           if (reserva) {
@@ -346,7 +346,7 @@ export function criarGeradorOpenAi(config: ConfiguracaoOpenAi): GeradorTrilha {
             return melhor ? lida.conteudo : reserva.conteudo;
           }
           const motivo = matematica && tentativa === 0 ? motivoDaResolucao(lida.matematica) : undefined;
-          if (motivo) {
+          if (motivo && !opcoes?.prioritaria) {
             reserva = { conteudo: lida.conteudo, valor: valorDaMatematica(lida.matematica) };
             correcao = correcaoDaResolucao(motivo, motivoDaFiguraQueEntrega(lida.matematica));
             continue;

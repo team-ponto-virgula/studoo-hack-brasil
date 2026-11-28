@@ -166,3 +166,22 @@ test('preparo e confirmação pendente têm saída no rodapé sem cancelar o ace
   assert.match(entreGuardaEEnvio, /if \(!montado\.current\) return;/);
   assert.doesNotMatch(entreGuardaEEnvio, /aceiteAtual\.current !== vez/);
 });
+
+test('o app permite abrir a lição pronta e identifica a próxima ainda em preparo', async () => {
+  const fonte = readFileSync(new URL('../apps/mobile/src/trilha.ts', import.meta.url), 'utf8');
+  const codigo = ts.transpileModule(fonte, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  runInNewContext(codigo, { exports, require: nome => {
+    assert.equal(nome, './mensagens');
+    return { mensagens };
+  } });
+  const { montarTrilha, explicar } = exports;
+  const plano = { preparo: 'gerando', fluxos: [{ proximaLicaoId: 'um', licoes: [
+    { id: 'um', titulo: 'Primeira', concluida: false },
+    { id: 'dois', titulo: 'Segunda', concluida: false, emPreparo: true },
+  ] }] };
+  const { nos, proximo } = montarTrilha(plano);
+  assert.equal(proximo.no.id, 'um');
+  assert.equal(nos[1].estado, 'bloqueada');
+  assert.equal(explicar(nos, 1), 'Esta lição está em preparo.');
+});

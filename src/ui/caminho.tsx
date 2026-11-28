@@ -18,7 +18,7 @@ export type EstadoNo = 'concluida' | 'atual' | 'bloqueada' | 'previa';
  * `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever" e o balão diz o motivo.
  */
 /** `resumo`: na prévia, o que a lição ensina (o balão do toque mostra). */
-export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
+export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
 
 /** O título sem quebra no meio de uma palavra com hífen (“check-" numa linha e “in” na outra). */
 export function semQuebrarHifen(texto: string): ReactNode {
@@ -159,6 +159,7 @@ function FaixaParte({ numero, resumo, trecho }: { numero: number; trecho: number
 
 /** O que falta para liberar um nó: as lições pendentes antes dele, a começar pela atual. */
 function explicar(nos: readonly NoCaminho[], indice: number) {
+  if (nos[indice].emPreparo) return "Esta lição está em preparo.";
   // Na prévia, a lição ainda não existe: o balão diz como abri-la (antes, o toque não fazia nada).
   if (nos[indice].estado === 'previa') {
     const { resumo } = nos[indice];
