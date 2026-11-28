@@ -8,6 +8,10 @@
 }
 .pedido-novo [hidden] { display: none !important; }
 
+/* O diagnóstico ("Por onde começamos?", as perguntas e "Seu ponto de partida") usa .painel--pedido sem .pedido-novo. Sem esta regra geral,
+   o pedido da pessoa e a explicação ficavam colados no título e entre si. É a mesma linha que a main tem. */
+.painel--pedido { display: grid; gap: 24px; width: min(100%, 44rem); }
+
 .pedido-heroi {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 72px;

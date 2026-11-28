@@ -112,3 +112,9 @@ test('a fonte Inter saiu do produto: um só sistema tipográfico (Quicksand nos 
     await assert.rejects(readFile(new URL(`../${arquivo}`, import.meta.url)), { code: 'ENOENT' }, arquivo);
   }
 });
+
+test('web: o diagnóstico ("Por onde começamos?") tem respiro entre o título, o pedido e a explicação', async () => {
+  // O diagnóstico usa .painel--pedido sem .pedido-novo: a regra geral precisa existir, igual à da main.
+  assert.match(await ler('src/app/pedido.css'), /^\.painel--pedido \{ display: grid; gap: 24px; width: min\(100%, 44rem\); \}$/m);
+  assert.match(await ler('src/app/diagnostico.tsx'), /<section className="painel painel--pedido" aria-labelledby="diagnostico-titulo"/);
+});
