@@ -1,5 +1,5 @@
 import type { EsqueletoPlano } from '@/dominio/aprendizado/plano';
-import type { EventoGeracao } from '@studoo/contratos';
+import { MARCA_IA_INDISPONIVEL, type EventoGeracao } from '@studoo/contratos';
 import { FalhaApi } from '@/servidor/acesso/http';
 import { DEMOS, demoDoObjetivo, demoPelaChave, type Demo } from '@/servidor/ia/demos';
 
@@ -29,7 +29,7 @@ export function demoNaFalha(erro: unknown, objetivo: string) {
 // Somente conteúdo editorial do catálogo. Nem o pedido, nem o diagnóstico, nem
 // qualquer resposta parcial do provedor integram o plano de demonstração.
 export function esqueletoDaDemo({ chave, plano }: Demo): EsqueletoPlano {
-  return { gerador: 'catalogo-' + chave, titulo: plano.titulo, objetivo: plano.objetivo, origem: plano.origem,
+  return { gerador: 'catalogo-' + chave, titulo: plano.titulo, objetivo: plano.objetivo, origem: plano.origem + MARCA_IA_INDISPONIVEL,
     fluxos: plano.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => ({ titulo: l.titulo })) })) };
 }
 

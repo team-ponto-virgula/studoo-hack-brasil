@@ -1,3 +1,4 @@
+import { AvisoDemonstracao } from './aviso-demonstracao';
 import { acompanharPreparo, textosPreparo } from '@studoo/contratos';
 import { ESPERA_DA_GERACAO, dicaDaEspera, direcaoDaTroca, estadoDoCompartilhamento, falarTextoComFormulas, faltaParaTrocarADica, pedidoIdValido, type CriacaoPendente } from '@studoo/contratos';
 import { AcompanharCriacao } from './acompanhar-criacao';
@@ -2207,21 +2208,24 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
   const nomeNoAlto = titulo || geracao.objetivo;
   const faixa = (
     <View>
-      <View testID="faixa-geracao" style={[estudoEstilos.faixaGeracao, largo && estudoEstilos.faixaGeracaoLarga]} onLayout={(evento) => {
+      <View onLayout={(evento) => {
         const medida = Math.round(evento.nativeEvent.layout.height);
         coberto.current = medida;
         setAlturaFaixaGeracao((anterior) => anterior === medida ? anterior : medida);
       }}>
-        <Pressable testID="geracao-voltar" accessibilityRole="button" accessibilityLabel={pronta ? mensagens.geracao.ajustar : mensagens.geracao.cancelar}
-          disabled={ocupado || salvando} onPress={pronta ? ajustar : cancelar} hitSlop={4}
-          style={({ pressed }) => [estudoEstilos.geracaoVoltar, pressed && { opacity: 0.8 }]}>
-          <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="seta" tamanho={20} cor={cores.textoSecundario} /></View>
-        </Pressable>
-        {!pronta && <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden><Pontinhos cor={cores.acao} tamanho={6} vao={4} /></View>}
-        <Text accessibilityRole="header" testID="geracao-nome" style={[estudoEstilos.faixaGeracaoNome, nomeLongo && estudoEstilos.faixaGeracaoNomeLongo]}
-          onTextLayout={(evento) => { const longo = evento.nativeEvent.lines.length >= 3; setNomeLongo((antes) => (antes === longo ? antes : longo)); }}>
-          {nomeNoAlto}
-        </Text>
+        <View testID="faixa-geracao" style={[estudoEstilos.faixaGeracao, largo && estudoEstilos.faixaGeracaoLarga]}>
+          <Pressable testID="geracao-voltar" accessibilityRole="button" accessibilityLabel={pronta ? mensagens.geracao.ajustar : mensagens.geracao.cancelar}
+            disabled={ocupado || salvando} onPress={pronta ? ajustar : cancelar} hitSlop={4}
+            style={({ pressed }) => [estudoEstilos.geracaoVoltar, pressed && { opacity: 0.8 }]}>
+            <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="seta" tamanho={20} cor={cores.textoSecundario} /></View>
+          </Pressable>
+          {!pronta && <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden><Pontinhos cor={cores.acao} tamanho={6} vao={4} /></View>}
+          <Text accessibilityRole="header" testID="geracao-nome" style={[estudoEstilos.faixaGeracaoNome, nomeLongo && estudoEstilos.faixaGeracaoNomeLongo]}
+            onTextLayout={(evento) => { const longo = evento.nativeEvent.lines.length >= 3; setNomeLongo((antes) => (antes === longo ? antes : longo)); }}>
+            {nomeNoAlto}
+          </Text>
+        </View>
+        <AvisoDemonstracao origem={proposta?.origem} />
       </View>
       {/* A placa fica presa no alto do mapa, com a folga compartilhada abaixo da faixa. */}
       <View pointerEvents="none" style={[estudoEstilos.placaGeracaoLugar, { top: alturaFaixaGeracao + FOLGA_PLACA_GERACAO }]} onLayout={(evento) => {
@@ -2328,9 +2332,8 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
               {geracao.objetivo}
             </Text>
           )}
-          <Text style={estudoEstilos.geracaoIa}>
-            {origemDemonstracao(proposta.origem) ? mensagens.geracao.demonstracao : mensagens.geracao.ia}
-          </Text>
+          <AvisoDemonstracao origem={proposta.origem} />
+          {!origemDemonstracao(proposta.origem) && <Text style={estudoEstilos.geracaoIa}>{mensagens.geracao.ia}</Text>}
           {existente && !salvando && (
             <View testID="trilha-repetida" accessibilityLiveRegion="polite" style={estudoEstilos.repetida}>
               <Text style={estudoEstilos.repetidaTexto}>{mensagens.geracao.repetida(existente.titulo)}</Text>

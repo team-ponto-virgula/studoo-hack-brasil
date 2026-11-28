@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { origemDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
+import { avisoDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Desenho, Fronteira, Icone, Mascote, coresDaRegiao } from '../ui';
 import { desenhosQueBalancam, enfeitesDaLinha } from '../ui/mundo-desenhos';
@@ -96,6 +96,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
 }) {
   const nos = useMemo(() => nosDaPrevia(geracao), [geracao]);
   const { proposta } = geracao;
+  const aviso = avisoDemonstracao(proposta?.origem);
   const painel = useRef<HTMLElement>(null);
   const mapa = useRef<HTMLDivElement>(null);
   const [acompanhando, setAcompanhando] = useState(true);
@@ -279,10 +280,11 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     style={passagem?.estilo} inert={!!passagem}>
     <header className="previa-cabecalho">
       <button type="button" className="previa-voltar" aria-label={mensagens.planos.titulo} onClick={sair}><Icone nome="seta" /></button>
-      <h1 tabIndex={-1}>{geracao.titulo || geracao.objetivo}</h1>
+      <div><h1 tabIndex={-1}>{geracao.titulo || geracao.objetivo}</h1>
+        {aviso && <p className="estudio-selo" role="status">{aviso}</p>}
+      </div>
     </header>
     <div className="previa-palco">
-      {visitante && proposta && origemDemonstracao(proposta.origem) && <p role="status">{mensagens.geracao.demonstracao}</p>}
       <PlacaDaGeracao texto={placa} anunciado={placaAnunciada} />
       {!proposta && <span className="somente-leitor" role="status">{licaoAnunciada}</span>}
       <div className="previa-mapa" ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {

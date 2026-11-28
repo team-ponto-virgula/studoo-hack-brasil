@@ -55,6 +55,7 @@ before(async () => {
       }
       if (formato === 'triagem_trilha') {
         provedor.triagens += 1;
+        if (provedor.decisao === 'limite429') return json(429, { error: { code: 'rate_limit_exceeded' } }, { 'retry-after': '1728' });
         return json(200, { status: 'completed', output_text: JSON.stringify({ decisao: provedor.decisao }) });
       }
       if (formato === 'licao_studoo' || formato === 'licao_studoo_matematica') {
@@ -759,4 +760,67 @@ test('triagem indeterminada no fundo impede a gravação de todo o grupo', async
   assert.equal(plano.fluxos.flatMap(f => f.licoes).filter(l => !l.emPreparo).length, 1);
   assert.equal(provedor.licoes, 3);
   assert.equal(provedor.triagens, 3);
+});
+
+test('429 ao vivo do visitante mostra a demonstração na prévia, no aceite e na lição 1 da web e do app', async () => {
+  const { register, createRequire } = await import('node:module');
+  register('data:text/javascript,' + encodeURIComponent(`
+    export function load(url, contexto, proximo) {
+      return url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : proximo(url, contexto);
+    }`));
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createElement } = await import('react');
+  const { criarClienteStudoo, interpretarEventoGeracao } = await import('@studoo/contratos');
+  const { mensagens } = await import('@studoo/contratos/experiencia');
+  const { PreviaTrilha } = await import('../src/app/previa-trilha.tsx');
+  const { Licao } = await import('../src/app/aula.tsx');
+  // No Node, renderiza as primitivas Text e StyleSheet com o adaptador web do próprio app.
+  const requireApp = createRequire(new URL('../apps/mobile/package.json', import.meta.url));
+  const caminhoNativo = requireApp.resolve('react-native');
+  const webNativo = requireApp.resolve('react-native-web');
+  requireApp(webNativo);
+  requireApp.cache[caminhoNativo] = requireApp.cache[webNativo];
+  const { AvisoDemonstracao } = requireApp('./src/aviso-demonstracao.tsx');
+  delete requireApp.cache[caminhoNativo];
+  const web = await import('../src/app/geracao-ao-vivo.ts');
+  const app = await import('../apps/mobile/src/geracao-ao-vivo.ts');
+  const aoVivo = await import('../src/app/api/aprendizado/propostas/ao-vivo/route.ts');
+  const rotaLicao = await import('../src/app/api/aprendizado/licoes/[id]/route.ts');
+
+  const conta = await novaConta();
+  await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });
+  const objetivo = 'Equações do primeiro grau para o ENEM';
+  const requisicao = (caminho, opcoes) => new Request(process.env.STUDOO_ORIGEM + caminho, {
+    ...opcoes, headers: { ...opcoes.headers, origin: process.env.STUDOO_ORIGEM, cookie: conta.cookie },
+  });
+  provedor.decisao = 'limite429';
+  const resposta = await aoVivo.POST(requisicao('/api/aprendizado/propostas/ao-vivo', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ objetivo }),
+  }));
+  assert.equal(resposta.status, 200);
+  const estadoInicial = { titulo: null, objetivo, proposta: null, fluxos: [] };
+  const eventosWeb = (await resposta.clone().text()).split('\n').map(interpretarEventoGeracao).filter(Boolean);
+  const previa = eventosWeb.reduce(web.aplicarEvento, estadoInicial);
+  let previaApp = estadoInicial;
+  for await (const evento of app.lerEventos(resposta.body)) previaApp = app.aplicarEvento(previaApp, evento);
+  assert.match(previa.proposta.titulo, /Funções/);
+  assert.deepEqual(previaApp.proposta, previa.proposta);
+
+  const aviso = mensagens.geracao.demonstracaoNaFalha;
+  const render = (componente, props) => renderToStaticMarkup(createElement(componente, props));
+  assert.ok(render(PreviaTrilha, { geracao: previa, aceite: 'livre', passagem: null }).includes(aviso));
+  assert.ok(render(AvisoDemonstracao, { origem: previaApp.proposta.origem }).includes(aviso));
+
+  const cliente = criarClienteStudoo((caminho, opcoes) => {
+    const pedido = requisicao(caminho, opcoes);
+    if (caminho === '/api/aprendizado/planos') return rotaPlanos.POST(pedido);
+    return rotaLicao.GET(pedido, { params: Promise.resolve({ id: caminho.split('/').at(-1) }) });
+  });
+  const salvo = await cliente.aceitarProposta(previa.proposta.token);
+  const primeira = await cliente.obterLicao(salvo.fluxos[0].proximaLicaoId);
+  assert.equal(primeira.origem, previa.proposta.origem);
+  assert.ok(render(Licao, { licao: primeira, pendente: null }).includes(aviso));
+  assert.ok(render(AvisoDemonstracao, { origem: primeira.origem }).includes(aviso));
+  assert.equal(render(AvisoDemonstracao, { origem: 'Conteúdo gerado pelo Studoo' }), '');
+  assert.equal(chamadas.length, 1, 'o aceite e a abertura da lição pronta não chamam IA');
 });
