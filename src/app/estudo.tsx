@@ -1065,7 +1065,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       ultimaBusca.current = momento;
       setAgora(momento);
       setSincronia({ estado: 'atualizado', em: momento });
-      navegar({ tipo: 'concluida', plano: atualizado, antes: plano.progresso, licao, liberadas: liberadasEntre(plano, atualizado), resumo, primeiroEstudo: estavaNoPrimeiroEstudo }, { animar: true });
+      navegar({ tipo: 'concluida', plano: atualizado, antes: plano.progresso, licao, liberadas: liberadasEntre(plano, atualizado), primeiroEstudo: estavaNoPrimeiroEstudo, resumo }, { animar: true });
       if (!visitante) {
         // Não mostrar o contador anterior (0 de 1) ao lado de uma conclusão confirmada. A meta só volta com a leitura real.
         setJornada(null);

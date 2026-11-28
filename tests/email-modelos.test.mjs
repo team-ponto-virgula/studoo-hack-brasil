@@ -275,7 +275,7 @@ test('regras de e-mail: tabelas, estilos inline, até 600 px, sem JavaScript nem
 });
 
 test('sem o <style>, a mensagem continua inteira e com as cores do produto', () => {
-  const css = readFileSync('src/app/globals.css', 'utf8');
+  const css = readFileSync('src/ui/jornada-tokens.css', 'utf8') + readFileSync('src/app/globals.css', 'utf8');
   const token = (nome) => new RegExp(`--${nome}:\\s*(#[0-9a-f]{3,6});`, 'i').exec(css)[1].toUpperCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
   const { claro } = CORES_EMAIL;
   assert.deepEqual(

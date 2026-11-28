@@ -149,7 +149,7 @@ test('a prévia oferece abrir outra trilha equivalente, excluindo o próprio ped
 test('o cartão de retomada é a única entrada visível da trilha confirmada na lista', () => {
   const fonte = readFileSync(new URL('../apps/mobile/src/estudo.tsx', import.meta.url), 'utf8');
   assert.match(fonte, /planos\?\.filter\(plano => criacoes\.obter\(plano\.id\)\?\.estado\?\.estado !== 'pronto'\)/);
-  assert.match(fonte, /guardada \?\? planoInicial\(planosSemRetomada\)/);
+  assert.match(fonte, /guardada \?\? planosSemRetomada\.find\(plano => plano\.id === jornada\?\.retencao\.proximoPasso\?\.planoId\) \?\? planoInicial\(planosSemRetomada\)/);
   assert.match(fonte, /restantes = planosSemRetomada\.filter/);
 });
 

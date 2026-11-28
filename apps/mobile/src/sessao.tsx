@@ -184,7 +184,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
     case 'boasVindas':
       return <BoasVindasMobile entrar={() => setSessao({ tipo: 'entrada' })} criarConta={() => setSessao({ tipo: 'cadastro', email: '' })} />;
     case 'entrada':
-      return <Entrada boasVindas={() => setSessao({ tipo: 'boasVindas' })} erroInicial={sessao.erro} emailInicial={sessao.email} entrar={entrar}
+      return <Entrada erroInicial={sessao.erro} emailInicial={sessao.email} boasVindas={() => setSessao({ tipo: 'boasVindas' })} entrar={entrar}
         google={continuarComGoogle}
         apple={continuarComApple}
         criarConta={(email) => setSessao({ tipo: 'cadastro', email })}

@@ -30,10 +30,10 @@ export type Email = { assunto: string; html: string; texto: string };
 /** As cores do produto (`:root` de `src/app/globals.css`) e a versão escura, que só existe nos e-mails. Todo par de texto e fundo passa no contraste AA. */
 export const CORES_EMAIL = {
   claro: {
-    pagina: '#F1F4FD', cartao: '#FFFFFF', borda: '#E1E7FA', caixa: '#F1F4FD', halo: '#E9E7FF',
-    texto: '#0B1B5C', texto2: '#5E6A85', link: '#1D4ED8',
-    acao: '#2563FF', acaoLabio: '#1D4ED8', acaoTexto: '#FFFFFF',
-    secundario: '#FFFFFF', secundarioBorda: '#E1E7FA', secundarioTexto: '#2563FF',
+    pagina: '#EDF3FF', cartao: '#FFFFFF', borda: '#DFE7F2', caixa: '#EDF3FF', halo: '#E9E7FF',
+    texto: '#15275B', texto2: '#50607A', link: '#173B9C',
+    acao: '#2457DD', acaoLabio: '#173B9C', acaoTexto: '#FFFFFF',
+    secundario: '#FFFFFF', secundarioBorda: '#DFE7F2', secundarioTexto: '#2457DD',
   },
   escuro: {
     pagina: '#0A1030', cartao: '#121B47', borda: '#27357A', caixa: '#0A1030', halo: '#E9E7FF',
