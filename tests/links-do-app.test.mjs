@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
@@ -221,4 +222,29 @@ test('web: o código sai do endereço assim que é lido, e o e-mail lembrado som
   bloqueado.lembrarEmailDoCodigo('pessoa@example.com');
   assert.equal(bloqueado.emailDoCodigo(), null);
   bloqueado.esquecerEmailDoCodigo();
+});
+
+test('#148: o build do TestFlight sai sem domínios associados enquanto o perfil da Apple não tem a capacidade', () => {
+  const plugin = createRequire(import.meta.url)('../apps/mobile/plugins/with-ios-sem-dominios-associados.cjs');
+  assert.ok(appJson.plugins.includes('./plugins/with-ios-sem-dominios-associados.cjs'));
+  // Só o perfil da loja desliga; os outros (e o app.json, que o site espelha) continuam com o domínio.
+  for (const [nome, perfil] of Object.entries(easJson.build)) {
+    assert.equal(perfil.env?.STUDOO_IOS_DOMINIOS_ASSOCIADOS, nome === 'testflight' ? plugin.DESLIGADO : undefined, nome);
+  }
+
+  const anterior = process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS;
+  try {
+    delete process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS;
+    assert.equal(plugin(appJson), appJson, 'sem a variável, a configuração fica como está');
+    process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS = plugin.DESLIGADO;
+    const loja = plugin(appJson);
+    assert.equal('associatedDomains' in loja.ios, false);
+    const { associatedDomains, ...resto } = appJson.ios;
+    assert.deepEqual(loja.ios, resto, 'o resto do iOS (bundle, login com a Apple, privacidade) não muda');
+    assert.deepEqual(associatedDomains, [`applinks:${HOST}`, `webcredentials:${HOST}`], 'o app.json não é alterado');
+    assert.deepEqual(loja.android, appJson.android, 'o Android continua com os App Links');
+  } finally {
+    if (anterior === undefined) delete process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS;
+    else process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS = anterior;
+  }
 });
