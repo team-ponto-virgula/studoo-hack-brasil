@@ -19,6 +19,7 @@
         }
       ],
       "./plugins/with-android-piloto-ca.cjs",
+      "./plugins/with-ios-sem-dominios-associados.cjs",
       "expo-web-browser",
       "expo-apple-authentication",
       [
