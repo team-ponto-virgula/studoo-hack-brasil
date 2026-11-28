@@ -85,3 +85,30 @@ test('"Experimentar sem conta" aparece como ação (azul, peso de ação) na web
   const app = await ler('apps/mobile/src/acesso-mobile.tsx');
   assert.match(app, /<LinkAcesso rotulo="Experimentar sem conta" acao=/, 'no app o link não é mais o discreto (cinza)');
 });
+
+test('app: o acesso e o onboarding usam as fontes e as cores do tema, e o botão é o do sistema', async () => {
+  const telas = {
+    acesso: await ler('apps/mobile/src/acesso-mobile.tsx'),
+    cadastro: await ler('apps/mobile/src/cadastro.tsx'),
+    jornada: await ler('apps/mobile/src/jornada-conta.tsx'),
+    estudo: await ler('apps/mobile/src/estudo.tsx'),
+  };
+  for (const [nome, texto] of Object.entries(telas)) {
+    assert.doesNotMatch(texto, /fontFamily: 'Inter'/, `${nome}: sem a fonte Inter`);
+    assert.doesNotMatch(texto, /#(2854f4|17213d|626b7e|8590a6|b32735|7898ff|1e46d9)\b/i, `${nome}: sem as cores da paleta antiga`);
+  }
+  // O botão do acesso e a ação principal do preparo delegam ao Botao da Jornada Azul (face de 52, degrau de 4, seta colada ao rótulo).
+  assert.match(telas.acesso, /export function BotaoAcesso\([\s\S]*?return <Botao rotulo=\{rotulo\}[^\n]*icone=\{seta \? 'seta' : undefined\} \/>;/);
+  assert.match(telas.jornada, /if \(!secundaria\) return <Botao rotulo=\{children\}[^\n]*icone=\{seta \? 'seta' : undefined\} \/>;/);
+  // O campo tem a borda do sistema e o mesmo anel de foco da web.
+  assert.match(telas.acesso, /caixaCampo: \{[^}]*borderWidth: 1\.5, borderColor: cores\.bordaCampo, borderRadius: raios\.campo/);
+  assert.match(telas.acesso, /caixaCampoFocada: \{ borderColor: cor\.azul, boxShadow: '0 0 0 3px rgba\(36, 87, 221, 0\.16\)' \}/);
+});
+
+test('a fonte Inter saiu do produto: um só sistema tipográfico (Quicksand nos títulos, Nunito no texto)', async () => {
+  assert.doesNotMatch(await ler('src/app/globals.css'), /font-family: Inter|inter-wght/);
+  assert.doesNotMatch(await ler('apps/mobile/app/_layout.tsx'), /Inter\.ttf/);
+  for (const arquivo of ['public/marca/inter-wght.woff2', 'apps/mobile/assets/fontes/Inter.ttf']) {
+    await assert.rejects(readFile(new URL(`../${arquivo}`, import.meta.url)), { code: 'ENOENT' }, arquivo);
+  }
+});
