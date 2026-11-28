@@ -607,3 +607,63 @@ test('GET /api/sessao devolve a "conta" opaca: estável, diferente por conta e q
   assert.ok(!a1.conta.includes(a.id));
   assert.equal(a1.autenticado, true);
 });
+
+test('a primeira lição validada abre antes do fundo; falha posterior preserva a trilha e a retomada completa só o que falta', async () => {
+  const conta = await novaConta();
+  const { id, token } = novaProposta(conta.id);
+  const tarefas = [];
+  const agendar = tarefa => tarefas.push(tarefa);
+  const primeira = await servico.aceitarProposta(conta.id, token, agendar);
+  assert.equal(primeira.preparo, 'gerando');
+  assert.equal(primeira.progresso.total, LICOES);
+  assert.equal(provedor.licoes, 1);
+  assert.equal(provedor.triagens, 2);
+  const licaoId = primeira.fluxos[0].proximaLicaoId;
+  assert.ok((await servico.buscarLicao(conta.id, licaoId)).exercicio);
+  assert.ok(primeira.fluxos[0].licoes[1].emPreparo);
+  assert.equal((await servico.consultarCriacao(conta.id, id)).estado, 'pronto');
+
+  provedor.modoLicao = 'erro500';
+  await tarefas.shift()();
+  assert.equal((await servico.buscarPlano(conta.id, id)).preparo, 'interrompido');
+  assert.ok((await servico.buscarLicao(conta.id, licaoId)).exercicio);
+  provedor.modoLicao = 'normal';
+  const { retomarLicoes } = await import('../src/servidor/aprendizado/preparo.ts');
+  await Promise.all([retomarLicoes(conta.id, id, agendar), retomarLicoes(conta.id, id, agendar)]);
+  assert.equal(tarefas.length, 1);
+  const antes = provedor.licoes;
+  await tarefas.shift()();
+  assert.equal(provedor.licoes - antes, LICOES - 1);
+  const pronto = await servico.buscarPlano(conta.id, id);
+  assert.equal(pronto.preparo, undefined);
+  assert.ok(pronto.fluxos.every(f => f.licoes.every(l => !l.emPreparo)));
+});
+
+test('falha na primeira geração encerra o pedido sem iniciar o fundo', async () => {
+  const conta = await novaConta();
+  const { id, token } = novaProposta(conta.id);
+  provedor.modoLicao = 'erro500';
+  const tarefas = [];
+  await assert.rejects(servico.aceitarProposta(conta.id, token, t => tarefas.push(t)));
+  const estado = await servico.consultarCriacao(conta.id, id);
+  assert.equal(estado.estado, 'falha');
+  assert.equal(estado.repetivel, true);
+  assert.equal(tarefas.length, 0);
+  assert.equal(await planosDe(conta.id), 0);
+  assert.ok(pedidos.PRAZO_PRIMEIRA_LICAO_MS <= 90_000);
+});
+
+test('o prazo da primeira lição cancela a chamada em curso e deixa a falha por tempo pronta para repetir', async t => {
+  const conta = await novaConta();
+  const { id, token } = novaProposta(conta.id);
+  const timeout = AbortSignal.timeout.bind(AbortSignal);
+  t.mock.method(AbortSignal, 'timeout', ms => timeout(ms <= 90_000 && ms > 85_000 ? 100 : ms));
+  const abrir = fechar();
+  try {
+    await assert.rejects(servico.aceitarProposta(conta.id, token, () => assert.fail('agendou após o prazo')));
+    const estado = await servico.consultarCriacao(conta.id, id);
+    assert.equal(estado.causa, 'tempo');
+    assert.equal(estado.repetivel, true);
+    assert.equal(await planosDe(conta.id), 0);
+  } finally { abrir(); }
+});

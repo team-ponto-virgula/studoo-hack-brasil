@@ -37,6 +37,7 @@ export * from './espera-geracao';
 export * from './transicao-de-tela';
 export * from './espera-viva';
 export * from './pedido-criacao';
+export * from './preparo-licoes';
 export * from './conceito';
 export * from './aula-regras';
 export * from './catalogo-mascote';
@@ -74,6 +75,7 @@ export interface PlanoResumo extends MarcasCompartilhar {
 }
 
 export interface PlanoDetalhe extends PlanoResumo {
+  preparo?: "gerando" | "interrompido";
   objetivo: string;
   origem: string;
   fluxos: {
@@ -82,7 +84,7 @@ export interface PlanoDetalhe extends PlanoResumo {
     progresso: Progresso;
     proximaLicaoId: string | null;
     /** `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever" e diz o motivo. */
-    licoes: { id: string; titulo: string; concluida: boolean; ponte?: { concluida: boolean }; rever?: MotivoRever }[];
+    licoes: { id: string; titulo: string; concluida: boolean; emPreparo?: true; ponte?: { concluida: boolean }; rever?: MotivoRever }[];
   }[];
   /** Somas das lições concluídas com resumo: tempo e exercícios de primeira (para o fim da trilha). */
   estatisticas?: { segundos: number; acertosDePrimeira: number; exercicios: number };
@@ -272,6 +274,7 @@ const codigosErro = [
   "limite_compartilhar",
   "perfil_incompleto",
   "compartilhar_visitante",
+  "trilha_em_preparo",
   "trilha_recebida",
   "trilha_propria",
   "foto_invalida",
@@ -434,7 +437,7 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     sessao: () => solicitar<Autenticacao>("/sessao"),
     logout: () => solicitar<null>("/sessao", "DELETE"),
     gerarProposta: (objetivo: string) => solicitar<PropostaPlano>("/aprendizado/propostas", "POST", { objetivo }),
-    aceitarProposta: (token: string) => solicitar<PlanoDetalhe>("/aprendizado/planos", "POST", { token }),
+    aceitarProposta: (token: string) => solicitar<PlanoDetalhe>("/aprendizado/planos", "POST", { token, preparoProgressivo: true }),
     /**
      * O que houve com o aceite de uma proposta (spec 04, Retomada da criação): não recebido, em preparo, pronto (com o plano) ou falha confirmada. Nunca chama a IA nem inicia lote. Se a própria consulta falhar,
      * o estado é desconhecido para o cliente (`estadoDaConsultaQueFalhou`), nunca "não recebido".
@@ -442,6 +445,7 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     consultarCriacao: (pedidoId: string) => solicitar<EstadoCriacao>(`/aprendizado/pedidos/${encodeURIComponent(pedidoId)}`),
     listarPlanos: () => solicitar<PlanoResumo[]>("/aprendizado/planos"),
     obterPlano: (id: string) => solicitar<PlanoDetalhe>(`/aprendizado/planos/${encodeURIComponent(id)}`),
+    retomarLicoes: (id: string) => solicitar<PlanoDetalhe>(`/aprendizado/planos/${encodeURIComponent(id)}`, "POST"),
     /** Apaga a trilha, com as lições e o progresso dela. */
     apagarPlano: (id: string) => solicitar<{ apagado: true }>(`/aprendizado/planos/${encodeURIComponent(id)}`, "DELETE"),
     /** Configurações da trilha (lote 4): só a dona; trilha de outra pessoa responde `nao_encontrado`. */

@@ -11,7 +11,7 @@ export type EstadoNo = 'concluida' | 'atual' | 'bloqueada' | 'previa';
 /** `andamento`: a lição atual foi começada e tem o andamento guardado (o balão diz Continuar). Como na web. */
 /** `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever". Como na web. */
 /** `resumo`: na prévia, o que a lição ensina (aparece embaixo do título). Como na web. */
-export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
+export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
 
 export type SeloDoNo = { icone: NomeIcone; texto: string; rever: boolean };
 
@@ -64,7 +64,7 @@ export function montarTrilha(plano: PlanoDetalhe, temAndamento: (id: string) => 
     if (licao.concluida) estado = 'concluida';
     else if (licao.id === atual) estado = 'atual';
     return {
-      id: licao.id, titulo: licao.titulo, estado, trecho, ponte: licao.ponte,
+      id: licao.id, titulo: licao.titulo, estado, trecho, ...(licao.emPreparo && { emPreparo: true as const }), ponte: licao.ponte,
       ...(estado === 'atual' && temAndamento(licao.id) ? { andamento: true } : {}),
       ...(licao.rever ? { rever: licao.rever } : {}),
     };
@@ -86,6 +86,7 @@ export function falaDoStu(nos: readonly NoCaminho[]) {
 
 /** O que falta para liberar um nó: as lições pendentes antes dele, a começar pela atual. */
 export function explicar(nos: readonly NoCaminho[], indice: number) {
+  if (nos[indice].emPreparo) return "Esta lição está em preparo.";
   if (nos[indice].estado === 'concluida') {
     const motivo = nos[indice].rever;
     if (motivo) return mensagens.trilha.concluidaRever(motivo);

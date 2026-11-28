@@ -20,6 +20,7 @@ import type { Prisma } from "@/servidor/banco/gerado/client";
 
 /** O teto de um lote: o mesmo da rota (`maxDuration` de POST /api/aprendizado/planos). Passado esse tempo sem terminar, o servidor dá o pedido por falho. */
 export const LIMITE_DO_LOTE_MS = 300_000;
+export const PRAZO_PRIMEIRA_LICAO_MS = 90_000;
 /** Quanto tempo os pedidos terminados (prontos ou falhos) ficam guardados. */
 export const GUARDA_DO_PEDIDO_MS = 7 * 24 * 60 * 60 * 1000;
 

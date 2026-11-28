@@ -32,6 +32,7 @@ const statusErros: Record<CodigoErro, number> = {
   limite_compartilhar: 429,
   perfil_incompleto: 409,
   compartilhar_visitante: 403,
+  trilha_em_preparo: 409,
   trilha_recebida: 409,
   trilha_propria: 409,
   foto_invalida: 422,

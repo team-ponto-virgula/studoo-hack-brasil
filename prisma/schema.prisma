@@ -104,6 +104,8 @@ model TentativaLogin {
 }
 
 model PlanoAprendizado {
+  preparo Json?
+  preparoAte DateTime? @db.Timestamptz(3)
   usuarioId String
   id        String
   titulo    String

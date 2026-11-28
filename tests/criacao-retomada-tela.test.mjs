@@ -221,3 +221,11 @@ test('o fonte do estudo: o aceite passa pelo controlador (o pedido é guardado a
   assert.match(estudo, /navegar\(\{ tipo: 'plano', plano, aviso: mensagens\.geracao\.licaoNaoAbriu \}\);/, 'trilha salva e só a lição falhou: reabre só a lição, nada é recriado');
   assert.equal(mensagens.geracao.licaoNaoAbriu, 'Sua trilha foi salva, mas não deu para abrir a lição 1. Toque na lição para tentar de novo.');
 });
+
+test('mapa web acompanha o preparo, oferece retomada e não anuncia conclusão com lições pendentes', () => {
+  const web = ler('src/app/estudo.tsx');
+  assert.match(web, /acompanharPreparo\(emPreparo, cliente\.obterPlano/);
+  assert.match(web, /plano\.preparo === 'interrompido' && <Botao[^>]+onClick=\{retomar\}/);
+  assert.match(web, /nos\.length > 0 && !proximo && !plano\.preparo/);
+  assert.match(ler('src/ui/caminho.tsx'), /if \(nos\[indice\]\.emPreparo\) return "Esta lição está em preparo\."/);
+});

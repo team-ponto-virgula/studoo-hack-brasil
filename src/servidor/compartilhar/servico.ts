@@ -313,11 +313,12 @@ export async function previaCompartilhar(usuarioId: string, planoId: string): Pr
 export async function criarLink(usuarioId: string, planoId: string): Promise<LinkCompartilhado> {
   const [usuario, plano] = await Promise.all([
     banco.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { email: true, perfilNome: true } }),
-    banco.planoAprendizado.findUnique({ where: { usuarioId_id: { usuarioId, id: planoId } }, select: { titulo: true, origemCodigo: true } }),
+    banco.planoAprendizado.findUnique({ where: { usuarioId_id: { usuarioId, id: planoId } }, select: { titulo: true, origemCodigo: true, preparo: true } }),
   ]);
   if (!plano) throw new FalhaApi("nao_encontrado");
   if (ehEmailVisitante(usuario.email)) throw new FalhaApi("compartilhar_visitante");
   if (plano.origemCodigo) throw new FalhaApi("trilha_recebida");
+  if (plano.preparo) throw new FalhaApi("trilha_em_preparo");
   if (!usuario.perfilNome) throw new FalhaApi("perfil_incompleto");
   const existente = await banco.linkTrilha.findUnique({ where: { usuarioId_planoId: { usuarioId, planoId } } });
   if (existente) return linkPublico(existente, plano.titulo);
