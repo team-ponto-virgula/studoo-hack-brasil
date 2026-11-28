@@ -131,7 +131,9 @@ function rodar(item, vaga) {
   return new Promise((pronto) => {
     const env = bancos.length > 0 ? { ...ambiente, DATABASE_URL: urlDoBanco(bancos[vaga], 'studoo_local') } : ambiente;
     const inicio = performance.now();
-    const filho = spawn(process.execPath, [...item.opcoes, '--test-reporter=spec', item.arquivo], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    // `--test-isolation=none`: o arquivo roda no próprio processo deste `node --test`, que já é só dele, em vez de num
+    // segundo processo filho (um Node e um tsx a menos por arquivo).
+    const filho = spawn(process.execPath, [...item.opcoes, '--test-isolation=none', '--test-reporter=spec', item.arquivo], { env, stdio: ['ignore', 'pipe', 'pipe'] });
     let saida = '';
     filho.stdout.on('data', (parte) => { saida += parte; });
     filho.stderr.on('data', (parte) => { saida += parte; });
