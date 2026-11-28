@@ -21,8 +21,8 @@
 .jornada-campo textarea[aria-invalid="true"] { border-color: var(--erro); }
 .jornada-campo textarea:disabled { color: var(--texto2); background: var(--nevoa); }
 .jornada-primario { --labio: var(--acao-escura); display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: var(--jornada-acao); margin: 0 0 var(--jornada-degrau); padding: 12px 20px; border: 2px solid transparent; border-radius: var(--raio-campo); color: #fff; background: var(--acao); box-shadow: 0 var(--jornada-degrau) 0 var(--labio); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.5rem; text-align: center; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-/* A seta saiu do botão: na Jornada Azul a ação principal é só o rótulo. */
-.jornada-primario svg { display: none; }
+/* A seta fica ao lado do rótulo (20 px, 10 px de distância), como no "Avançar" da aula; não mais presa à borda direita. */
+.jornada-primario svg { flex-shrink: 0; width: 20px; height: 20px; }
 @media (hover: hover) { .jornada-primario:hover:not(:disabled) { background: var(--acao-escura); } }
 .jornada-primario:disabled { --labio: var(--labio-neutro); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); cursor: default; }
 .jornada-texto:disabled { color: var(--texto2); cursor: default; }

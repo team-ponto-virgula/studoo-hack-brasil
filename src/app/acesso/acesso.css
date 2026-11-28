@@ -38,9 +38,8 @@
 @media (hover: hover) { .acesso__principal:hover:not(:disabled) { color: #fff; background: var(--acao-escura); } }
 .acesso__principal:active:not(:disabled) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
 .acesso__principal:disabled { --labio: var(--labio-neutro); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); }
-/* A seta saiu do botão: na Jornada Azul a ação principal é só o rótulo, igual ao "Continuar" da aula. */
-.acesso__seta { flex-shrink: 0; }
-.acesso__principal > .acesso__seta { display: none; }
+/* A seta fica ao lado do rótulo (20 px, 10 px de distância), como no "Avançar" da aula; não mais presa à borda direita. */
+.acesso__seta { flex-shrink: 0; width: 20px; height: 20px; }
 .acesso__erro, .acesso__aviso { margin: 8px 0 0; color: var(--acesso-error); font-size: .875rem; line-height: 1.3125rem; font-weight: 700; }
 .acesso__aviso { color: var(--acesso-muted); font-weight: 600; }
 .acesso__email-contexto { display: flex; align-items: center; gap: 12px; margin: -4px 0 12px; color: var(--acesso-muted); font-size: .9375rem; line-height: 1.5; }
