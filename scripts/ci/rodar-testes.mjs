@@ -19,10 +19,16 @@ import { delimiter, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
 /** As suítes da verificação: cada uma é um job (ou um passo) do workflow. */
+// As duas sem banco ficam em jobs separados: juntas somam uns 100 s de CPU, e um runner de 4 vCPU (2 núcleos com SMT)
+// rende uns 2,5 núcleos.
 const SUITES = {
-  'sem-banco': {
-    titulo: 'Testes sem banco',
-    scripts: ['test:dominio', 'test:formatos', 'test:paridade', 'test:estudio:interface', 'test:movimento', 'test:google-mobile', 'test:email', 'test:ia', 'test:beta'],
+  formatos: {
+    titulo: 'Formatos, domínio e IA (sem banco)',
+    scripts: ['test:formatos', 'test:dominio', 'test:ia'],
+  },
+  interface: {
+    titulo: 'Interface, paridade, e-mail e beta (sem banco)',
+    scripts: ['test:estudio:interface', 'test:paridade', 'test:movimento', 'test:google-mobile', 'test:email', 'test:beta'],
   },
   'com-banco': {
     titulo: 'Testes com banco',

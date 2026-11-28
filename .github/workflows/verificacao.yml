@@ -1,10 +1,10 @@
-# Verificação de cada PR e de development/main, em três jobs paralelos (meta: tudo em menos de 5 minutos de relógio):
-#   - checagens: fluxos nativos contra o código do app, toda a pasta tests/ numa suíte, e os testes sem banco;
+# Verificação de cada PR e de development/main, em quatro jobs paralelos (meta: tudo em menos de 5 minutos de relógio):
+#   - interface: fluxos nativos contra o código do app, toda a pasta tests/ numa suíte, e os testes de interface;
+#   - formatos: os testes de formatos da lição, domínio e IA simulada (sem banco);
 #   - banco: os testes com banco, quatro arquivos por vez, cada um num PostgreSQL só dele e num banco novo a cada arquivo;
 #   - http: tipos da web e do app, o build (com a cache do Next) e os percursos HTTP contra o `next start`, inclusive a
 #     sessão do app em HTTPS.
-# Os dois primeiros são presos pelo arquivo mais longo de cada suíte (motor-visuais e codigo-folga, uns 40 s cada em
-# paralelo); os tipos ficam no terceiro, que tem folga.
+# Um runner de 4 vCPU rende uns 2,5 núcleos: as suítes estão divididas para nenhum job passar de uns 90 s.
 # Usa só os adaptadores falsos (IA=falsa, EMAIL=falso) e credenciais geradas na hora. As suítes, os arquivos e o que fica
 # de fora (com o motivo) estão em scripts/ci/rodar-testes.mjs.
 name: Verificação
@@ -25,8 +25,8 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  checagens:
-    name: Fluxos e testes sem banco
+  interface:
+    name: Fluxos e testes de interface
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,8 +55,33 @@ jobs:
           bash scripts/ci/ambiente.sh
           npm run db:generate
 
-      - name: Testes sem banco (domínio, formatos, interface, e-mail, IA simulada, beta)
-        run: node scripts/ci/rodar-testes.mjs sem-banco --paralelo 4
+      - name: Testes de interface, paridade, e-mail e beta
+        run: node scripts/ci/rodar-testes.mjs interface --paralelo 4
+
+  formatos:
+    name: Testes de formatos, domínio e IA
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Ambiente do piloto local (adaptadores falsos)
+        run: |
+          bash scripts/ci/ambiente.sh
+          npm run db:generate
+
+      - name: Testes de formatos da lição, domínio e IA simulada
+        run: node scripts/ci/rodar-testes.mjs formatos --paralelo 4
 
   banco:
     name: Testes com banco
