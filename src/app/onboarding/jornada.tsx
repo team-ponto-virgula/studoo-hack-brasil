@@ -52,7 +52,7 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
   return <main className="jornada-preparo" id="conteudo-principal" aria-busy={ocupado} data-sem-musica style={estiloVisualOnboarding}>
     <SemMusica />
     <header className="jornada-marca"><img src="/marca/logo-com-sorriso.png" alt="Studoo" width={144} height={47} /></header>
-    <div className="jornada-progresso" aria-hidden="true"><span data-ativo /><span data-ativo={passo === 'meta' || undefined} /></div>
+    <div className="jornada-preparo__passos" aria-hidden="true"><span data-ativo /><span data-ativo={passo === 'meta' || undefined} /></div>
     <section className="jornada-preparo__conteudo" aria-labelledby="jornada-titulo">
       <p className="jornada-etapa">Seu primeiro estudo · {passo === 'objetivo' ? '1' : '2'} de 2</p>
       <h1 id="jornada-titulo" ref={titulo} tabIndex={-1}>{passo === 'objetivo' ? 'O que você quer aprender?' : 'Um passo por dia.'}</h1>

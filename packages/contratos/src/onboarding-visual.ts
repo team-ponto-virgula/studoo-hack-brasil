@@ -1,15 +1,20 @@
-/** Ritmo visual compartilhado do primeiro estudo. Não altera o contrato HTTP. */
+/**
+ * Ritmo visual compartilhado do primeiro estudo. Não altera o contrato HTTP.
+ * As cores, os raios e a tipografia são os da Jornada Azul (jornada-azul.ts): o acesso e o onboarding não têm
+ * paleta nem fonte próprias. Os valores ficam escritos aqui porque este módulo não importa outro, e
+ * tests/onboarding-jornada-azul.test.mjs confere que continuam iguais aos tokens.
+ */
 export const VISUAL_ONBOARDING = {
   cores: {
-    tinta: '#17213d', secundario: '#626b7e', azul: '#2854f4',
-    superficie: '#f5f7ff', borda: '#e2e8f7', azulSuave: '#edf1ff',
-    azulLinha: '#cdd8ff', branco: '#ffffff',
+    tinta: '#15275B', secundario: '#50607A', azul: '#2457DD',
+    superficie: '#F7F9FF', borda: '#DFE7F2', azulSuave: '#EDF3FF',
+    azulLinha: '#CEDDFF', branco: '#FFFFFF',
   },
-  raio: { campo: 16, cartao: 20, botao: 16 },
+  raio: { campo: 16, cartao: 24, botao: 16 },
   cena: { altura: 184, stu: 176, baseLargura: 248, baseAltura: 136 },
   vitoria: { altura: 140, stu: 136 },
-  titulo: { tamanho: 32, linha: 38, peso: '700' as const, entreletra: -1.1 },
-  descricao: { tamanho: 15, linha: 23 },
+  titulo: { tamanho: 30, linha: 38, peso: '700' as const, entreletra: -1.05 },
+  descricao: { tamanho: 16, linha: 24 },
 } as const;
 
 export const PRIMEIRA_VITORIA_VISUAL = {
