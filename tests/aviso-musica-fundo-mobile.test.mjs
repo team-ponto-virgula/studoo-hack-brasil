@@ -14,10 +14,11 @@ const fundo = interfaceApp.slice(interfaceApp.indexOf('export function FundoDoAv
 const estilo = (nome) => new RegExp(`\\n  ${nome}: \\{([^\\n]*)\\},`).exec(interfaceApp)?.[1] ?? '';
 
 test('AR8 (app): só a tela com a barra parada no alto ganha o fundo, logo abaixo do aviso e por cima da rolagem', () => {
-  assert.match(interfaceApp, /\{aviso\?\.noAlto && topo && <FundoDoAvisoNoAlto key=\{`fundo-\$\{aviso\.vez\}`\} aviso=\{aviso\} alto=\{altoDoAviso\} \/>\}/);
+  // Onde o aviso entra no fluxo da tela (onboarding e retenção), não há aviso flutuando: o fundo também não aparece.
+  assert.match(interfaceApp, /\{aviso\?\.noAlto && topo && !avisoEmFluxo && <FundoDoAvisoNoAlto key=\{`fundo-\$\{aviso\.vez\}`\} aviso=\{aviso\} alto=\{altoDoAviso\} \/>\}/);
   // Depois da rolagem e antes da faixa do aviso: o conteúdo passa por baixo do fundo, e o aviso fica por cima dele.
   const rolagem = interfaceApp.indexOf('</ScrollView>');
-  const noAlto = interfaceApp.indexOf('{aviso?.noAlto && <FaixaDoAviso key={aviso.vez}');
+  const noAlto = interfaceApp.indexOf('{aviso?.noAlto && !avisoEmFluxo && <FaixaDoAviso key={aviso.vez}');
   const lugar = interfaceApp.indexOf('<FundoDoAvisoNoAlto key=');
   assert.ok(rolagem < lugar && lugar < noAlto);
   assert.match(estilo('avisoFundo'), /position: 'absolute', top: 0, left: 0, right: 0, zIndex: 69,/);

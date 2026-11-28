@@ -497,7 +497,7 @@ export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semC
           {fimDaRolagem > 0 && <View style={{ height: fimDaRolagem }} />}
         </ScrollView>
         {/* AR8: com a barra parada no alto (a aula), o aviso do alto ganha um fundo da cor dela; o que rola ali passa inteiro por baixo. */}
-        {aviso?.noAlto && topo && <FundoDoAvisoNoAlto key={`fundo-${aviso.vez}`} aviso={aviso} alto={altoDoAviso} />}
+        {aviso?.noAlto && topo && !avisoEmFluxo && <FundoDoAvisoNoAlto key={`fundo-${aviso.vez}`} aviso={aviso} alto={altoDoAviso} />}
         {/* O aviso do alto fica dentro desta área (abaixo da área segura e da barra fixa do alto), por cima da rolagem. */}
         {aviso?.noAlto && !avisoEmFluxo && <FaixaDoAviso key={aviso.vez} aviso={aviso} alto={altoDoAviso} />}
         {/* O rodapé de feedback (verde ou laranja) é conteúdo e fica com a cor de hoje; o neutro vira vidro no iOS 26. */}
