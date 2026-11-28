@@ -78,7 +78,9 @@
 .acesso__dialogo::backdrop { background: rgb(21 39 91 / .32); }
 .acesso__dialogo-corpo { padding: 24px; }
 .acesso__dialogo h2 { margin: 0; font-family: Quicksand, sans-serif; font-size: 1.5rem; line-height: 1.875rem; font-weight: 700; letter-spacing: -0.035em; }
-.acesso__dialogo p { color: var(--acesso-muted); font-size: 1rem; line-height: 1.5rem; }
+.acesso__dialogo p { margin: 8px 0 0; color: var(--acesso-muted); font-size: 1rem; line-height: 1.5rem; }
+/* O erro dentro do diálogo (limite de visitantes, falha de rede) tem cor e peso de erro, não de texto de apoio. */
+.acesso__dialogo .acesso__erro { margin-top: 12px; color: var(--acesso-error); font-size: .875rem; line-height: 1.3125rem; }
 .acesso__dialogo .acesso__principal { margin-top: 24px; }
 .acesso__dica { display: block; margin-top: 8px; color: var(--acesso-muted); font-size: .875rem; line-height: 1.3125rem; }
 .acesso__codigos-acoes { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 8px; font-size: .9375rem; }
