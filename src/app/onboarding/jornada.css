@@ -68,24 +68,9 @@
 .trilha-topo__meta { margin: 6px 0 0; color: var(--texto2); font-size: .875rem; font-weight: 600; line-height: 1.3125rem; }
 .plano-meta-diaria { width: min(100%, 38rem); margin: 0 auto 16px; }
 .conclusao-meta-diaria { width: min(100%, 34rem); margin: 0 auto 18px; }
-.estudo:has(.primeira-vitoria) { grid-template-columns: minmax(0, 1fr); }
-.estudo:has(.primeira-vitoria) :is(.barra-lateral, .estudo-cabecalho) { display: none; }
-.estudo-principal:has(.primeira-vitoria) { width: 100%; max-width: none; margin: 0; padding: 0; }
-.estudo-principal:has(.primeira-vitoria)[data-aviso-musica-abaixo] { margin-top: var(--aviso-musica-reserva, 0px); }
 .primeira-vitoria { display: flex; flex-direction: column; width: min(100%, 620px); margin: 0 auto; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); color: var(--texto); }
 .primeira-vitoria h1 { margin: 16px 0 0; font-family: Quicksand, sans-serif; font-size: 1.875rem; line-height: 2.375rem; font-weight: 700; letter-spacing: -0.035em; }
 .primeira-vitoria h1:focus { outline: none; }
-.primeira-vitoria__introducao { margin: 8px 0 0; color: var(--texto2); font-size: 1rem; line-height: 1.5rem; }
 .primeira-vitoria__estado { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; padding: 16px; border: 1.5px solid var(--destaque-borda); border-radius: var(--raio-bloco); background: var(--nevoa); }
-.primeira-vitoria__licao { margin: 8px 0; font-size: 1rem; line-height: 1.5rem; font-weight: 800; }
-.primeira-vitoria__trilha { margin: 0; color: var(--texto2); font-size: .8125rem; line-height: 1.25rem; font-weight: 800; }
-.primeira-vitoria__proxima { margin: 20px 0 16px; }
-.primeira-vitoria__proxima > p { margin: 0 0 4px; color: var(--texto2); font-size: .8125rem; line-height: 1.25rem; font-weight: 800; }
-.primeira-vitoria__proxima > h2 { margin: 0; color: var(--texto); font-family: Quicksand, sans-serif; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
-.primeira-vitoria__acoes { display: flex; flex-direction: column; gap: 8px; }
-.primeira-vitoria__acoes .jornada-primario { position: relative; }
-.primeira-vitoria__detalhes { margin-top: 12px; color: var(--texto2); font-size: 1rem; line-height: 1.5rem; }
-.primeira-vitoria__detalhes > summary { display: flex; align-items: center; min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--acao); font-size: 1rem; line-height: 1.5rem; font-weight: 800; }
-.primeira-vitoria__detalhes > p { margin: 8px 0; }
 .jornada-primario:active:not(:disabled) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
 @media (prefers-reduced-motion: no-preference) { .jornada-primario { transition: background-color var(--jornada-micro) ease-out, box-shadow 110ms ease-out, transform 110ms ease-out; } }

@@ -1,5 +1,6 @@
 'use client';
 
+import { MarcaAcesso } from '../acesso/componentes';
 import Link from 'next/link';
 import { BotaoSom } from '../som';
 import { BotaoGoogle } from '../botao-google';
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type K
 import { ErroStudoo } from '@studoo/contratos';
 import { clienteStudooWeb as cliente } from '../../contratos/cliente-web';
 import { mensagens } from '../../mensagens/pt-BR';
-import { Botao, EstadoErro, Icone, Logo, Mascote, Paisagem, Skeleton, Stu } from '../../ui';
+import { Botao, EstadoErro, Icone, Mascote, Paisagem, Skeleton, Stu } from '../../ui';
 import { Apresentacao } from '../apresentacao';
 import { tocaSons } from '../sons';
 
@@ -183,7 +184,7 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
       <main className="entrada-conteudo" id="conteudo-principal">
         <div className="entrada-forma">
           <header className="entrada-cabecalho">
-            <div className="som-marca"><Logo /><BotaoSom /></div>
+            <div className="som-marca"><MarcaAcesso /><BotaoSom /></div>
             <Paisagem compacta className="entrada-banner">
               <Mascote expressao="stu-acolhida" tamanho={76} sombra prioridade animado="laco" className="stu" />
             </Paisagem>

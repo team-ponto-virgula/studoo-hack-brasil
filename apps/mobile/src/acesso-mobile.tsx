@@ -90,35 +90,6 @@ export function LinkAcesso({ rotulo, acao, testID, desativado = false, discreto 
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: desativado }} disabled={desativado} testID={testID} onPress={acao} style={({ pressed }) => [s.link, pressed && { opacity: .65 }]}><Text style={[s.linkTexto, discreto && s.linkDiscreto]}>{rotulo}</Text></Pressable>;
 }
 
-export function CampoAcesso({ rotulo, campoRef, erro, acessorio, rotuloOculto = false, ...props }: TextInputProps & { rotulo: string; campoRef?: Ref<ComponentRef<typeof TextInput>>; erro?: string; acessorio?: ReactNode; rotuloOculto?: boolean }) {
-  const [focado, setFocado] = useState(false);
-  const rolagem = useContext(RolagemDaTela);
-  const caixa = useRef<ComponentRef<typeof View>>(null);
-  const interno = useRef<ComponentRef<typeof TextInput> | null>(null);
-  return <View ref={caixa} style={s.campo}>
-    {!rotuloOculto && <Text accessible={false} style={s.rotulo} onPress={() => interno.current?.focus()}>{rotulo}</Text>}
-    <View style={[s.caixaCampo, focado && s.caixaCampoFocada, !!erro && s.caixaCampoErro]}>
-      <TextInput {...props} ref={(no) => { interno.current = no; if (typeof campoRef === 'function') campoRef(no); else if (campoRef) (campoRef as { current: ComponentRef<typeof TextInput> | null }).current = no; }}
-        accessibilityLabel={rotulo} accessibilityHint={[erro, props.accessibilityHint].filter(Boolean).join(' ') || undefined} aria-invalid={Boolean(erro)} placeholderTextColor={cor.secundario}
-        style={[s.entrada, !!acessorio && { paddingRight: 58 }, props.multiline && { minHeight: 120, textAlignVertical: 'top' }, props.style]}
-        onFocus={(e) => { setFocado(true); rolagem?.focar(caixa.current); props.onFocus?.(e); }} onBlur={(e) => { setFocado(false); rolagem?.focar(null); props.onBlur?.(e); }} />
-      {acessorio && <View style={s.acessorio}>{acessorio}</View>}
-    </View>
-    {erro && <Text accessibilityRole="alert" style={s.erro}>{erro}</Text>}
-  </View>;
-}
-
-export function ErroAcesso({ mensagem }: { mensagem?: string }) {
-  return mensagem ? <Text testID="acesso-erro" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.erro}>{mensagem}</Text> : null;
-}
-
-export function RodapeAcesso() {
-  return <View style={s.rodape}>
-    {enderecoDoStudoo('/suporte') && <LinkAcesso rotulo="Ajuda" discreto acao={() => abrirPaginaDoStudoo('/suporte')} testID="login-ajuda" />}
-    {enderecoDoStudoo('/privacidade') && <LinkAcesso rotulo="Privacidade" discreto acao={() => abrirPaginaDoStudoo('/privacidade')} testID="login-politica" />}
-  </View>;
-}
-
 export function useConfigAcesso() {
   const [tentativa, setTentativa] = useState(0);
   const [config, setConfig] = useState({ google: false, apple: false, cadastro: false, recuperacao: false, visitante: false, carregada: false, erro: false });
@@ -132,88 +103,6 @@ export function useConfigAcesso() {
   return { ...config, tentar: () => setTentativa(t => t + 1) };
 }
 
-export function ProvedoresAcesso({ google, apple, config, ocupado, executar, divisor = true, prefixo = 'login' }: { google?: () => Promise<void>; apple?: () => Promise<void>; config: { google: boolean; apple: boolean }; ocupado: boolean; executar: (acao: () => Promise<void>) => void; divisor?: boolean; prefixo?: string }) {
-  if (!(config.google && google) && !(config.apple && apple)) return null;
-  return <View style={s.alternativas}>
-    {divisor && <View style={s.divisor}><View style={s.linha} /><Text style={s.ou}>ou</Text><View style={s.linha} /></View>}
-    {config.google && google && <Pressable accessibilityRole="button" accessibilityState={{ disabled: ocupado }} disabled={ocupado} onPress={() => executar(google)} testID={`${prefixo}-google`} style={({ pressed }) => [s.provedor, pressed && { backgroundColor: cores.nevoa }, ocupado && { opacity: .65 }]}>
-      <Image source={LOGO_GOOGLE.fonte} style={{ width: 20, height: 20 }} accessible={false} /><Text style={s.provedorTexto}>{mensagens.acesso.google}</Text>
-    </Pressable>}
-    {config.apple && apple && <View testID={`${prefixo}-apple`} pointerEvents={ocupado ? 'none' : 'auto'} accessibilityState={{ disabled: ocupado }} style={ocupado ? { opacity: .65 } : undefined}>
-      <AppleAuthentication.AppleAuthenticationButton buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE} buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE} cornerRadius={12} style={{ width: '100%', height: 54 }} onPress={() => executar(apple)} />
-    </View>}
-  </View>;
-}
-
-export function EntradaMobile({ entrar, google, apple, criarConta, visitante, recuperar, erroInicial, voltar }: { entrar: (email: string, senha: string) => Promise<void>; google: () => Promise<void>; apple: () => Promise<void>; criarConta: (email: string) => void; visitante: () => Promise<void>; recuperar: (email: string) => void; erroInicial?: string; voltar?: () => void }) {
-  const config = useConfigAcesso();
-  const [etapa, setEtapa] = useState<'email' | 'senha'>('email');
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
-  const [mostrar, setMostrar] = useState(false);
-  const [capsLock, setCapsLock] = useState(false);
-  const [erro, setErro] = useState(erroInicial);
-  const [erroEmail, setErroEmail] = useState<string>();
-  const [erroSenha, setErroSenha] = useState<string>();
-  const [ocupado, setOcupado] = useState(false);
-  const [avisoVisitante, setAvisoVisitante] = useState(false);
-  const enviando = useRef(false);
-  const focarSenhaAposEnvio = useRef(false);
-  const campoEmail = useRef<ComponentRef<typeof TextInput>>(null);
-  const campoSenha = useRef<ComponentRef<typeof TextInput>>(null);
-  useEffect(() => {
-    if (!ocupado && focarSenhaAposEnvio.current) { focarSenhaAposEnvio.current = false; campoSenha.current?.focus(); }
-  }, [ocupado]);
-  function editar() { if (!enviando.current) { setEtapa('email'); setErro(undefined); setErroSenha(undefined); setMostrar(false); setTimeout(() => campoEmail.current?.focus(), 30); } }
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const assinatura = ouvirVoltar(() => { if (enviando.current) return true; if (etapa === 'senha') { editar(); return true; } if (voltar) { voltar(); return true; } return false; });
-    return () => assinatura.remove();
-  }, [etapa, voltar]);
-  async function executar(acao: () => Promise<void>) {
-    if (enviando.current) return;
-    enviando.current = true; setOcupado(true); setErro(undefined); Keyboard.dismiss();
-    try { await acao(); }
-    catch (falha) {
-      setErro(mensagemDeErro(falha));
-      if (falha instanceof ErroStudoo && falha.codigo === 'credenciais_invalidas') { setSenha(''); focarSenhaAposEnvio.current = true; }
-    } finally { enviando.current = false; setOcupado(false); }
-  }
-  function enviar() {
-    if (enviando.current) return;
-    const normalizado = normalizarEmailEntrada(email);
-    if (!normalizado) { setErroEmail(mensagens.entrada.emailInvalido); campoEmail.current?.focus(); return; }
-    setEmail(normalizado); setErroEmail(undefined);
-    if (etapa === 'email') { setEtapa('senha'); setTimeout(() => campoSenha.current?.focus(), 30); return; }
-    if (!senha) { setErroSenha(mensagens.entrada.senhaVazia); campoSenha.current?.focus(); return; }
-    setErroSenha(undefined);
-    void executar(() => entrar(normalizado, senha));
-  }
-  return <AcessoTela pagina="entrada" voltar={etapa === 'senha' ? editar : voltar} ocupado={ocupado} acontecimento={etapa}>
-    <View style={s.boas}><TituloAcesso testID="titulo-entrada">{etapa === 'email' ? 'Olá de novo.' : 'Sua senha.'}</TituloAcesso><Text style={s.descricao}>{etapa === 'email' ? 'Entre para continuar aprendendo.' : 'Use a senha da sua conta Studoo.'}</Text></View>
-    <TransicaoAcesso chave={etapa} estilo={s.formulario}>
-      {etapa === 'email' ? <CampoAcesso rotulo="E-mail" testID="login-email" campoRef={campoEmail} value={email} erro={erroEmail} onChangeText={v => { setEmail(v); setErroEmail(undefined); setErro(undefined); }} placeholder="voce@exemplo.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" textContentType="username" maxLength={254} editable={!ocupado} returnKeyType="next" onSubmitEditing={enviar} /> : <>
-        <View style={s.emailContexto}><Text style={s.emailTexto}>{email}</Text><LinkAcesso rotulo="Alterar" acao={editar} desativado={ocupado} testID="login-alterar-email" /></View>
-        <View style={s.labelSenha}><Text style={s.rotulo}>Senha</Text>{config.recuperacao && <LinkAcesso rotulo="Esqueci minha senha" acao={() => recuperar(email)} desativado={ocupado} testID="esqueci-senha" />}</View>
-        <CampoAcesso rotulo="Senha" rotuloOculto testID="login-senha" campoRef={campoSenha} value={senha} erro={erroSenha} onChangeText={v => { setSenha(v); setErroSenha(undefined); setErro(undefined); }} placeholder="Sua senha" secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" maxLength={256} editable={!ocupado} returnKeyType="go" onSubmitEditing={enviar}
-          onKeyPress={evento => { const e = evento.nativeEvent as unknown as { getModifierState?: (key: string) => boolean }; if (e.getModifierState) setCapsLock(e.getModifierState('CapsLock')); }}
-          acessorio={<Pressable accessibilityRole="button" accessibilityLabel={mostrar ? 'Ocultar senha' : 'Mostrar senha'} accessibilityState={{ selected: mostrar, disabled: ocupado }} testID="mostrar-senha" disabled={ocupado} onPress={() => setMostrar(v => !v)} style={s.olho}><Icone nome={mostrar ? 'olhoFechado' : 'olho'} tamanho={22} cor={cor.secundario} /></Pressable>} />
-        {capsLock && <Text accessibilityLiveRegion="polite" style={s.erro}>{mensagens.entrada.capsLock}</Text>}
-      </>}
-      <ErroAcesso mensagem={erro} />
-      <BotaoAcesso rotulo={ocupado ? 'Entrando…' : etapa === 'email' ? 'Continuar' : 'Entrar'} acao={enviar} ocupado={ocupado} testID="login-entrar" seta />
-    </TransicaoAcesso>
-    {etapa === 'senha' ? <LinkAcesso rotulo="Outras formas de entrar" acao={editar} desativado={ocupado} discreto testID="login-outros-metodos" /> : <>
-      <ProvedoresAcesso config={config} google={google} apple={apple} ocupado={ocupado} executar={acao => void executar(acao)} />
-      <View style={s.outros}>
-        {(config.cadastro || config.google || config.apple) && <View style={s.cadastroLinha}><Text style={s.outrosTexto}>Ainda não tem conta?</Text><LinkAcesso rotulo="Criar conta" acao={() => criarConta(email)} desativado={ocupado} testID="criar-conta" /></View>}
-        {config.visitante && <><LinkAcesso rotulo="Experimentar sem conta" acao={() => setAvisoVisitante(v => !v)} desativado={ocupado} testID="experimentar-sem-conta" />{avisoVisitante && <View style={s.avisoVisitante}><Text style={s.descricao}>Seu progresso fica por até 24 horas neste aparelho e não é transferido para uma conta.</Text><LinkAcesso rotulo="Começar como visitante" acao={() => void executar(visitante)} desativado={ocupado} testID="confirmar-visitante" /></View>}</>}
-      </View>
-    </>}
-    <RodapeAcesso />
-  </AcessoTela>;
-}
-
 const beneficios = BENEFICIOS_ONBOARDING;
 
 export function BoasVindasMobile({ entrar, criarConta }: { entrar: () => void; criarConta: () => void }) {
@@ -221,12 +110,12 @@ export function BoasVindasMobile({ entrar, criarConta }: { entrar: () => void; c
   const config = useConfigAcesso();
   const atual = beneficios[pagina];
   const [primeiraLinha, segundaLinha] = atual.titulo.split('\n');
-  const podeCriar = config.cadastro || config.google || config.apple;
+  const podeCriar = config.cadastro;
   useEffect(() => {
     if (Platform.OS === 'web') return;
-    const assinatura = ouvirVoltar(() => { if (pagina > 0) { setPagina(p => p - 1); return true; } return false; }, pagina > 0);
+    const assinatura = ouvirVoltar(() => { if (pagina > 0) setPagina(p => p - 1); else entrar(); return true; }, true);
     return () => assinatura.remove();
-  }, [pagina]);
+  }, [pagina, entrar]);
   return <AcessoTela pagina="boas-vindas">
     <TransicaoAcesso chave={pagina} estilo={s.beneficio}>
       <TituloAcesso testID="titulo-boas-vindas" foco estilo={s.tituloBeneficio}>

@@ -360,8 +360,8 @@ const apresentacaoEstilos = StyleSheet.create({
   pagina: { paddingTop: 20 },
   // .painel--apresentacao no celular: 20 entre a arte e os textos; .apresentacao-textos: 18/24 e 16 entre o título e o texto
   // (a introdução já tem 8 em cima).
-  titulo: { marginTop: 20 },
-  texto: { fontSize: 18, lineHeight: 24, marginTop: 16 },
+  titulo: { marginTop: 20, fontSize: 30, lineHeight: 38 },
+  texto: { fontSize: 16, lineHeight: 24, marginTop: 8 },
   acoes: { flexDirection: 'row' },
   metade: { flex: 1, minWidth: 0 },
   arte: { borderRadius: 28, overflow: 'hidden' },

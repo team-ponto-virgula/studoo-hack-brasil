@@ -9,6 +9,7 @@ import { LOGO_GOOGLE } from './marca-google';
 import { appleDisponivelNoAparelho, entrarComApple } from './apple-nativo';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { entrarComoVisitante } from './visitante-nativo';
+import { BoasVindasMobile, LogoAcesso } from './acesso-mobile';
 import { Apresentacao } from './apresentacao';
 import { RecuperarAcesso } from './recuperar';
 import { CriarConta, enderecoDaPoliticaPublica } from './cadastro';
@@ -37,6 +38,7 @@ type EntradaDaSessao = { tipo: 'entrada'; erro?: string; email?: string };
 
 type Sessao =
   | { tipo: 'verificando' }
+  | { tipo: 'boasVindas' }
   | EntradaDaSessao
   | { tipo: 'recuperar'; email: string; codigo?: string }
   | { tipo: 'cadastro'; email: string; codigo?: string }
@@ -179,8 +181,10 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
           {(cliente) => <Estudo cliente={cliente} visitante={sessao.visitante === true} destino={destino} sair={() => sair(sessao.cliente)} expirar={expirar} />}
         </ConsentimentoIa>
       );
+    case 'boasVindas':
+      return <BoasVindasMobile entrar={() => setSessao({ tipo: 'entrada' })} criarConta={() => setSessao({ tipo: 'cadastro', email: '' })} />;
     case 'entrada':
-      return <Entrada erroInicial={sessao.erro} emailInicial={sessao.email} entrar={entrar}
+      return <Entrada boasVindas={() => setSessao({ tipo: 'boasVindas' })} erroInicial={sessao.erro} emailInicial={sessao.email} entrar={entrar}
         google={continuarComGoogle}
         apple={continuarComApple}
         criarConta={(email) => setSessao({ tipo: 'cadastro', email })}
@@ -295,7 +299,7 @@ function TopoDaEntrada({ ilustracao, nivel, recolher, respiro }: { ilustracao: n
   );
 }
 
-function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta, visitante, recuperar }: {
+function Entrada({ boasVindas, erroInicial, emailInicial, entrar, google, apple, criarConta, visitante, recuperar }: {
   google: () => Promise<void>;
   /** "Continuar com a Apple" (App Review 4.8): só no iPhone e só com `apple: true` em /api/auth/config. */
   apple: () => Promise<void>;
@@ -304,6 +308,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
   /** "Experimentar sem conta" (rodada 4.3): só aparece quando o servidor oferece o visitante. */
   visitante: () => Promise<void>;
   recuperar: (email: string) => void;
+  boasVindas: () => void;
   erroInicial?: string;
   /** O e-mail que pediu um código neste aparelho, quando a entrada abre pelo link "Entrar no Studoo" do e-mail. */
   emailInicial?: string;
@@ -463,7 +468,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
   }
 
   return (
-    <Tela pagina="entrada" estiloRodapeConteudo={entradaEstilos.rodape} estiloConteudo={[entradaEstilos.conteudo, nivel >= 1 && entradaEstilos.conteudoCompacto]}
+    <Tela pagina="entrada" marca={<Pressable accessibilityRole="button" accessibilityLabel="Studoo. Conheça o aplicativo" onPress={boasVindas}><LogoAcesso /></Pressable>} estiloRodapeConteudo={entradaEstilos.rodape} estiloConteudo={[entradaEstilos.conteudo, nivel >= 1 && entradaEstilos.conteudoCompacto]}
       aoMedir={(visivel) => setMedidas((atual) => (atual.visivel === visivel ? atual : { ...atual, visivel }))}
       aoMedirNatural={(conteudo) => setMedidas((atual) => (atual.conteudo === conteudo ? atual : { ...atual, conteudo }))}
       // Como na web: com o visitante oferecido, "Experimentar sem conta" é a ação principal e "Entrar" fica secundário.

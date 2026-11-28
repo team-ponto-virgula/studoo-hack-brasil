@@ -216,11 +216,12 @@ export function FundoDoAvisoNoAlto({ aviso, alto }: { aviso: AvisoAtual; alto: n
 /** Altura da faixa que fica presa no alto da tela (o cabeçalho da trilha), para quem rola descontar o que ela cobre. */
 export const AlturaDaFaixaFixa = createContext(0);
 
-export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semCabecalho = false, semLinha = false, abaixoDoLogo, faixaFixa, acimaDaFaixa, faixaColada = false, rolagem, aoMedir, aoRolar, aoMedirConteudo, aoMedirNatural, estiloConteudo, estiloRodape, estiloRodapeConteudo, flutuante, fimSobABarra = false }: {
+export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFluxo, semCabecalho = false, semLinha = false, abaixoDoLogo, faixaFixa, acimaDaFaixa, faixaColada = false, rolagem, aoMedir, aoRolar, aoMedirConteudo, aoMedirNatural, estiloConteudo, estiloRodape, estiloRodapeConteudo, flutuante, fimSobABarra = false }: {
   /**
    * O fim do conteúdo passa por baixo da cápsula da barra de abas e a tela pinta esse espaço (o mapa: o morro do troféu
    * continua por baixo dela, com `EspacoDaBarra` a mais). Sem isso, o fim da rolagem reserva a cápsula e mais 16.
    */
+  marca?: ReactNode;
   fimSobABarra?: boolean;
   /** Algo que flutua sobre o conteúdo, centrado e 16 acima do rodapé (ou da barra): a pílula "Ver a lição nova" da geração. */
   flutuante?: ReactNode;
@@ -398,7 +399,7 @@ export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semC
       <View style={[estilos.marcaConteudo, !topo && paginaDeAcesso && estilos.marcaAcesso, !topo && !paginaDeAcesso && estilos.marcaEstudo, !topo && !paginaDeAcesso && Boolean(abaixoDoLogo) && estilos.marcaComSelo]}>
         {topo ?? (
           <>
-            <Logo estilo={paginaDeAcesso ? undefined : estilos.logoEstudo} />
+            {marca ?? <Logo estilo={paginaDeAcesso ? undefined : estilos.logoEstudo} />}
             {acoes && <View style={estilos.acoes}>{acoes}</View>}
           </>
         )}
