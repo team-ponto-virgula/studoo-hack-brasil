@@ -104,6 +104,10 @@ Textos e medidas de boas-vindas, metas e cenas usam `@studoo/contratos/onboardin
 
 O preparo nativo preenche a altura disponível com um contêiner local que desconta área segura e se adapta ao teclado (P4/P5). Na primeira vitória, a faixa nativa usa o mecanismo existente `avisoNoFluxo`; a web mantém a reserva do aviso medido no DOM. As duas preservam arte e ação visíveis. O anel de foco programático de títulos foi alinhado na prévia RN Web, preservando foco, anúncios e indicadores dos controles (P6). A conferência em aparelho continua separada da prévia de navegador (P11).
 
+### Refino de 28/11/2026
+
+Boas-vindas, acesso, primeiro estudo, meta e primeira vitória passam a usar a tipografia, os tokens e o botão da Jornada Azul nas duas plataformas. O refino não cria diferença nova entre web e app. Uma divergência anterior segue aberta como defeito a corrigir, não como diferença aceita: a confirmação do "Experimentar sem conta" é um diálogo na web e um aviso na própria tela no app. Decisões, capturas e pendências estão no [refino de 28/11](../ux/refino-2026-11-28/README.md); as capturas do app ali são da prévia no navegador, não de aparelho.
+
 - **Matemática (spec 15):** `npm run test:paridade` e `npm run test:estudio:interface` (inclui `tests/desenho-web.test.mjs`, `tests/casos-reais-web.test.mjs`, `tests/funcao-web.test.mjs`, `tests/formula-nos-formatos-web.test.mjs`); as capturas do navegador estão na pasta de trabalho de quem entrega (`matematica-fase2/capturas`, "web, navegador"). Uma figura ou fórmula nova entra primeiro no contrato (motor e testes) e depois nos dois lados; se o motor desenhar de um jeito, os dois desenham do mesmo.
 
 - Os pares lado a lado (web à esquerda, app à direita), em 390×844 e 360×800, e as medidas automáticas (texto, fonte, peso, cor, caixa, o que fica parado e o que rola) de cada rodada ficam na pasta de trabalho de quem entrega, só até o Lead aceitar a entrega (regra de disco de 18/11). As pastas antigas de `studoo-ui-capturas/` (pares, medidas e o levantamento com as classes) foram apagadas na limpeza de disco de 18/11; esta tabela é o que vale.
