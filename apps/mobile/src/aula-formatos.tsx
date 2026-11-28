@@ -12,6 +12,10 @@ import {
   contemMarcaDeFormula,
   falarTextoComFormulas,
   linhasDePassos,
+  linhasDoCodigo,
+  partesSemRecuo,
+  CORES_DO_CODIGO,
+  LARGURA_DO_CARACTERE_EM_EM,
   partesDaLacuna,
   semAspas,
   sintetizarAcorde,
@@ -534,11 +538,11 @@ export function deslocamentoDaLacuna(fonte: number) {
 
 /** Texto com as lacunas destacadas (um espaço sublinhado). */
 /** `preenchimento`: o que a pessoa escreve na lacuna, no lugar do espaço, enquanto digita. Como na web. */
-function ComLacunas({ texto, estilo, preenchimento, puro = false }: { texto: string; estilo?: StyleProp<TextStyle>; preenchimento?: string; puro?: boolean }) {
+function ComLacunas({ texto, estilo, preenchimento }: { texto: string; estilo?: StyleProp<TextStyle>; preenchimento?: string }) {
   const partes = partesDaLacuna(texto);
   // Fora do código, o texto em volta de cada lacuna pode trazer fórmula marcada ($…$): ela é desenhada em linha, e o leitor ouve a
   // fala dela no rótulo do trecho inteiro (as fórmulas desenhadas não têm texto para o leitor).
-  const comFormula = !puro && partes.some((parte) => contemMarcaDeFormula(parte));
+  const comFormula = partes.some((parte) => contemMarcaDeFormula(parte));
   const rotulo = comFormula ? partes.map((parte) => falarTextoComFormulas(parte)).join(preenchimento ? ` ${preenchimento} ` : ' lacuna ') : undefined;
   // Como .trecho-lacuna da web: a lacuna vazia é uma barra de 3,2em × 3 px na cor do texto a 70%, com 0,15em dos lados.
   // Banca P2-3: a barra fica na linha de base do texto em volta, como um sublinhado ("Excuse me, ___ is the museum?"); antes ela
@@ -561,11 +565,52 @@ function ComLacunas({ texto, estilo, preenchimento, puro = false }: { texto: str
   );
 }
 
+/** Tamanho da letra do código; a largura de um caractere sai dele (fonte monoespaçada) e dá o recuo das linhas. */
+const LETRA_DO_CODIGO = 15;
+const CARACTERE_DO_CODIGO = LETRA_DO_CODIGO * LARGURA_DO_CARACTERE_EM_EM;
+
+/**
+ * Código como num editor, como o `BlocoDeCodigo` da web (#120): fonte monoespaçada, cada parte na cor do tipo (contrato
+ * `codigo-realce`) e uma linha por vez. O recuo vira margem, e a linha longa quebra alinhada a ele; com mais de uma linha,
+ * o número à esquerda mostra onde cada uma começa (fora do leitor de tela). O `$` do shell ou do PHP é texto.
+ */
+function BlocoDeCodigo({ texto, preenchimento }: { texto: string; preenchimento?: string }) {
+  const linhas = linhasDoCodigo(texto);
+  const numerada = linhas.length > 1;
+  const largura = String(linhas.length).length * CARACTERE_DO_CODIGO;
+  return (
+    <View style={formatos.codigo}>
+      {linhas.map((linha, posicao) => (
+        <View key={posicao} style={formatos.codigoLinha}>
+          {numerada && (
+            <Text style={[formatos.codigoTexto, formatos.codigoNumero, { width: largura }]} importantForAccessibility="no" accessibilityElementsHidden>{posicao + 1}</Text>
+          )}
+          <Text selectable style={[formatos.codigoTexto, { paddingLeft: linha.recuo * CARACTERE_DO_CODIGO }]}>
+            {linha.partes.length === 0 ? ' ' : partesSemRecuo(linha).map((parte, indice) => parte.tipo === 'lacuna'
+              ? preenchimento
+                ? <Text key={indice} style={formatos.codigoLacunaPreenchida}>{preenchimento}</Text>
+                : <View key={indice} accessible accessibilityLabel="lacuna" style={formatos.codigoLacuna} />
+              : <Text key={indice} style={parte.tipo === 'texto' ? undefined : estiloDaParteDoCodigo[parte.tipo]}>{parte.texto}</Text>)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const estiloDaParteDoCodigo = {
+  palavra: { color: CORES_DO_CODIGO.palavra },
+  aspas: { color: CORES_DO_CODIGO.aspas },
+  numero: { color: CORES_DO_CODIGO.numero },
+  funcao: { color: CORES_DO_CODIGO.funcao },
+  comentario: { color: CORES_DO_CODIGO.comentario, fontStyle: 'italic' },
+} satisfies Record<'palavra' | 'aspas' | 'numero' | 'funcao' | 'comentario', TextStyle>;
+
 /** Trecho no visual do conteúdo: só o código usa fonte monoespaçada. */
 export function Trecho({ texto, tipo = 'frase', fala, preenchimento }: { texto: string; tipo?: TipoTrecho; fala?: Fala; preenchimento?: string }) {
   switch (tipo) {
     case 'codigo':
-      return <ComLacunas texto={texto} estilo={formatos.codigo} preenchimento={preenchimento} puro />;
+      return <BlocoDeCodigo texto={texto} preenchimento={preenchimento} />;
     case 'citacao':
       return (
         <View style={formatos.citacao}>
@@ -1313,7 +1358,15 @@ const formatos = StyleSheet.create({
   falaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 18, lineHeight: 24 },
   lacuna: { textDecorationLine: 'underline', textDecorationStyle: 'solid' },
   lacunaPreenchida: { color: cores.acaoEscura, fontWeight: '800' },
-  codigo: { padding: 14, borderRadius: 14, color: cores.fundo, backgroundColor: cores.texto, fontFamily: 'monospace', fontSize: 15, lineHeight: 22 },
+  codigo: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 14, backgroundColor: CORES_DO_CODIGO.fundo },
+  codigoLinha: { flexDirection: 'row', alignItems: 'flex-start' },
+  // Menlo no iPhone (lá não há fonte chamada "monospace"); no Android, a monoespaçada do sistema.
+  codigoTexto: { flex: 1, minWidth: 0, color: CORES_DO_CODIGO.texto, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: LETRA_DO_CODIGO, lineHeight: 23 },
+  codigoNumero: { flex: 0, marginRight: CARACTERE_DO_CODIGO * 2, color: CORES_DO_CODIGO.comentario, textAlign: 'right' },
+  // Como .trecho-lacuna da web: a barra de 3,2em × 3 px na linha de base, na cor do texto do código a 85%.
+  codigoLacuna: { width: LETRA_DO_CODIGO * 3.2, height: 3, marginHorizontal: LETRA_DO_CODIGO * 0.15, opacity: 0.85, backgroundColor: CORES_DO_CODIGO.texto,
+    transform: [{ translateY: deslocamentoDaLacuna(LETRA_DO_CODIGO) }] },
+  codigoLacunaPreenchida: { color: CORES_DO_CODIGO.lacuna, fontWeight: '800' },
   citacao: { paddingVertical: 14, paddingRight: 14, paddingLeft: 44, borderLeftWidth: 5, borderLeftColor: '#C9A24A', borderRadius: 14,
     backgroundColor: '#FBF6EA' },
   aspas: { position: 'absolute', top: -2, left: 10, color: '#C9A24A', fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }), fontSize: 48, lineHeight: 56 },

@@ -54,7 +54,10 @@ test('Ordenar: o cartão e os anúncios ("escolhi", "troquei", "mudei de lugar")
 test('o resto do app: lacuna, critérios da resposta aberta, ponte e títulos de lição nos anúncios', async () => {
   const formatos = await ler('apps/mobile/src/aula-formatos.tsx');
   assert.match(formatos, /partes\.map\(\(parte\) => falarTextoComFormulas\(parte\)\)\.join/, 'trecho com lacuna: rótulo falado');
-  assert.match(formatos, /<ComLacunas texto=\{texto\} estilo=\{formatos\.codigo\} preenchimento=\{preenchimento\} puro \/>/, 'o código fica puro');
+  // O código vai pelo bloco dele (#120), que pinta as partes do contrato e nunca desenha fórmula: o `$` do shell é texto.
+  assert.match(formatos, /return <BlocoDeCodigo texto=\{texto\} preenchimento=\{preenchimento\} \/>;/, 'o código fica puro');
+  const blocoDeCodigo = formatos.slice(formatos.indexOf('function BlocoDeCodigo'), formatos.indexOf('const estiloDaParteDoCodigo'));
+  assert.doesNotMatch(blocoDeCodigo, /TextoComFormulas|contemMarcaDeFormula/, 'nenhuma fórmula no código');
   assert.match(formatos, /\$\{falarTextoComFormulas\(criterio\.texto\)\}/);
   const ponte = await ler('apps/mobile/src/estudio-adaptativo.tsx');
   assert.match(ponte, /accessibilityLabel=\{falarTextoComFormulas\(ponte\.exercicio\.enunciado\)\}/);

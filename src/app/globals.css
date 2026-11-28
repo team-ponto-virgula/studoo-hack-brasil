@@ -575,14 +575,39 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--acao); }
 .plano-progresso { max-width: 340px; margin-block: 20px 32px; }
 .licao-origem { color: var(--texto2); font-size: 0.875rem; }
 
+/*
+ * Código como num editor (#120): fundo escuro, fonte monoespaçada e as cores do contrato `codigo-realce` (as mesmas do
+ * app, todas acima de 7:1 sobre o fundo). Cada linha é uma grade: o número (com mais de uma linha) e o texto, que quebra
+ * dentro do bloco e continua alinhado ao recuo da linha (os espaços do começo ficam no texto, para copiar igual).
+ */
 .licao-codigo {
-  padding: 12px 16px;
-  border: 1px solid var(--gelo);
+  margin: 0;
+  padding: 14px 16px;
   border-radius: var(--raio-campo);
-  background: var(--nevoa);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  color: #fff;
+  background: #0b1b5c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
+.licao-codigo code { font: inherit; }
+.licao-codigo__linha { display: grid; grid-template-columns: minmax(0, 1fr); }
+.licao-codigo[data-numerada] .licao-codigo__linha { grid-template-columns: calc(var(--digitos, 1) * 1ch) minmax(0, 1fr); column-gap: 2ch; }
+.licao-codigo__numero { color: #a3aed6; text-align: end; user-select: none; }
+.licao-codigo__texto {
+  min-width: 0;
+  padding-inline-start: calc(var(--recuo, 0) * 1ch);
+  text-indent: calc(var(--recuo, 0) * -1ch);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.licao-codigo .trecho-lacuna { text-indent: 0; }
+.licao-codigo .trecho-lacuna[data-preenchida] { color: #ffe58f; }
+.codigo-palavra { color: #ff9ccb; }
+.codigo-aspas { color: #9ee6a6; }
+.codigo-numero { color: #ffc870; }
+.codigo-funcao { color: #8ccbff; }
+.codigo-comentario { color: #a3aed6; font-style: italic; }
 
 .campo--resposta { max-width: 384px; }
 .opcoes { display: grid; gap: 10px; min-width: 0; padding: 0; margin: 0; border: 0; }

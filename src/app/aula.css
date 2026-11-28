@@ -178,7 +178,7 @@
 /* Exemplo: quadro claro e quente. */
 .aula-quadro[data-etapa='exemplo'] { border-color: #ffe3a3; background: #fffaf0; box-shadow: 0 4px 0 #ffe3a3; }
 .aula-quadro h2[tabindex='-1']:focus { outline: none; }
-.aula-quadro .licao-codigo { margin: 0; border: 0; color: var(--fundo); background: var(--texto); font-size: 0.95rem; }
+.aula-quadro .licao-codigo { margin: 0; }
 .aula-quadro .formulario { gap: 16px; margin-top: 4px; }
 .aula-quadro .campo--resposta { max-width: none; }
 .aula-quadro .campo--resposta input { min-height: 58px; font-size: 1.25rem; font-weight: 700; }
@@ -263,7 +263,9 @@
   transition: background-color 220ms ease-out, border-color 220ms ease-out;
 }
 
-.estudo:has(.painel--aula) { overflow-x: clip; }
+/* As faixas de ponta a ponta (rodapé e topo) passam da coluna; nada passa da borda de baixo da aula (#119): o confete do
+   acerto voa para fora do rodapé, e sem o corte a página ganhava um vão branco embaixo da faixa verde. */
+.estudo:has(.painel--aula) { overflow: clip; }
 .painel--aula[data-ponte-aberta] .aula-miolo { display: none; }
 .painel--aula[data-ponte-aberta] .aula-rodape { display: none; }
 .aula-rodape[data-retorno='certa'] { --fundo-rodape: #e3f6ea; --linha-rodape: #e3f6ea; }
