@@ -1,6 +1,6 @@
 import { after } from "next/server";
-import { responder, rotaPrivada } from "@/servidor/acesso/http";
-import { lerCampoTexto } from "@/servidor/aprendizado/http";
+import { FalhaApi, responder, rotaPrivada } from "@/servidor/acesso/http";
+import { lerObjeto } from "@/servidor/aprendizado/http";
 import { aceitarProposta, listarPlanos } from "@/servidor/aprendizado/servico";
 import { exigirConsentimentoIa } from "@/servidor/privacidade/consentimento";
 
@@ -13,7 +13,8 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return rotaPrivada(request, async (usuarioId) => {
     await exigirConsentimentoIa(usuarioId);
-    const token = await lerCampoTexto(request, "token");
-    return responder(await aceitarProposta(usuarioId, token, after));
+    const { token, preparoProgressivo } = await lerObjeto(request);
+    if (typeof token !== "string") throw new FalhaApi("invalido");
+    return responder(await aceitarProposta(usuarioId, token, preparoProgressivo === true ? after : undefined));
   });
 }

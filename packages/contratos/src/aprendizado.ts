@@ -437,7 +437,7 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     sessao: () => solicitar<Autenticacao>("/sessao"),
     logout: () => solicitar<null>("/sessao", "DELETE"),
     gerarProposta: (objetivo: string) => solicitar<PropostaPlano>("/aprendizado/propostas", "POST", { objetivo }),
-    aceitarProposta: (token: string) => solicitar<PlanoDetalhe>("/aprendizado/planos", "POST", { token }),
+    aceitarProposta: (token: string) => solicitar<PlanoDetalhe>("/aprendizado/planos", "POST", { token, preparoProgressivo: true }),
     /**
      * O que houve com o aceite de uma proposta (spec 04, Retomada da criação): não recebido, em preparo, pronto (com o plano) ou falha confirmada. Nunca chama a IA nem inicia lote. Se a própria consulta falhar,
      * o estado é desconhecido para o cliente (`estadoDaConsultaQueFalhou`), nunca "não recebido".

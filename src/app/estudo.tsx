@@ -1288,8 +1288,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
               abrirExistente={id => void abrirPlano(id)} />
           )}
           {visivel && tela.tipo === 'plano' && (
-            <Plano retomar={() => void retomarPreparo(tela.plano.id)} tela={tela} ocupado={ocupado} abrindo={abrindo}
+            <Plano tela={tela} ocupado={ocupado} abrindo={abrindo}
               selo={inicio === 'pronto' ? <SeloSincronia sincronia={sincronia} agora={agora} temProgresso={planos.length > 0} /> : null}
+              retomar={() => void retomarPreparo(tela.plano.id)}
               precarregarLicao={(id) => { void obterLicaoComCache(id).catch(() => undefined); }}
               abrirLicao={(id) => void abrirLicao(tela.plano, id)}
               novoPlano={() => irPara({ tipo: 'objetivo' })}
