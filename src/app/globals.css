@@ -1,3 +1,5 @@
+@import "../ui/jornada-tokens.css";
+
 /*
  * Cada fonte em duas partes (o navegador só baixa a parte que a página usa). A "latim" tem o latim, a pontuação, as setas e TODOS os caracteres
  * especiais do texto do app (CARACTERES_ESPECIAIS_DO_TEXTO, inclusive o grego e os símbolos da matemática): é a que quase toda página usa, a que o
@@ -38,29 +40,12 @@
 
 :root {
   color-scheme: light;
-  --fundo: #fff;
-  --nevoa: #f1f4fd;
-  --gelo: #e1e7fa;
-  --texto: #0b1b5c;
-  --texto2: #5e6a85;
-  --fundo-aviso-comunidade: #1b2a5e;
-  --acao: #2563ff;
-  --acao-escura: #1d4ed8;
-  --sucesso: #1f7a5a;
-  --sucesso-claro: #2f9e6f;
-  --alerta: #9a5b00;
-  --erro: #c23b4e;
-  --ouro: #fbbf24;
-  --ouro-escuro: #e0a92e;
-  --ceu: #e9e7ff;
+  --fundo-aviso-comunidade: var(--texto);
   /* Paleta do kit do mascote (spec 13, B5): violeta só como enfeite (texto em --violeta-texto), azul claro nunca como texto. */
   --violeta: #8b5cf6;
   --violeta-texto: #6d28d9;
   --azul-claro: #3b82f6;
   --lavanda: #e9e7ff;
-  --borda-campo: #c9d1ea;
-  --raio-campo: 14px;
-  --raio-bloco: 20px;
   --largura-leitura: 70ch;
   --espaco-pagina: clamp(24px, 5vw, 76px);
 }
