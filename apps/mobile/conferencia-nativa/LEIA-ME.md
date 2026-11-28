@@ -6,10 +6,12 @@ O que sai daqui vem de simulador e de emulador: no iPhone, o app servido pelo Me
 
 ## Quando roda
 
-- A cada envio para `main` que mexa em `apps/mobile/**`, em `packages/contratos/**` ou no próprio workflow.
-- Na mão, pelo botão "Run workflow" (ele só aparece quando o arquivo do workflow existe no ramo padrão) ou por `gh workflow run capturas-nativas.yml --ref <ramo>`.
+- Só na mão, pelo botão "Run workflow" (ele só aparece quando o arquivo do workflow existe no ramo padrão) ou por `gh workflow run capturas-nativas.yml --ref <ramo>`.
+  Ele não roda mais a cada envio para `main`: leva de 20 a 100 minutos nos emuladores, e uma falha dele deixava um X no
+  último commit da `main`.
 
-Ele é separado da verificação do PR: não é obrigatório e não entra na fila dela.
+Ele é separado da verificação do PR: não é obrigatório e não entra na fila dela. A checagem dos fluxos contra o código
+do app (`conferir-fluxos.mjs`, segundos e sem simulador) roda em todo PR, no job de checagens da verificação.
 
 No disparo manual, `feedback_aluno=true` seleciona o percurso de diagnóstico nas duas plataformas. Ele abre a sessão
 sintética e repete o pedido de equação com dois perfis. O primeiro usa “Ainda não sei” e chega a “Preservar a igualdade”

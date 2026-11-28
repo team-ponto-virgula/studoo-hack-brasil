@@ -2,6 +2,9 @@
 # de debug do projeto, e guarda as capturas das telas (os dois jobs rodam em paralelo, um não espera o outro).
 #
 # É um workflow à parte da verificação do PR (`verificacao.yml`): nada aqui é obrigatório, e ele não entra na fila dela.
+# Roda só à mão (Actions → Capturas nativas → Run workflow): leva de 20 a 100 minutos nos emuladores e não pode deixar um
+# X no último commit da main a cada envio. A checagem barata dos fluxos (`conferir-fluxos.mjs`) roda em todo PR, na
+# verificação.
 # Dados: a API do próprio repositório, nesta máquina, com IA simulada e uma conta sintética de senha sorteada a cada
 # execução. Nenhum segredo e nada do site publicado. O passo a passo está em `apps/mobile/conferencia-nativa/`.
 name: Capturas nativas
@@ -37,12 +40,6 @@ on:
         description: Rodar só o Android (o iPhone não roda)
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - "packages/contratos/**"
-      - ".github/workflows/capturas-nativas.yml"
 
 permissions:
   contents: read
