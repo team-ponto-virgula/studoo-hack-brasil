@@ -116,7 +116,7 @@ Sem tempo? A [página de apresentação](https://hellostudoo.com.br) tem uma li�
 | Critério | O que o Studoo mostra | Onde conferir |
 |---|---|---|
 | **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, explicar e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
-| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e 1.399 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
+| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
 | **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular. Funciona sem cadastro, em português, com leitura de foto e voz. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
 | **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código e uma especificação por recurso. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) |
 
@@ -211,19 +211,19 @@ Em produção, o Studoo roda como um serviço Next.js e um PostgreSQL, atrás de
 ## Qualidade
 
 - **Verificação em cada PR** e em cada push para `development` e `main`, em um a dois minutos: tipos da web e do app, todos os arquivos de `tests/`, build de produção, migrações em PostgreSQL e percursos HTTP completos, inclusive a sessão do app em HTTPS. [`verificacao.yml`](.github/workflows/verificacao.yml)
-- **1.524 testes automatizados, todos passando.** Rodam com o runner nativo do Node, sem chamar serviços externos.
+- **Mais de 1.500 testes automatizados, todos passando.** Rodam com o runner nativo do Node, sem chamar serviços externos.
 - **Percurso automático do site publicado.** O [`verificar-publicado.mjs`](scripts/verificar-publicado.mjs) entra, cria uma trilha, erra um exercício, monta a ponte, acerta e apaga a trilha. Foi feito para rodar agendado contra a produção.
 - **Acessibilidade.** Navegação por teclado nos fluxos principais, foco gerenciado nos diálogos, `prefers-reduced-motion` respeitado na web e no app e contraste conferido em teste.
 
-| Suíte no CI | Testes |
+| Job da verificação | Testes |
 |---|---:|
-| Domínio, formatos de lição, paridade, interface e IA simulada | 1.219 |
-| Material, reforço, explicação e comunidade, com banco real | 111 |
-| Acesso: Google, recuperação de senha e visitante | 30 |
-| Percursos HTTP: marco e trilha ao vivo | 39 |
-| **Total** | **1.399** |
+| Fluxos nativos e testes de interface, paridade, e-mail e beta | 859 |
+| Formatos de lição, domínio e IA simulada | 446 |
+| Material, reforço, explicação, acesso e comunidade, com PostgreSQL real | 188 |
+| Tipos, build e percursos HTTP | 40 |
+| **Total** | **1.533** |
 
-<sub>Números da [execução de 28/11/2026](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/runs/46106164386). O estado atual está no selo do alto desta página.</sub>
+<sub>Números da [execução de 28/11/2026 no commit `3c279e5`](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/runs/46189948715), sem falhas nem testes pulados. O estado atual está no selo do alto desta página.</sub>
 
 ## Privacidade e segurança
 
@@ -299,3 +299,5 @@ Somos duas pessoas. Para entregar web, Android e iPhone no prazo do evento, trab
 Esta entrega retoma a ideia do Studoo com a implementação feita após a abertura de 4 de novembro de 2026, às 21h, no horário de Brasília. O histórico Git foi iniciado para esta entrega. O logo, o ícone e o Stu das boas-vindas são novas exportações raster do kit visual existente do Studoo. Na entrada, a marca aparece uma vez, acima do título, com movimento contínuo na web e no app. A preferência de movimento reduzido exibe a marca estática. Nunito e Quicksand são distribuídas com suas licenças SIL Open Font License. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Quicksand](https://github.com/google/fonts/tree/main/ofl/quicksand). Os contornos do Δ e do π das fórmulas de matemática vêm da Noto Sans Bold e Regular (Google, SIL Open Font License 1.1; texto em `public/marca/OFL-NotoSans.txt`); os do Nunito 400, 700 e 800 usados no desenho das fórmulas e dos gráficos vêm das fontes do próprio repositório (o 400, da fonte variável `public/marca/Nunito[wght].ttf`). [Noto Sans](https://github.com/notofonts/noto-fonts)
 
 A música e os efeitos sonoros são compostos e sintetizados por um script do próprio repositório, sem arquivos nem amostras de terceiros. [Como o som é produzido](docs/som/PRODUCAO.md)
+
+**Licença.** O código é aberto, sob a [licença MIT](LICENSE). O nome Studoo, o logo, o ícone e o Stu são a marca da equipe e não entram nessa licença. As fontes seguem as próprias licenças.
