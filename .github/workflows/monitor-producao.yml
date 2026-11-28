@@ -1,0 +1,62 @@
+# Checagem leve do site publicado a cada 30 minutos (scripts/ci/monitor-producao.mjs): saúde da API, apresentação,
+# entrada do app, caminho do visitante e download. Não chama a IA nem usa segredo. Se falhar, abre (ou atualiza) uma
+# issue com o rótulo "produção fora do ar", o que avisa quem acompanha o repositório; quando volta, comenta e fecha.
+# Não faz commit nem push: pode continuar ligado durante o congelamento do Hack Brasil (regulamento 8.4).
+name: Monitor da produção
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor-producao
+  cancel-in-progress: false
+
+jobs:
+  checar:
+    name: Site publicado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Checar o site
+        id: checar
+        continue-on-error: true
+        run: node scripts/ci/monitor-producao.mjs --resumo resumo.md
+
+      - name: Avisar na issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTADO: ${{ steps.checar.outcome }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ROTULO="produção fora do ar"
+          ABERTA=$(gh issue list --label "$ROTULO" --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULTADO" = "success" ]; then
+            if [ -n "$ABERTA" ]; then
+              gh issue comment "$ABERTA" --body "Voltou: todas as etapas passaram ([execução]($EXECUCAO))."
+              gh issue close "$ABERTA"
+            fi
+            exit 0
+          fi
+          CORPO=$(printf 'A checagem automática do site publicado falhou ([execução](%s)).\n\n%s\n' "$EXECUCAO" "$(cat resumo.md 2>/dev/null)")
+          if [ -n "$ABERTA" ]; then
+            gh issue comment "$ABERTA" --body "$CORPO"
+          else
+            gh issue create --title "Produção: a checagem automática do site falhou" --label "$ROTULO" --body "$CORPO"
+          fi
+          exit 1
