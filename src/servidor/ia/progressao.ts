@@ -55,7 +55,7 @@ async function orientarCurriculo(
     regras,
     `Devolva de 1 a 3 trechos, sem trechos vazios e com no máximo ${maximo} lições no total. Títulos de até 60 caracteres. Cada resumo começa com um verbo e identifica uma decisão concreta, em até 160 caracteres.`,
     'Exemplo JSON: {"fluxos":[{"titulo":"Aplicações","licoes":[{"titulo":"Escolher a equação do problema","resumo":"Identificar o termo que varia e a taxa fixa para escolher a equação do problema."}]}]}.',
-  ].join(' '), { objetivo, ...evidencias, candidato }, [], { prazoMs: 12000, tentativas: 1, sinal }) as { fluxos?: Curriculo } | null;
+  ].join(' '), { objetivo, ...evidencias, candidato }, [], { prazoMs: 12000, tentativas: 1, revisao: true, sinal }) as { fluxos?: Curriculo } | null;
   const fluxos = resposta?.fluxos;
   if (!Array.isArray(fluxos) || !fluxos.length || fluxos.length > 3 || !fluxos.every(f =>
     f && textoAte(f.titulo, 60) && Array.isArray(f.licoes) && f.licoes.length && f.licoes.every(l =>
@@ -95,7 +95,7 @@ async function conferirLicoes(plano: EsqueletoPlano, licoes: LicaoParaRevisar[],
       visuais: conteudo.visuais, resolucao: conteudo.resolucao,
       exercicios: [conteudo.exercicio, ...(conteudo.extras ?? [])].map((e, i) => ({ numero: i + 1, ...e })),
     })),
-  }, [], { prazoMs: 24_000, tentativas: 1, sinal }) as { avaliacoes?: (Pendencia & { resultado: unknown })[] } | null;
+  }, [], { prazoMs: 24_000, tentativas: 1, revisao: true, sinal }) as { avaliacoes?: (Pendencia & { resultado: unknown })[] } | null;
   const avaliacoes = resposta?.avaliacoes;
   const numeros = new Set(licoes.map(l => l.numero));
   if (!Array.isArray(avaliacoes) || avaliacoes.length !== licoes.length || !avaliacoes.every(a =>
@@ -156,7 +156,7 @@ async function repararLicoes(plano: EsqueletoPlano, licoes: LicaoParaRevisar[], 
       numero: l.numero, titulo: l.titulo, decisao: l.decisao, motivo: motivos.get(l.numero),
       exercicioRecusado: l.conteudo.exercicio,
     })),
-  }, [], { prazoMs: 36_000, tentativas: 1, sinal }) as { licoes?: Reparo[] } | null;
+  }, [], { prazoMs: 36_000, tentativas: 1, revisao: true, sinal }) as { licoes?: Reparo[] } | null;
   if (!Array.isArray(resposta?.licoes) || resposta.licoes.length !== licoes.length) {
     throw new FalhaApi('ia_indisponivel', undefined, 'progressao_reparo');
   }

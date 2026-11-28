@@ -36,7 +36,7 @@ export async function exigirTrilhaSegura(dados: unknown, opcoes: { anexos?: unkn
   let indisponivel = false;
   let limiteDoProvedor: FalhaApi | undefined;
   const resposta = await pedirJsonOpenAi(config, 'triagem_trilha', esquema, instrucao, dados, opcoes.anexos, {
-    prazoMs: 25_000, maxTokens: 4096, tentativas: 1, sinal: opcoes.sinal,
+    prazoMs: 25_000, maxTokens: 4096, revisao: true, tentativas: 1, sinal: opcoes.sinal,
   }).catch((erro) => {
     indisponivel = !(erro instanceof FalhaApi && erro.motivo === 'recusa');
     if (erro instanceof FalhaApi && erro.motivo === 'limite_provedor') limiteDoProvedor = erro;
