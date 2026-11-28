@@ -1257,3 +1257,10 @@ button { touch-action: manipulation; }
 @media (max-width: 340px) { .entrada-titulo-faixa h1 { font-size: 22px; line-height: 28px; } }
 
 .recuperar-acoes { display: flex; align-items: center; gap: 8px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .entrada .acesso-link:hover, .recuperar .acesso-link:hover {
+    color: var(--acao-escura);
+    text-decoration: underline;
+  }
+}
