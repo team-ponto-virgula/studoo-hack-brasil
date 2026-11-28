@@ -71,3 +71,11 @@ test('web: os passos do preparo não usam mais a classe do ProgressoStudoo', asy
   assert.doesNotMatch(css.jornada, /^\.jornada-progresso\b/m);
   assert.match(await ler('src/ui/jornada.tsx'), /jornada-progresso/, 'o nome continua sendo o do componente do sistema');
 });
+
+test('web: o realce de "passar por cima" só existe onde há ponteiro (no toque ele ficava preso depois do toque)', () => {
+  for (const [nome, texto] of Object.entries(css)) {
+    for (const linha of texto.split('\n')) {
+      if (linha.includes(':hover')) assert.match(linha, /^@media \(hover: hover\) \{/, `${nome}: ${linha.slice(0, 80)}`);
+    }
+  }
+});
