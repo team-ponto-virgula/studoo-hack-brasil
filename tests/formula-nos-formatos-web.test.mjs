@@ -149,7 +149,9 @@ test('trecho com lacuna: o texto em volta da lacuna desenha a fórmula em todos 
   assert.doesNotMatch(visivel(digitando), CRU);
   // O código é de shell, de PHP ou de SQL: o `$` dele é dele, e nenhuma fórmula nasce ali.
   const codigo = etapa({ tipo: 'lacuna', enunciado: 'Complete.', trecho: 'echo "$HOME" ___ && echo $PATH', trechoTipo: 'codigo' });
-  assert.match(entidades(codigo), /<code><span>echo "\$HOME" <span class="trecho-lacuna"[^>]*>\s*<\/span><\/span><span> && echo \$PATH<\/span><\/code>/, 'o texto do código, intacto');
+  const blocoDoCodigo = codigo.slice(codigo.indexOf('<pre'), codigo.indexOf('</pre>'));
+  assert.equal(visivel(blocoDoCodigo).trim(), 'echo "$HOME" && echo $PATH', 'o texto do código, intacto (com o realce de #120 em volta)');
+  assert.match(blocoDoCodigo, /<span class="trecho-lacuna" aria-label="lacuna">/, 'e a lacuna no lugar dela');
   assert.doesNotMatch(codigo, /data-formulas|formula-em-linha/);
   // Lição que não é de matemática: o trecho é o de sempre.
   const comum = etapa({ tipo: 'lacuna', enunciado: 'Complete.', trecho: 'Eu ___ café de manhã.', trechoTipo: 'frase' });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import {
   AUTOAVALIACOES,
   acertouParte,
@@ -14,6 +14,7 @@ import {
   ordemInicial,
   exerciciosDaLicao,
   linhasDePassos,
+  linhasDoCodigo,
   motivoParaRever,
   mostrarContagemDaAberta,
   respostaParaTentarDeNovo,
@@ -1631,25 +1632,64 @@ function Escuta({ fala, acertou = false }: { fala: Fala; acertou?: boolean }) {
   );
 }
 
+/** O espaço da resposta no meio do trecho; enquanto a pessoa digita, mostra o que ela escreveu. */
+function Lacuna({ preenchimento }: { preenchimento?: string }) {
+  return (
+    <span className="trecho-lacuna" data-preenchida={preenchimento ? true : undefined} aria-label={preenchimento ? undefined : 'lacuna'}>
+      {preenchimento || '  '}
+    </span>
+  );
+}
+
 /**
  * Texto com as lacunas destacadas. O texto em volta de cada lacuna pode trazer fórmula marcada (`$…$`, lição de matemática): vai pelo texto com fórmula
- * em linha, como o resto da aula. O código (`puro`) fica como está: nele o `$` é de shell ou de PHP, nunca fórmula.
+ * em linha, como o resto da aula. O código tem o bloco dele (`BlocoDeCodigo`): nele o `$` é de shell ou de PHP, nunca fórmula.
  */
-function ComLacunas({ texto, preenchimento, puro = false }: { texto: string; preenchimento?: string; puro?: boolean }) {
+function ComLacunas({ texto, preenchimento }: { texto: string; preenchimento?: string }) {
   const partes = partesDaLacuna(texto);
   return (
     <>
       {partes.map((parte, posicao) => (
         <span key={posicao}>
-          {puro ? parte : <TextoComFormulas texto={parte} />}
-          {posicao < partes.length - 1 && (
-            <span className="trecho-lacuna" data-preenchida={preenchimento ? true : undefined} aria-label={preenchimento ? undefined : 'lacuna'}>
-              {preenchimento || '  '}
-            </span>
-          )}
+          <TextoComFormulas texto={parte} />
+          {posicao < partes.length - 1 && <Lacuna preenchimento={preenchimento} />}
         </span>
       ))}
     </>
+  );
+}
+
+/**
+ * Código como num editor (#120): fonte monoespaçada, cada parte na cor do tipo (contrato `codigo-realce`, as mesmas cores
+ * do app) e uma linha por vez. A linha longa quebra dentro do bloco e continua alinhada ao recuo dela; com mais de uma
+ * linha, o número à esquerda mostra onde cada uma começa. O `$` do shell ou do PHP é texto: nenhuma fórmula nasce aqui.
+ */
+/** `cliente.chat.completions.create(`: a linha longa quebra depois de um ponto, não no meio do nome. O `<wbr>` não entra na cópia. */
+function comQuebraNoPonto(texto: string): ReactNode {
+  const pedacos = texto.split(/(?<=\.)(?=\w)/);
+  return pedacos.length === 1 ? texto : pedacos.map((pedaco, posicao) => <Fragment key={posicao}>{posicao > 0 && <wbr />}{pedaco}</Fragment>);
+}
+
+function BlocoDeCodigo({ texto, preenchimento }: { texto: string; preenchimento?: string }) {
+  const linhas = linhasDoCodigo(texto);
+  const numerada = linhas.length > 1;
+  return (
+    <pre className="licao-codigo" data-numerada={numerada || undefined} style={{ '--digitos': String(linhas.length).length } as CSSProperties}>
+      <code>
+        {linhas.map((linha, posicao) => (
+          <span key={posicao} className="licao-codigo__linha" style={{ '--recuo': linha.recuo } as CSSProperties}>
+            {numerada && <span className="licao-codigo__numero" aria-hidden="true">{posicao + 1}</span>}
+            <span className="licao-codigo__texto">
+              {linha.partes.length === 0 ? ' ' : linha.partes.map((parte, indice) => parte.tipo === 'lacuna'
+                ? <Lacuna key={indice} preenchimento={preenchimento} />
+                : parte.tipo === 'texto'
+                  ? <Fragment key={indice}>{comQuebraNoPonto(parte.texto)}</Fragment>
+                  : <span key={indice} className={`codigo-${parte.tipo}`}>{parte.texto}</span>)}
+            </span>
+          </span>
+        ))}
+      </code>
+    </pre>
   );
 }
 
@@ -1658,7 +1698,7 @@ function ComLacunas({ texto, preenchimento, puro = false }: { texto: string; pre
 function Trecho({ texto, tipo = 'frase', fala, preenchimento }: { texto: string; tipo?: TipoTrecho; fala?: Fala; preenchimento?: string }) {
   switch (tipo) {
     case 'codigo':
-      return <pre className="licao-codigo"><code><ComLacunas texto={texto} preenchimento={preenchimento} puro /></code></pre>;
+      return <BlocoDeCodigo texto={texto} preenchimento={preenchimento} />;
     case 'citacao':
       return <blockquote className="trecho trecho--citacao"><p><ComLacunas texto={semAspas(texto)} preenchimento={preenchimento} /></p></blockquote>;
     case 'formula':
