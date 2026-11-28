@@ -185,7 +185,6 @@ async function coletar(geracao, sinal = new AbortController().signal) {
 }
 
 test("a estrutura vem por streaming e vira eventos válidos, com índices calculados e sem trecho vazio", async () => {
-  process.env.OPENAI_MODELO = "modelo-antigo";
   const eventos = await coletar(iniciarGeracao(`teste-${crypto.randomUUID()}`, "Quero aprender violão do zero"));
   for (const evento of eventos) assert.deepEqual(interpretarEventoGeracao(JSON.stringify(evento)), evento);
   assert.deepEqual(eventos.map(({ tipo }) => tipo), ["plano", "fluxo", "licao", "licao", "fluxo", "licao", "licao", "fluxo", "licao", "pronto"]);
@@ -498,7 +497,7 @@ test("sem a IA, ou com a IA fora do ar, vale a correção local", async () => {
   assert.equal(pedidos.length, antes, "com a IA falsa, nenhum pedido sai");
 });
 
-test("Luna Max e store false são enviados na triagem e na geração, mesmo com overrides antigos", async () => {
+test("modelo e esforço configurados chegam à triagem e à geração com store false", async () => {
   process.env.OPENAI_MODELO = "modelo-antigo";
   process.env.OPENAI_ESFORCO = "low";
   process.env.OPENAI_MODELO_ESTUDIO = "modelo-antigo";
@@ -507,8 +506,8 @@ test("Luna Max e store false são enviados na triagem e na geração, mesmo com 
   assert.deepEqual(pedidos.map(p => p.dados.text?.format?.name ?? "estrutura"),
     ["triagem_trilha", "estrutura", "triagem_trilha"]);
   for (const { dados } of pedidos) {
-    assert.equal(dados.model, "gpt-6-luna");
-    assert.deepEqual(dados.reasoning, { effort: "max" });
+    assert.equal(dados.model, "modelo-antigo");
+    assert.deepEqual(dados.reasoning, { effort: "low" });
     assert.equal(dados.store, false);
   }
 });

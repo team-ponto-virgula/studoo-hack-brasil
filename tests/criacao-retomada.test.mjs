@@ -667,3 +667,43 @@ test('o prazo da primeira lição cancela a chamada em curso e deixa a falha por
     assert.equal(await planosDe(conta.id), 0);
   } finally { abrir(); }
 });
+
+test('visitante com 429 na primeira lição recebe e abre o catálogo, sem conteúdo parcial nem chamadas de fundo', async () => {
+  const conta = await novaConta();
+  await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });
+  const { id, token } = novaProposta(conta.id);
+  provedor.modoLicao = 'limite429';
+  const salvo = await servico.aceitarProposta(conta.id, token, () => assert.fail('agendou IA'));
+  assert.match(salvo.origem, /^Modo demonstração/);
+  assert.equal(salvo.preparo, undefined);
+  assert.notEqual(salvo.objetivo, esqueleto().objetivo);
+  const primeira = await servico.buscarLicao(conta.id, salvo.fluxos[0].proximaLicaoId);
+  assert.match(primeira.origem, /^Modo demonstração/);
+  assert.ok(primeira.exercicio);
+  assert.equal((await servico.consultarCriacao(conta.id, id)).estado, 'pronto');
+});
+
+test('proposta indisponível oferece demo assinada ao visitante. Aceitar a demo não chama o provedor', async () => {
+  const conta = await novaConta();
+  await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });
+  const anterior = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  try {
+    const proposta = await servico.gerarProposta(conta.id, 'Equações do primeiro grau para o ENEM');
+    assert.match(proposta.origem, /^Modo demonstração/);
+    assert.match(proposta.titulo, /Funções/);
+    const salvo = await servico.aceitarProposta(conta.id, proposta.token, () => assert.fail('agendou IA'));
+    assert.equal(salvo.origem, proposta.origem);
+    assert.equal(provedor.licoes + provedor.triagens, 0);
+  } finally { process.env.OPENAI_API_KEY = anterior; }
+});
+
+test('visitante com objetivo recusado ou triagem indeterminada não recebe proposta do catálogo', async () => {
+  const conta = await novaConta();
+  await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });
+  for (const [decisao, codigo] of [['recusar', 'conteudo_nocivo'], ['indeterminado', 'ia_indisponivel']]) {
+    provedor.decisao = decisao;
+    await assert.rejects(servico.gerarProposta(conta.id, 'Estudar frações'), { codigo });
+  }
+  assert.equal(provedor.licoes, 0);
+});

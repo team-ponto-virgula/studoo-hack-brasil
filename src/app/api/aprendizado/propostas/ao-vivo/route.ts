@@ -1,3 +1,4 @@
+import { contaVisitante } from '@/servidor/aprendizado/demo-visitante';
 import { diagnosticoDaGeracao } from '@/servidor/aprendizado/diagnostico';
 import { FalhaApi, rotaPrivada } from "@/servidor/acesso/http";
 import { lerObjeto } from "@/servidor/aprendizado/http";
@@ -15,7 +16,7 @@ export function POST(request: Request) {
     const { objetivo, diagnosticoId } = await lerObjeto(request);
     if (typeof objetivo !== "string") throw new FalhaApi("invalido");
     const evidencias = await diagnosticoDaGeracao(usuarioId, objetivo, diagnosticoId);
-    const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false, ...evidencias });
+    const geracao = iniciarGeracao(usuarioId, objetivo, { verificarLimite: false, visitante: await contaVisitante(usuarioId), ...evidencias });
     if (!(await consumirGeracaoPersistente(usuarioId))) {
       throw new FalhaApi("limite_geracoes");
     }

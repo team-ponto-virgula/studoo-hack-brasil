@@ -68,7 +68,7 @@ export async function pedirRespostaOpenAi(config: ConfiguracaoOpenAi, corpo: Rec
   const enviar = () => fetch(`${config.base}/responses`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.chave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...corpo, model: MODELO_PADRAO, reasoning: { effort: esforco }, store: false }),
+    body: JSON.stringify({ ...corpo, model: process.env.OPENAI_MODELO?.trim() || MODELO_PADRAO, reasoning: { effort: process.env.OPENAI_ESFORCO?.trim() || esforco }, store: false }),
     redirect: "error",
     signal: sinal,
   });
@@ -103,7 +103,7 @@ function textoDaResposta(corpo: unknown): string {
     if (!Array.isArray(conteudo)) continue;
     for (const parte of conteudo) {
       const { type, text } = parte as { type?: unknown; text?: unknown };
-      if (type === "refusal") throw new FalhaApi("ia_indisponivel");
+      if (type === "refusal") throw new FalhaApi("ia_indisponivel", undefined, "recusa");
       if (type === "output_text" && typeof text === "string") texto += text;
     }
   }
@@ -184,7 +184,7 @@ async function* textoDoStreaming(resposta: Response, sinal: AbortSignal): AsyncG
         if (evento.type === "response.output_text.delta" && typeof evento.delta === "string") yield evento.delta;
         else if (evento.type === "error" || evento.type === "response.failed" || evento.type === "response.incomplete" || evento.type === "response.refusal.delta") {
           registrar("ia_indisponivel", { evento: String(evento.type) });
-          throw new FalhaApi("ia_indisponivel");
+          throw new FalhaApi("ia_indisponivel", undefined, evento.type === "response.refusal.delta" ? "recusa" : undefined);
         }
       }
     }
@@ -303,6 +303,7 @@ export function criarGeradorOpenAi(config: ConfiguracaoOpenAi): GeradorTrilha {
             return reserva.conteudo;
           }
           if (sinal.aborted) throw new FalhaApi("ia_indisponivel", undefined, "tempo");
+          if (opcoes?.prioritaria && erro instanceof FalhaApi && erro.motivo === "limite_provedor") throw erro;
           if (matematica && tentativa === 0) {
             desligarMatematica(prazoLocal?.estourou() ? "tempo" : erro instanceof FalhaApi ? "http" : "rede");
             continue;
