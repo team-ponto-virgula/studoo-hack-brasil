@@ -210,8 +210,8 @@ Em produção, o Studoo roda como um serviço Next.js e um PostgreSQL, atrás de
 
 ## Qualidade
 
-- **Verificação em cada PR** e em cada push para `development` e `main`: tipos da web e do app, testes, build de produção, migrações num PostgreSQL de serviço e percursos HTTP completos. [`verificacao.yml`](.github/workflows/verificacao.yml)
-- **1.399 testes automatizados, todos passando.** Rodam com o runner nativo do Node, sem chamar serviços externos.
+- **Verificação em cada PR** e em cada push para `development` e `main`, em um a dois minutos: tipos da web e do app, todos os arquivos de `tests/`, build de produção, migrações em PostgreSQL e percursos HTTP completos, inclusive a sessão do app em HTTPS. [`verificacao.yml`](.github/workflows/verificacao.yml)
+- **1.524 testes automatizados, todos passando.** Rodam com o runner nativo do Node, sem chamar serviços externos.
 - **Percurso automático do site publicado.** O [`verificar-publicado.mjs`](scripts/verificar-publicado.mjs) entra, cria uma trilha, erra um exercício, monta a ponte, acerta e apaga a trilha. Foi feito para rodar agendado contra a produção.
 - **Acessibilidade.** Navegação por teclado nos fluxos principais, foco gerenciado nos diálogos, `prefers-reduced-motion` respeitado na web e no app e contraste conferido em teste.
 

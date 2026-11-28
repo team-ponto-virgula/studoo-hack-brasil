@@ -43,9 +43,12 @@ for (const arquivo of arquivosDe(pastaApp, (nome) => /\.tsx?$/.test(nome))) {
       .reduce((junto, fixo, indice) => junto + (indice === 1 && comPrefixo ? '(.+)' : '[A-Za-z0-9_]+') + fixo);
     moldes.push({ expressao: new RegExp(`^${padrao}$`), comPrefixo });
   }
-  // Um `testID` que chega por propriedade e é escolhido entre dois literais: testID={a ? 'x' : 'y'}.
-  for (const [, a, b] of codigo.matchAll(/testID=\{[^}]*\?\s*'([^']+)'\s*:\s*'([^']+)'\s*\}/g)) { literais.add(a); literais.add(b); }
-  for (const [, a, b] of codigo.matchAll(/testID:\s*[^\n?]*\?\s*'([^']+)'\s*:\s*'([^']+)'/g)) { literais.add(a); literais.add(b); }
+  // Um `testID` escolhido num ternário: vale cada ramo que é um literal. O outro ramo pode ser outro literal, `undefined`
+  // (o id só existe numa das situações) ou mais um ternário: testID={a ? 'x' : 'y'}, testID={a ? 'x' : undefined},
+  // testID={a ? 'x' : b ? 'y' : 'z'}. Só conta o literal logo depois de `?` ou `:`, e não o da condição (`=== 'x'`).
+  const ramos = (expressao) => [...expressao.matchAll(/[?:]\s*(["'])([^"']+)\1/g)].map(([, , valor]) => valor);
+  for (const [, expressao] of codigo.matchAll(/testID=\{([^{}`]*\?[^{}`]*)\}/g)) for (const valor of ramos(expressao)) literais.add(valor);
+  for (const [, expressao] of codigo.matchAll(/testID:\s*([^\n,;{}`]*\?[^\n,;{}`]*)/g)) for (const valor of ramos(expressao)) literais.add(valor);
 }
 // Ids do próprio Expo Go, que os fluxos usam para sair do menu de desenvolvedor: não são testID do app. São os nomes dos
 // símbolos que o menu desenha (pacote expo-dev-menu): o "X" do menu e a engrenagem do botão flutuante.
