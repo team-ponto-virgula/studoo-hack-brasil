@@ -18,9 +18,8 @@ import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import { delimiter, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
-/** As suítes da verificação: cada uma é um job (ou um passo) do workflow. */
-// As duas sem banco ficam em jobs separados: juntas somam uns 100 s de CPU, e um runner de 4 vCPU (2 núcleos com SMT)
-// rende uns 2,5 núcleos.
+// As suítes da verificação: cada uma é um job (ou um passo) do workflow. As duas sem banco ficam em jobs separados:
+// juntas somam uns 100 s de CPU, e um runner de 4 vCPU (2 núcleos com SMT) rende uns 2,5 núcleos.
 const SUITES = {
   formatos: {
     titulo: 'Formatos, domínio e IA (sem banco)',
@@ -97,18 +96,21 @@ if (args.includes('--conferir')) {
   const todos = readdirSync('tests').filter((nome) => nome.endsWith('.test.mjs')).map((nome) => `tests/${nome}`);
   const soltos = todos.filter((arquivo) => !naSuite.has(arquivo) && !FORA[arquivo]);
   const sumidos = Object.keys(FORA).filter((arquivo) => !todos.includes(arquivo));
+  const workflow = readFileSync('.github/workflows/verificacao.yml', 'utf8');
+  const semJob = Object.keys(SUITES).filter((nome) => !workflow.includes(`scripts/ci/rodar-testes.mjs ${nome} `));
   for (const arquivo of soltos) console.error(`${arquivo}: não está em nenhum script de uma suíte de scripts/ci/rodar-testes.mjs, nem em FORA (com o motivo).`);
   for (const arquivo of sumidos) console.error(`${arquivo}: está em FORA, mas o arquivo não existe.`);
+  for (const nome of semJob) console.error(`A suíte "${nome}" não roda em nenhum passo de .github/workflows/verificacao.yml.`);
   console.log(`${todos.length} arquivos de teste: ${naSuite.size} na verificação, ${Object.keys(FORA).length} fora com motivo.`);
   for (const [arquivo, motivo] of Object.entries(FORA)) console.log(`  fora: ${arquivo}: ${motivo}`);
-  process.exit(soltos.length + sumidos.length > 0 ? 1 : 0);
+  process.exit(soltos.length + sumidos.length + semJob.length > 0 ? 1 : 0);
 }
 
-const nomeSuite = args[0];
-const suite = SUITES[nomeSuite];
-if (!suite) throw new Error(`Suíte desconhecida: "${nomeSuite}". Use uma de: ${Object.keys(SUITES).join(', ')}.`);
 const paralelo = Number(opcao('--paralelo', '4'));
 const bancos = opcao('--bancos', '').split(',').filter(Boolean).map(Number);
+const [nomeSuite] = args;
+const suite = SUITES[nomeSuite];
+if (!suite) throw new Error(`Suíte desconhecida: "${nomeSuite}". Use uma de: ${Object.keys(SUITES).join(', ')}.`);
 
 const fila = [];
 for (const item of suite.scripts.flatMap(arquivosDoScript)) if (!fila.some((outro) => outro.arquivo === item.arquivo)) fila.push(item);
