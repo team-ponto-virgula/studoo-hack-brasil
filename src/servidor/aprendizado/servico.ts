@@ -419,7 +419,7 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
         titulo,
         ordem: indiceLicao + 1,
         // Cópia JSON pura: campos opcionais ausentes não viram `undefined` no banco.
-        conteudo: JSON.parse(JSON.stringify(conteudos[indiceFluxo][indiceLicao])) as Prisma.InputJsonValue,
+        conteudo: JSON.parse(JSON.stringify(demo ? { ...conteudos[indiceFluxo][indiceLicao], origem: plano.origem } : conteudos[indiceFluxo][indiceLicao])) as Prisma.InputJsonValue,
       }));
     });
 

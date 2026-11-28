@@ -1,6 +1,6 @@
 'use client';
 
-import { origemDemonstracao } from '@studoo/contratos';
+import { avisoDemonstracao } from '@studoo/contratos';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import {
   AUTOAVALIACOES,
@@ -230,6 +230,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   responderSuaVez?: (escolha: EscolhaNoSuaVez) => Promise<unknown>;
   aoDesconectar?: () => void;
 }) {
+  const aviso = avisoDemonstracao(licao.origem);
   const etapas = useMemo(() => etapasDaLicao(licao), [licao]);
   /**
    * A ordem das opções vem do id da lição, do índice do exercício e da rodada (contrato, `sementeDasOpcoes`): a mesma tentativa tem a mesma ordem
@@ -791,6 +792,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
             <span className="aula-posicao" aria-hidden="true">{andamento}</span>
           </div>
           <p className="aula-titulo-topo">{semQuebrarHifen(textoSemFormulas(licao.titulo))}</p>
+          {aviso && <p className="estudio-selo">{aviso}</p>}
         </div>
         {/* O som, sempre à vista no alto da aula (spec 12): abre a folha por cima da lição. */}
         <BotaoSom />
@@ -811,7 +813,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         ) : (
           <p className="aula-etapa" data-etapa={etapa.tipo}><Icone nome={etapa.tipo === 'exemplo' && resolva.ativo ? 'lapis' : iconesDaEtapa[etapa.tipo]} />{nomeEtapa}</p>
         )}
-        {etapa.tipo === 'conceito' && origemDemonstracao(licao.origem) && <p className="estudio-selo">{mensagens.geracao.demonstracao}</p>}
         {etapa.tipo === 'conceito' && <h1 tabIndex={-1}>{semQuebrarHifen(textoSemFormulas(licao.titulo))}</h1>}
         {etapa.tipo === 'pratica' && <h1 tabIndex={-1}>{semQuebrarHifen(textoSemFormulas(licao.titulo))}</h1>}
         {avisoRetomada && (

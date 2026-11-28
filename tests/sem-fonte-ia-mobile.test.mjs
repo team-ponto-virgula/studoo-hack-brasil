@@ -50,7 +50,10 @@ test('o app não desenha a origem gerada (lição, proposta, prévia de comparti
   assert.doesNotMatch(licao, /\{t\.origem\} ·/, 'sem "Fonte · …" no balão "O Stu explica"');
   const estudo = await readFile(new URL('estudo.tsx', pasta), 'utf8');
   assert.doesNotMatch(estudo, /mensagens\.geracao\.origem\(/, 'sem "Fonte: …" na proposta');
-  assert.match(estudo, /origemDemonstracao\(proposta\.origem\) \? mensagens\.geracao\.demonstracao : mensagens\.geracao\.ia/, '"Gerada por IA…" continua');
+  assert.match(estudo, /!origemDemonstracao\(proposta\.origem\).*mensagens\.geracao\.ia/);
+  assert.match(estudo, /<AvisoDemonstracao origem=\{proposta\?\.origem\}/, 'faixa fixa da prévia');
+  assert.match(estudo, /<AvisoDemonstracao origem=\{proposta\.origem\}/, 'cartão no topo do mapa');
+  assert.match(licao, /<AvisoDemonstracao origem=\{licao\.origem\}/, 'cabeçalho da lição');
   for (const nome of ['social.tsx', 'comunidade.tsx']) {
     const fonte = await readFile(new URL(nome, pasta), 'utf8');
     assert.doesNotMatch(fonte, /totalLicoes\(trilha\.totalLicoes\)\} · /, `${nome}: "N lições" sem a origem`);

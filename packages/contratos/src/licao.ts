@@ -1,3 +1,4 @@
+import { mensagens } from './experiencia';
 import type { Avaliacao, ExercicioPublico, LicaoDetalhe, TipoTrecho } from './aprendizado';
 
 /*
@@ -248,7 +249,14 @@ export function origemLegivel(origem: string): string {
 
 /** A origem da trilha é o modo demonstração (conteúdo pronto, sem a IA)? */
 export function origemDemonstracao(origem: string): boolean {
-  return /^modo demonstra[cç][aã]o/i.test(origem.trim());
+  return /^modo demonstra[cç][aã]o/i.test(origem.trim().normalize("NFC"));
+}
+
+export const MARCA_IA_INDISPONIVEL = ' (IA indisponível na criação)';
+
+export function avisoDemonstracao(origem?: string): string | null {
+  if (!origem || !origemDemonstracao(origem)) return null;
+  return origem.endsWith(MARCA_IA_INDISPONIVEL) ? mensagens.geracao.demonstracaoNaFalha : mensagens.geracao.demonstracao;
 }
 
 /** Tamanho máximo da resposta: a aberta é uma explicação; as outras são curtas. */
