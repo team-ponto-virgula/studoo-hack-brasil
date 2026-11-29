@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { trilhaRepetida } from '../packages/contratos/src/aprendizado.ts';
+import { falarTextoComFormulas } from '@studoo/contratos';
 import { mensagens } from '../packages/contratos/src/experiencia.ts';
 
 test('trilhaRepetida compara assunto normalizado antes dos dois-pontos', () => {
@@ -61,6 +62,7 @@ function montarPonte(ponte) {
   };
   const jsx = (type, props) => ({ type, props });
   const imports = {
+    '@studoo/contratos': { falarTextoComFormulas },
     react: hooks,
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '../mensagens/pt-BR': { mensagens },
@@ -138,6 +140,7 @@ test('ponte em três passos: tentativa errada pode ser refeita e reabrir a concl
   assert.ok(!ui.texto().includes(ponteExemplo.exercicio.enunciado));
   await ui.agir(m.ponteIrDesafio);
   assert.ok(ui.texto().includes(ponteExemplo.exercicio.enunciado));
+  assert.equal(ui.opcao(false).props['aria-label'], ponteExemplo.exercicio.opcoes[0].texto);
   ui.escolher(0);
   await ui.agir(m.verificar);
   assert.deepEqual(ui.avaliacoes, ['errada']);
