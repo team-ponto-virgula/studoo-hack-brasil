@@ -18,16 +18,20 @@ export function trechosDoLetreiro(pontos: readonly Ponto[], fim: Ponto | null, t
 
 /** Menos de 6 letras não dizem nada: o trecho fica sem letreiro (o título inteiro está ao lado do nó). */
 const CAPACIDADE_MINIMA = 6;
+/** Uma palavra de 1 a 3 letras sozinha ("A…", "DE…") também não diz nada. */
+const BASE_MINIMA = 4;
 
 /**
- * Cabe inteiro, fica inteiro. Senão, corta na última palavra inteira ("SINAL N…" vira "SINAL…"),
- * desde que ela guarde ao menos metade do espaço; se não guardar ("A RELAÇ…"), corta na letra.
+ * Cabe inteiro, fica inteiro. Senão, mostra só palavras inteiras ("SINAL N…" vira "SINAL…").
+ * Nunca corta no meio da palavra: se nem a primeira cabe ("IGUALD…") ou o que cabe é curto demais,
+ * o trecho fica sem letreiro (o título inteiro está ao lado do nó).
  */
 function encurtar(letras: readonly string[], capacidade: number) {
   if (letras.length <= capacidade) return letras.join('');
   if (capacidade < CAPACIDADE_MINIMA) return '';
   const cabe = letras.slice(0, capacidade - 1);
   const fimDaPalavra = letras[capacidade - 1] === ' ' ? cabe.length : cabe.lastIndexOf(' ');
-  const base = fimDaPalavra >= cabe.length / 2 ? cabe.slice(0, fimDaPalavra) : cabe;
-  return base.join('').replace(/[\s,;:.–—-]+$/u, '') + '…';
+  if (fimDaPalavra < 0) return '';
+  const base = cabe.slice(0, fimDaPalavra).join('').replace(/[\s,;:.–—-]+$/u, '');
+  return Array.from(base).length >= BASE_MINIMA ? base + '…' : '';
 }

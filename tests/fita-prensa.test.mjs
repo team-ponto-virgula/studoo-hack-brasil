@@ -144,18 +144,21 @@ test('cada inscrição se lê da esquerda para a direita, inclusive no trecho de
   assert.deepEqual(trechosDoLetreiro([nos[0]], null, []), []);
 });
 
-test('o letreiro conserva o início e reserva espaço para os dois nós', () => {
+test('o letreiro reserva espaço para os dois nós e some quando nem a primeira palavra cabe', () => {
   const pontos = [{ x: 0, y: 0 }, { x: 160, y: 120 }, { x: 0, y: 240 }];
   const trechos = trechosDoLetreiro(pontos, null, ['Porcentagem como partes de 100', 'Fração']);
-  assert.deepEqual(trechos.map(t => t.titulo), ['PORCENTAG…', 'FRAÇÃO']);
+  assert.deepEqual(trechos.map(t => t.titulo), ['', 'FRAÇÃO']);
+  const dez = trechosDoLetreiro([{ x: 0, y: 0 }, { x: 200, y: 0 }], null, ['Equações em duas etapas'])[0].titulo;
+  assert.equal(dez, 'EQUAÇÕES…');
 });
 
-test('o letreiro corta na última palavra inteira e some quando não cabem 6 letras', () => {
+test('o letreiro só mostra palavras inteiras e some quando não cabem 6 letras', () => {
   const oito = (titulo) => trechosDoLetreiro([{ x: 0, y: 0 }, { x: 180, y: 0 }], null, [titulo])[0].titulo;
   assert.equal(oito('Sinal negativo'), 'SINAL…', 'sem o toco da palavra seguinte');
   assert.equal(oito('Regra: de três'), 'REGRA…', 'sem a pontuação antes das reticências');
-  assert.equal(oito('A relação entre'), 'A RELAÇ…', 'palavra curta demais: corta na letra');
-  assert.equal(oito('Parênteses'), 'PARÊNTE…');
+  assert.equal(oito('Frações de 100'), 'FRAÇÕES…', 'a palavra termina bem no limite');
+  assert.equal(oito('A relação entre'), '', 'sobraria só "A…": fica sem letreiro');
+  assert.equal(oito('Igualdade'), '', 'nem a primeira palavra cabe: nunca "IGUALD…"');
   assert.equal(oito('Frações!'), 'FRAÇÕES!', 'cabe inteiro');
   const cinco = (titulo) => trechosDoLetreiro([{ x: 0, y: 0 }, { x: 150, y: 0 }], null, [titulo])[0].titulo;
   assert.equal(cinco('Soma'), 'SOMA');
