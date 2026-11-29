@@ -835,3 +835,23 @@ test('429 ao vivo do visitante mostra a demonstração na prévia, no aceite e n
   assert.equal(render(AvisoDemonstracao, { origem: 'Conteúdo gerado pelo Studoo' }), '');
   assert.equal(chamadas.length, 1, 'o aceite e a abertura da lição pronta não chamam IA');
 });
+
+test('a pose do Stu de cada lição (assunto) é gravada na criação e volta no mapa; chave fora do catálogo não volta', async () => {
+  const conta = await novaConta();
+  const id = randomUUID();
+  const expiraEm = Date.now() + 30 * 60_000;
+  const plano = esqueleto();
+  plano.fluxos[0].licoes[0].assunto = 'programacao';
+  plano.fluxos[1].licoes[0].assunto = 'ideias';
+  const salvo = await servico.aceitarProposta(conta.id, emitirComprovante('proposta', conta.id, { id, expiraEm, plano }));
+  assert.deepEqual(salvo.fluxos.flatMap((fluxo) => fluxo.licoes.map((licao) => licao.assunto ?? null)), ['programacao', null, 'ideias']);
+
+  const linhas = await banco.licao.findMany({ where: { usuarioId: conta.id, fluxoId: { startsWith: id } }, orderBy: [{ fluxoId: 'asc' }, { ordem: 'asc' }], select: { assunto: true } });
+  assert.deepEqual(linhas.map((linha) => linha.assunto), ['programacao', null, 'ideias']);
+
+  // Uma pose que saiu do catálogo depois de gravada: a leitura não a devolve (o cliente tira das palavras).
+  await banco.licao.update({ where: { usuarioId_id: { usuarioId: conta.id, id: `${id}-1-1` } }, data: { assunto: 'pose-que-saiu' } });
+  const lido = await servico.buscarPlano(conta.id, id);
+  assert.equal('assunto' in lido.fluxos[0].licoes[0], false);
+  assert.equal(lido.fluxos[1].licoes[0].assunto, 'ideias');
+});

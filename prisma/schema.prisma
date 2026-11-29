@@ -242,6 +242,8 @@ model Licao {
   titulo    String
   ordem     Int
   conteudo  Json
+  /// A pose do Stu do catálogo por assunto (assuntos-stu.ts), escolhida pela IA na criação; nula nas antigas e nas demos.
+  assunto   String?
   fluxo     Fluxo           @relation(fields: [usuarioId, fluxoId], references: [usuarioId, id])
   conclusao RegistroEstudo?
   apoio ApoioLicao?

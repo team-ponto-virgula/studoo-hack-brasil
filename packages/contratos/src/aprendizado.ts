@@ -89,8 +89,9 @@ export interface PlanoDetalhe extends PlanoResumo {
     titulo: string;
     progresso: Progresso;
     proximaLicaoId: string | null;
-    /** `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever" e diz o motivo. */
-    licoes: { id: string; titulo: string; concluida: boolean; emPreparo?: true; ponte?: { concluida: boolean }; rever?: MotivoRever }[];
+    /** `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever" e diz o motivo.
+     * `assunto`: a pose do Stu gravada na criação; sem ela (trilhas antigas, demos), o mapa tira das palavras (`assuntoDaLicao`). */
+    licoes: { id: string; titulo: string; assunto?: AssuntoDoStu; concluida: boolean; emPreparo?: true; ponte?: { concluida: boolean }; rever?: MotivoRever }[];
   }[];
   /** Somas das lições concluídas com resumo: tempo e exercícios de primeira (para o fim da trilha). */
   estatisticas?: { segundos: number; acertosDePrimeira: number; exercicios: number };

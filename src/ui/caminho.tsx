@@ -2,7 +2,7 @@
 
 import { trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { AssuntoDoStu, MotivoRever } from '@studoo/contratos';
+import { CATALOGO_STU, type AssuntoDoStu, type MotivoRever, type NomeStu } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao } from './componentes';
 import { Mascote } from './mascote';
@@ -22,6 +22,15 @@ export type EstadoNo = 'concluida' | 'atual' | 'bloqueada' | 'previa';
 export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string; assunto?: AssuntoDoStu };
 
 /** O título sem quebra no meio de uma palavra com hífen (“check-" numa linha e “in” na outra). */
+/**
+ * A pose do Stu do assunto da lição (o bilhete da prévia e a etiqueta da lição atual). Na revisão, sem assunto ou com uma
+ * chave cuja imagem ainda não entrou no kit, nenhuma (fica o glifo, ou nada).
+ */
+export function poseDoNo(no: NoCaminho): NomeStu | null {
+  const nome = `assunto-${no.assunto}`;
+  return no.assunto && !no.titulo.startsWith('Revis') && nome in CATALOGO_STU ? (nome as NomeStu) : null;
+}
+
 export function semQuebrarHifen(texto: string): ReactNode {
   const partes = texto.split(/(\S*\p{L}-\p{L}\S*)/u);
   return partes.length === 1 ? texto : partes.map((parte, indice) => (indice % 2 ? <span key={indice} className="sem-quebra">{parte}</span> : parte));
@@ -516,6 +525,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           const posicao = montando ? mensagens.trilha.posicaoParcial(indice + 1) : mensagens.trilha.posicao(indice + 1, total);
           const estado = mensagens.trilha.estados[no.estado];
           const selos = selosDoNo(no);
+          const pose = atual ? poseDoNo(no) : null;
           const selosTexto = selos.map((selo) => selo.texto).join('. ');
           const nomeBase = atual
             ? (no.andamento ? mensagens.trilha.nomeNoContinuar(no.titulo, posicao) : mensagens.trilha.nomeNoAtual(no.titulo, posicao))
@@ -551,7 +561,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 {liberada && <span className="caminho-no__cadeado"><Icone nome="cadeado" /></span>}
                 {recem && <Confete quantidade={12} />}
                 {/* Um balão só no nó atual: a ação e o nome da lição juntos (\u200B evita colar palavras no axe). */}
-                {atual && <span className="caminho-no__etiqueta">{olhoParte}<span className="caminho-no__etiqueta-olho">{mensagens.trilha.olhoAgora(indice + 1)}{'​'}</span><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span>{selos.map((selo) => <span key={selo.texto} className="caminho-ponte" data-rever={selo.texto === mensagens.trilha.valeRever || undefined}>{'​'}<Icone nome={selo.icone} />{selo.texto}</span>)}</span>}
+                {atual && <span className="caminho-no__etiqueta">{olhoParte}{pose && <span className="caminho-no__etiqueta-stu"><Mascote expressao={pose} tamanho={48} /></span>}<span className="caminho-no__etiqueta-olho">{mensagens.trilha.olhoAgora(indice + 1)}{'​'}</span><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span>{selos.map((selo) => <span key={selo.texto} className="caminho-ponte" data-rever={selo.texto === mensagens.trilha.valeRever || undefined}>{'​'}<Icone nome={selo.icone} />{selo.texto}</span>)}</span>}
                 {no.estado === 'bloqueada' && <span className="caminho-no__selo"><Icone nome="cadeado" /></span>}
               </span>
               {/* O nome de cada lição fica à vista embaixo do nó (o atual já mostra o nome no balão "Começar"): dá para achar uma lição para rever sem tocar uma por uma. */}

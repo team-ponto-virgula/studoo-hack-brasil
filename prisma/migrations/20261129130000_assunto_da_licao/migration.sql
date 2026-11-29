@@ -1,0 +1,1 @@
+ALTER TABLE "Licao" ADD COLUMN "assunto" TEXT;

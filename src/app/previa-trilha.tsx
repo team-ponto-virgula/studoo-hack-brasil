@@ -2,11 +2,11 @@
 
 import { trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATALOGO_STU, avisoDemonstracao, dicaDaEspera, type NomeStu, type PlanoResumo } from '@studoo/contratos';
+import { avisoDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Desenho, Fronteira, Icone, Mascote, coresDaRegiao } from '../ui';
 import { desenhosQueBalancam, enfeitesDaLinha } from '../ui/mundo-desenhos';
-import { posicaoX, semQuebrarHifen, tracadoDaFita, type NoCaminho } from '../ui/caminho';
+import { posicaoX, poseDoNo, semQuebrarHifen, tracadoDaFita, type NoCaminho } from '../ui/caminho';
 import { nosDaPrevia, type TrilhaEmGeracao } from './geracao-ao-vivo';
 import { DURACAO_ACOMPANHAR_MS, DURACAO_ATE_O_NO_1_MS, entradaMaisNova, rolagemParaCentrarNo, rolarAte, trocarDicasDaEspera, type EstadoDaEspera } from './previa-trilha-regras';
 import { tocaSons } from './sons';
@@ -47,15 +47,6 @@ function origemDoCirculo(painel: HTMLElement, faltaRolar = 0) {
   const y = no ? no.top + no.height / 2 + faltaRolar : caixa.top + caixa.height / 2;
   return { '--origem-x': `${x}px`, '--origem-y': `${y}px`,
     '--raio': `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px` };
-}
-
-/**
- * A pose da miniatura do bilhete: o Stu do assunto da lição. Na revisão, sem assunto ou com uma chave cuja imagem ainda não
- * entrou no kit, nenhuma (fica o glifo).
- */
-function poseDoBilhete(no: NoCaminho): NomeStu | null {
-  const nome = `assunto-${no.assunto}`;
-  return no.assunto && !no.titulo.startsWith('Revis') && nome in CATALOGO_STU ? (nome as NomeStu) : null;
 }
 
 export function medirPassagem(geracao: TrilhaEmGeracao, painel: HTMLElement): PassagemCriada {
@@ -368,7 +359,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
           {nos.map((no, i) => {
             const x = posicaoX(i), antes = posicaoX(i - 1);
             const novaParte = i > 0 && no.trecho !== nos[i - 1].trecho;
-            const miniatura = poseDoBilhete(no);
+            const miniatura = poseDoNo(no);
             const seguinte = nos[i + 1], fronteira = seguinte && seguinte.trecho !== no.trecho;
             // Fita (alvo B): na proposta, o Stu fica embaixo à direita, abaixo da legenda da terceira lição.
             const comStu = proposta ? i === Math.min(2, nos.length - 1) && !stuNoTrofeu : i === nos.length - 1;

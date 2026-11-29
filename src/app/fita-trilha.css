@@ -143,6 +143,9 @@
   translate: 0 -50%;
   rotate: none;
 }
+/* A pose do Stu do assunto no alto da etiqueta, como a miniatura do bilhete da prévia (enfeite: a lente é aria-hidden). */
+.estudo .caminho .caminho-no__etiqueta-stu { order: 0; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; overflow: hidden; border: 2px solid var(--tinta); border-radius: 12px; background: var(--nevoa); }
+.estudo .caminho .caminho-no__etiqueta-stu img { display: block; width: 48px; height: auto; }
 .estudo .caminho .caminho-no__etiqueta-olho { order: 0; font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinta2); }
 .estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-titulo { order: 1; margin: 6px 0 12px; color: var(--tinta); font: 700 1.0625rem/1.15 Quicksand, sans-serif; letter-spacing: -0.02em; }
 .estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-acao {

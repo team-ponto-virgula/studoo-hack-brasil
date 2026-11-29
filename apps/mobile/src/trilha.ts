@@ -1,4 +1,4 @@
-import type { AssuntoDoStu, MotivoRever, PlanoDetalhe } from '@studoo/contratos';
+import { assuntoDaLicao, type AssuntoDoStu, type MotivoRever, type PlanoDetalhe } from '@studoo/contratos';
 import { mensagens } from './mensagens';
 
 /*
@@ -59,12 +59,15 @@ export function liberadasEntre(antes: PlanoDetalhe, depois: PlanoDetalhe) {
  */
 export function montarTrilha(plano: PlanoDetalhe, temAndamento: (id: string) => boolean = () => false) {
   const atual = proximaDoCaminho(plano);
+  const daTrilha = `${plano.titulo} ${plano.objetivo}`;
   const nos = plano.fluxos.flatMap((fluxo, trecho) => fluxo.licoes.map((licao): NoCaminho => {
     let estado: EstadoNo = 'bloqueada';
     if (licao.concluida) estado = 'concluida';
     else if (licao.id === atual) estado = 'atual';
+    // A pose gravada na criação; sem ela (trilhas antigas, demos), a das palavras, como na prévia (e na web).
+    const assunto = assuntoDaLicao(licao, daTrilha);
     return {
-      id: licao.id, titulo: licao.titulo, estado, trecho, ...(licao.emPreparo && { emPreparo: true as const }), ponte: licao.ponte,
+      id: licao.id, titulo: licao.titulo, estado, trecho, ...(assunto && { assunto }), ...(licao.emPreparo && { emPreparo: true as const }), ponte: licao.ponte,
       ...(estado === 'atual' && temAndamento(licao.id) ? { andamento: true } : {}),
       ...(licao.rever ? { rever: licao.rever } : {}),
     };

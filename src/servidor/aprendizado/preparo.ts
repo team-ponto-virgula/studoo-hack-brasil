@@ -45,9 +45,9 @@ export async function continuarLicoes(usuarioId: string, id: string, validade: D
     const salvas = new Set(registro.fluxos.flatMap(f => f.licoes.map(l => l.id)));
     if (provedorIaAtivo() !== 'openai') throw new FalhaApi('ia_indisponivel');
     const gerador = obterGerador();
-    const pendentes = plano.fluxos.flatMap((trecho, fluxo) => trecho.licoes.map(({ titulo }, indice) => {
+    const pendentes = plano.fluxos.flatMap((trecho, fluxo) => trecho.licoes.map(({ titulo, assunto }, indice) => {
       const fluxoId = id + '-' + (fluxo + 1);
-      return { fluxo, indice, titulo, fluxoId, licaoId: fluxoId + '-' + (indice + 1) };
+      return { fluxo, indice, titulo, assunto, fluxoId, licaoId: fluxoId + '-' + (indice + 1) };
     })).filter(l => !salvas.has(l.licaoId));
 
     // A geração continua sequencial. Renovar a posse antes de cada etapa mantém
@@ -73,8 +73,8 @@ export async function continuarLicoes(usuarioId: string, id: string, validade: D
       const salvo = await banco.$transaction(async tx => {
         const dono = await tx.planoAprendizado.updateMany({ where: { ...chave, preparoAte: validade }, data: { preparoAte: proxima } });
         if (!dono.count) return false;
-        await tx.licao.createMany({ data: lote.map(({ licaoId, fluxoId, titulo, indice }, n) => ({
-          usuarioId, id: licaoId, fluxoId, titulo, ordem: indice + 1, conteudo: JSON.parse(JSON.stringify(licoes[n])),
+        await tx.licao.createMany({ data: lote.map(({ licaoId, fluxoId, titulo, assunto, indice }, n) => ({
+          usuarioId, id: licaoId, fluxoId, titulo, assunto: assunto ?? null, ordem: indice + 1, conteudo: JSON.parse(JSON.stringify(licoes[n])),
         })) });
         return true;
       });
