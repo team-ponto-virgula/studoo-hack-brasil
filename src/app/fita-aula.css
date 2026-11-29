@@ -219,6 +219,8 @@
 .estudo[data-direcao='clareza'] .aula-retorno h2 { letter-spacing: -0.02em; }
 .estudo[data-direcao='clareza'] .aula-retorno p { color: #2b3563; }
 .estudo[data-direcao='clareza'] .aula-rodape[data-retorno='errada'] .aula-retorno__icone { display: none; }
+/* Sem o ícone sobram dois filhos: o texto ocupa o espaço livre e o Stu tem coluna própria, dentro da moldura (#178). */
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno='errada'] .aula-retorno { grid-template-columns: minmax(0, 1fr) auto; }
 .estudo[data-direcao='clareza'] .aula-rodape[data-retorno='certa'] .aula-retorno__icone { border: 2px solid var(--tinta); background: var(--sucesso-claro); box-shadow: 0 3px 0 var(--tinta); }
 /* As ações de texto do painel ("Pular por agora") vêm da variante comum do botão de texto (tinta sublinhada); a nota abaixo delas na tinta suave. */
 .estudo[data-direcao='clareza'] .aula-rodape__pular { color: var(--tinta2); }
