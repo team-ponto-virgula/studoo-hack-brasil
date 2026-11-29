@@ -16,7 +16,6 @@ import { cores, fontes } from './tema';
  */
 
 const m = mensagens.estudio;
-const madeira = { face: '#9C5619', borda: '#703B10' };
 
 /**
  * O Stu como aluno no "Ensine ao Stu": com dúvida, ouvindo (balança devagar enquanto grava ou na conversa ao vivo), falando
@@ -226,10 +225,10 @@ const cena = StyleSheet.create({
   faixaAtual: { borderWidth: 3, borderColor: cores.acao },
   // Fita: o passo da ponte no olho mono.
   faixaPasso: { marginTop: 8, color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
-  tabuaFalta: { flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: '#9D7349',
-    borderRadius: 10, backgroundColor: 'rgba(255,250,242,0.88)', opacity: 0.85 },
-  tabua: { minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 10 },
-  tabuaNumero: { color: '#4B2F15', fontFamily: fontes.corpo, fontWeight: '900', fontSize: 12, lineHeight: 15 },
+  tabuaFalta: { flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: cores.tinta,
+    borderRadius: 8, backgroundColor: cores.fundo },
+  tabua: { minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 8, borderColor: cores.tinta, backgroundColor: cores.tinta },
+  tabuaNumero: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 12, lineHeight: 15 },
   stu: { zIndex: 3 },
   // A legenda no tamanho base em qualquer largura (bf8cf37): grade 2×2 com vão de 8 e 16 embaixo (o cartão já põe 14).
   legenda: { marginBottom: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -369,7 +368,7 @@ export function FaixaDaPonte({ passo, construida, carregando, comemorar = false,
             return (
               <View key={numero} testID={feita ? 'faixa-tabua-feita' : atual ? 'faixa-tabua-atual' : 'faixa-tabua-futura'} style={cena.faixaLugar}>
                 {feita || atual ? (
-                  <View style={[cena.tabua, { backgroundColor: madeira.face, borderColor: madeira.borda }, atual && cena.faixaAtual]}>
+                  <View style={[cena.tabua, atual && cena.faixaAtual]}>
                     <Text style={[cena.tabuaNumero, { color: cores.fundo }]}>{numero}</Text>
                   </View>
                 ) : (

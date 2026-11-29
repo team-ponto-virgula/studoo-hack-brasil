@@ -15,7 +15,7 @@
  *   pela posição real do reprodutor, não por um relógio desde o começo. No iPhone o `play()` leva alguns centésimos para
  *   soar: o próximo começa 480 ms antes do fim (180 nos outros) e o volume só sobe quando ele diz que está tocando, para o
  *   cruzamento acontecer de verdade, sem respiro na volta do laço (conferência nativa 44809026116).
- * - Começa no primeiro gesto em qualquer tela, já na entrada (login ou visitante), com rampas de 600/300/400 ms.
+ * - Com a música habilitada, o primeiro gesto libera a reprodução. As rampas duram 600/300/400 ms.
  * - Posse do modo de áudio delegada a `MaquinaEstadoSom` (`packages/contratos/src/som-estado.ts`):
  *   nunca chama `setAudioModeAsync` durante gravação/voz ao vivo ou fala de lição; aplica o modo normal ao carregar as
  *   preferências, antes do fundo e de novo em `sairDeFala()` e `sairDeGravacaoOuVoz()` (não a cada efeito).
