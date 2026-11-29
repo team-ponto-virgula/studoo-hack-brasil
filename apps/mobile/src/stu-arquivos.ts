@@ -33,6 +33,16 @@ export const PARADO_STU: Readonly<Record<string, number>> = {
   'acessorio-trofeu-m': require('../assets/marca/stu/acessorio-trofeu-m.png'),
   'acessorio-fone-p': require('../assets/marca/stu/acessorio-fone-p.png'),
   'acessorio-livro-m': require('../assets/marca/stu/acessorio-livro-m.png'),
+  'stu-bilhete-m': require('../assets/marca/stu/stu-bilhete-m.png'),
+  'stu-bilhete-g': require('../assets/marca/stu/stu-bilhete-g.png'),
+  'stu-impressora-m': require('../assets/marca/stu/stu-impressora-m.png'),
+  'stu-impressora-g': require('../assets/marca/stu/stu-impressora-g.png'),
+  'stu-marca-texto-p': require('../assets/marca/stu/stu-marca-texto-p.png'),
+  'stu-marca-texto-m': require('../assets/marca/stu/stu-marca-texto-m.png'),
+  'stu-carimbo-p': require('../assets/marca/stu/stu-carimbo-p.png'),
+  'stu-carimbo-m': require('../assets/marca/stu/stu-carimbo-m.png'),
+  'stu-pilha-m': require('../assets/marca/stu/stu-pilha-m.png'),
+  'stu-pilha-g': require('../assets/marca/stu/stu-pilha-g.png'),
 };
 
 /** A animada de cada nome e faixa: WebP animado só em @2x e @3x (spec 13, emenda), para o expo-image. */
@@ -57,4 +67,9 @@ export const ANIMADO_STU: Readonly<Record<string, number>> = {
   'stu-estudando-m': require('../assets/marca/stu/stu-estudando-m-animado.webp'),
   'stu-estudando-g': require('../assets/marca/stu/stu-estudando-g-animado.webp'),
   'stu-celebrando-g': require('../assets/marca/stu/stu-celebrando-g-animado.webp'),
+  'stu-bilhete-m': require('../assets/marca/stu/stu-bilhete-m-animado.webp'),
+  'stu-impressora-m': require('../assets/marca/stu/stu-impressora-m-animado.webp'),
+  'stu-marca-texto-m': require('../assets/marca/stu/stu-marca-texto-m-animado.webp'),
+  'stu-carimbo-m': require('../assets/marca/stu/stu-carimbo-m-animado.webp'),
+  'stu-pilha-m': require('../assets/marca/stu/stu-pilha-m-animado.webp'),
 };

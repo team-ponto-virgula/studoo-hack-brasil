@@ -247,6 +247,71 @@
         "M"
       ],
       "alt": "Livro"
+    },
+    {
+      "nome": "stu-bilhete",
+      "origem": "poses/bilhete.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu sorrindo e oferecendo um bilhete em branco com bordas picotadas",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-impressora",
+      "origem": "poses/impressora.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu acompanhando a tira de papel que sai de uma impressora lavanda",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-marca-texto",
+      "origem": "poses/marca-texto.png",
+      "recorte": "quadro",
+      "faixas": [
+        "P",
+        "M"
+      ],
+      "alt": "Stu grifando um papel com um marca-texto amarelo",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-carimbo",
+      "origem": "poses/carimbo.png",
+      "recorte": "quadro",
+      "faixas": [
+        "P",
+        "M"
+      ],
+      "alt": "Stu sorrindo com um carimbo na mão",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-pilha",
+      "origem": "poses/pilha.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu espiando por trás de uma pilha de cartões",
+      "faixasAnimadas": [
+        "M"
+      ]
     }
   ],
   "extras": [
