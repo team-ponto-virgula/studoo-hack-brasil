@@ -1,3 +1,4 @@
+import { TEMPO_ESTRUTURA_MS } from '@/servidor/ia/comum';
 import { demoNaFalha, esqueletoDaDemo, eventosDaDemo } from './demo-visitante';
 import { origemDoConteudo } from "@/dominio/aprendizado/plano";
 import { randomUUID } from "node:crypto";
@@ -70,7 +71,7 @@ async function* emitirEventos(
   amostrasDemonstradas?: AmostraDemonstrada[],
   visitante = false,
 ): AsyncGenerator<EventoGeracao> {
-  const prazo = visitante && provedorIaAtivo() === 'openai' ? AbortSignal.timeout(35_000) : undefined;
+  const prazo = visitante && provedorIaAtivo() === 'openai' ? AbortSignal.timeout(TEMPO_ESTRUTURA_MS) : undefined;
   const sinal = prazo ? AbortSignal.any([cliente, prazo]) : cliente;
   let estrutura: ReturnType<GeradorTrilha['gerarEstrutura']> | undefined;
   try {

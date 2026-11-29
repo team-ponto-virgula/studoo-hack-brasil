@@ -385,7 +385,7 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
       conteudos = demo.plano.fluxos.map(f => f.licoes);
     } else if (progressivo) {
       const visitante = await contaVisitante(usuarioId);
-      const prazo = visitante ? 35_000 : PRAZO_PRIMEIRA_LICAO_MS;
+      const prazo = visitante ? 80_000 : PRAZO_PRIMEIRA_LICAO_MS;
       const sinal = AbortSignal.timeout(Math.max(1, prazo - decorrido()));
       try {
         await exigirTrilhaSegura({ plano }, { sinal });

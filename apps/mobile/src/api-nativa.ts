@@ -191,7 +191,7 @@ async function* gerarTrilhaAoVivo(objetivo: string, sinal: AbortSignal, token?: 
   const interromper = () => controle.abort();
   sinal.addEventListener('abort', interromper);
   if (sinal.aborted) interromper();
-  const limite = setTimeout(interromper, tempoLimiteMs);
+  const limite = setTimeout(interromper, temposDaCriacaoMs['/api/aprendizado/propostas']);
 
   try {
     const resposta = await fetch(`${origem}/api/aprendizado/propostas/ao-vivo`, {

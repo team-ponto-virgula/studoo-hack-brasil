@@ -156,7 +156,7 @@ test('a geração recebe recusa e falha temporária em HTTP e no NDJSON, com o m
     const fluxo = montar({ responder: () => new Response(`\n${JSON.stringify(evento)}\n`, { headers: { 'Content-Type': 'application/x-ndjson' } }) });
     assert.deepEqual(await consumir(fluxo.criarClienteNativo()), [evento], 'a linha vazia da espera é ignorada');
     assert.deepEqual(fluxo.pedidos.map(p => p.corpo), [{ objetivo, diagnosticoId: 'diagnostico' }]);
-    assert.deepEqual(fluxo.prazos, [15_000], 'o prazo só vale para abrir o fluxo');
+    assert.deepEqual(fluxo.prazos, [120_000], 'o prazo só vale para abrir o fluxo');
   }
   const corpo = { codigo: 'consentimento_ia', privacidade: { politica: '/privacidade' } };
   const semAceite = montar({ responder: () => Response.json(corpo, { status: 428 }) });
