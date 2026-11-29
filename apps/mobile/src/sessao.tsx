@@ -9,6 +9,7 @@ import { LOGO_GOOGLE } from './marca-google';
 import { appleDisponivelNoAparelho, entrarComApple } from './apple-nativo';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { entrarComoVisitante } from './visitante-nativo';
+import { BoasVindasMobile, LogoAcesso } from './acesso-mobile';
 import { Apresentacao } from './apresentacao';
 import { RecuperarAcesso } from './recuperar';
 import { CriarConta, enderecoDaPoliticaPublica } from './cadastro';
@@ -37,6 +38,7 @@ type EntradaDaSessao = { tipo: 'entrada'; erro?: string; email?: string };
 
 type Sessao =
   | { tipo: 'verificando' }
+  | { tipo: 'boasVindas' }
   | EntradaDaSessao
   | { tipo: 'recuperar'; email: string; codigo?: string }
   | { tipo: 'cadastro'; email: string; codigo?: string }
@@ -179,8 +181,10 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
           {(cliente) => <Estudo cliente={cliente} visitante={sessao.visitante === true} destino={destino} sair={() => sair(sessao.cliente)} expirar={expirar} />}
         </ConsentimentoIa>
       );
+    case 'boasVindas':
+      return <BoasVindasMobile entrar={() => setSessao({ tipo: 'entrada' })} criarConta={() => setSessao({ tipo: 'cadastro', email: '' })} />;
     case 'entrada':
-      return <Entrada erroInicial={sessao.erro} emailInicial={sessao.email} entrar={entrar}
+      return <Entrada erroInicial={sessao.erro} emailInicial={sessao.email} boasVindas={() => setSessao({ tipo: 'boasVindas' })} entrar={entrar}
         google={continuarComGoogle}
         apple={continuarComApple}
         criarConta={(email) => setSessao({ tipo: 'cadastro', email })}
@@ -295,7 +299,7 @@ function TopoDaEntrada({ ilustracao, nivel, recolher, respiro }: { ilustracao: n
   );
 }
 
-function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta, visitante, recuperar }: {
+function Entrada({ boasVindas, erroInicial, emailInicial, entrar, google, apple, criarConta, visitante, recuperar }: {
   google: () => Promise<void>;
   /** "Continuar com a Apple" (App Review 4.8): só no iPhone e só com `apple: true` em /api/auth/config. */
   apple: () => Promise<void>;
@@ -304,6 +308,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
   /** "Experimentar sem conta" (rodada 4.3): só aparece quando o servidor oferece o visitante. */
   visitante: () => Promise<void>;
   recuperar: (email: string) => void;
+  boasVindas: () => void;
   erroInicial?: string;
   /** O e-mail que pediu um código neste aparelho, quando a entrada abre pelo link "Entrar no Studoo" do e-mail. */
   emailInicial?: string;
@@ -358,6 +363,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
   const emEnvio = useRef(false);
   const campoEmail = useRef<ComponentRef<typeof TextInput>>(null);
   const campoSenha = useRef<ComponentRef<typeof TextInput>>(null);
+  const limiteVisitante = visitanteDisponivel && erro === mensagens.erros.limite_visitante;
   const podeEntrar = !ocupado;
   const politica = enderecoDaPoliticaPublica();
 
@@ -463,7 +469,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
   }
 
   return (
-    <Tela pagina="entrada" estiloRodapeConteudo={entradaEstilos.rodape} estiloConteudo={[entradaEstilos.conteudo, nivel >= 1 && entradaEstilos.conteudoCompacto]}
+    <Tela pagina="entrada" marca={<Pressable accessibilityRole="button" accessibilityLabel="Studoo. Conheça o aplicativo" onPress={boasVindas}><LogoAcesso /></Pressable>} estiloRodapeConteudo={entradaEstilos.rodape} estiloConteudo={[entradaEstilos.conteudo, nivel >= 1 && entradaEstilos.conteudoCompacto]}
       aoMedir={(visivel) => setMedidas((atual) => (atual.visivel === visivel ? atual : { ...atual, visivel }))}
       aoMedirNatural={(conteudo) => setMedidas((atual) => (atual.conteudo === conteudo ? atual : { ...atual, conteudo }))}
       // Como na web: com o visitante oferecido, "Experimentar sem conta" é a ação principal e "Entrar" fica secundário.
@@ -484,6 +490,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
             <Botao rotulo={mensagens.acesso.experimentar} testID="experimentar-sem-conta" desativado={ocupado} ocupado={experimentando}
               carregando={experimentando} acao={() => void experimentar()} />
             <Text testID="aviso-visitante" style={estilos.legenda}>{mensagens.acesso.experimentarAvisoApp}</Text>
+            {limiteVisitante && <EstadoErro mensagem={erro!} />}
           </View>
         )}
         {/* Apple acima do Google, com o botão oficial da Apple (Human Interface Guidelines), na altura dos outros botões. */}
@@ -538,7 +545,7 @@ function Entrada({ erroInicial, emailInicial, entrar, google, apple, criarConta,
             <Text style={entradaEstilos.ajudaTexto}>{mensagens.acesso.semConta}{' '}<Text style={entradaEstilos.linkTexto}>{mensagens.acesso.criarConta}</Text></Text>
           </Pressable>
         )}
-        {erro && <EstadoErro mensagem={erro} estilo={entradaEstilos.erro} />}
+        {erro && !limiteVisitante && <EstadoErro mensagem={erro} estilo={entradaEstilos.erro} />}
         {/* Política pública (revisão Apple), ao alcance antes de criar conta ou entrar como visitante. */}
         {politica && (
           <Pressable testID="entrada-privacidade" accessibilityRole="link" disabled={ocupado} hitSlop={{ top: 2, bottom: 2 }}
@@ -581,7 +588,7 @@ const entradaEstilos = StyleSheet.create({
   textoCompacto: { fontSize: 15, lineHeight: 22 },
   // .entrada-conteudo deixa 96 embaixo e o rodapé fixo cobre 76: sobram 20 entre o último item e o rodapé.
   conteudo: { paddingBottom: 20 },
-  visitante: { gap: 8, padding: 14, borderRadius: 16, borderWidth: 2, borderColor: cores.gelo, backgroundColor: '#F8FAFF' },
+  visitante: { gap: 8, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: cores.destaqueBorda, backgroundColor: cores.nevoa },
   // Como .acesso-link da web no celular: 44 px de altura logo abaixo da introdução, sem sublinhado (globals.css, até 767 px).
   link: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   // O "Esqueci minha senha" é item da grade do formulário: ocupa a largura toda, com o texto no centro.

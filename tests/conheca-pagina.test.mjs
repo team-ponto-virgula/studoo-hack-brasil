@@ -526,7 +526,7 @@ test('a parada do app: o site numa janela de navegador desenhada pelo Studoo (ca
 test('contraste: o texto passa de 4,5:1 sobre o céu do alto, sobre o chão e o relevo de cada região e na chegada', () => {
   const css = ler('src/app/conheca/conheca.css');
   assert.match(css, /\.cn-pagina \.cn-entrar:not\(\.cn-entrar--abrir\), \.cn-pagina \.cn-visitante-texto, \.cn-pagina \.cn-instalar-celular \{ color: var\(--acao-escura\); \}/);
-  assert.match(ler('src/app/globals.css'), /--acao-escura: #1d4ed8;/);
+  assert.match(ler('src/ui/jornada-tokens.css'), /--acao-escura: #173b9c;/i);
   const canais = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const luz = (hex) => { const [r, g, b] = canais(hex).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const razao = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -534,7 +534,7 @@ test('contraste: o texto passa de 4,5:1 sobre o céu do alto, sobre o chão e o 
   const mistura = (cima, baixo, opacidade) => '#' + canais(cima).map((c, i) => Math.round(c * opacidade + canais(baixo)[i] * (1 - opacidade)).toString(16).padStart(2, '0')).join('');
   const tinta = css.match(/--cn-tinta: (#[0-9a-f]{6});/)[1];
   const marinho = css.match(/--cn-marinho: (#[0-9a-f]{6});/)[1];
-  const azulEscuro = '#1d4ed8';
+  const azulEscuro = '#173b9c';
   // O céu do alto: o cabeçalho, o título, o subtítulo e os botões de texto ficam sobre ele.
   const ceu = [...css.match(/\.cn-heroi \{[\s\S]*?background: linear-gradient\(180deg, ([^)]*)\)/)[1].matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);
   assert.equal(ceu.length, 4);

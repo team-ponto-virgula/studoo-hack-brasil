@@ -328,7 +328,7 @@ test('Google iniciado em app.hellostudoo.com.br encaminha ao início canônico, 
   assert.ok(cookieGoogleBruto.includes('; Secure'));
   const cookieGoogle = cookieGoogleBruto.split(';')[0];
 
-  // 3) Retorno no callback canônico autentica e conclui o usuário em ${ORIGEM_ANTIGA}/.
+  // 3) Retorno no callback canônico autentica e abre o primeiro estudo da conta nova no domínio canônico.
   const email = emailNovo();
   const sub = randomUUID();
   const retornoUrl = new URL('/api/auth/google/callback', ORIGEM_ANTIGA);
@@ -342,7 +342,7 @@ test('Google iniciado em app.hellostudoo.com.br encaminha ao início canônico, 
     },
   );
   assert.equal(fim.status, 303);
-  assert.equal(fim.headers.get('location'), `${ORIGEM_ANTIGA}/`);
+  assert.equal(fim.headers.get('location'), `${ORIGEM_ANTIGA}/onboarding`);
   const cookiesFim = fim.headers.getSetCookie();
   const sessaoCookie = cookiesFim.find((c) => c.startsWith('__Host-studoo-sessao='));
   assert.ok(sessaoCookie && sessaoCookie.includes('; Secure'));
@@ -411,7 +411,7 @@ test('Google web abre a sessão no domínio do app pelo callback', async () => {
     },
   );
   assert.equal(fim.status, 303);
-  assert.equal(fim.headers.get('location'), `${ORIGEM_APP_STUDOO}/`);
+  assert.equal(fim.headers.get('location'), `${ORIGEM_APP_STUDOO}/onboarding`);
   const cookies = fim.headers.getSetCookie();
   const sessaoCookie = cookies.find((c) => c.startsWith('__Host-studoo-sessao='));
   assert.ok(sessaoCookie && sessaoCookie.includes('; Secure'));
