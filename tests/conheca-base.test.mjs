@@ -36,7 +36,7 @@ test('o navegador corrige só o que o servidor não vê: iPad no modo "site para
 
 test('os links: APK e convite público por padrão, só HTTPS e opção de desativar o TestFlight', () => {
   assert.deepEqual(linksDoSite({}), { apk: APK_PADRAO, testflight: 'https://testflight.apple.com/join/3zqhGSbD' });
-  assert.match(APK_PADRAO, /^https:\/\/expo\.dev\/artifacts\/eas\/nuOIVcSzxIwsigXnnj-UTesEK1NSxGAzoZjAfBoIrbw\.apk$/);
+  assert.match(APK_PADRAO, /^https:\/\/expo\.dev\/artifacts\/eas\/XVShckdNd2\-tE9WfgW3egbs\-N9x5bqWJKaG6NVQerBY\.apk$/);
   assert.deepEqual(linksDoSite({ STUDOO_APK_URL: '  ', STUDOO_TESTFLIGHT_URL: '' }), { apk: APK_PADRAO, testflight: null });
   const novo = linksDoSite({ STUDOO_APK_URL: 'https://exemplo.test/studoo.apk', STUDOO_TESTFLIGHT_URL: ' https://testflight.apple.com/join/ABC123 ' });
   assert.deepEqual(novo, { apk: 'https://exemplo.test/studoo.apk', testflight: 'https://testflight.apple.com/join/ABC123' });
@@ -45,13 +45,14 @@ test('os links: APK e convite público por padrão, só HTTPS e opção de desat
   }
 });
 
-test('o tamanho do APK: o medido (114 957 083 bytes) só para o link padrão, cortado e nunca arredondado para cima', () => {
-  assert.equal(APK_PADRAO_BYTES, 114_957_083);
-  assert.equal(tamanhoEmMb(APK_PADRAO_BYTES), '114,9 MB', '114,957 MB vira 114,9 e não 115,0');
+test('o tamanho do APK: o medido (118 644 622 bytes) só para o link padrão, cortado e nunca arredondado para cima', () => {
+  assert.equal(APK_PADRAO_BYTES, 118_644_622);
+  assert.equal(tamanhoEmMb(APK_PADRAO_BYTES), '118,6 MB');
+  assert.equal(tamanhoEmMb(114_957_083), '114,9 MB', '114,957 MB vira 114,9 e não 115,0');
   assert.equal(tamanhoEmMb(99_999_999), '99,9 MB');
   assert.equal(tamanhoEmMb(100_000_000), '100,0 MB');
   assert.equal(tamanhoEmMb(5_000_000), '5,0 MB');
-  assert.equal(tamanhoDoApk(linksDoSite({})), '114,9 MB');
+  assert.equal(tamanhoDoApk(linksDoSite({})), '118,6 MB');
   assert.equal(tamanhoDoApk(linksDoSite({ STUDOO_APK_URL: 'https://exemplo.test/outro.apk' })), null, 'link trocado pela variável: tamanho desconhecido, a linha sai sem número');
 });
 
