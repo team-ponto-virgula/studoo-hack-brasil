@@ -266,7 +266,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const [alturaInicio, setAlturaInicio] = useState(0);
   const colunaPx = (largura * COLUNA_DA_FITA) / 100;
   const legendas = inicioDasLegendas(largura);
-  const titulos = nos.map(no => no.titulo.toLocaleUpperCase('pt-BR'));
+  const titulos = nos.map(no => no.titulo);
 
   useEffect(() => {
     if (!tituloLiberada) return;

@@ -35,3 +35,20 @@ test('#171: o Stu elogia quando o retorno traz algum acerto', async () => {
   assert.equal(mensagens.estudio.ensinoStuAnotou([]), 'Vamos ajustar juntos.');
   assert.match(mensagens.estudio.ensinoStuAnotou(['Identificou a operação.']), /Boa explicação/);
 });
+
+test('#175: o troféu e as contagens da aula e do perfil concordam com a quantidade', async () => {
+  const { mensagens: { trilha, licao, perfil, pedido } } = await import('@studoo/contratos/experiencia');
+  assert.equal(trilha.chegadaMeta(1), 'Conclua a lição para conquistar o troféu');
+  assert.equal(trilha.chegadaMeta(2), 'Conclua as 2 lições para conquistar o troféu');
+  assert.equal(licao.associar.certos(1, 1), '1 de 1 par certo.');
+  assert.equal(licao.audio.acertosFala(0, 1), '0 de 1 palavra');
+  assert.match(licao.trilhaResumo(1, 1, { segundos: 60, acertosDePrimeira: 1, exercicios: 1 }), /1 de 1 exercício de primeira/);
+  assert.equal(licao.aberta.contador(1, 2), 'Falta 1 letra');
+  assert.equal(licao.aberta.contador(1, 1), '1 letra');
+  assert.equal(licao.aberta.contador(0, 3), 'Faltam 3 letras');
+  assert.equal(perfil.resumoContadorLeitor(-1), '1 caractere além do limite');
+  assert.equal(perfil.resumoContadorLeitor(1), 'Resta 1 caractere');
+  assert.equal(perfil.resumoContadorLeitor(2), 'Restam 2 caracteres');
+  assert.equal(pedido.contador(1, 1), '1 de 1 caractere');
+  assert.match(pedido.curto(1), /1 caractere para/);
+});

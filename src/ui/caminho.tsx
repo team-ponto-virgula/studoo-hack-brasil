@@ -260,7 +260,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const vindo = useRef<HTMLLIElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLOListElement>(null);
-  const [fita, setFita] = useState<{ d: string; trechos: string[]; largura: number; altura: number } | null>(null);
+  const [fita, setFita] = useState<{ d: string; trechos: ReturnType<typeof trechosDoLetreiro>; largura: number; altura: number } | null>(null);
   const estavaMontando = useRef(montando);
   const base = useId();
   const idFita = `fita${base.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -293,7 +293,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
       if (pontos.length === 0) { setFita(null); return; }
       const largura = ol.offsetWidth;
       const altura = ol.offsetTop + ol.offsetHeight + 48;
-      setFita({ trechos: trechosDoLetreiro(pontos, comChegada ? { x: largura / 2, y: altura - 8 } : null), d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
+      setFita({ trechos: trechosDoLetreiro(pontos, comChegada ? { x: largura / 2, y: altura - 8 } : null, nos.map(no => no.titulo)), d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
     };
     medir();
     if (typeof ResizeObserver === 'undefined') return;
@@ -480,7 +480,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           <svg width={fita.largura} height={fita.altura} focusable="false">
             <defs>
               <path id={`${idFita}-trilho`} d={fita.d} />
-              {fita.trechos.map((d, i) => <path key={i} id={`${idFita}-letra-${i}`} d={d} />)}
+              {fita.trechos.map(({ d }, i) => <path key={i} id={`${idFita}-letra-${i}`} d={d} />)}
               <mask id={`${idFita}-mascara`} maskUnits="userSpaceOnUse" x={-200} y={-200} width={fita.largura + 400} height={fita.altura + 400}>
                 <path className="caminho-fita__revela" d={fita.d} pathLength={1} />
               </mask>
@@ -488,8 +488,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
             <g mask={`url(#${idFita}-mascara)`}>
               <use href={`#${idFita}-trilho`} className="caminho-fita__borda" />
               <use href={`#${idFita}-trilho`} className="caminho-fita__faixa" />
-              {fita.trechos.map((_, i) => <text key={i} className="caminho-fita__texto" dy="4.5" textAnchor="middle">
-                <textPath href={`#${idFita}-letra-${i}`} startOffset="50%">{nos[i]?.titulo.toLocaleUpperCase('pt-BR')}</textPath>
+              {fita.trechos.map(({ titulo }, i) => <text key={i} className="caminho-fita__texto" dy="4.5" textAnchor="middle">
+                <textPath href={`#${idFita}-letra-${i}`} startOffset="50%">{titulo}</textPath>
               </text>)}
             </g>
           </svg>
