@@ -147,7 +147,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   cliente: ClienteNativo;
   visitante: boolean;
   destino?: DestinoPublico;
-  sair: () => Promise<void>;
+  sair: (cadastro?: boolean) => Promise<void>;
   expirar: () => Promise<void>;
 }) {
   // `expirar` nasce de novo a cada desenho da raiz (um aviso do app já basta): fica numa referência, para a lista não
@@ -425,6 +425,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   reduzirAgora.current = reduzirMovimento;
   const ocupado = pendente !== null;
   /** Perfis e compartilhar (spec 09): só com `compartilhar` no /api/auth/config, como na web. */
+  const [cadastroDisponivel, setCadastroDisponivel] = useState(false);
   const [compartilhar, setCompartilhar] = useState(false);
   /** Comunidade (spec 10, etapa B): "Quem pode ver" em três níveis; só com `comunidade` no config. */
   const [comunidade, setComunidade] = useState(false);
@@ -457,6 +458,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         // A apresentação é opcional, como na web.
         if (!ativo) return;
         const comCompartilhar = Boolean(config?.compartilhar);
+        setCadastroDisponivel(Boolean(config?.cadastro));
         setCompartilhar(comCompartilhar);
         setComunidade(comCompartilhar && Boolean(config?.comunidade));
         if (comCompartilhar) void cliente.obterPerfil().then((dados) => { if (ativo) setPerfil(dados); }).catch(() => undefined);
@@ -1108,14 +1110,14 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     aoConfirmar: () => void } | null>(null);
 
   /** Sair fica no alto, onde muita gente procura "voltar": pergunta antes de encerrar a sessão. Como na web. */
-  function pedirParaSair(paraEntrar: boolean) {
+  function pedirParaSair(paraEntrar: boolean, cadastro = false) {
     const m = mensagens.sessaoVisitante;
     setConfirmacao({
       mensagem: visitante ? (paraEntrar ? m.entrarTitulo : m.sairTitulo) : mensagens.sairPergunta,
       texto: visitante ? (paraEntrar ? m.entrarTexto : m.sairTexto) : undefined,
       confirmarRotulo: paraEntrar ? m.entrar : mensagens.sair,
       cancelarRotulo: visitante ? m.ficar : undefined,
-      aoConfirmar: () => void executar('sair', sair),
+      aoConfirmar: () => void executar('sair', () => sair(cadastro)),
     });
   }
 
@@ -1354,7 +1356,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
       </DirecaoDaTrocaContexto.Provider>
     </AbrirPerfil.Provider>
     {folha && (
-      <FolhaCompartilhar cliente={cliente} planoId={folha} visitante={Boolean(perfil?.visitante)} comunidade={comunidade}
+      <FolhaCompartilhar cliente={cliente} planoId={folha} visitante={visitante} entrar={() => { setFolha(null); pedirParaSair(true); }} comunidade={comunidade}
         aoFechar={() => { setFolha(null); setVersaoFolha((versao) => versao + 1); }} aoMudarLink={mudarLink} aoMudarPerfil={setPerfil} />
     )}
     {folhaPostar && perfil && (
@@ -1514,7 +1516,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     }
 
     if (etapa.tipo === 'objetivo' || etapa.tipo === 'geracao') {
-      return <Pedido cliente={cliente} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, propostaExpiraEm: expiraEmDaProposta(p), deMaterial: true }); }} objetivo={objetivo} ocupado={ocupado}
+      return <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => pedirParaSair(true, true) : undefined} cliente={cliente} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, propostaExpiraEm: expiraEmDaProposta(p), deMaterial: true }); }} objetivo={objetivo} ocupado={ocupado}
         jornadaTopo={pendenciaDaJornada()}
         modo={modoPedido} setModo={setModoPedido} material={materialDoPedido}
         aoMudarMaterial={novo => {
@@ -1624,7 +1626,9 @@ function VigiaDaOpcao({ alvo, medida, aoMedir }: { alvo: { current: ComponentRef
   return null;
 }
 
-function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMudarMaterial, ocupado, aviso, falha, erro, acaoErro, temPlanos, areaInicial, acoes, aoMudar, gerar, verPlanos, comoFunciona, porLink, jornadaTopo }: {
+function Pedido({ cliente, visitante, criarConta, onProposta, objetivo, modo, setModo, material, aoMudarMaterial, ocupado, aviso, falha, erro, acaoErro, temPlanos, areaInicial, acoes, aoMudar, gerar, verPlanos, comoFunciona, porLink, jornadaTopo }: {
+  visitante: boolean;
+  criarConta?: () => void;
   jornadaTopo?: ReactNode;
   /** "Adicionar por link" (com o compartilhar), antes de "Ver como funciona", como na web. */
   porLink?: ReactNode;
@@ -1697,6 +1701,7 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
   // Spec 17, defeito B4: depois de "Agora não" no aceite de IA, o aviso não fica sem saída. "Permitir o uso de IA" pede a
   // trilha de novo, e a trava reabre o mesmo cartão de aceite (nenhum texto novo: privacidade.permitirAgora).
   const semAceite = falha === 'consentimento_ia';
+  const demoCheia = visitante && falha === 'limite_geracoes';
   const mostrarVerPlanos = falha === 'limite_geracoes' && temPlanos;
   // O Stu reage ao pedido, como na web: convida, incentiva enquanto a pessoa escreve e comemora a ideia escolhida.
   let fala: string = mensagens.pedido.falas.vazio;
@@ -1820,8 +1825,9 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
       {aviso && <Text style={estudoEstilos.aviso}>{aviso}</Text>}
       {erro && <EstadoErro mensagem={erro} foco acao={acaoErro} />}
       {/* Como na web (3A.1): um cartão só, com o Stu e a ação que cabe; o que a pessoa escreveu continua no campo. */}
-      {falha && <EstadoErro mensagem={mensagemDoCodigo(falha)} testID="erro-geracao" foco
+      {falha && <EstadoErro mensagem={demoCheia ? mensagens.pedido.demoCheia : mensagemDoCodigo(falha)} testID="erro-geracao" foco
         acao={recusado ? { rotulo: mensagens.pedido.editarTema, testID: 'editar-tema', acao: editarTema }
+          : demoCheia && criarConta ? { rotulo: mensagens.acesso.criarConta, testID: 'criar-conta-limite', acao: criarConta }
           : mostrarVerPlanos ? { rotulo: mensagens.pedido.verPlanos, testID: 'ver-planos', desativado: ocupado, acao: verPlanos }
           : semAceite ? { rotulo: mensagens.privacidade.permitirAgora, testID: 'permitir-ia-geracao', desativado: ocupado, acao: tentar }
           : repetivel ? { rotulo: mensagens.tentar, testID: 'tentar-geracao', desativado: ocupado, acao: tentar } : undefined} />}
@@ -2574,9 +2580,8 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
         </View>
       )}
       {cartaoDeVolta && (
-        // A placa no respiro que o céu reserva para ela (alturaPlaca + 20), 10 abaixo do começo do mapa: uma camada de altura
-        // zero antes do mapa, por cima dele, sem mudar o lugar do que o mapa mede.
-        <View style={estudoEstilos.placaNoMapa} pointerEvents="none">
+        // A placa ocupa sua própria altura antes do mapa, inclusive com o texto ampliado.
+        <View pointerEvents="none">
           <View style={estudoEstilos.placaNoMapaLugar}>
             <PlacaDaGeracao pronta={pronta} esperaLonga={false} licoes={total} partes={partes} sai={criacao === 'criada'} reduzir={reduzir} />
           </View>
@@ -2587,7 +2592,7 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
       {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} aoMedirLinha={aoMedirLinha} />}
       {/* A prévia é rascunho, sem confete no troféu; no toque, o nó 1 e o Stu contam a criação (spec 04, "Criar a trilha"). */}
       {pronta && <Caminho claro nos={nos} extraChegada={44}
-        chegada={pronta} montando={!pronta} acompanhar={aoChegarAoFim} semFala respiroNoAlto={alturaPlaca + 20} aoMedirNo={aoMedirNo}
+        chegada={pronta} montando={!pronta} acompanhar={aoChegarAoFim} semFala respiroNoAlto={cartaoDeVolta ? 0 : alturaPlaca + 20} aoMedirNo={aoMedirNo}
         stuNoNo1={pronta} festaPermitida={false} trofeuDoZero rascunho guardarNo1={guardarNo1}
         criacao={criacao === null || criacao === 'guardando' ? null : criacao === 'criando' || criacao === 'criada' ? criacao : 'erro'} />}
     </Tela>
@@ -3555,8 +3560,7 @@ const estudoEstilos = StyleSheet.create({
   faixaGeracaoNomeLongo: { fontSize: 24, lineHeight: 30 },
   placaGeracaoLugar: { position: 'absolute', top: 68, left: 20, right: 20 },
   passagem: { zIndex: 50, elevation: 50, overflow: 'hidden' },
-  placaNoMapa: { height: 0, zIndex: 3 },
-  placaNoMapaLugar: { position: 'absolute', top: 16, left: 20, right: 20 },
+  placaNoMapaLugar: { marginTop: 16, marginHorizontal: 20, marginBottom: 12 },
   placaGeracao: { paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1, borderColor: cores.gelo, borderRadius: 18, backgroundColor: cores.fundo },
   placaGeracaoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24 },
   geracaoConteudo: { paddingTop: 0, paddingBottom: 0 },

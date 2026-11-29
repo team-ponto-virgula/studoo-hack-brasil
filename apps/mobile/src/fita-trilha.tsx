@@ -1,3 +1,4 @@
+import { trechosDoLetreiro } from '../../../packages/contratos/src/fita-letreiro';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
@@ -99,13 +100,13 @@ const PathAnimado = Animated.createAnimatedComponent(Path);
  * junto. Com movimento reduzido ou sem a entrada, já desenhada. Os pontos vêm na conta da lista de lições; a fita começa
  * `acima` dela (34 abaixo do alto do mapa, como a web) e desce até `altura`.
  */
-export function FitaDoMapa({ pontos: naLista, fim: fimNaLista, largura, altura, acima, assunto, entrada }: {
+export function FitaDoMapa({ pontos: naLista, fim: fimNaLista, largura, altura, acima, titulos, entrada }: {
   pontos: readonly Ponto[];
   fim: Ponto | null;
   largura: number;
   altura: number;
   acima: number;
-  assunto: string;
+  titulos: string[];
   entrada: boolean;
 }) {
   const reduzir = useMovimentoReduzido();
@@ -127,19 +128,20 @@ export function FitaDoMapa({ pontos: naLista, fim: fimNaLista, largura, altura, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduzir]);
   const d = tracadoDaFita(pontos, fim, inicio);
+  const trechos = trechosDoLetreiro(pontos, fim);
   const deslocamento = desenho.interpolate({ inputRange: [0, 1], outputRange: [comprimento, 0] });
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       style={{ position: 'absolute', left: 0, top: -acima, width: largura, height: altura + acima }}>
       <Svg width={largura} height={altura + acima}>
-        <Defs><Path id="fita-trilho" d={d} /></Defs>
+        <Defs>{trechos.map((trecho, i) => <Path key={i} id={`texto-${i}`} d={trecho} />)}</Defs>
         <PathAnimado d={d} fill="none" stroke={cores.tinta} strokeWidth={64} strokeLinecap="round"
           strokeDasharray={[comprimento, comprimento]} strokeDashoffset={deslocamento} />
         <PathAnimado d={d} fill="none" stroke={cores.acao} strokeWidth={56} strokeLinecap="round"
           strokeDasharray={[comprimento, comprimento]} strokeDashoffset={deslocamento} />
-        <SvgText fill="#FFFFFF" fontFamily={fontes.mono} fontWeight="700" fontSize={12} letterSpacing={2.2} dy={4.5}>
-          <TextPath href="#fita-trilho" startOffset={96}>{assunto}</TextPath>
-        </SvgText>
+        {trechos.map((_, i) => <SvgText key={i} textAnchor="middle" fill="#FFFFFF" fontFamily={fontes.mono} fontWeight="700" fontSize={12} letterSpacing={2.2} dy={4.5}>
+          <TextPath href={`#texto-${i}`} startOffset="50%">{titulos[i]}</TextPath>
+        </SvgText>)}
       </Svg>
     </View>
   );

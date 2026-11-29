@@ -156,7 +156,7 @@ test('item 14: o aviso "Música de fundo ligada." fica no alto e pode reservar e
   const interfaceApp = await ler('interface.tsx');
   assert.match(som, /avisar\(t\.musicaAviso, \{ som: null, noAlto: true, acao:/);
   // A Tela desenha o aviso do alto dentro da área abaixo da área segura e da barra fixa; o de baixo continua para os outros.
-  assert.match(interfaceApp, /\{aviso\?\.noAlto && !avisoEmFluxo && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} alto=\{altoDoAviso\} aoMedir=\{setAlturaDoAvisoNoAlto\} \/>\}/);
+  assert.match(interfaceApp, /\{aviso\?\.noAlto && !avisoEmFluxo && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} alto=\{altoDoAviso\} aoMedir=\{setAlturaDoAvisoNoAlto\} aoAcionar=/);
   assert.match(interfaceApp, /\{aviso && !aviso\.noAlto && <FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} baixo=\{baixoDoAviso\} \/>\}/);
   assert.match(interfaceApp, /const altoDoAviso = 8 \+ \(faixaFixa\n\s*\? Math\.max\(0, inicioDaFaixa - roladoDoAviso\) \+ alturaFaixa\n\s*: cabecalhoNaRolagem \? Math\.max\(0, alturaCabecalho - roladoDoAviso\) : 0\);/);
   assert.match(interfaceApp, /<FaixaDoAviso key=\{aviso\.vez\} aviso=\{aviso\} emFluxo \/>/);

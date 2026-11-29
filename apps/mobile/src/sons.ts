@@ -7,7 +7,7 @@
  *   trocar o modo de áudio e sem criar reprodutor. Um efeito que não consegue tocar em até 120 ms do pedido (arquivo
  *   ainda carregando, preferências ainda chegando) fica calado: um som atrasado engana mais que nenhum.
  * - Uma música só (decisão do dono, 19/11): o Lo-fi de Estudo (`lofi_estudo`, o arquivo de d5bf5aa), em laço no app inteiro,
- *   ligada por padrão; "Mudo" escolhido continua em silêncio e os climas antigos viram o Lo-fi (`fundoUnicoDaPreferencia`).
+ *   desligada por padrão; "Mudo" escolhido continua em silêncio e os climas antigos viram o Lo-fi (`fundoUnicoDaPreferencia`).
  *   Os efeitos tocam por cima, sem parar, reiniciar nem baixar a música; a fala do Studoo baixa a 20% e a gravação e a voz
  *   ao vivo pausam. Pausar (gravação, voz, segundo plano) guarda a posição: a música volta do mesmo ponto, nunca do começo.
  * - Dois reprodutores alternados em cruzamento suave (150 ms) para não haver buraco na emenda do laço; o próximo já fica
@@ -15,7 +15,7 @@
  *   pela posição real do reprodutor, não por um relógio desde o começo. No iPhone o `play()` leva alguns centésimos para
  *   soar: o próximo começa 480 ms antes do fim (180 nos outros) e o volume só sobe quando ele diz que está tocando, para o
  *   cruzamento acontecer de verdade, sem respiro na volta do laço (conferência nativa 44809026116).
- * - Começa no primeiro gesto em qualquer tela, já na entrada (login ou visitante), com rampas de 600/300/400 ms.
+ * - Com a música habilitada, o primeiro gesto libera a reprodução. As rampas duram 600/300/400 ms.
  * - Posse do modo de áudio delegada a `MaquinaEstadoSom` (`packages/contratos/src/som-estado.ts`):
  *   nunca chama `setAudioModeAsync` durante gravação/voz ao vivo ou fala de lição; aplica o modo normal ao carregar as
  *   preferências, antes do fundo e de novo em `sairDeFala()` e `sairDeGravacaoOuVoz()` (não a cada efeito).
@@ -172,7 +172,7 @@ class TocaSonsMobile {
         SecureStore.getItemAsync(CHAVE_FUNDO),
       ]);
       if (e !== null) efeitos = e === '1';
-      // Uma música só: "mudo" escolhido continua; qualquer outro valor (os climas antigos) e a instalação nova, o Lo-fi.
+      // O primeiro acesso é silencioso. Uma faixa escolhida antes continua ligada.
       fundo = fundoUnicoDaPreferencia(f);
     } catch {
       // Sem armazenamento: o padrão.

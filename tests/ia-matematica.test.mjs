@@ -1747,3 +1747,31 @@ test("limite de saída persistente e filtro recusam fragmentos sem repetir além
     assert.equal(pedidos.length, chamadas);
   }
 });
+
+test("IA simulada: não entrega frações como alternativas para a forma decimal de 35%", async () => {
+  const bruto = copia(exemploDeMatematica);
+  const tentativa = {
+    pergunta: "Qual é a forma decimal de 35%?",
+    opcoes: ["35/1000", "35/100", "35/10"].map((texto, i) => ({
+      texto, correta: i === 1, porque: "Divida a porcentagem por cem.",
+    })),
+  };
+  bruto.resolucao = {
+    problema: "Como escrever 35% em decimal?",
+    passos: [
+      { nome: "Leia o símbolo", texto: "Por cento significa por cem." },
+      { nome: "Converta", texto: "Divida o percentual por cem.", tentativa },
+      { nome: "Confira", texto: "Trinta e cinco centésimos equivalem a 0,35.", formula: "x = \\resposta{0,35}" },
+    ],
+  };
+  assert.match(lerResolucaoDoModelo(bruto.resolucao).motivo, /forma decimal/);
+  responder = () => ok(bruto);
+  const conteudo = await conteudoDaOpenAi(esqueletoDeMatematica(GERADOR_OPENAI));
+  assert.ok(conteudoValido(conteudo));
+  assert.equal(conteudo.resolucao, undefined);
+  tentativa.pergunta = "Qual fração equivale ao número decimal apresentado?";
+  assert.ok(lerResolucaoDoModelo(bruto.resolucao).resolucao, "uma pergunta que pede fração aceita frações");
+  tentativa.pergunta = "Qual é a forma decimal de 35%?";
+  tentativa.opcoes.forEach((opcao, i) => { opcao.texto = ["0,035", "0,35", "3,5"][i]; });
+  assert.ok(lerResolucaoDoModelo(bruto.resolucao).resolucao, "uma pergunta que pede decimais aceita decimais");
+});

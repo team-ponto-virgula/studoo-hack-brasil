@@ -418,7 +418,7 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
           editarPerfil={() => { setPostando(false); abrirEditor(false, true); }} novaTrilha={() => { setPostando(false); (novaTrilha ?? irParaTrilhas)(); }} />
       )}
       {folha && (
-        <FolhaCompartilhar cliente={cliente} planoId={folha} visitante={false} comunidade={comunidade} aoFechar={() => setFolha(null)}
+        <FolhaCompartilhar cliente={cliente} planoId={folha} visitante={false} entrar={entradaDaConta} comunidade={comunidade} aoFechar={() => setFolha(null)}
           aoMudarPerfil={mudarPerfil}
           aoMudarLink={(planoId, novo) => {
             const antigo = perfil?.links.find((item) => item.planoId === planoId);

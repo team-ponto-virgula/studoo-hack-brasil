@@ -35,6 +35,7 @@ import {
   type ProvedorIa,
   type MotivoDaEspera,
 } from '@studoo/contratos';
+import { useConsentimentoIa } from './consentimento-ia';
 import { TextoComFormulas } from './texto-com-formulas';
 import { Botao, Campo, estilos, EstadoErro, SeloDemonstracao, LinhaAbrir, useMovimentoReduzido } from './interface';
 import { Opcao, letras } from './opcao';
@@ -135,6 +136,7 @@ export function MaterialParaTrilha({
 }) {
   const [ocupado, setOcupado] = useState(false);
   // O que o Stu está fazendo (ler o material ou montar a proposta), para a espera viva dizer; sem motivo, a frase de sempre.
+  const { garantir } = useConsentimentoIa();
   const [motivo, setMotivo] = useState<MotivoDaEspera | null>(null);
   const emExecucao = useRef(false);
   const [erro, setErro] = useState<{ texto: string; codigo?: string; aoPropor?: boolean } | null>(null);
@@ -163,13 +165,15 @@ export function MaterialParaTrilha({
     const espera = setTimeout(() => avisarEspera.current?.(true), 1000);
     return () => clearTimeout(espera);
   }, [ocupado]);
-  async function executar(f: () => Promise<void>, aoPropor = false, motivoDaEspera: MotivoDaEspera | null = aoPropor ? 'proposta' : 'material') {
+  async function executar(f: () => Promise<void>, aoPropor = false, motivoDaEspera: MotivoDaEspera | null = aoPropor ? 'proposta' : 'material', verificarAceite = aoPropor) {
     if (emExecucao.current) return;
     emExecucao.current = true;
-    setOcupado(true);
-    setMotivo(motivoDaEspera);
     setErro(null);
     try {
+      if (verificarAceite) await garantir(true);
+      if (!vivo.current) return;
+      setOcupado(true);
+      setMotivo(motivoDaEspera);
       await f();
     } catch (e) {
       if (vivo.current && (!aoPropor || pedidoAtual.current.objetivoDoMaterial === objetivoDoMaterial)) {
@@ -229,7 +233,7 @@ export function MaterialParaTrilha({
       }
       const novo = await cliente.enviarMaterial(await arquivo(uri, nome, tipo));
       if (vivo.current) aoMudarMaterial(novo);
-    });
+    }, false, 'material', true);
   }
   const gerar = () =>
     void executar(async () => {
@@ -814,7 +818,9 @@ export function ApoioDaLicao({
   useEffect(() => {
     if (!definirRodapePonte) return;
     if (!ponteAberta) { definirRodapePonte(null); return; }
-    if (venceu || (revendo && ponte)) {
+    if (venceu) {
+      definirRodapePonte(null);
+    } else if (revendo && ponte) {
       definirRodapePonte(<Botao testID="ponte-voltar-rodape" peso="900" variante="sucesso" rotulo={m.ponteVoltarExercicio} desativado={ocupado}
         acao={() => aoVoltarExercicio?.()} />);
     } else if (!ponte || etapaPonte === 1) {
@@ -902,6 +908,7 @@ export function ApoioDaLicao({
                 {/* "Ponte construída!" fica só na linha do indicador (d29947f); o título do cartão é o que fazer agora. */}
                 <Text ref={tituloPassoPonte} testID="ponte-vencida" accessible accessibilityRole="header" accessibilityLiveRegion="polite" style={s.pontePassoTitulo}>{m.ponteVencida}</Text>
                 {!!retorno && <TextoComFormulas testID="retorno-vitoria" texto={retorno} estilo={[estilos.texto, { color: cores.sucesso, fontWeight: '800' }]} />}
+                <Botao testID="ponte-voltar-rodape" variante="sucesso" rotulo={m.ponteVoltarExercicio} desativado={ocupado} acao={() => aoVoltarExercicio?.()} />
               </>
             ) : revendo ? (
               <>

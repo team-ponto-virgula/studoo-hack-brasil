@@ -381,9 +381,10 @@ type Etapa = 'carregando' | 'perfil' | 'resumo' | 'pronto' | 'parar' | 'visitant
  * pronto, com Compartilhar (Web Share quando existe), Copiar link, "Mostrar no meu perfil" e "Parar de compartilhar"
  * (com confirmação própria). No celular sobe de baixo; no computador fica no centro.
  */
-export function FolhaCompartilhar({ planoId, visitante, comunidade = false, aoFechar, aoMudarLink, aoMudarPerfil, anunciar }: {
+export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = false, aoFechar, aoMudarLink, aoMudarPerfil, anunciar }: {
   planoId: string;
   visitante: boolean;
+  entrar: () => void;
   /** Com a comunidade, "Mostrar no meu perfil" vira "Quem pode ver" (três níveis). */
   comunidade?: boolean;
   aoFechar: () => void;
@@ -522,7 +523,7 @@ export function FolhaCompartilhar({ planoId, visitante, comunidade = false, aoFe
         {etapa === 'visitante' && (
           <>
             <p className="folha-texto">{m.visitante}</p>
-            <div className="folha-acoes"><Botao onClick={aoFechar}>{m.fechar}</Botao></div>
+            <div className="folha-acoes"><Botao onClick={entrar}>{mensagens.login.entrar}</Botao><Botao variante="secundario" onClick={aoFechar}>{m.fechar}</Botao></div>
           </>
         )}
         {etapa === 'erro' && (

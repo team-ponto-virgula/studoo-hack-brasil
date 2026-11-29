@@ -153,6 +153,9 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
       // A fala da fórmula marcada (P32): aqui, o próprio texto (a ponte do teste não tem fórmula).
       falarTextoComFormulas: (t) => t,
     },
+    './consentimento-ia': { useConsentimentoIa: () => ({ garantir: async () => {} }) },
+    './aceite-ia': { pedirAceiteIa: async () => true },
+    '@studoo/contratos/privacidade': { consentimentoVigente: () => true },
     '../contratos/cliente-web': { clienteStudooWeb: cliente },
     '../mensagens/pt-BR': { mensagens },
     './mensagens': { mensagens },

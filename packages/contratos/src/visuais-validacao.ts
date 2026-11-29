@@ -810,6 +810,10 @@ function normalizarTentativa(bruto: unknown, declaradas: Record<string, string>)
   if (!Array.isArray(bruto.opcoes) || bruto.opcoes.length !== 3) return recusar("sua vez: precisa de exatamente 3 opções");
   const lidas = bruto.opcoes.map(normalizarOpcao);
   if (lidas.filter(({ opcao }) => opcao.correta).length !== 1) return recusar("sua vez: precisa de exatamente 1 opção certa");
+  const pedeDecimal = /\b(?:em|na|para|como|qual(?: é)?|escreva|expresse|indique|selecione)\s+(?:(?:a|o|um|uma)\s+)?(?:forma|representação|notação|número)\s+decimal\b|\bem decimal\b/i.test(pergunta);
+  if (pedeDecimal && lidas.some(({ opcao }) => /\\(?:[dt]?frac)|\d\s*[\/⁄]\s*\d|[¼½¾⅐-⅞%]/.test(opcao.formula ?? opcao.texto ?? ""))) {
+    return recusar("sua vez: a pergunta pede a forma decimal, mas uma opção usa fração ou porcentagem");
+  }
   const chaves = lidas.map(({ opcao }) => opcao.formula ?? `t:${(opcao.texto ?? "").toLowerCase().replace(/\s+/g, "")}`);
   if (new Set(chaves).size !== chaves.length) return recusar("sua vez: duas opções iguais");
   lidas.forEach(({ opcao, arvore }, posicao) => {

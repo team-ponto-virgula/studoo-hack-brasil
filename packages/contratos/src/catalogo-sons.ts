@@ -80,12 +80,12 @@ export const MENSAGEM_ERRO_FUNDO = 'Não deu para tocar agora. Toque de novo par
 
 /** Mantém o silêncio escolhido no aparelho e traz os antigos fundos ligados para a faixa única. */
 export function fundoUnicoDaPreferencia(valor: unknown): 'mudo' | 'lofi_estudo' {
-  return valor === 'mudo' ? 'mudo' : 'lofi_estudo';
+  return ['lofi_estudo', 'foco_calmo', 'chuva_suave', 'biblioteca', 'brisa_natural'].some(id => id === valor) ? 'lofi_estudo' : 'mudo';
 }
 
 export const PADRAO_PREFERENCIAS_SOM: Readonly<PreferenciasSom> = {
   efeitosAtivos: true,
-  fundo: 'lofi_estudo',
+  fundo: 'mudo',
 };
 
 export const CATALOGO_EFEITOS: Readonly<Record<IdEfeitoSonoro, DefinicaoEfeitoSonoro>> = {

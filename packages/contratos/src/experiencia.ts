@@ -1064,6 +1064,7 @@ export const mensagens = {
         cancelada: 'Geração cancelada. Nada foi salvo.',
         verPlanos: 'Ver minhas trilhas',
         comoFunciona: 'Como funciona?',
+        demoCheia: 'A demonstração atingiu o limite de geração por agora. Tente de novo mais tarde.',
         falas: {
             vazio: 'Pode ser qualquer assunto!',
             curto: 'Isso! Conte um pouco mais…',

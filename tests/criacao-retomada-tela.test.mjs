@@ -217,7 +217,7 @@ test('o fonte do estudo: o aceite passa pelo controlador (o pedido é guardado a
   assert.doesNotMatch(css, /:is\(\[data-fase=salvando\],\[data-fase=criada\]\) \.previa-mapa \{ overflow: hidden/, 'durante o preparo o mapa rola (teclado inclusive), para a pessoa chegar ao fim dele');
   assert.match(estudo, /controlador\.current\.retomar\(\);/, 'ao abrir, os pedidos guardados da conta voltam a ser acompanhados');
   assert.match(estudo, /iniciarControlador\(sessao\.conta\);/, 'a conta vem da sessão: uma chave por conta');
-  assert.match(estudo, /controlador\.current\?\.esquecerTudo\(\); irParaLogin\(\);/, 'sair da conta apaga o que era dela neste aparelho');
+  assert.match(estudo, /controlador\.current\?\.esquecerTudo\(\); irParaLogin\(false, destino\);/, 'sair da conta apaga o que era dela neste aparelho');
   assert.match(estudo, /navegar\(\{ tipo: 'plano', plano, aviso: mensagens\.geracao\.licaoNaoAbriu \}\);/, 'trilha salva e só a lição falhou: reabre só a lição, nada é recriado');
   assert.equal(mensagens.geracao.licaoNaoAbriu, 'Sua trilha foi salva, mas não deu para abrir a lição 1. Toque na lição para tentar de novo.');
 });

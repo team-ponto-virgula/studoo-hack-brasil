@@ -17,6 +17,8 @@ import {
   textoErroVozAoVivo,
   type EstadoSessaoVozAoVivo,
 } from '@studoo/contratos';
+import { consentimentoVigente } from '@studoo/contratos/privacidade';
+import { pedirAceiteIa } from './aceite-ia';
 import { clienteStudooWeb as cliente } from '../contratos/cliente-web';
 import { mensagens } from '../mensagens/pt-BR';
 import { AcaoPrincipal, Botao, Stu } from '../ui';
@@ -141,14 +143,19 @@ export function MaterialParaTrilha({
     });
     return () => window.cancelAnimationFrame(quadro);
   }, [material]);
-  async function executar(tarefa: () => Promise<void>, lendo = false, motivoDaEspera: MotivoDaEspera | null = lendo ? 'material' : null) {
+  async function executar(tarefa: () => Promise<void>, lendo = false, motivoDaEspera: MotivoDaEspera | null = lendo ? 'material' : null, verificarAceite = false) {
     if (emExecucao.current) return;
     emExecucao.current = true;
-    setOcupado(true);
-    setMotivo(motivoDaEspera);
     setErro('');
-    if (lendo) aoMudarLeitura?.(true);
     try {
+      if (verificarAceite) {
+        const estado = await cliente.privacidade();
+        if (!consentimentoVigente(estado) && !await pedirAceiteIa(estado)) return;
+        if (!vivo.current) return;
+      }
+      setOcupado(true);
+      setMotivo(motivoDaEspera);
+      if (lendo) aoMudarLeitura?.(true);
       await tarefa();
     } catch (e) {
       if (!vivo.current) return;
@@ -167,16 +174,18 @@ export function MaterialParaTrilha({
   }
   async function selecionar(f?: File) {
     if (!f) return;
+    if (f.size > LIMITES_ESTUDIO.arquivoBytes) {
+      setErro(erroTexto(new ErroStudoo('material_invalido')));
+      return;
+    }
     await executar(async () => {
-      if (f.size > LIMITES_ESTUDIO.arquivoBytes)
-        throw new ErroStudoo('material_invalido');
       const novo = await cliente.enviarMaterial({
         nome: f.name,
         tipo: f.type,
         base64: await lerBase64(f),
       });
       if (vivo.current) setMaterial(novo);
-    }, true);
+    }, true, 'material', true);
   }
   return (
     <section
@@ -325,7 +334,7 @@ export function MaterialParaTrilha({
                       objetivo.trim() || m.objetivo,
                     );
                     if (vivo.current) onProposta(p);
-                  }, false, 'proposta')
+                  }, false, 'proposta', true)
                 }
               >
                 {m.gerar}

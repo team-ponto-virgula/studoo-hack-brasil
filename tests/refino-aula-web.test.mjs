@@ -94,7 +94,7 @@ test('item 11: a frase sobre pular fica embaixo da fileira de botões, em 13/18 
   assert.match(pular, /line-height: 1\.3846;/, '18 px na letra de 13 px, e a proporção segue com a letra ampliada (sem apertar as linhas)');
   assert.match(pular, /font-weight: 400;/, 'regular');
   assert.match(pular, /color: var\(--texto2\);/, '#5E6A85');
-  assert.match(pular, /text-align: end;/, 'à direita, com "Pular por agora"');
+  assert.match(pular, /text-align: start;/, 'alinhada ao início da leitura');
   assert.match(css, /\.aula-rodape\[data-compacto\] \.aula-rodape__pular \{ display: none; \}/, 'com o Explique ou o reforço abertos, sai como a nota de sempre');
 });
 

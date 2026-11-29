@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { trechosDoLetreiro } from '../packages/contratos/src/fita-letreiro.ts';
 
 const ler = (arquivo) => readFileSync(new URL(`../${arquivo}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -81,7 +82,7 @@ test('lição na web: "Tentar novamente" repete a correção ou a conclusão que
   const estudo = ler('src/app/estudo.tsx');
   const aula = ler('src/app/aula.tsx');
   assert.match(estudo, /<Licao key=\{tela\.licao\.id\} licao=\{tela\.licao\} pendente=\{pendente\} erro=\{erro\}/, 'a lição recebe o código, não o cartão que recarrega a lista');
-  assert.match(estudo, /return resultado\.codigo;\n  \}\n\n  function sair\(\)/);
+  assert.match(estudo, /return resultado\.codigo;\n  \}\n\n  function sair\(/);
   assert.match(aula, /ultimaOperacao\.current = 'avaliar';\n\s*const resultado = await avaliar\(resposta, indice\)/);
   assert.match(aula, /ultimaOperacao\.current = 'concluir';\n\s*const conclusao = await concluir\(/);
   assert.match(aula, /if \(conclusao !== 'avaliacao_invalida'\) return;/);
@@ -131,4 +132,14 @@ test('prévia na web: a impressora só dá lugar ao mapa depois da última linha
   assert.match(previa, /if \(proposta && imprimindo\) return;\n\s*if \(proposta\) \{/, 'o foco vai a "Começar" só quando o mapa aparece');
   assert.match(previa, /\n\s*<span className="somente-leitor" role="status">\{licaoAnunciada\}<\/span>/, 'a região viva não sai na troca');
   assert.match(previa, /const acaoPrincipal = proposta && /, 'a ação de começar depende só da proposta');
+});
+
+test('cada inscrição se lê da esquerda para a direita, inclusive no trecho de volta', () => {
+  const nos = [{ x: 10, y: 30 }, { x: 70, y: 130 }, { x: 15, y: 230 }];
+  assert.deepEqual(trechosDoLetreiro(nos, { x: 45, y: 330 }), [
+    'M10 30C10 80 70 80 70 130',
+    'M15 230C15 180 70 180 70 130',
+    'M15 230C15 280 45 280 45 330',
+  ]);
+  assert.deepEqual(trechosDoLetreiro([nos[0]], null), []);
 });

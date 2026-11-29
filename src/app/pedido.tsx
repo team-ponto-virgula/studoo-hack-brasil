@@ -41,7 +41,7 @@ const todosOsExemplos = Array.from(new Set(mensagens.pedido.temas.flatMap((tema)
  * As ideias vêm por área de interesse (idiomas, música, matemática…), para mostrar que vale qualquer assunto;
  * "Surpreenda-me" sorteia uma. Tocar numa ideia preenche o campo, e a pessoa ainda pode ajustar o texto.
  */
-export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos, areaInicial, aoMudar, anunciar, gerar, repetirGeracao, verPlanos, comoFunciona,
+export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos, visitante, criarConta, areaInicial, aoMudar, anunciar, gerar, repetirGeracao, verPlanos, comoFunciona,
   focarCampo = false, porLink, aoDesconectar, modoInicial = 'ideia' }: {
   /** Onboarding com material abre diretamente o envio real, sem pedir de novo o mesmo objetivo. */
   modoInicial?: 'ideia' | 'material';
@@ -58,6 +58,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   aviso: string | null;
   falha: string | null;
   temPlanos: boolean;
+  visitante?: boolean;
+  criarConta?: () => void;
   aoMudar: (texto: string) => void;
   anunciar: (texto: string) => void;
   gerar: (texto: string, diagnosticoId?: string) => void;
@@ -122,6 +124,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   const mostrarContador = objetivo.length >= LIMITES_GERACAO.objetivoMax - 100;
   const descricao = [mostrarCurto && 'objetivo-erro', 'objetivo-dica', 'objetivo-privacidade', mostrarContador && 'objetivo-contador']
     .filter(Boolean).join(' ');
+  const demoCheia = visitante && falha === 'limite_geracoes';
   const codigoErro = recusado ? 'conteudo_nocivo' : falha;
   const repetivel = falha === 'ia_indisponivel' || falha === 'falha' || falha === 'rede';
   // "Agora não" no aceite de IA deixava um aviso sem saída (spec 17, defeito B4): o botão reabre o mesmo cartão e, com "Permitir e continuar", o pedido segue.
@@ -215,9 +218,11 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
       </header>
       {aviso && <p className="pedido-aviso">{aviso}</p>}
       {codigoErro && (
-        <EstadoErro codigo={codigoErro}>
+        <EstadoErro codigo={codigoErro} mensagem={demoCheia ? mensagens.pedido.demoCheia : undefined}>
           {recusado ? (
             <Botao variante="secundario" onClick={() => campo.current?.focus()}>{mensagens.pedido.editarTema}</Botao>
+          ) : demoCheia && criarConta ? (
+            <Botao onClick={criarConta}>{mensagens.acesso.criarConta}</Botao>
           ) : falha === 'limite_geracoes' && temPlanos ? (
             <Botao variante="secundario" onClick={verPlanos}>{mensagens.pedido.verPlanos}</Botao>
           ) : semAceite ? (

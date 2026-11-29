@@ -41,6 +41,7 @@ export function AmbienteSom() {
   useEffect(() => {
     tocaSons.prepararFundo();
     return tocaSons.assinarEstado(estado => {
+      if (estado.fundo === 'mudo') espaco.soltar();
       if (estado.motivoPausa === 'fora_do_app' || estado.fundo === 'mudo') { mostrar(false); return; }
       if (estado.estadoFundo !== 'tocando' || jaMostrou.current) return;
       jaMostrou.current = true;
@@ -50,7 +51,7 @@ export function AmbienteSom() {
       } catch { /* O aviso continua aparecendo só uma vez nesta sessão. */ }
       mostrar(true);
     });
-  }, []);
+  }, [espaco]);
   useEffect(() => {
     if (!visivel || emFoco) return;
     const relogio = window.setTimeout(() => mostrar(false), 7000);
@@ -99,7 +100,7 @@ export function AmbienteSom() {
     document.addEventListener('animationend', posicionar, true);
     document.addEventListener('transitionend', posicionar, true);
     return () => {
-      // O aviso sai (7 s, "Desligar" ou o balão do nó): a faixa do cabeçalho preso sai com ele, mas o espaço que ele abriu fica até a pessoa trocar de tela (o `espaco` não é solto aqui).
+      // Na saída automática (7 s ou o balão do nó), a faixa do cabeçalho preso sai com ele, mas o espaço que ele abriu fica até a pessoa trocar de tela (o `espaco` não é solto aqui).
       marcarFaixa(null, 0);
       mudanca.disconnect();
       window.removeEventListener('resize', posicionar);

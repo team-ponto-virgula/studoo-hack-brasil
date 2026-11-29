@@ -261,7 +261,7 @@ test('registro para a conferência nativa: comando antes do play e reprodução 
 
 test('virada do laço: B já fica no começo do trecho; no cruzamento (180 ms antes do fim, pela posição), play() sem seek', async () => {
   // Fora do iPhone, o play() soa na hora: o cruzamento começa 180 ms antes do fim.
-  const a = ambiente({ plataforma: 'android' });
+  const a = ambiente({ plataforma: 'android', salvo: { 'studoo.sons.fundo': 'lofi_estudo' } });
   await a.abrir();
   a.tocaSons.registrarGesto();
   for (let i = 0; i < 4; i += 1) await a.microtarefas();
@@ -296,10 +296,10 @@ test('fundo: dois pedidos seguidos (ligar e desligar enquanto o modo de áudio �
   assert.equal(vivos.length, 0, 'mudo no fim: nenhum fundo vivo');
 });
 
-test('uma música só: instalação nova liga o Lo-fi, "mudo" escolhido continua e os climas antigos viram o Lo-fi', async () => {
+test('uma música só: instalação nova começa em silêncio, "mudo" escolhido continua e os climas antigos viram o Lo-fi', async () => {
   const nova = ambiente();
   await nova.abrir();
-  assert.equal(nova.tocaSons.obterPreferencias().fundo, 'lofi_estudo', 'ligada por padrão');
+  assert.equal(nova.tocaSons.obterPreferencias().fundo, 'mudo', 'desligada por padrão');
   const mudo = ambiente({ salvo: { 'studoo.sons.fundo': 'mudo' } });
   await mudo.abrir();
   assert.equal(mudo.tocaSons.obterPreferencias().fundo, 'mudo', 'o silêncio escolhido fica');
@@ -312,8 +312,8 @@ test('uma música só: instalação nova liga o Lo-fi, "mudo" escolhido continua
   assert.equal(antigo.armazenado.get('studoo.sons.fundo'), 'mudo');
 });
 
-test('a música começa no primeiro gesto, segue por cima dos efeitos (mesmo volume, sem pausa nem recomeço)', async () => {
-  const a = ambiente();
+test('com música ligada, a faixa começa no primeiro gesto, segue por cima dos efeitos (mesmo volume, sem pausa nem recomeço)', async () => {
+  const a = ambiente({ salvo: { 'studoo.sons.fundo': 'lofi_estudo' } });
   await a.abrir();
   assert.equal(a.jogadores.filter((j) => j.fonte === 'lofi-estudo.mp3').length, 0, 'nada antes do primeiro gesto');
   a.tocaSons.registrarGesto();
@@ -332,7 +332,7 @@ test('a música começa no primeiro gesto, segue por cima dos efeitos (mesmo vol
 });
 
 test('gravação e segundo plano pausam onde estava; a música volta do mesmo ponto, sem voltar ao começo', async () => {
-  const a = ambiente();
+  const a = ambiente({ salvo: { 'studoo.sons.fundo': 'lofi_estudo' } });
   await a.abrir();
   a.tocaSons.registrarGesto();
   for (let i = 0; i < 4; i += 1) await a.microtarefas();
@@ -353,7 +353,7 @@ test('gravação e segundo plano pausam onde estava; a música volta do mesmo po
 });
 
 test('registro do fundo para a conferência nativa: posição, volume e qual reprodutor, 0 e 200 ms depois de cada efeito', async () => {
-  const a = ambiente({ registro: true });
+  const a = ambiente({ registro: true, salvo: { 'studoo.sons.fundo': 'lofi_estudo' } });
   await a.abrir();
   a.tocaSons.registrarGesto();
   for (let i = 0; i < 4; i += 1) await a.microtarefas();
@@ -368,7 +368,7 @@ test('registro do fundo para a conferência nativa: posição, volume e qual rep
 
 test('iPhone: o play() demora a soar; o próximo começa 480 ms antes do fim e o volume só sobe quando ele toca (sem respiro)', async () => {
   // Medição da conferência nativa 44809026116: A parou em 10,48 s e B só soou em 10,55 s. Aqui o B demora 70 ms.
-  const a = ambiente({ atrasoPlay: 70 });
+  const a = ambiente({ atrasoPlay: 70, salvo: { 'studoo.sons.fundo': 'lofi_estudo' } });
   await a.abrir();
   a.tocaSons.registrarGesto();
   for (let i = 0; i < 4; i += 1) await a.microtarefas();
