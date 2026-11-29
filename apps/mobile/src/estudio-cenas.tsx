@@ -100,17 +100,19 @@ export function CadernoDoStu({ ensino, compacto = false }: {
   const titulo = [caderno.titulo, compacto && caderno.tituloCompacto];
   return (
     <View testID="caderno-do-stu" style={[caderno.lista, compacto && { gap: 8 }]} accessibilityLiveRegion="polite">
-      <View style={[cartao, caderno.acertos]}>
-        <Text accessibilityRole="header" style={titulo}>{m.acertos}</Text>
-        {ensino.acertos.map((acerto, indice) => (
-          <View key={indice} style={caderno.item}>
-            {/* O visto fica em 13 px também no compacto, como .ensino-caderno__visto na apresentação da web. */}
-            <Text style={caderno.visto} importantForAccessibility="no">✓</Text>
-            {/* Os acertos são <li> na web: entrelinha do corpo (1,5), não a de parágrafo do cartão (1,6). */}
-            <Text style={[texto, { flex: 1 }, !compacto && { lineHeight: 24 }]}>{acerto}</Text>
-          </View>
-        ))}
-      </View>
+      {ensino.acertos.length > 0 && (
+        <View style={[cartao, caderno.acertos]}>
+          <Text accessibilityRole="header" style={titulo}>{m.acertos}</Text>
+          {ensino.acertos.map((acerto, indice) => (
+            <View key={indice} style={caderno.item}>
+              {/* O visto fica em 13 px também no compacto, como .ensino-caderno__visto na apresentação da web. */}
+              <Text style={caderno.visto} importantForAccessibility="no">✓</Text>
+              {/* Os acertos são <li> na web: entrelinha do corpo (1,5), não a de parágrafo do cartão (1,6). */}
+              <Text style={[texto, { flex: 1 }, !compacto && { lineHeight: 24 }]}>{acerto}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       <View style={[cartao, caderno.lacuna]}>
         <Text accessibilityRole="header" style={titulo}>{m.lacuna}</Text>
         <Text style={texto}>{ensino.lacuna}</Text>

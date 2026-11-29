@@ -1193,7 +1193,7 @@ export function CartaoFonte({ referencia, numero, ref, titulo, parado = false, m
   const onde = titulo ?? `${referencia.nome} · ${referencia.localizacao ?? m.pagina(referencia.pagina)}`;
   return (
     <Animated.View ref={ref} testID="cartao-fonte" accessible accessibilityRole="summary"
-      accessibilityLabel={`${fonte} ${numero}. ${onde}. ${referencia.trecho}`}
+      accessibilityLabel={`${fonte} ${numero}. ${onde}. ${referencia.trecho || m.trechoNaoLocalizado}`}
       // .aula-citacao: borda de 2 (#c3cdf2) que fecha em volta e o degrau de 4 (gelo) por fora, como a sombra da web.
       style={[degrauFora(4, 20, cores.gelo), licaoEstilos.fonteFora, parado ? { marginTop: 0 }
         : { opacity: entrada, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
@@ -1208,9 +1208,11 @@ export function CartaoFonte({ referencia, numero, ref, titulo, parado = false, m
         <Text style={licaoEstilos.fonteOnde}>{onde}</Text>
         {referencia.leitura === 'demonstracao' && <SeloDemonstracao emLinha />}
       </View>
-      <View style={licaoEstilos.fonteTrecho}>
-        <Text selectable style={[estilos.texto, licaoEstilos.fonteTrechoTexto]}>{referencia.trecho}</Text>
-      </View>
+      {referencia.trecho ? (
+        <View style={licaoEstilos.fonteTrecho}>
+          <Text selectable style={[estilos.texto, licaoEstilos.fonteTrechoTexto]}>{referencia.trecho}</Text>
+        </View>
+      ) : <Text style={estilos.texto}>{m.trechoNaoLocalizado}</Text>}
       {referencia.leitura === 'ocr' && <Text style={estilos.legenda}>{m.ocr}</Text>}
       </View>
     </Animated.View>

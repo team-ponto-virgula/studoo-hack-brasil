@@ -874,7 +874,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
                     <strong>{ref.nome} · {ref.localizacao ?? mensagens.estudio.pagina(ref.pagina)}</strong>
                     {ref.leitura === 'demonstracao' && <span className="estudio-selo">{mensagens.estudio.simulado}</span>}
                   </div>
-                  <blockquote>{ref.trecho}</blockquote>
+                  {ref.trecho ? <blockquote>{ref.trecho}</blockquote> : <p>{mensagens.estudio.trechoNaoLocalizado}</p>}
                 </aside>
               );
             })()}

@@ -23,6 +23,7 @@ export type ReferenciaMaterial = {
   nome: string;
   pagina: number;
   localizacao?: string;
+  /** Vazio quando a fonte identifica apenas a página. */
   trecho: string;
   leitura: 'texto' | 'ocr' | 'demonstracao';
 };

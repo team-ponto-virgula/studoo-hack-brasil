@@ -43,6 +43,7 @@ export const CORES_EMAIL = {
   },
 } as const;
 const C = CORES_EMAIL.claro;
+const FRASE_RODAPE = 'Aprenda qualquer coisa, um passo de cada vez.';
 const E = CORES_EMAIL.escuro;
 
 /** Nunito no corpo e Quicksand nos títulos, como no produto. Sem elas, a letra arredondada do sistema (Apple) e depois as fontes seguras de e-mail. */
@@ -198,7 +199,7 @@ function previa(texto: string) {
 function documento({ assunto, resumo, titulo, miolo, suporte }: { assunto: string; resumo: string; titulo: string; miolo: string; suporte: string }) {
   const rodape = tabela([
     linha(MARCA_NOME, { tamanho: 15, altura: 22, peso: 800, centro: true }),
-    linha(frase(t.login.titulo), { topo: 2, tamanho: 14, altura: 20, tom: 'texto2', centro: true }),
+    linha(frase(FRASE_RODAPE), { topo: 2, tamanho: 14, altura: 20, tom: 'texto2', centro: true }),
     '<tr><td align="center" style="padding:0;">'
     + `<a href="${esc(suporte)}" target="_blank" rel="noopener" class="s-link" style="display:inline-block;padding:12px 6px;font-family:${FONTE};font-size:14px;line-height:20px;font-weight:700;color:${C.link};text-decoration:underline;">${esc(t.seguranca.precisaDeAjuda)}</a>`
     + '</td></tr>',
@@ -253,7 +254,7 @@ ${tabela([
 }
 
 function rodapeDoTexto(suporte: string) {
-  return `${MARCA_NOME} · ${t.login.titulo}\n${t.seguranca.precisaDeAjuda}:\n${suporte}\n${MOTIVO}`;
+  return `${MARCA_NOME} · ${FRASE_RODAPE}\n${t.seguranca.precisaDeAjuda}:\n${suporte}\n${MOTIVO}`;
 }
 
 /**

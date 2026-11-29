@@ -35,9 +35,12 @@ export interface DadosDeInstalar {
 }
 
 /** "Baixar para Android": o arquivo baixa pelo link; o botão mostra o visto e "Baixando…" por 4 s, e a linha de como instalar fica. */
-function BotaoAndroid({ apk, aoBaixar, baixando, aoClicarCom = '' }: { apk: string; aoBaixar: () => void; baixando: boolean; aoClicarCom?: string }) {
+const estiloInstalarPrincipal = 'botao botao--primario cn-botao-principal';
+const estiloInstalarSecundario = 'botao botao--texto cn-instalar-celular';
+
+function BotaoAndroid({ apk, aoBaixar, baixando, classe = estiloInstalarPrincipal }: { apk: string; aoBaixar: () => void; baixando: boolean; classe?: string }) {
   return (
-    <a className={`botao botao--primario cn-botao-principal ${aoClicarCom}`.trim()} href={apk} onClick={aoBaixar} data-baixando={baixando || undefined}
+    <a className={classe} href={apk} onClick={aoBaixar} data-baixando={baixando || undefined}
       aria-label={baixando ? undefined : textos.acoes.android.rotuloLeitor}>
       {baixando ? <><IconeVisto />{textos.acoes.android.baixando}</> : <><IconeBaixar />{textos.acoes.android.rotulo}</>}
     </a>
@@ -84,11 +87,14 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
     );
   }
 
+  const demoPrimeiro = lugar === 'heroi';
+  const classeInstalar = demoPrimeiro ? estiloInstalarSecundario : estiloInstalarPrincipal;
   if (aparelho === 'android') {
     return (
       <div className="cn-acoes cn-acoes--celular" data-lugar={lugar}>
-        <BotaoAndroid apk={apk} aoBaixar={aoBaixar} baixando={baixando} />
-        {textoVisitante('texto')}
+        {demoPrimeiro && textoVisitante('primario')}
+        <BotaoAndroid apk={apk} aoBaixar={aoBaixar} baixando={baixando} classe={classeInstalar} />
+        {!demoPrimeiro && textoVisitante('texto')}
         <p className="cn-apoio" id={`cn-apoio-${lugar}`}>{textos.acoes.android.apoio(tamanho)}</p>
         {comoInstalar && <p className="cn-apoio cn-apoio--instalar" role="status">{textos.acoes.android.comoInstalar}</p>}
       </div>
@@ -101,16 +107,17 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
   const telaDeInicio = ipad ? textos.acoes.ipad : textos.acoes.iphoneEmBreve;
   return (
     <div className="cn-acoes cn-acoes--celular" data-lugar={lugar}>
+      {demoPrimeiro && textoVisitante('primario')}
       {testflightAqui ? (
-        <a className="botao botao--primario cn-botao-principal" href={testflightAqui} aria-label={textos.acoes.iphoneTestflight.rotuloLeitor}>
+        <a className={classeInstalar} href={testflightAqui} aria-label={textos.acoes.iphoneTestflight.rotuloLeitor}>
           <IconeBaixar />{textos.acoes.iphoneTestflight.rotulo}
         </a>
       ) : (
-        <button type="button" className="botao botao--primario cn-botao-principal" aria-haspopup="dialog" aria-label={telaDeInicio.rotuloLeitor} onClick={abrirFolha}>
+        <button type="button" className={classeInstalar} aria-haspopup="dialog" aria-label={telaDeInicio.rotuloLeitor} onClick={abrirFolha}>
           <IconeCelular />{telaDeInicio.rotulo}
         </button>
       )}
-      {textoVisitante('texto')}
+      {!demoPrimeiro && textoVisitante('texto')}
       <p className="cn-apoio">{testflightAqui ? textos.acoes.iphoneTestflight.apoio : telaDeInicio.apoio}</p>
       {folha && <FolhaIphone aoFechar={fecharFolha} appParaInstalar={appParaInstalar} ipad={ipad} />}
     </div>
