@@ -1173,5 +1173,395 @@
       "escovação",
       "dentição"
     ]
+  },
+  {
+    "chave": "genetica",
+    "arquivo": "genetica.png",
+    "objeto": "modelo de dupla hélice",
+    "palavras": [
+      "genética",
+      "DNA",
+      "hereditariedade",
+      "genes",
+      "cromossomos",
+      "genoma"
+    ]
+  },
+  {
+    "chave": "magnetismo",
+    "arquivo": "magnetismo.png",
+    "objeto": "ímã em ferradura",
+    "palavras": [
+      "magnetismo",
+      "ímãs",
+      "campo magnético",
+      "polos",
+      "força magnética",
+      "eletromagnetismo"
+    ]
+  },
+  {
+    "chave": "optica",
+    "arquivo": "optica.png",
+    "objeto": "prisma e feixe de cores",
+    "palavras": [
+      "óptica",
+      "luz",
+      "refração",
+      "espectro",
+      "dispersão de luz",
+      "prismas"
+    ]
+  },
+  {
+    "chave": "mecanica",
+    "arquivo": "mecanica.png",
+    "objeto": "roldana e peso",
+    "palavras": [
+      "mecânica",
+      "forças",
+      "roldanas",
+      "trabalho mecânico",
+      "máquinas simples",
+      "polias"
+    ]
+  },
+  {
+    "chave": "sociologia",
+    "arquivo": "sociologia.png",
+    "objeto": "rede de figuras humanas conectadas",
+    "palavras": [
+      "sociologia",
+      "sociedade",
+      "grupos sociais",
+      "relações sociais",
+      "organização social",
+      "instituições"
+    ]
+  },
+  {
+    "chave": "banco-de-dados",
+    "arquivo": "banco-de-dados.png",
+    "objeto": "discos de banco de dados",
+    "palavras": [
+      "banco de dados",
+      "SQL",
+      "tabelas",
+      "consultas",
+      "modelagem de dados",
+      "banco relacional"
+    ]
+  },
+  {
+    "chave": "redes",
+    "arquivo": "redes.png",
+    "objeto": "roteador com duas antenas",
+    "palavras": [
+      "redes de computadores",
+      "internet",
+      "roteamento",
+      "Wi-Fi",
+      "conectividade",
+      "protocolos de rede"
+    ]
+  },
+  {
+    "chave": "computacao",
+    "arquivo": "computacao.png",
+    "objeto": "processador de computador",
+    "palavras": [
+      "computação",
+      "hardware",
+      "processador",
+      "arquitetura de computadores",
+      "CPU",
+      "microprocessadores"
+    ]
+  },
+  {
+    "chave": "conjuntos",
+    "arquivo": "conjuntos.png",
+    "objeto": "diagrama de dois conjuntos sobrepostos",
+    "palavras": [
+      "conjuntos",
+      "união",
+      "interseção",
+      "diagrama de Venn",
+      "subconjuntos",
+      "teoria dos conjuntos"
+    ]
+  },
+  {
+    "chave": "vulcoes",
+    "arquivo": "vulcoes.png",
+    "objeto": "maquete de vulcão",
+    "palavras": [
+      "vulcões",
+      "vulcanismo",
+      "magma",
+      "lava",
+      "erupção",
+      "placas tectônicas"
+    ]
+  },
+  {
+    "chave": "planilhas",
+    "arquivo": "planilhas.png",
+    "objeto": "planilha com uma célula destacada",
+    "palavras": [
+      "planilhas",
+      "Excel",
+      "tabelas",
+      "fórmulas de planilha",
+      "células",
+      "Google Sheets"
+    ]
+  },
+  {
+    "chave": "apresentacoes",
+    "arquivo": "apresentacoes.png",
+    "objeto": "projetor e tela",
+    "palavras": [
+      "apresentações",
+      "slides",
+      "oratória",
+      "seminário",
+      "palestra",
+      "comunicação em público"
+    ]
+  },
+  {
+    "chave": "inteligencia-artificial",
+    "arquivo": "inteligencia-artificial.png",
+    "objeto": "rosto de robô e nós conectados",
+    "palavras": [
+      "inteligência artificial",
+      "aprendizado de máquina",
+      "redes neurais",
+      "modelos de linguagem",
+      "IA generativa",
+      "treinamento de modelos"
+    ]
+  },
+  {
+    "chave": "psicologia",
+    "arquivo": "psicologia.png",
+    "objeto": "modelo de cérebro",
+    "palavras": [
+      "psicologia",
+      "cognição",
+      "aprendizagem",
+      "comportamento",
+      "processos mentais",
+      "neuropsicologia"
+    ]
+  },
+  {
+    "chave": "eletricidade",
+    "arquivo": "eletricidade.png",
+    "objeto": "pilha e lâmpada em circuito",
+    "palavras": [
+      "eletricidade",
+      "circuito elétrico",
+      "corrente",
+      "tensão",
+      "condutores",
+      "pilhas"
+    ]
+  },
+  {
+    "chave": "trigonometria",
+    "arquivo": "trigonometria.png",
+    "objeto": "círculo com triângulo inscrito",
+    "palavras": [
+      "trigonometria",
+      "seno",
+      "cosseno",
+      "tangente",
+      "círculo trigonométrico",
+      "radianos"
+    ]
+  },
+  {
+    "chave": "logica",
+    "arquivo": "logica.png",
+    "objeto": "peças de quebra-cabeça encaixando",
+    "palavras": [
+      "lógica",
+      "raciocínio lógico",
+      "dedução",
+      "proposições",
+      "argumentação lógica",
+      "resolução de problemas lógicos"
+    ]
+  },
+  {
+    "chave": "panificacao",
+    "arquivo": "panificacao.png",
+    "objeto": "pão, massa e rolo",
+    "palavras": [
+      "panificação",
+      "pães",
+      "fermentação natural",
+      "massa",
+      "padaria",
+      "confeitaria básica"
+    ]
+  },
+  {
+    "chave": "primeiros-socorros",
+    "arquivo": "primeiros-socorros.png",
+    "objeto": "maleta de atendimento e curativo",
+    "palavras": [
+      "primeiros socorros",
+      "atendimento de emergência",
+      "curativos",
+      "prevenção de acidentes",
+      "socorrismo",
+      "cuidados imediatos"
+    ]
+  },
+  {
+    "chave": "musculacao",
+    "arquivo": "musculacao.png",
+    "objeto": "halter de exercício",
+    "palavras": [
+      "musculação",
+      "treino de força",
+      "halteres",
+      "condicionamento físico",
+      "resistência muscular",
+      "educação física"
+    ]
+  },
+  {
+    "chave": "voleibol",
+    "arquivo": "voleibol.png",
+    "objeto": "bola de vôlei sobre os braços",
+    "palavras": [
+      "voleibol",
+      "vôlei",
+      "manchete",
+      "levantamento",
+      "saque de vôlei",
+      "rodízio"
+    ]
+  },
+  {
+    "chave": "escalada",
+    "arquivo": "escalada.png",
+    "objeto": "agarras e corda enrolada",
+    "palavras": [
+      "escalada",
+      "montanhismo",
+      "boulder",
+      "escalada esportiva",
+      "agarras",
+      "atividade de aventura"
+    ]
+  },
+  {
+    "chave": "astronautica",
+    "arquivo": "astronautica.png",
+    "objeto": "foguete em miniatura",
+    "palavras": [
+      "astronáutica",
+      "foguetes",
+      "missões espaciais",
+      "órbita",
+      "astronaves",
+      "engenharia aeroespacial"
+    ]
+  },
+  {
+    "chave": "cartografia",
+    "arquivo": "cartografia.png",
+    "objeto": "mapa dobrado e marcador",
+    "palavras": [
+      "cartografia",
+      "mapas",
+      "escala cartográfica",
+      "legenda",
+      "projeções cartográficas",
+      "coordenadas geográficas"
+    ]
+  },
+  {
+    "chave": "agricultura",
+    "arquivo": "agricultura.png",
+    "objeto": "espiga de milho e cesto",
+    "palavras": [
+      "agricultura",
+      "agronomia",
+      "lavoura",
+      "colheita",
+      "cereais",
+      "produção agrícola"
+    ]
+  },
+  {
+    "chave": "tutoria",
+    "arquivo": "tutoria.png",
+    "objeto": "quadro de aula e giz",
+    "palavras": [
+      "didática",
+      "pedagogia",
+      "ensino",
+      "tutoria",
+      "formação docente",
+      "planejamento de aula"
+    ]
+  },
+  {
+    "chave": "libras",
+    "arquivo": "libras.png",
+    "objeto": "duas mãos didáticas em gesto",
+    "palavras": [
+      "Libras",
+      "língua de sinais",
+      "comunidade surda",
+      "comunicação visual",
+      "gestos",
+      "expressão facial"
+    ]
+  },
+  {
+    "chave": "poesia",
+    "arquivo": "poesia.png",
+    "objeto": "pena e tinteiro",
+    "palavras": [
+      "poesia",
+      "poema",
+      "verso",
+      "rima",
+      "métrica",
+      "linguagem poética"
+    ]
+  },
+  {
+    "chave": "pintura-digital",
+    "arquivo": "pintura-digital.png",
+    "objeto": "mesa digitalizadora e caneta",
+    "palavras": [
+      "pintura digital",
+      "ilustração digital",
+      "mesa digitalizadora",
+      "arte digital",
+      "camadas",
+      "pincéis digitais"
+    ]
+  },
+  {
+    "chave": "tangram",
+    "arquivo": "tangram.png",
+    "objeto": "peças de tangram montadas",
+    "palavras": [
+      "tangram",
+      "lógica espacial",
+      "composição de figuras",
+      "quebra-cabeça geométrico",
+      "formas planas",
+      "visualização espacial"
+    ]
   }
 ]
