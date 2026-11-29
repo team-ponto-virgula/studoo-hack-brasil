@@ -255,7 +255,7 @@ export type EstadoDoCompartilhamento = 'sem-link' | 'compartilhada' | 'em-revisa
 
 /**
  * Sem link: "Compartilhar". Com link aprovado (ou, em respostas antigas, sem `moderacao`): "Compartilhada". À espera da revisão da equipe: "Em revisão" (selo neutro).
- * Recusado: "Não publicada" (selo âmbar). O texto longo ("Em revisão pela equipe do Studoo. Por enquanto, só você vê.") fica só no Perfil e na folha de compartilhar.
+ * Recusado: "Não publicada" (selo âmbar). O texto longo ("A equipe do Studoo está revisando. Até a aprovação, só você vê.") fica só no Perfil e na folha de compartilhar.
  */
 export function estadoDoCompartilhamento(link: { moderacao?: "pendente" | "aprovado" | "recusado" } | null | undefined): EstadoDoCompartilhamento {
   if (!link) return 'sem-link';

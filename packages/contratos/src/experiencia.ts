@@ -1601,7 +1601,7 @@ export const mensagens = {
         enviadaParaRevisao: 'Enviada para revisão. Aparece para outras pessoas depois da aprovação.',
         recusadaNaHora: 'Não deu para publicar: o texto não segue as regras da comunidade. Revise e tente de novo.',
         seloEmRevisao: 'Em revisão',
-        emRevisao: 'Em revisão pela equipe do Studoo. Por enquanto, só você vê.',
+        emRevisao: 'A equipe do Studoo está revisando. Até a aprovação, só você vê.',
         seloNaoPublicada: 'Não publicada',
         naoPublicada: 'A equipe do Studoo não aprovou esta publicação. Ela continua só com você.',
         fotoEmRevisao: 'Sua foto está em revisão. Até lá, os outros veem a sua inicial.',
