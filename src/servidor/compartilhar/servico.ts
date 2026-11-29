@@ -237,7 +237,7 @@ export async function lerTrilha(usuarioId: string, planoId: string) {
       tema: true,
       fluxos: {
         orderBy: { ordem: "asc" },
-        select: { titulo: true, licoes: { orderBy: { ordem: "asc" }, select: { titulo: true, conteudo: true } } },
+        select: { titulo: true, licoes: { orderBy: { ordem: "asc" }, select: { titulo: true, assunto: true, conteudo: true } } },
       },
     },
   });
@@ -445,6 +445,7 @@ export async function adicionarTrilha(usuarioId: string, codigo: string): Promis
       id: `${fluxos[indiceFluxo].id}-${indiceLicao + 1}`,
       fluxoId: fluxos[indiceFluxo].id,
       titulo: licao.titulo,
+      assunto: licao.assunto,
       ordem: indiceLicao + 1,
       conteudo: JSON.parse(JSON.stringify(conteudo)) as Prisma.InputJsonValue,
     };

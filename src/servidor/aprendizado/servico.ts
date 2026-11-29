@@ -2,7 +2,7 @@ import { contaVisitante, demoNaFalha, esqueletoDaDemo } from './demo-visitante';
 import { agendarLicoes, gerarLicaoValidada, novaValidade } from './preparo';
 import { PRAZO_PRIMEIRA_LICAO_MS } from './pedidos';
 import { dataLocalDoEstudo } from './progresso-perfil';
-import { perfilDiagnosticoValido, type PerfilDiagnostico } from '@studoo/contratos';
+import { assuntoValido, perfilDiagnosticoValido, type PerfilDiagnostico } from '@studoo/contratos';
 import { ORIGEM_GERADA, origemDoConteudo } from "@/dominio/aprendizado/plano";
 import { conteudosDoMaterial } from '../estudio/materiais';
 import type {
@@ -82,6 +82,7 @@ const selecaoPlano = {
         select: {
           id: true,
           titulo: true,
+          assunto: true,
           conclusao: { select: { licaoId: true, segundos: true, acertosDePrimeira: true, exercicios: true, pratica: true } },
           apoio: { select: { reforco: true, reforcoConcluido: true } },
         },
@@ -108,12 +109,14 @@ export async function gerarProposta(usuarioId: string, objetivo: string, diagnos
 function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
   const preparo = esqueletoValido(plano.preparo) ? plano.preparo : null;
   const fluxos = plano.fluxos.map(({ id, titulo, licoes }, indiceFluxo) => {
-    const licoesPublicas = licoes.map(({ id, titulo, conclusao, apoio }) => {
+    const licoesPublicas = licoes.map(({ id, titulo, assunto, conclusao, apoio }) => {
       // Vale rever: a maior parte dos exercícios saiu errada antes do acerto ou a prática ainda não saiu.
       const rever = conclusao ? motivoParaRever(conclusao) : null;
       return {
         id,
         titulo,
+        // Chave que saiu do catálogo depois de gravada não vai: o cliente tira a pose das palavras.
+        ...(assuntoValido(assunto) ? { assunto } : {}),
         concluida: conclusao !== null,
         ...(apoio?.reforco ? { ponte: { concluida: apoio.reforcoConcluido || Boolean((apoio.reforco as { algumaConcluida?: boolean } | null)?.algumaConcluida) } } : {}),
         ...(rever ? { rever } : {}),
@@ -122,8 +125,8 @@ function apresentarPlano(plano: PlanoPersistido): PlanoDetalhe {
     const concluidas = licoesPublicas.filter((licao) => licao.concluida).length;
     const proximaLicao = licoesPublicas.find((licao) => !licao.concluida);
     const previstas = preparo?.fluxos[indiceFluxo]?.licoes ?? [];
-    const pendentes = previstas.slice(licoesPublicas.length).map(({ titulo }, i) => ({
-      id: id + '-' + (licoesPublicas.length + i + 1), titulo, concluida: false, emPreparo: true as const,
+    const pendentes = previstas.slice(licoesPublicas.length).map(({ titulo, assunto }, i) => ({
+      id: id + '-' + (licoesPublicas.length + i + 1), titulo, ...(assunto ? { assunto } : {}), concluida: false, emPreparo: true as const,
     }));
     return {
       id,
@@ -412,11 +415,12 @@ async function criarPlanoAceito(usuarioId: string, id: string, plano: EsqueletoP
     }));
     const licoes = plano.fluxos.flatMap((fluxo, indiceFluxo) => {
       const fluxoId = fluxos[indiceFluxo].id;
-      return fluxo.licoes.slice(0, conteudos[indiceFluxo]?.length ?? 0).map(({ titulo }, indiceLicao) => ({
+      return fluxo.licoes.slice(0, conteudos[indiceFluxo]?.length ?? 0).map(({ titulo, assunto }, indiceLicao) => ({
         usuarioId,
         id: `${fluxoId}-${indiceLicao + 1}`,
         fluxoId,
         titulo,
+        assunto: assunto ?? null,
         ordem: indiceLicao + 1,
         // Cópia JSON pura: campos opcionais ausentes não viram `undefined` no banco.
         conteudo: JSON.parse(JSON.stringify(demo ? { ...conteudos[indiceFluxo][indiceLicao], origem: plano.origem } : conteudos[indiceFluxo][indiceLicao])) as Prisma.InputJsonValue,

@@ -23,12 +23,26 @@ import { aplicarEvento, nosDaPrevia } from '../apps/mobile/src/geracao-ao-vivo.t
 }
 
 test('bilhete: revisão, sem assunto ou chave sem imagem no kit ficam com o glifo; a pose é decorativa', () => {
+  assert.match(readFileSync('src/ui/caminho.tsx', 'utf8'), /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nome in CATALOGO_STU/);
   const web = readFileSync('src/app/previa-trilha.tsx', 'utf8');
-  assert.match(web, /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nome in CATALOGO_STU/);
+  assert.match(web, /const miniatura = poseDoNo\(no\)/);
   assert.match(web, /<span className="previa-no__miniatura" aria-hidden="true"[^>]*>\s*\{miniatura \? <Mascote expressao=\{miniatura\} tamanho=\{48\} \/>/);
   const app = readFileSync('apps/mobile/src/fita-trilha.tsx', 'utf8');
-  assert.match(app, /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nomePose in CATALOGO_STU/);
+  assert.match(app, /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nome in CATALOGO_STU/);
   assert.match(app, /<Stu nome=\{pose\} tamanho=\{48\} \/>/);
+});
+
+test('mapa salvo: a pose gravada vale; sem ela, a das palavras; a etiqueta da lição atual a mostra na web e no app', () => {
+  // O montarTrilha do app puxa o expo (mensagens → api-nativa) e não carrega no node: web e app conferidos pelo texto.
+  for (const arquivo of ['src/app/estudo.tsx', 'apps/mobile/src/trilha.ts']) {
+    const fonte = readFileSync(arquivo, 'utf8');
+    assert.match(fonte, /const daTrilha = `\$\{plano\.titulo\} \$\{plano\.objetivo\}`;/, arquivo);
+    assert.match(fonte, /const assunto = assuntoDaLicao\(licao, daTrilha\);/, arquivo);
+    assert.match(fonte, /id: licao\.id, titulo: licao\.titulo, estado, trecho, \.\.\.\(assunto && \{ assunto \}\)/, arquivo);
+  }
+  // A etiqueta inteira fica fora do leitor de tela: na web, dentro da lente aria-hidden; no app, com no-hide-descendants.
+  assert.match(readFileSync('src/ui/caminho.tsx', 'utf8'), /\{olhoParte\}\{pose && <span className="caminho-no__etiqueta-stu"><Mascote expressao=\{pose\} tamanho=\{48\} \/><\/span>\}/);
+  assert.match(readFileSync('apps/mobile/src/fita-trilha.tsx', 'utf8'), /\{pose && <View style=\{\[estilosBilhete\.miniatura, estilosBilhete\.miniaturaStu/);
 });
 
 test('web e app montam os nós da prévia e guardam o assunto do mesmo jeito', () => {

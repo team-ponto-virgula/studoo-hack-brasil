@@ -224,6 +224,12 @@ export function LegendaDaFita({ no, numero, esquerda, largura, centro, parte }: 
  * um fio na tinta. "PARTE N" fica fora, em cima. A altura medida vai a `aoMedir` para a linha crescer junto. O nó já leva o
  * título e o resumo no nome acessível; o bilhete é enfeite para o leitor de tela.
  */
+/** A pose do Stu do assunto da lição; na revisão, sem assunto ou com chave cuja imagem ainda não entrou no kit, nula. */
+function poseDoNo(no: NoCaminho): NomeStu | null {
+  const nome = `assunto-${no.assunto}`;
+  return no.assunto && !no.titulo.startsWith('Revis') && nome in CATALOGO_STU ? (nome as NomeStu) : null;
+}
+
 export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, aoMedir }: {
   no: NoCaminho;
   numero: number;
@@ -234,9 +240,7 @@ export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, ao
   cordao: number;
   aoMedir: (altura: number) => void;
 }) {
-  // Sem assunto, na revisão ou com chave cuja imagem ainda não entrou no kit: o glifo.
-  const nomePose = `assunto-${no.assunto}`;
-  const pose = no.assunto && !no.titulo.startsWith('Revis') && nomePose in CATALOGO_STU ? (nomePose as NomeStu) : null;
+  const pose = poseDoNo(no);
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       onLayout={(evento) => aoMedir(evento.nativeEvent.layout.height)}
@@ -299,6 +303,7 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
   // Mapa estreito (360): como o @container (max-width: 375px) da web, o olho "AGORA · LIÇÃO 1" não quebra e o título encolhe.
   const estreita = largura < 150;
   const selos = selosDoNo(no);
+  const pose = poseDoNo(no);
   const [altura, setAltura] = useState(0);
   const [entrada] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -327,6 +332,8 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
           <View style={degrauFora(5, 18, cores.tinta)}>
             <View style={[estilosTrilha.etiqueta, estreita && { paddingHorizontal: 12 }]}>
               <OlhoDaParte texto={parte} />
+              {/* A pose do Stu do assunto, como no bilhete da prévia e na web (enfeite: a etiqueta já fica fora do leitor de tela). */}
+              {pose && <View style={[estilosBilhete.miniatura, estilosBilhete.miniaturaStu, { marginBottom: 8 }]}><Stu nome={pose} tamanho={48} /></View>}
               <Olho estilo={estreita && estilosTrilha.etiquetaOlhoEstreita}>{mensagens.trilha.olhoAgora(numero)}</Olho>
               <Text numberOfLines={3} style={[estilosTrilha.etiquetaTitulo, estreita && estilosTrilha.etiquetaTituloEstreita, selos.length > 0 && { marginBottom: 4 }]}>{no.titulo}</Text>
               {/* O reforço ("Reforço", "Ponte construída", "Vale rever") continua à vista na lição atual, como na legenda. */}
