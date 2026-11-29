@@ -871,7 +871,7 @@ export function ApoioDaLicao({
             licao.referencias.map((r, i) => (
               <View key={i} style={s.citacao}>
                 <Text accessibilityRole="header" style={s.origemNome}>{r.nome} · {r.localizacao ?? m.pagina(r.pagina)}</Text>
-                <T>{r.trecho}</T>
+                <T>{r.trecho || m.trechoNaoLocalizado}</T>
                 {r.leitura === 'ocr' && <T>{m.ocr}</T>}
               </View>
             ))}

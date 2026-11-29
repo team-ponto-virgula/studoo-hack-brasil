@@ -6,8 +6,8 @@
 
 ### Seu caderno vira lição.
 
-O Studoo transforma um assunto, uma foto do caderno ou um PDF em uma trilha de lições curtas.<br>
-Quando você erra, ele explica por outro caminho. No fim, você explica com as suas palavras.
+Fotografe a página do caderno. O Studoo monta lições curtas que citam o trecho de onde saíram,<br>
+transforma o erro em ponte e termina com você ensinando ao Stu.
 
 **[Experimentar sem conta](https://app.hellostudoo.com.br)** · [Conhecer o Studoo](https://hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [Rodar localmente](#rodar-localmente)
 
@@ -21,32 +21,45 @@ FIM DO VÍDEO -->
 
 </div>
 
+## Para quem avalia
+
+| Critério | O que o Studoo mostra | Onde conferir |
+|---|---|---|
+| **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, ensinar ao Stu e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
+| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
+| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular. Funciona sem cadastro, em português, com leitura de foto e voz. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
+| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código e uma especificação por recurso. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) |
+
+## O Studoo em quatro telas
+
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/app-1-pedido.webp" alt="App no iPhone: a tela O que você quer aprender, com o campo do pedido, o botão Montar minha trilha e a opção Tenho um material" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/app-2-licao-com-fonte.webp" alt="App no Android: o Stu explica a regra dos terços e a lição indica Baseado no seu material, com a fonte numerada" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/app-3-ponte.webp" alt="App no iPhone: a tela Outro jeito de entender, com a ponte de três passos e um desafio novo" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/app-4-explique.webp" alt="App no Android: o retorno do Stu à explicação, com os cartões O que fez sentido, O que revisar e Leve a ideia adiante" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-1-pedido.webp" alt="Studoo no celular: a tela O que você quer aprender, com o pedido Porcentagem para a prova de matemática, o botão Montar minha trilha e a opção Tenho um material, que aceita foto, PDF, DOCX ou CSV" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-2-licao-com-fonte.webp" alt="Studoo no celular: a lição O que significa porcentagem. O Stu explica, a lição indica Baseado no seu material, e o cartão Fonte do seu material mostra o trecho da página 1 do caderno enviado" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-3-ponte.webp" alt="Studoo no celular: o reforço Outro jeito de entender, que parte da resposta errada 100/12 e abre o passo 1 de 3, Outro caminho" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-4-ensine-ao-stu.webp" alt="Studoo no celular: o retorno da etapa Ensine ao Stu, com os cartões O que fez sentido, O que revisar e Leve a ideia adiante, e o botão Concluir lição" width="210"></td>
   </tr>
   <tr>
     <td align="center" valign="top"><b>1. Peça ou envie</b><br>Um assunto, uma foto do caderno, um PDF, DOCX ou CSV.</td>
     <td align="center" valign="top"><b>2. A lição cita a fonte</b><br>A explicação aponta o trecho do seu material.</td>
     <td align="center" valign="top"><b>3. O erro vira ponte</b><br>Três passos por outro caminho, e você tenta de novo.</td>
-    <td align="center" valign="top"><b>4. Você explica ao Stu</b><br>Com as suas palavras, e descobre o que revisar.</td>
+    <td align="center" valign="top"><b>4. Ensine ao Stu</b><br>Você explica com as suas palavras e descobre o que revisar.</td>
   </tr>
 </table>
 
-<p align="center"><sub>Telas do app no iPhone (simulador) e no Android (emulador). A lição da tela 2 foi gerada pela IA real a partir de um PDF. As outras usam o modo demonstração.</sub></p>
+<p align="center"><sub>Capturas de 28/11/2026 na <a href="https://app.hellostudoo.com.br">demo pública</a>, aberta no navegador em tela de celular (390 × 844), com a conta de visitante e a IA real. O material enviado é uma página de caderno de exemplo, sobre porcentagem, feita para esta demonstração.</sub></p>
 
 <p align="center">
+  <a href="#para-quem-avalia">Para quem avalia</a> ·
   <a href="#o-problema">O problema</a> ·
   <a href="#como-funciona">Como funciona</a> ·
+  <a href="#por-que-funciona">Por que funciona</a> ·
   <a href="#teste-em-dois-minutos">Teste em dois minutos</a> ·
-  <a href="#para-quem-avalia">Para quem avalia</a> ·
   <a href="#a-ia-no-studoo">A IA</a> ·
   <a href="#arquitetura">Arquitetura</a> ·
   <a href="#qualidade">Qualidade</a> ·
   <a href="#rodar-localmente">Rodar localmente</a> ·
+  <a href="#resultado-do-piloto">Piloto</a> ·
   <a href="#limites-conhecidos">Limites</a> ·
   <a href="#time">Time</a>
 </p>
@@ -59,10 +72,11 @@ Quem estuda sozinho encontra vídeos, PDFs e cursos de sobra. O que falta vem de
 - **Falta quem explique o erro.** O gabarito diz que está errado, mas não diz por quê.
 - **Falta partir do que a pessoa já tem.** O caderno, a apostila da escola e o celular.
 
-Dois dados públicos dão a medida:
+Três dados públicos dão a medida:
 
-- No PISA 2022, **73% dos estudantes brasileiros** ficaram abaixo do nível 2 em matemática, que a OCDE considera o padrão mínimo. Entre os países membros da OCDE, foram 31%. [Fonte: Inep](https://agenciagov.ebc.com.br/noticias/202312/divulgados-os-resultados-do-pisa-2022)
-- Entre crianças e adolescentes de 9 a 17 anos que usam a internet, o celular é o principal aparelho de acesso (98%) e é o **único** para 32% dos usuários das classes DE. [Fonte: TIC Kids Online Brasil 2024, Cetic.br](https://cetic.br/media/docs/publicacoes/2/20250512154015/tic_kids_online_2024_resumo_executivo.pdf)
+- **Só 5,2% aprendem o esperado em matemática.** No Saeb 2023, essa foi a parcela dos estudantes do 3º ano do ensino médio da rede pública com aprendizagem adequada em matemática. Eram 5,8% em 2003: o estudo fala em desempenho estagnado há duas décadas. [Estudo do Todos Pela Educação, p. 9 (PDF)](https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf) · [G1](https://g1.globo.com/educacao/noticia/2025/04/28/so-52percent-sabem-o-esperado-desempenho-adequado-em-matematica-todos-pela-educacao-iede.ghtml)
+- **73% ficam abaixo do mínimo.** No PISA 2022, 73% dos estudantes brasileiros ficaram abaixo do nível 2 em matemática, que a OCDE considera o padrão mínimo. Entre os países membros da OCDE, foram 31%. [Inep, na Agência Gov](https://agenciagov.ebc.com.br/noticias/202312/divulgados-os-resultados-do-pisa-2022)
+- **87% acessam só pelo celular.** Nas classes D e E, 87% dos usuários de internet acessam a rede apenas pelo telefone celular. Na classe A, são 5%. [TIC Domicílios 2025, Cetic.br, tabela C16A](https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/)
 
 Por isso o Studoo funciona inteiro no celular, começa sem cadastro e lê a foto do caderno.
 
@@ -71,29 +85,41 @@ Por isso o Studoo funciona inteiro no celular, começa sem cadastro e lê a foto
 | Momento | O que acontece |
 |---|---|
 | **1. Seu material vira lição** | Você escreve um assunto ou envia foto, PDF, DOCX ou CSV. A trilha se monta na tela, lição por lição. Cada lição feita do seu material mostra o trecho literal e onde ele está: página, parágrafo ou linha. |
-| **2. O erro vira ponte** | Errou? **Ver outro jeito de entender** monta uma ponte de três passos a partir da sua resposta: outro caminho, um exemplo novo e um desafio. Depois você volta ao exercício. |
-| **3. Você explica com suas palavras** | No fim da lição, você explica ao Stu o que entendeu, por texto, por gravação ou conversando por voz. O retorno vem em quatro partes: o que fez sentido, o que revisar, uma pergunta para levar a ideia adiante e o próximo passo. |
+| **2. O erro vira ponte** | Errou? O retorno diz o que saiu errado e aponta o caminho. Você escolhe entre **Ver outro jeito de entender**, **Tentar de novo** e **Pular por agora**, e o exercício pulado volta no fim da lição. A ponte tem três passos, montados a partir da sua resposta: outro caminho, um exemplo novo e um desafio. Depois você volta ao exercício. |
+| **3. Ensine ao Stu** | Depois do último exercício, abre a etapa **Ensine ao Stu**. Você explica o que entendeu por texto, por gravação ou conversando por voz, ou pula. O retorno vem em quatro partes: o que fez sentido, o que revisar, uma pergunta para levar a ideia adiante e o próximo passo. |
 | **4. O progresso acompanha você** | O mapa marca o que foi concluído, onde houve ponte e o que vale rever. O progresso fica no servidor, e a mesma conta continua na web, no Android e no iPhone. |
 
 <p align="center">
-  <img src="docs/img/web-licao-com-fonte.webp" alt="Lição na web: o Stu explica numerador e denominador, e o cartão Fonte do seu material mostra o trecho literal e a página de origem" width="720">
+  <img src="docs/img/web-licao-com-fonte.webp" alt="Lição na web, em tela de computador: o Stu explica como calcular uma porcentagem de um valor, e o cartão Fonte do seu material mostra o trecho literal do caderno e a página de origem" width="720">
 </p>
-<p align="center"><sub>Na web, o cartão <b>Fonte do seu material</b> mostra o trecho literal e a página de onde a lição saiu. Conteúdo de exemplo, rotulado como Modo demonstração.</sub></p>
+<p align="center"><sub>Na web, o cartão <b>Fonte do seu material</b> mostra o trecho literal e a página de onde a lição saiu. Lição gerada pela IA real na demo pública, a partir da mesma página de caderno de exemplo.</sub></p>
 
 <table>
   <tr>
-    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Site: o mapa da trilha Inglês para viagem, com duas de sete lições concluídas e a próxima lição liberada"></td>
-    <td width="29%"><img src="docs/img/app-5-mapa.webp" alt="App no iPhone: o mapa da mesma trilha, com duas de sete lições concluídas"></td>
+    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Web, em tela de computador: o mapa da trilha Porcentagem no dia a dia, com uma de cinco lições concluídas, a marca Ponte construída e a próxima lição liberada"></td>
+    <td width="29%"><img src="docs/img/celular-5-mapa.webp" alt="Web, em tela de celular: o mapa da mesma trilha, com uma de cinco lições concluídas"></td>
   </tr>
 </table>
-<p align="center"><sub>O mapa da trilha no site e no app. O progresso fica no servidor, então a conta continua de onde parou em qualquer aparelho.</sub></p>
+<p align="center"><sub>O mapa da mesma trilha na demo pública, em tela de computador e de celular. O progresso fica no servidor, então a conta continua de onde parou em qualquer aparelho.</sub></p>
 
-### Por que não um chat de IA?
+### Por que não o ChatGPT?
 
-- **Parte do seu material e mostra a fonte.** Um chat responde com o que sabe. O Studoo monta a lição a partir da sua página e aponta o trecho.
-- **Faz praticar.** Toda lição tem exercícios. O erro recebe uma pista, não a resposta.
-- **Reage ao erro.** A ponte nasce da resposta que você deu, não de uma explicação genérica.
-- **Guarda o caminho.** A trilha, o progresso e o que vale rever ficam salvos na conta.
+O [modo de estudo do ChatGPT](https://openai.com/index/chatgpt-study-mode/) e o [Guided Learning do Gemini](https://blog.google/products-and-platforms/products/education/guided-learning/) já fazem perguntas em vez de entregar a resposta, e o [NotebookLM](https://support.google.com/gemininotebook/answer/16164461?hl=pt-BR), hoje Gemini Notebook, responde citando as fontes que você envia. São bons. Nos três, quem conduz é quem estuda: precisa saber o que perguntar.
+
+O Studoo não espera a pergunta. Ele parte da página do caderno e monta a trilha, cita o trecho de onde a lição saiu, transforma o erro em ponte e termina com o aluno ensinando ao Stu.
+
+## Por que funciona
+
+O desenho da lição segue quatro achados da pesquisa sobre aprendizagem.
+
+| O que o Studoo faz | O que a pesquisa encontrou | Estudo |
+|---|---|---|
+| **Exercício em toda lição** | Estudantes que fizeram testes de memória, em vez de reler o texto, lembraram mais dois dias e uma semana depois. No teste feito após cinco minutos, reler rendeu mais. | Roediger e Karpicke, 2006. [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x) |
+| **Resolva comigo e ponte, passo a passo** | Numa revisão de experimentos, os sistemas tutores que acompanham cada passo do raciocínio tiveram efeito de 0,76 desvio padrão sobre estudar sem tutoria, perto do efeito da tutoria humana, de 0,79. | VanLehn, 2011. [doi:10.1080/00461520.2011.611369](https://doi.org/10.1080/00461520.2011.611369) |
+| **Ensine ao Stu, um personagem** | Alunos que acreditavam estar ensinando um personagem dedicaram mais tempo a estudar e aprenderam mais do que os que estudavam para si. O ganho foi maior entre os de menor desempenho. | Chase, Chin, Oppezzo e Schwartz, 2009. [doi:10.1007/s10956-009-9180-4](https://doi.org/10.1007/s10956-009-9180-4) |
+| **Explicar de verdade, não só se preparar** | Universitários estudaram esperando ensinar, e parte deles ensinou de fato, gravando uma explicação. No teste imediato, os dois grupos foram parecidos. No teste tardio, quem ensinou de fato foi melhor. | Fiorella e Mayer, 2013. [doi:10.1016/j.cedpsych.2013.06.001](https://doi.org/10.1016/j.cedpsych.2013.06.001) |
+
+Esses estudos sustentam o desenho do produto. Eles não medem o Studoo: quem mede é o [piloto](#resultado-do-piloto).
 
 ## Teste em dois minutos
 
@@ -104,21 +130,12 @@ A demo pública roda com a IA real da OpenAI e não pede cadastro.
 3. Se o Studoo perguntar **Por onde começamos?**, responda para ajustar o ponto de partida, ou pule.
 4. Confira a trilha e toque em **Começar a lição 1**.
 5. Erre um exercício de propósito e toque em **Ver outro jeito de entender**. O Stu monta a ponte e leva você de volta ao exercício.
-6. No último exercício da lição, abra **Explique com suas palavras** e escreva ou grave o que entendeu.
+6. Depois do último exercício, a etapa **Ensine ao Stu** abre sozinha. Escreva, grave ou converse por voz com o Stu, e veja o retorno.
 7. Conclua a lição e veja o progresso no mapa. Com uma conta, o mesmo progresso aparece no app.
 
-A conta de visitante tem uma cota de trilhas geradas. Com uma conta Google ou de e-mail a cota é maior, e a conversa de voz ao vivo com o Stu fica disponível.
+A conta de visitante já tem a conversa de voz ao vivo com o Stu. Ela tem uma cota de trilhas geradas e de conversas de voz, e com uma conta Google ou de e-mail a cota é maior.
 
 Sem tempo? A [página de apresentação](https://hellostudoo.com.br) tem uma lição de exemplo para usar ali mesmo, sem entrar.
-
-## Para quem avalia
-
-| Critério | O que o Studoo mostra | Onde conferir |
-|---|---|---|
-| **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, explicar e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
-| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
-| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular. Funciona sem cadastro, em português, com leitura de foto e voz. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
-| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código e uma especificação por recurso. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) |
 
 ## O que está pronto
 
@@ -128,7 +145,7 @@ Sem tempo? A [página de apresentação](https://hellostudoo.com.br) tem uma li�
 | **Estudar** | Conceito, exemplo e exercícios em seis formatos: lacuna, múltipla escolha, ordenar, associar, verdadeiro ou falso com o porquê e resposta aberta. |
 | **Recursos da lição** | Desenhados e tocados pelo próprio app: fórmulas, gráficos de função, plano cartesiano e reta numérica; acordes de violão com som; linha do tempo; barra de fração; frases para ouvir e repetir, com conferência da pronúncia; cronômetro de prática. |
 | **Reforçar** | Ponte de três passos a partir do erro, com volta ao exercício. Na matemática, o **Resolva comigo** só revela o passo seguinte depois da sua vez. |
-| **Explicar** | Por texto, por gravação de até 60 segundos, que vira texto para você conferir, ou em conversa de voz ao vivo com o Stu. |
+| **Ensine ao Stu** | Por texto, por gravação de até 60 segundos, que vira texto para você conferir, ou em conversa de voz ao vivo com o Stu, de até 3 minutos. |
 | **Continuar** | Progresso no servidor, igual na web, no Android e no iPhone. O mapa sugere o que vale rever, e a conta mostra os dias de estudo. |
 | **Compartilhar** | Um link entrega uma cópia pronta da trilha, sem custo de IA e sem nada do estudo de quem compartilhou. Há perfil, Explorar por tema, seguir, denunciar e bloquear. |
 | **Entrar** | Visitante por 24 horas, Google, e-mail com código e recuperação de senha. |
@@ -139,7 +156,7 @@ A IA escreve as trilhas, lê as fotos, corrige respostas abertas, monta a ponte 
 
 - **Saída estruturada e validada.** As chamadas vão direto à Responses API da OpenAI (GPT-6 Luna), com Structured Outputs em JSON Schema estrito. Toda lição passa pelo mesmo normalizador e pelas mesmas validações antes de ser salva. [`openai.ts`](src/servidor/ia/openai.ts) · [`comum.ts`](src/servidor/ia/comum.ts)
 - **Triagem antes e depois.** O pedido é conferido antes de gerar, e o conteúdo gerado é conferido antes de aparecer ou ser salvo. Sem um veredito válido, nada segue. [`seguranca-trilhas.ts`](src/servidor/ia/seguranca-trilhas.ts)
-- **Citação conferida.** O servidor localiza cada citação no texto lido e guarda o trecho literal da página. Citação que não existe é recusada. [`licoes-do-material.ts`](src/servidor/estudio/licoes-do-material.ts)
+- **Citação conferida.** O servidor procura a citação na página indicada, aceitando variações de escrita. Quando encontra uma correspondência, mostra o texto da página. Caso contrário, indica a página e avisa que o trecho não foi localizado. [`licoes-do-material.ts`](src/servidor/estudio/licoes-do-material.ts)
 - **Consentimento no servidor.** Nenhuma rota envia dado da pessoa à OpenAI sem o aceite vigente. Onde há alternativa local, como a correção, o reforço e o retorno da explicação, o estudo segue sem a IA. [`consentimento.ts`](src/servidor/privacidade/consentimento.ts)
 - **Só o necessário vai ao modelo.** O pedido leva o objetivo, o material e a lição, sem dados da conta. As chamadas usam `store: false`, e os registros do servidor não guardam o objetivo nem o conteúdo. [`gerador.ts`](src/servidor/ia/gerador.ts)
 - **Texto do estudante é dado, nunca instrução.** Materiais, respostas e falas são tratados como dados não confiáveis. O modelo não recebe ferramentas de navegação nem de execução. [`correcao.ts`](src/servidor/aprendizado/correcao.ts)
@@ -168,7 +185,7 @@ flowchart TB
     direction LR
     acesso["Acesso<br/>sessão, visitante,<br/>Google, limites"]
     aprendizado["Aprendizado<br/>trilha ao vivo,<br/>correção, progresso"]
-    estudio["Estúdio<br/>material, ponte,<br/>Explique, voz"]
+    estudio["Estúdio<br/>material, ponte,<br/>Ensine ao Stu, voz"]
     comunidade["Comunidade<br/>compartilhar,<br/>Explorar, moderação"]
     acesso ~~~ aprendizado ~~~ estudio ~~~ comunidade
   end
@@ -193,7 +210,7 @@ flowchart TB
 | [`apps/mobile/`](apps/mobile) | App Expo 58 e React Native para Android e iPhone. |
 | [`packages/contratos/`](packages/contratos) | Tipos, cliente HTTP, textos da interface, regras de correção e o motor de desenho, usados pela web e pelo app. |
 | [`prisma/`](prisma) | Esquema e migrações do PostgreSQL. |
-| [`tests/`](tests) | Mais de 170 arquivos de teste. |
+| [`tests/`](tests) | Mais de 180 arquivos de teste. |
 | [`docs/`](docs) | Uma especificação por recurso, guias de build e de operação. |
 | [`video/`](video) | O que gera o filme de lançamento: gravação quadro a quadro, composição e trilha sonora. |
 
@@ -217,13 +234,13 @@ Em produção, o Studoo roda como um serviço Next.js e um PostgreSQL, atrás de
 
 | Job da verificação | Testes |
 |---|---:|
-| Fluxos nativos e testes de interface, paridade, e-mail e beta | 859 |
-| Formatos de lição, domínio e IA simulada | 446 |
-| Material, reforço, explicação, acesso e comunidade, com PostgreSQL real | 188 |
+| Fluxos nativos e testes de interface, paridade, e-mail e beta | 887 |
+| Formatos de lição, domínio e IA simulada | 449 |
+| Material, reforço, Ensine ao Stu, acesso e comunidade, com PostgreSQL real | 211 |
 | Tipos, build e percursos HTTP | 40 |
-| **Total** | **1.533** |
+| **Total** | **1.587** |
 
-<sub>Números da [execução de 28/11/2026 no commit `3c279e5`](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/runs/46189948715), sem falhas nem testes pulados. O estado atual está no selo do alto desta página.</sub>
+<sub>Números da [execução de 29/11/2026 na `main`, no commit `cfe19cf`](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/runs/46219167629): 1.587 testes em 186 arquivos, sem falhas nem testes pulados. O estado atual está no selo do alto desta página.</sub>
 
 ## Privacidade e segurança
 
@@ -266,14 +283,32 @@ Deixe o terminal do `db:local` aberto: ele mantém o PostgreSQL local no ar. Abr
 | `STUDOO_COMUNIDADE=1` | Explorar, publicar, Em alta, seguir, denunciar e Novidades. Exige `STUDOO_COMPARTILHAR=1`. |
 | `STUDOO_COMUNIDADE_DEMO=1` | Conteúdo de exemplo com o selo **Perfil de demonstração** e os comandos `npm run comunidade:demo` e `npm run comunidade:demo:remover`. |
 | `STUDOO_VOZ_AO_VIVO=1` | Conversa de voz ao vivo com o Stu. Exige `IA=openai` e `OPENAI_API_KEY`. |
+| `STUDOO_VOZ_AO_VIVO_VISITANTE=1` | A mesma conversa de voz para a conta de visitante, como na demo pública. Exige `STUDOO_VOZ_AO_VIVO=1`. |
 
 Sem as flags, nada disso aparece e as rotas respondem 404. Os detalhes estão no [`.env.example`](.env.example) e nas specs de [compartilhamento](docs/specs/09-perfis-e-compartilhamento.md) e [comunidade](docs/specs/10-comunidade.md).
 
 </details>
 
+## Resultado do piloto
+
+<!-- PILOTO: quando houver coleta, troque "ainda não medido" pelos números medidos, ajuste o parágrafo abaixo e a primeira linha de "Limites conhecidos", e apague esta linha e a linha "FIM DO PILOTO". Sem coleta, não preencha.
+FIM DO PILOTO -->
+
+**Ainda não há resultado.** O piloto com estudantes não foi feito, e esta tabela fica sem números até a coleta. O [protocolo](docs/DEMO-HACKATHON.md#piloto-com-510-estudantes-reais) prevê de 5 a 10 estudantes, três questões antes, dez minutos de Studoo e três questões equivalentes depois.
+
+| O que o piloto mede | Resultado |
+|---|---|
+| Estudantes que participaram | ainda não medido |
+| Quantos terminaram a sessão sem ajuda | ainda não medido |
+| Acertos antes e depois, de 0 a 3 | ainda não medido |
+| Erros de conteúdo encontrados nas lições | ainda não medido |
+| Dificuldades observadas e o que mudamos por causa delas | ainda não medido |
+
+Uma amostra pequena e sem grupo de comparação não prova eficácia geral. Vamos publicar o número real de participantes e o resultado, qualquer que seja.
+
 ## Limites conhecidos
 
-- **Ainda não fizemos um piloto com estudantes.** O [protocolo](docs/DEMO-HACKATHON.md) está escrito, e a tabela de resultados fica vazia até a coleta. Não publicamos percentual nem depoimento que não medimos.
+- **Ainda não fizemos um piloto com estudantes.** Não temos medida de aprendizagem com o Studoo. A base de [Por que funciona](#por-que-funciona) é pesquisa de terceiros, e a tabela de [Resultado do piloto](#resultado-do-piloto) fica vazia até a coleta. Não publicamos percentual nem depoimento que não medimos.
 - **A citação prova a fonte, não a interpretação.** O servidor garante que o trecho existe no material. Não garante que a explicação da IA está certa.
 - **A IA real leva tempo e depende da OpenAI.** Montar a trilha e abrir a primeira lição pode levar algumas dezenas de segundos. Se a OpenAI falhar ao montar a trilha por assunto de um visitante, o Studoo oferece uma trilha pronta do catálogo com o rótulo Modo demonstração.
 - **O material tem limite.** Arquivos de até 5 MB e PDF de até seis páginas.
@@ -296,7 +331,11 @@ Somos duas pessoas. Para entregar web, Android e iPhone no prazo do evento, trab
 
 ## Créditos e origem
 
-Esta entrega retoma a ideia do Studoo com a implementação feita após a abertura de 4 de novembro de 2026, às 21h, no horário de Brasília. O histórico Git foi iniciado para esta entrega. O logo, o ícone e o Stu das boas-vindas são novas exportações raster do kit visual existente do Studoo. Na entrada, a marca aparece uma vez, acima do título, com movimento contínuo na web e no app. A preferência de movimento reduzido exibe a marca estática. Nunito e Quicksand são distribuídas com suas licenças SIL Open Font License. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Quicksand](https://github.com/google/fonts/tree/main/ofl/quicksand). Os contornos do Δ e do π das fórmulas de matemática vêm da Noto Sans Bold e Regular (Google, SIL Open Font License 1.1; texto em `public/marca/OFL-NotoSans.txt`); os do Nunito 400, 700 e 800 usados no desenho das fórmulas e dos gráficos vêm das fontes do próprio repositório (o 400, da fonte variável `public/marca/Nunito[wght].ttf`). [Noto Sans](https://github.com/notofonts/noto-fonts)
+### Origem do histórico Git
+
+O desenvolvimento começou no dia 4 de novembro de 2026, depois das 21h (horário de Brasília), ao fim da sessão de abertura, em outro repositório do time, privado. Em 12 de novembro de 2026, o código foi transferido para este repositório público. Por isso, os 43 primeiros commits aparecem em sequência, entre 16h34 e 16h35 desse dia. Nenhum código anterior à abertura entrou na transferência. Depois disso, todo o trabalho continuou aqui.
+
+Esta entrega retoma a ideia do Studoo com a implementação feita após a abertura de 4 de novembro de 2026, às 21h, no horário de Brasília. O logo, o ícone e o Stu das boas-vindas são novas exportações raster do kit visual existente do Studoo. Na entrada, a marca aparece uma vez, acima do título, com movimento contínuo na web e no app. A preferência de movimento reduzido exibe a marca estática. Nunito e Quicksand são distribuídas com suas licenças SIL Open Font License. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Quicksand](https://github.com/google/fonts/tree/main/ofl/quicksand). Os contornos do Δ e do π das fórmulas de matemática vêm da Noto Sans Bold e Regular (Google, SIL Open Font License 1.1; texto em `public/marca/OFL-NotoSans.txt`); os do Nunito 400, 700 e 800 usados no desenho das fórmulas e dos gráficos vêm das fontes do próprio repositório (o 400, da fonte variável `public/marca/Nunito[wght].ttf`). [Noto Sans](https://github.com/notofonts/noto-fonts)
 
 A música e os efeitos sonoros são compostos e sintetizados por um script do próprio repositório, sem arquivos nem amostras de terceiros. [Como o som é produzido](docs/som/PRODUCAO.md)
 

@@ -17,7 +17,7 @@ const {
   repararResolucao, repararVisuais,
 } = await import("../src/servidor/ia/matematica.ts");
 const {
-  INSTRUCOES_DAS_LICOES_DO_MATERIAL, TRECHO_DA_PAGINA_INTEIRA, TRECHO_MAXIMO, TRECHO_MINIMO, conteudosDasLicoes, gerarLicoesDoMaterial, localizarCitacao,
+  INSTRUCOES_DAS_LICOES_DO_MATERIAL, TRECHO_MAXIMO, TRECHO_MINIMO, conteudosDasLicoes, gerarLicoesDoMaterial, localizarCitacao,
 } = await import("../src/servidor/estudio/licoes-do-material.ts");
 const { DEMOS, demoDoObjetivo } = await import("../src/servidor/ia/demos.ts");
 const { comVisuais } = await import("../src/servidor/aprendizado/visuais.ts");
@@ -582,7 +582,7 @@ test("material: só a página que não existe (ou sem texto) derruba a proposta;
   assert.throws(() => conteudosDasLicoes({ ...base, paginas: [{ numero: 1, texto: "curta" }], licoes }), (e) => e.codigo === "ia_indisponivel", "página sem o que citar");
   const inventada = conteudosDasLicoes({ ...base, licoes: [{ ...licoes[0], trecho: "um trecho inventado que não está na página" }, licoes[1], licoes[2]] });
   assert.deepEqual(inventada.citacoes, ["pagina-inteira", "literal", "literal"]);
-  assert.equal(inventada.conteudos[0].referencias[0].trecho, PAGINA.trim().slice(0, TRECHO_DA_PAGINA_INTEIRA).trim(), "a referência é o começo da página");
+  assert.equal(inventada.conteudos[0].referencias[0].trecho, "", "sem correspondência, a referência indica só a página");
   assert.ok(conteudoValido(inventada.conteudos[0]));
 });
 
@@ -714,11 +714,10 @@ test("citação: sem trecho que case, a janela de linhas inteiras com mais de 80
   dentroDaPagina(FOLHA, parafrase);
   assert.equal(parafrase.como, "melhor-janela");
   assert.match(parafrase.trecho, /^D\) Qual o valor de k/);
-  // Outro assunto: nenhuma janela chega perto, e a lição segue com a referência à página (os primeiros 200 caracteres), sem recusa.
+  // Outro assunto: nenhuma janela chega perto, e a lição segue com a referência à página sem trecho, sem recusa.
   const inventada = localizarCitacao(FOLHA, "A Revolução Francesa começou em 1789 e mudou a Europa inteira para sempre");
   assert.equal(inventada.como, "pagina-inteira");
-  assert.equal(inventada.trecho, FOLHA.trim().slice(0, TRECHO_DA_PAGINA_INTEIRA).trim());
-  dentroDaPagina(FOLHA, inventada);
+  assert.equal(inventada.trecho, "");
   // Citação vazia, só reticências ou com menos de 3 palavras que não casam: também a página inteira.
   for (const citacao of ["", "   ", "...", "banana"]) {
     assert.equal(localizarCitacao(FOLHA, citacao).como, "pagina-inteira", JSON.stringify(citacao));
@@ -763,10 +762,11 @@ test("a proposta com a folha real: a citação reescrita não derruba mais; o tr
   const licoes = reescritas.map((trecho, i) => licaoDoMaterial(i + 1, trecho));
   const { conteudos, citacoes } = conteudosDasLicoes({ licoes, paginas, materialId: "m", nome: "Folha", leitura: "ocr", origem: "Material enviado · Folha" });
   assert.deepEqual(citacoes, ["normalizada", "normalizada", "literal", "pagina-inteira"]);
-  for (const conteudo of conteudos) {
+  for (const [indice, conteudo] of conteudos.entries()) {
     assert.ok(conteudoValido(conteudo));
     const { trecho } = conteudo.referencias[0];
-    assert.ok(FOLHA.includes(trecho) && trecho.length >= TRECHO_MINIMO && trecho.length <= TRECHO_MAXIMO, trecho);
+    if (citacoes[indice] === "pagina-inteira") assert.equal(trecho, "");
+    else dentroDaPagina(FOLHA, { trecho });
     assert.equal(conteudo.referencias[0].leitura, "ocr");
   }
   // O que aconteceu fica no registro, sem o texto da página: só o jeito como a citação casou.

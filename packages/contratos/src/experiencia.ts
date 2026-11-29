@@ -93,7 +93,7 @@ export const mensagens = {
       verPonte: 'Ver outro jeito de entender', ponte: 'Outro jeito de entender',
       ponteMapa: 'Reforço', ponteMapaFeita: 'Ponte construída',
       retornoAutomatico: 'Dica do Stu',
-      verificar: 'Verificar', ensinar: 'Explique com suas palavras (opcional)', ensinoDica: 'Explique como se ensinasse um amigo e dê um exemplo seu.', ensinoOpcional: 'Opcional',
+      verificar: 'Verificar', ensinar: 'Ensine ao Stu (opcional)', ensinoDica: 'Explique como se ensinasse um amigo e dê um exemplo seu.', ensinoOpcional: 'Opcional',
       ensinoTitulo: 'Ensine ao Stu',
       ensinoIdeia: (objetivo: string) => `A ideia desta lição: ${objetivo}`,
       ensinoAutomatico: 'Retorno automático: o Stu procura na sua explicação as ideias-chave desta lição.',
@@ -109,6 +109,7 @@ export const mensagens = {
       pensando: 'O Stu está preparando…', erro: 'Não foi possível concluir. Tente novamente.',
       baseadoMaterial: 'Baseado no seu material',
       fonteMaterial: 'Fonte do seu material',
+      trechoNaoLocalizado: 'Trecho não localizado nesta página.',
       ponteMotivo: 'Em 3 passos curtos, você vê a ideia por outro caminho e volta ao exercício.',
       ponteMotivoResposta: (resposta: string) => {
         const letras = Array.from(resposta.trim());
@@ -272,8 +273,8 @@ export const mensagens = {
         offlineCurto: 'Sem conexão',
     },
     login: {
-        titulo: 'Aprenda qualquer coisa, um passo de cada vez.',
-        instrucoes: 'Conte o que quer estudar e o Studoo monta uma trilha de lições curtas, com exercícios e feedback.',
+        titulo: 'Seu caderno vira lição.',
+        instrucoes: 'Envie uma foto do caderno, um PDF ou escreva um assunto para começar sua trilha.',
         email: 'E-mail',
         senha: 'Senha',
         mostrarSenha: 'Mostrar senha',
@@ -284,7 +285,7 @@ export const mensagens = {
         entrando: 'Entrando…',
         arteTitulo: 'Seu material vira prática. O erro abre outro caminho.',
         arteTexto: 'Envie um PDF, foto ou pedido, entenda de outro jeito quando travar e explique com suas palavras o que aprendeu.',
-        temas: ['Violão', 'Inglês', 'Culinária', 'História', 'Fotografia', 'Frações'],
+        temas: ['Frações', 'Fotossíntese', 'Regra de três', 'História do Brasil', 'Geometria', 'Ecologia'],
     },
     apresentacao: {
         rotulo: 'Como o Studoo funciona',
@@ -308,7 +309,7 @@ export const mensagens = {
                 texto: 'O Stu explica a mesma ideia por outro caminho, em 3 passos curtos, e você tenta de novo.',
             },
             {
-                titulo: 'Explique do seu jeito',
+                titulo: 'Ensine ao Stu',
                 texto: 'Conte ao Stu o que entendeu. Ele mostra o que fez sentido e o que revisar.',
             },
             {
@@ -1010,7 +1011,7 @@ export const mensagens = {
         texto: 'Você traz a curiosidade. O Stu ajuda com o próximo passo.',
         escolha: 'Como você quer começar?',
         ideia: 'Tenho uma ideia', ideiaDica: 'Um assunto que quero explorar',
-        material: 'Tenho um material', materialDica: 'Foto, PDF, DOCX ou CSV',
+        material: 'Usar foto do caderno ou arquivo', materialDica: 'Envie uma foto, PDF, DOCX ou CSV',
         voltarIdeia: 'Prefiro escrever o assunto',
         campo: 'Quero aprender…', exemplo: 'Ex.: tocar minha primeira música no violão',
         ajuda: 'Pode começar com poucas palavras. Você confere a trilha antes de estudar.',
@@ -1227,7 +1228,7 @@ export const mensagens = {
         reverExplicacao: 'Rever a explicação',
         etapaAnterior: 'Etapa anterior',
         ponteFeita: 'Entendeu? Agora tente o exercício de novo.',
-        expliqueConvite: 'Quer fixar? Explique com suas palavras',
+        expliqueConvite: 'Ensine ao Stu',
         conceito: 'Conceito',
         explicacaoDoStu: 'O Stu explica',
         exemplo: 'Exemplo',

@@ -1,7 +1,11 @@
 /**
  * Poses do Stu por assunto (catálogo fixo, sem imagem gerada por lição): a IA escolhe uma chave para cada lição ao montar a
  * trilha e, quando ela não manda (demos, trilhas antigas, API anterior), a chave sai das palavras da lição e da trilha.
- * A imagem de cada chave é `assunto-<chave>` no catálogo do mascote. Gerado de assets/mascote/originais/assuntos/catalogo.json.
+ * A imagem de cada chave é `assunto-<chave>` no catálogo do mascote (assets/mascote/tabela.json, faixa P).
+ *
+ * As palavras partiram de assets/mascote/originais/assuntos/catalogo.json e foram curadas aqui: saem as genéricas e as
+ * curtas ("passos" casava com dança; "lã" vira "la" e casava com "Lá menor") e entram termos de pedidos comuns. Pose nova:
+ * o original em assuntos/, o item em tabela.json, a entrada aqui e `npm run mascote:gerar`; tests/assuntos-stu confere.
  */
 export const ASSUNTOS_DO_STU = [
   { chave: 'violao', palavras: ['violão', 'guitarra acústica', 'cordas', 'acordes', 'dedilhado', 'ritmo', 'batida', 'guitarra', 'ukulele', 'lá menor', 'acorde'] },
@@ -12,8 +16,8 @@ export const ASSUNTOS_DO_STU = [
   { chave: 'geometria', palavras: ['geometria', 'ângulos', 'triângulos', 'círculo', 'construção geométrica', 'polígonos'] },
   { chave: 'graficos', palavras: ['gráficos', 'diagrama de barras', 'visualização de dados', 'estatística descritiva', 'interpretação de dados', 'frequência'] },
   { chave: 'quimica', palavras: ['química', 'misturas', 'reações', 'ácidos', 'laboratório'] },
-  { chave: 'biologia', palavras: ['biologia', 'células', 'microscopia', 'organismos', 'microbiologia'] },
-  { chave: 'fisica', palavras: ['física', 'átomo', 'partículas', 'elétrons', 'física atômica'] },
+  { chave: 'biologia', palavras: ['biologia', 'células', 'microscopia', 'organismos', 'microbiologia', 'fotossíntese', 'célula'] },
+  { chave: 'fisica', palavras: ['física', 'átomo', 'partículas', 'elétrons', 'física atômica', 'newton', 'leis de newton', 'gravidade', 'movimento uniforme'] },
   { chave: 'astronomia', palavras: ['astronomia', 'estrelas', 'planetas', 'cosmologia', 'observação do céu'] },
   { chave: 'programacao', palavras: ['programação', 'algoritmos', 'software', 'linguagens de programação', 'python', 'javascript', 'typescript', 'html', 'css', 'sql', 'java', 'react', 'git'] },
   { chave: 'historia', palavras: ['história', 'antiguidade', 'idade média', 'cronologia', 'civilizações', 'fontes históricas', 'guerra', 'revolução', 'império', 'brasil colônia'] },
@@ -32,8 +36,8 @@ export const ASSUNTOS_DO_STU = [
   { chave: 'negocios', palavras: ['negócios', 'empreendedorismo', 'estratégia empresarial', 'administração'] },
   { chave: 'marketing', palavras: ['marketing', 'publicidade', 'campanhas', 'divulgação', 'público-alvo'] },
   { chave: 'ideias', palavras: ['ideias', 'criatividade', 'inovação', 'brainstorming', 'invenção', 'resolução de problemas'] },
-  { chave: 'justica', palavras: ['justiça', 'direito', 'leis', 'jurisprudência', 'ética jurídica', 'legislação'] },
-  { chave: 'saude', palavras: ['saúde', 'medicina', 'enfermagem', 'exame físico', 'primeiros socorros', 'enfermeira', 'nutrição'] },
+  { chave: 'justica', palavras: ['justiça', 'direito', 'jurisprudência', 'ética jurídica', 'legislação', 'direitos', 'constituição', 'leis trabalhistas', 'oab', 'concurso público'] },
+  { chave: 'saude', palavras: ['saúde', 'medicina', 'enfermagem', 'exame físico', 'enfermeira'] },
   { chave: 'jardinagem', palavras: ['jardinagem', 'plantio', 'horta', 'cultivo', 'irrigação', 'mudas'] },
   { chave: 'robotica', palavras: ['robótica', 'mecatrônica', 'automação', 'atuadores', 'engrenagens'] },
   { chave: 'xadrez', palavras: ['xadrez', 'tabuleiro', 'aberturas', 'xeque-mate', 'tática enxadrística', 'cavalo'] },
@@ -44,7 +48,7 @@ export const ASSUNTOS_DO_STU = [
   { chave: 'emocoes', palavras: ['emoções', 'sentimentos', 'empatia', 'inteligência emocional', 'autoconhecimento', 'regulação emocional'] },
   { chave: 'musica', palavras: ['música', 'teoria musical', 'ritmo', 'melodia', 'percepção musical', 'solfejo'] },
   { chave: 'animais', palavras: ['animais', 'zoologia', 'fauna', 'mamíferos', 'comportamento animal', 'animais domésticos'] },
-  { chave: 'idiomas', palavras: ['idiomas', 'línguas estrangeiras', 'vocabulário', 'tradução', 'gramática', 'léxico', 'inglês', 'espanhol', 'francês', 'alemão', 'italiano', 'japonês', 'coreano', 'libras'] },
+  { chave: 'idiomas', palavras: ['idiomas', 'línguas estrangeiras', 'vocabulário', 'tradução', 'gramática', 'léxico', 'inglês', 'espanhol', 'francês', 'alemão', 'italiano', 'japonês', 'coreano'] },
   { chave: 'natureza', palavras: ['natureza', 'botânica', 'ecologia', 'meio ambiente', 'folhas', 'biodiversidade'] },
   { chave: 'danca', palavras: ['dança', 'coreografia', 'balé', 'expressão corporal', 'dança contemporânea'] },
   { chave: 'economia', palavras: ['economia', 'inflação', 'mercados', 'oferta e demanda', 'macroeconomia', 'microeconomia'] },
@@ -84,6 +88,46 @@ export const ASSUNTOS_DO_STU = [
   { chave: 'pesquisa', palavras: ['pesquisa científica', 'metodologia', 'observação', 'hipóteses', 'investigação', 'revisão de literatura'] },
   { chave: 'calendario', palavras: ['planejamento', 'agenda', 'calendário', 'rotina de estudos', 'cronograma', 'organização do tempo'] },
   { chave: 'logistica', palavras: ['logística', 'estoque', 'transporte', 'distribuição', 'cadeia de suprimentos', 'armazenagem'] },
+  { chave: 'construcao', palavras: ['construção civil', 'alvenaria', 'obras', 'edificação', 'materiais de construção', 'técnica construtiva'] },
+  { chave: 'hidraulica', palavras: ['hidráulica', 'encanamento', 'pressão', 'vazão', 'tubulações', 'instalações hidráulicas'] },
+  { chave: 'aviacao', palavras: ['aviação', 'aeronáutica', 'aerodinâmica', 'voo', 'pilotagem', 'aeronaves'] },
+  { chave: 'navegacao', palavras: ['navegação', 'orientação', 'bússola', 'pontos cardeais', 'azimute', 'rumo'] },
+  { chave: 'ciclismo', palavras: ['ciclismo', 'bicicleta', 'pedal', 'cicloturismo', 'treinamento ciclístico', 'equilíbrio'] },
+  { chave: 'basquete', palavras: ['basquete', 'arremesso', 'drible de basquete', 'rebote', 'quadra', 'basquetebol'] },
+  { chave: 'tenis', palavras: ['tênis', 'raquete', 'forehand', 'backhand', 'tênis de quadra'] },
+  { chave: 'ioga', palavras: ['ioga', 'yoga', 'ásanas', 'alongamento', 'equilíbrio corporal', 'postura'] },
+  { chave: 'nutricao', palavras: ['nutrição', 'alimentação saudável', 'nutrientes', 'dieta', 'grupos alimentares', 'educação alimentar'] },
+  { chave: 'odontologia', palavras: ['odontologia', 'dentes', 'saúde bucal', 'higiene oral', 'escovação', 'dentição'] },
+  { chave: 'genetica', palavras: ['genética', 'dna', 'hereditariedade', 'genes', 'cromossomos', 'genoma'] },
+  { chave: 'magnetismo', palavras: ['magnetismo', 'ímãs', 'campo magnético', 'polos', 'força magnética', 'eletromagnetismo'] },
+  { chave: 'optica', palavras: ['óptica', 'luz', 'refração', 'espectro', 'dispersão de luz', 'prismas'] },
+  { chave: 'mecanica', palavras: ['mecânica', 'forças', 'roldanas', 'trabalho mecânico', 'máquinas simples', 'polias'] },
+  { chave: 'sociologia', palavras: ['sociologia', 'sociedade', 'grupos sociais', 'relações sociais', 'organização social', 'instituições'] },
+  { chave: 'banco-de-dados', palavras: ['banco de dados', 'sql', 'tabelas', 'consultas', 'modelagem de dados', 'banco relacional'] },
+  { chave: 'redes', palavras: ['redes de computadores', 'internet', 'roteamento', 'wi-fi', 'conectividade', 'protocolos de rede'] },
+  { chave: 'computacao', palavras: ['computação', 'hardware', 'processador', 'arquitetura de computadores', 'cpu', 'microprocessadores'] },
+  { chave: 'conjuntos', palavras: ['conjuntos', 'união', 'interseção', 'diagrama de venn', 'subconjuntos', 'teoria dos conjuntos'] },
+  { chave: 'vulcoes', palavras: ['vulcões', 'vulcanismo', 'magma', 'lava', 'erupção', 'placas tectônicas'] },
+  { chave: 'planilhas', palavras: ['planilhas', 'excel', 'tabelas', 'fórmulas de planilha', 'células', 'google sheets'] },
+  { chave: 'apresentacoes', palavras: ['apresentações', 'slides', 'oratória', 'seminário', 'palestra', 'comunicação em público'] },
+  { chave: 'inteligencia-artificial', palavras: ['inteligência artificial', 'aprendizado de máquina', 'redes neurais', 'modelos de linguagem', 'ia generativa', 'treinamento de modelos', 'rede neural', 'machine learning', 'chatgpt'] },
+  { chave: 'psicologia', palavras: ['psicologia', 'cognição', 'aprendizagem', 'comportamento', 'processos mentais', 'neuropsicologia'] },
+  { chave: 'eletricidade', palavras: ['eletricidade', 'circuito elétrico', 'corrente', 'tensão', 'condutores', 'pilhas', 'circuito', 'circuitos', 'resistor', 'tensão elétrica'] },
+  { chave: 'trigonometria', palavras: ['trigonometria', 'seno', 'cosseno', 'tangente', 'círculo trigonométrico', 'radianos'] },
+  { chave: 'logica', palavras: ['lógica', 'raciocínio lógico', 'dedução', 'proposições', 'argumentação lógica', 'resolução de problemas lógicos'] },
+  { chave: 'panificacao', palavras: ['panificação', 'pães', 'fermentação natural', 'massa', 'padaria', 'confeitaria básica'] },
+  { chave: 'primeiros-socorros', palavras: ['primeiros socorros', 'atendimento de emergência', 'curativos', 'prevenção de acidentes', 'socorrismo', 'cuidados imediatos'] },
+  { chave: 'musculacao', palavras: ['musculação', 'treino de força', 'halteres', 'condicionamento físico', 'resistência muscular', 'educação física', 'treino', 'academia', 'hipertrofia'] },
+  { chave: 'voleibol', palavras: ['voleibol', 'vôlei', 'manchete', 'levantamento', 'saque de vôlei', 'rodízio'] },
+  { chave: 'escalada', palavras: ['escalada', 'montanhismo', 'boulder', 'escalada esportiva', 'agarras', 'atividade de aventura'] },
+  { chave: 'astronautica', palavras: ['astronáutica', 'foguetes', 'missões espaciais', 'órbita', 'astronaves', 'engenharia aeroespacial'] },
+  { chave: 'cartografia', palavras: ['cartografia', 'mapas', 'escala cartográfica', 'legenda', 'projeções cartográficas', 'coordenadas geográficas'] },
+  { chave: 'agricultura', palavras: ['agricultura', 'agronomia', 'lavoura', 'colheita', 'cereais', 'produção agrícola'] },
+  { chave: 'tutoria', palavras: ['didática', 'pedagogia', 'ensino', 'tutoria', 'formação docente', 'planejamento de aula'] },
+  { chave: 'libras', palavras: ['libras', 'língua de sinais', 'comunidade surda', 'comunicação visual', 'gestos', 'expressão facial'] },
+  { chave: 'poesia', palavras: ['poesia', 'poema', 'verso', 'rima', 'métrica', 'linguagem poética'] },
+  { chave: 'pintura-digital', palavras: ['pintura digital', 'ilustração digital', 'mesa digitalizadora', 'arte digital', 'camadas', 'pincéis digitais'] },
+  { chave: 'tangram', palavras: ['tangram', 'lógica espacial', 'composição de figuras', 'quebra-cabeça geométrico', 'formas planas', 'visualização espacial'] },
 ] as const;
 
 export type AssuntoDoStu = (typeof ASSUNTOS_DO_STU)[number]['chave'];

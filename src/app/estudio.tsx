@@ -756,15 +756,16 @@ export function ApoioDaLicao({
   const cartaoOrigem = !!licao.referencias?.length && (
     <details className="estudio-card">
       <summary>{m.origem}</summary>
-      {licao.referencias.map((r, i) => (
-        <blockquote key={i}>
-          <strong>
-            {r.nome} · {r.localizacao ?? m.pagina(r.pagina)}
-          </strong>
-          <p>{r.trecho}</p>
-          {r.leitura === 'ocr' && <small>{m.ocr}</small>}
-        </blockquote>
-      ))}
+      {licao.referencias.map((r, i) => {
+        const Bloco = r.trecho ? 'blockquote' : 'div';
+        return (
+          <Bloco key={i}>
+            <strong>{r.nome} · {r.localizacao ?? m.pagina(r.pagina)}</strong>
+            <p>{r.trecho || m.trechoNaoLocalizado}</p>
+            {r.leitura === 'ocr' && <small>{m.ocr}</small>}
+          </Bloco>
+        );
+      })}
     </details>
   );
   if (avaliacao?.correta === false && pedidoPonte > 0 && !gravando && etapaVoz !== 'ativa') {
@@ -1054,14 +1055,16 @@ export function ApoioDaLicao({
         {ocupado && (motivo === 'ensino' || motivo === 'transcricao') && <EsperaViva key={motivo} motivo={motivo} compacta />}
         {ensino && (
           <div className="estudio-feedback ensino-caderno" role="status" ref={retornoDoEnsino}>
-            <div className="ensino-caderno__cartao" data-tipo="acertos">
-              <h2>{m.acertos}</h2>
-              <ul>
-                {ensino.acertos.map((x, i) => (
-                  <li key={i}><span className="ensino-caderno__visto" aria-hidden="true">✓</span><span>{x}</span></li>
-                ))}
-              </ul>
-            </div>
+            {ensino.acertos.length > 0 && (
+              <div className="ensino-caderno__cartao" data-tipo="acertos">
+                <h2>{m.acertos}</h2>
+                <ul>
+                  {ensino.acertos.map((x, i) => (
+                    <li key={i}><span className="ensino-caderno__visto" aria-hidden="true">✓</span><span>{x}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="ensino-caderno__cartao" data-tipo="lacuna">
               <h2>{m.lacuna}</h2>
               <p>{ensino.lacuna}</p>
