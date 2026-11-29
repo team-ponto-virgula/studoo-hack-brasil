@@ -30,30 +30,39 @@ appId: host.exp.Exponent
 - tapOn:
     waitToSettleTimeoutMs: 1500
     text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
+# O "Continuar" da carta da frente leva direto à lição quando ela é a próxima da meta do dia (Jornada Azul, #153:
+# CartaoDestaque, em estudo.tsx); os outros cartões abrem o mapa. Na execução 46247838384, a trilha da lacuna estava na
+# frente, e o fluxo esperou o mapa com a lição já aberta. Espera um dos dois: o mapa ou o fio de contas da lição.
 - extendedWaitUntil:
     visible:
-      id: titulo-plano
+      id: "titulo-plano|fio-de-contas"
     timeout: 45000
-# O mapa rola sozinho até a lição atual. Com ela à vista, a ação é o próprio nó; fora da vista, o cartão "Próxima lição".
-- waitForAnimationToEnd:
-    timeout: 2000
 - evalScript: ${output.abriuPeloCartao = false}
+# No mapa, ele rola sozinho até a lição atual. Com ela à vista, a ação é o próprio nó; fora da vista, o cartão "Próxima
+# lição".
 - runFlow:
     when:
       visible:
-        id: comecar-licao
+        id: titulo-plano
     commands:
-      - tapOn:
-          waitToSettleTimeoutMs: 1500
-          id: comecar-licao
-      - evalScript: ${output.abriuPeloCartao = true}
-- runFlow:
-    when:
-      true: ${output.abriuPeloCartao == false}
-    commands:
-      - tapOn:
-          waitToSettleTimeoutMs: 1500
-          text: "(Começar|Continuar): .*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: comecar-licao
+          commands:
+            - tapOn:
+                waitToSettleTimeoutMs: 1500
+                id: comecar-licao
+            - evalScript: ${output.abriuPeloCartao = true}
+      - runFlow:
+          when:
+            true: ${output.abriuPeloCartao == false}
+          commands:
+            - tapOn:
+                waitToSettleTimeoutMs: 1500
+                text: "(Começar|Continuar): .*"
 - extendedWaitUntil:
     visible: 'Etapa 1 de \d+'
     timeout: 30000
