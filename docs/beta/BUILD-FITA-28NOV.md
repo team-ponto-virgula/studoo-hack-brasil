@@ -7,8 +7,8 @@ Roteiro de 28/11/2026 para a conferência no iPhone. Ao instalar a candidata em 
 | Item | Identificação |
 | --- | --- |
 | Versão do app | 0.1.0 |
-| Número do build | (a preencher) |
-| Origem | `design/fita-app` com a Jornada Azul (#153) e os clipes do Stu (#154) integrados da `main` |
+| Número do build | 16 (EAS `f204173f-293f-4366-b167-accc32ed3442`, concluído em 29/11; envio ao TestFlight pendente da chave da API do App Store Connect) |
+| Origem | `main` em `5ccf39f1` (#159, Fita no app inteiro, com #153, #154 e #157) |
 | Perfil EAS | `testflight` |
 | Bundle iOS | `com.studoo.mobile.dev` |
 
