@@ -219,7 +219,7 @@ const cena = StyleSheet.create({
   faixaPonte: { height: 88, justifyContent: 'flex-end', maxWidth: 560, paddingHorizontal: 8, paddingBottom: 8, borderRadius: 16, backgroundColor: '#E4F1FF', overflow: 'hidden' },
   faixaStu: { position: 'absolute', top: 0, left: 0, width: 36, height: 40, alignItems: 'center', justifyContent: 'flex-end' },
   faixaLinha: { flexDirection: 'row', alignItems: 'stretch', gap: 6, height: 44 },
-  faixaMargem: { width: 58, minWidth: 58, alignItems: 'center', justifyContent: 'center' },
+  faixaMargem: { width: 80, minWidth: 80, alignItems: 'center', justifyContent: 'center' },
   faixaMargemTexto: { color: '#5E6A85', fontFamily: fontes.corpo, fontWeight: '800', fontSize: 13, lineHeight: 16, textAlign: 'center' },
   faixaLugar: { flex: 1, justifyContent: 'center' },
   // O anel da tábua atual: a spec cita o azul antigo; aqui é a cor de ação do tema (a paleta da web, #2563FF).
@@ -342,9 +342,9 @@ export function FaixaDaPonte({ passo, construida, carregando, comemorar = false,
     animacao.start();
     return () => animacao.stop();
   }, [alvo, reduzir, posicao, salto]);
-  // O centro de cada lugar: as margens têm 58 (com 6 de vão), as três tábuas dividem o meio.
+  // O centro de cada lugar: as margens têm 80 (com 6 de vão), as três tábuas dividem o meio.
   // A faixa tem 8 de respiro dos lados (o fundo de água): os lugares contam a partir dele.
-  const MARGEM = 58, VAO = 6, RESPIRO = 8;
+  const MARGEM = 80, VAO = 6, RESPIRO = 8;
   const util = Math.max(0, largura - 2 * RESPIRO);
   const meio = Math.max(0, util - 2 * (MARGEM + VAO));
   const centros = [MARGEM / 2, ...[1, 2, 3].map((k) => MARGEM + VAO + (k - 0.5) * (meio / 3)), util - MARGEM / 2].map((x) => RESPIRO + x - 18);

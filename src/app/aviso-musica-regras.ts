@@ -52,7 +52,7 @@ export function chaveDaTela(caminho: string, tela: string | null): string {
 }
 
 /**
- * O espaço reservado para o aviso (spec 16, item 14, regra da saída). Ao entrar, o conteúdo desce. Ao sair (7 s, "Desligar" ou o balão do nó) o aviso some, mas o espaço continua até a pessoa trocar de tela:
+ * O espaço reservado para o aviso (spec 16, item 14, regra da saída). Ao entrar, o conteúdo desce. Ao desligar, o espaço sai junto. Na saída automática (7 s ou o balão do nó) o aviso some, mas o espaço continua até a pessoa trocar de tela:
  * um salto de 56 px para cima, 7 s depois, mudaria de lugar o botão que ela ia tocar. Na tela seguinte o espaço não existe mais. Sem DOM aqui: quem usa diz como marcar, soltar e saber se o elemento ainda está na página.
  */
 export function criarEspacoDoAviso<T>(como: { marcar(elemento: T, px: number): void; soltar(elemento: T): void; vivo(elemento: T): boolean }) {
@@ -63,6 +63,7 @@ export function criarEspacoDoAviso<T>(como: { marcar(elemento: T, px: number): v
     atual = null;
   }
   return {
+    soltar,
     /**
      * O aviso está à vista: o espaço vai para `elemento`, com `px` de altura, na tela `tela`. Trocar de elemento solta o anterior na hora. Sem elemento (a página rolou e o cabeçalho saiu da janela), o que já
      * estava reservado fica: o espaço só sai pela troca de tela, nunca pela rolagem.

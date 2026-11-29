@@ -266,7 +266,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const [alturaInicio, setAlturaInicio] = useState(0);
   const colunaPx = (largura * COLUNA_DA_FITA) / 100;
   const legendas = inicioDasLegendas(largura);
-  const assunto = Array(3).fill(nos.map((no) => no.titulo.toLocaleUpperCase('pt-BR')).join('  ✦  ')).join('  ✦  ');
+  const titulos = nos.map(no => no.titulo.toLocaleUpperCase('pt-BR'));
 
   useEffect(() => {
     if (!tituloLiberada) return;
@@ -415,7 +415,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   }
 
   return (
-    <View style={[caminhoEstilos.caminho, largo ? caminhoEstilos.caminhoLargo : caminhoEstilos.caminhoTela, estilo, fita && { marginTop: -16 }]} onLayout={(evento) => {
+    <View style={[caminhoEstilos.caminho, largo ? caminhoEstilos.caminhoLargo : caminhoEstilos.caminhoTela, estilo, fita && { marginTop: 0 }]} onLayout={(evento) => {
       posicoes.current.caminho = evento.nativeEvent.layout.y;
       tentarRolar();
       informarNos();
@@ -447,7 +447,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
         {fita && total > 0 && alturaLista > 0 && nos.every((no) => centros[no.id] !== undefined) && (
           <FitaDoMapa pontos={nos.map((no, indice) => ({ x: (largura * posicaoNaFita(indice)) / 100, y: centros[no.id] }))}
             fim={comChegada ? { x: largura / 2, y: alturaLista + CHEGADA_FITA_TOPO + (LENTE_DA_FITA + 20) / 2 } : null}
-            largura={largura} altura={alturaLista + 160} acima={Math.max(0, alturaInicio - (semFala ? respiroNoAlto : 0))} assunto={assunto} entrada={comEntrada} />
+            largura={largura} altura={alturaLista + 160} acima={Math.max(0, alturaInicio - (semFala ? respiroNoAlto : 0))} titulos={titulos} entrada={comEntrada} />
         )}
         {nos.map((no, indice) => {
           const seguinte = nos[indice + 1];

@@ -238,6 +238,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   const [falhaRetencao, setFalhaRetencao] = useState(false);
   const destinoAposOnboarding = useRef<string | null>(null);
   /** Os recursos sociais do Perfil dependem do compartilhamento. */
+  const [cadastroDisponivel, setCadastroDisponivel] = useState(false);
   const [compartilhar, setCompartilhar] = useState(false);
   /** Comunidade (spec 10, etapa B): Explorar, publicar, Valeu e Denunciar; só com `comunidade` no config. */
   const [comunidade, setComunidade] = useState(false);
@@ -269,7 +270,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     } catch { /* Sem armazenamento local. */ }
   }, [inicio, planos.length]);
 
-  const irParaLogin = useCallback((expirada = false) => {
+  const irParaLogin = useCallback((expirada = false, destino = '/login') => {
     invalidarElegibilidadeVozAoVivo();
     setInicio('carregando');
     setTinhaTrilhas(false);
@@ -279,7 +280,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         if (objetivoRef.current.trim()) sessionStorage.setItem('studoo.rascunho.objetivo', objetivoRef.current);
       } catch { /* Sem armazenamento local: segue sem rascunho. */ }
     }
-    router.replace(expirada ? '/login?erro=nao_autenticado' : '/login');
+    router.replace(expirada ? '/login?erro=nao_autenticado' : destino);
     router.refresh();
   }, [router]);
 
@@ -344,6 +345,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       setJornada(dadosJornada);
       setFalhaRetencao(!sessao.visitante && !dadosJornada);
       const comCompartilhar = Boolean(config?.compartilhar);
+      setCadastroDisponivel(Boolean(config?.cadastro));
       setCompartilhar(comCompartilhar);
       setComunidade(comCompartilhar && Boolean(config?.comunidade));
       if (comCompartilhar) void cliente.obterPerfil().then((dados) => { if (!cancelado()) setPerfil(dados); }).catch(() => undefined);
@@ -1082,7 +1084,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     return resultado.codigo;
   }
 
-  function sair() {
+  function sair(destino: '/login' | '/cadastro' = '/login') {
     // Sair fica no alto, onde muita gente procura "voltar": pergunta antes de encerrar a sessão.
     origemConfirmacao.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setConfirmacao({
@@ -1091,7 +1093,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       cancelarRotulo: mensagens.ficar,
       aoConfirmar: async () => {
         const resultado = await executar('sair', () => cliente.logout());
-        if (resultado.ok) { controlador.current?.esquecerTudo(); irParaLogin(); }
+        if (resultado.ok) { controlador.current?.esquecerTudo(); irParaLogin(false, destino); }
       },
     });
   }
@@ -1472,7 +1474,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
             <Apresentacao primeiraVez={tela.primeiraVez} concluir={concluirApresentacao} />
           )}
           {visivel && tela.tipo === 'objetivo' && (
-            <Pedido onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
+            <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => sair('/cadastro') : undefined} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
               modoInicial={tela.material ? 'material' : 'ideia'}
               focarCampo={tela.focarCampo} aoMudar={texto => { setObjetivo(texto); setFalhaGeracao(null); }} anunciar={anunciar} gerar={(texto, id) => void gerar(texto, id)}
               repetirGeracao={repetirGeracao}
@@ -1639,7 +1641,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         </nav>}
       </div>
       {folha && (
-        <FolhaCompartilhar planoId={folha} visitante={Boolean(perfil?.visitante)} comunidade={comunidade} anunciar={anunciar}
+        <FolhaCompartilhar planoId={folha} visitante={visitante} entrar={() => { setFolha(null); sair(); }} comunidade={comunidade} anunciar={anunciar}
           aoFechar={() => { setFolha(null); setVersaoFolha((n) => n + 1); }} aoMudarLink={mudarLink} aoMudarPerfil={setPerfil} />
       )}
       {confirmacao && (

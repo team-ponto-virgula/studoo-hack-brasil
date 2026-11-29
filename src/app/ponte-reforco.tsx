@@ -87,7 +87,7 @@ export function PonteReforco({ ponte, tentativa, feedbackOriginal, ocupado, erro
   const explicacao = ponte && <><p>{ponte.motivo}</p>{ponte.conceito !== feedbackOriginal && <p>{ponte.conceito}</p>}</>;
   const exemplo = ponte && <p className="estudio-exemplo">{ponte.exemplo}</p>;
 
-  return <section className="reforco" aria-labelledby={id}>
+  return <section data-concluida={concluida || undefined} className="reforco" aria-labelledby={id}>
     <p className="reforco__selo"><Icone nome="revisao" />{m.ponteMapa}</p>
     <h2 ref={titulo} id={id} tabIndex={-1}>{m.ponte}</h2>
     {/* Spec 19 (L8): a frase já foi lida no passo 1. Do passo 2 em diante ela some até 600 px (estudio.css) e as alternativas do desafio cabem acima do rodapé. */}

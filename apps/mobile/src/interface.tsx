@@ -145,7 +145,7 @@ export function useAvisoDoAppRaiz() {
 }
 
 /** A faixa do aviso: até 480 de largura, fundo #0B1B5C, texto branco 800 de 15/22, cantos de 16; sobe 10 com a opacidade em 220 ms. */
-function FaixaDoAviso({ aviso, baixo, alto, emFluxo = false, aoMedir }: { aviso: AvisoAtual; baixo?: number; alto?: number; emFluxo?: boolean; aoMedir?: (altura: number) => void }) {
+function FaixaDoAviso({ aviso, baixo, alto, emFluxo = false, aoMedir, aoAcionar }: { aoAcionar?: () => void; aviso: AvisoAtual; baixo?: number; alto?: number; emFluxo?: boolean; aoMedir?: (altura: number) => void }) {
   const deCima = alto !== undefined;
   const reduzir = useMovimentoReduzido();
   const { dispensar } = useContext(AvisoDoApp);
@@ -168,7 +168,7 @@ function FaixaDoAviso({ aviso, baixo, alto, emFluxo = false, aoMedir }: { aviso:
         {aviso.icone && <View style={estilos.avisoIcone}><Icone nome={aviso.icone} tamanho={20} cor="#FFFFFF" cheio={aviso.icone === 'valeu'} /></View>}
         <Text style={estilos.avisoTexto}>{aviso.texto}</Text>
         {aviso.acao && (
-          <Pressable testID="aviso-acao" accessibilityRole="button" hitSlop={8} onPress={() => { const acao = aviso.acao; dispensar(); acao?.aoTocar(); }}
+          <Pressable testID="aviso-acao" accessibilityRole="button" hitSlop={8} onPress={() => { const acao = aviso.acao; dispensar(); aoAcionar?.(); acao?.aoTocar(); }}
             style={({ pressed }) => [estilos.avisoAcao, pressed && { opacity: 0.7 }]}>
             <Text style={estilos.avisoAcaoTexto}>{aviso.acao.rotulo}</Text>
           </Pressable>
@@ -421,7 +421,7 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
   // O espaço reservado para o aviso do alto (spec 16, item 14, 23/11; na web, aviso-musica-regras.ts): enquanto ele está à
   // vista, o conteúdo logo depois da barra da marca desce a altura dele mais 8, e o aviso fica nesse vão, sem cobrir título,
   // mascote, campo nem botão (na entrada, com o e-mail em foco, ele cobria "Ver como funciona"). Desce em 220 ms; com
-  // movimento reduzido, na hora. Ao sair (7 s ou "Desligar"), o vão fica até a pessoa trocar de tela: o conteúdo não sobe de
+  // movimento reduzido, na hora. Ao desligar, o vão sai junto. Ao sair por tempo, fica até a pessoa trocar de tela: o conteúdo não sobe de
   // volta sob o dedo. Rolada além da barra da marca, nada desce e o aviso fica sobre o que passa. Com a faixa presa (o mapa,
   // a geração), a barra fixa da aula ou o aviso no fluxo, nada muda aqui.
   const comVaoDoAviso = !avisoNoFluxo && !faixaFixa && !topo;
@@ -542,7 +542,11 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
         {/* AR8: com a barra parada no alto (a aula), o aviso do alto ganha um fundo da cor dela; o que rola ali passa inteiro por baixo. */}
         {aviso?.noAlto && topo && !avisoEmFluxo && <FundoDoAvisoNoAlto key={`fundo-${aviso.vez}`} aviso={aviso} alto={altoDoAviso} />}
         {/* O aviso do alto fica dentro desta área (abaixo da área segura e da barra fixa do alto), por cima da rolagem. */}
-        {aviso?.noAlto && !avisoEmFluxo && <FaixaDoAviso key={aviso.vez} aviso={aviso} alto={altoDoAviso} aoMedir={setAlturaDoAvisoNoAlto} />}
+        {aviso?.noAlto && !avisoEmFluxo && <FaixaDoAviso key={aviso.vez} aviso={aviso} alto={altoDoAviso} aoMedir={setAlturaDoAvisoNoAlto} aoAcionar={() => {
+          vaoDaPagina.current = { pagina, altura: 0 };
+          descidaDoAviso.setValue(0);
+          setVaoDoAviso(0);
+        }} />}
         {/* O rodapé de feedback (verde ou laranja) é conteúdo e fica com a cor de hoje; o neutro vira vidro no iOS 26. */}
         {rodape && !rodapePreso && (() => {
           const base = StyleSheet.flatten([estilos.rodapeConteudo, estiloRodapeConteudo])?.paddingBottom;

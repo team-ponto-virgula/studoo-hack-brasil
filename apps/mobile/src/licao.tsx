@@ -317,6 +317,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
   const [apoioVazio, setApoioVazio] = useState(true);
   // Para rolar até o fim do exercício depois da correção: onde ele termina, quanto já rolou e a altura visível.
   const fimDoExercicio = useRef(0);
+  const topoDoRotulo = useRef(0);
   const posicaoRolagem = useRef(0);
   /** Como na web: onde a pessoa estava em cada etapa ao sair dela, para a "Etapa anterior" voltar para lá. */
   const posicoesDasEtapas = useRef<Record<number, number>>({});
@@ -476,7 +477,9 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
     const espera = setTimeout(() => {
       // O exercício é medido dentro da etapa; a etapa começa depois do respiro do topo da rolagem (24) e sobra uma folga (16).
       const sobra = fimDoExercicio.current + 24 + 16 - (posicaoRolagem.current + alturaVisivel.current);
-      if (sobra > 0 && alturaVisivel.current > 0) rolagem.current?.scrollTo({ y: posicaoRolagem.current + sobra, animated: reduzir === false });
+      const destino = posicaoRolagem.current + Math.max(0, sobra);
+      const y = avaliacao.correta ? destino : Math.min(destino, topoDoRotulo.current + 16);
+      if (y !== posicaoRolagem.current && alturaVisivel.current > 0) rolagem.current?.scrollTo({ y, animated: reduzir === false });
     }, 180);
     return () => clearTimeout(espera);
   }, [avaliacao, reduzir]);
@@ -849,7 +852,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
             <Text style={licaoEstilos.voltarEtapaTexto}>{t.etapaAnterior}</Text>
           </Pressable>
         )}
-        <View style={[licaoEstilos.etapa, !(passo > 0 && !revisao) && licaoEstilos.etapaNoTopo]}>
+        <View onLayout={evento => { topoDoRotulo.current = evento.nativeEvent.layout.y; }} style={[licaoEstilos.etapa, !(passo > 0 && !revisao) && licaoEstilos.etapaNoTopo]}>
           {/* Fita, como a web: a etapa no olho mono ("EXERCÍCIO 1 DE 2"), sem o ícone colorido. */}
           <Text ref={ensinando ? tituloEtapa : undefined} testID={ensinando ? 'titulo-ensino' : undefined}
             accessibilityRole={ensinando ? 'header' : undefined}
@@ -1408,7 +1411,7 @@ const licaoEstilos = StyleSheet.create({
   // .aula-rodape__nota no celular: 13 px em 700, centrada.
   notaRodape: { textAlign: 'center', fontSize: 14, lineHeight: 21, fontWeight: '700' },
   // O aviso de pular no painel do erro, como na web: 15 px em 700, na cor do texto.
-  avisoPular: { textAlign: 'center', color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 21, fontWeight: '700' },
+  avisoPular: { alignSelf: 'stretch', textAlign: 'left', color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 21, fontWeight: '700' },
   retornoTexto: { fontSize: 15, lineHeight: 21, color: CORES_FITA_AULA.textoRetorno },
   // "Pular por agora" no painel do erro: botão de texto de 16 px, 44 de altura e 8 de respiro, sem quebrar.
   pular: { minHeight: 48, paddingHorizontal: 8 },

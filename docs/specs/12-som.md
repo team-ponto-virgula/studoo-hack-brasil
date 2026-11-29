@@ -8,7 +8,7 @@ Em 28/11/2026, a Fita substituiu a cápsula pela barra encostada na borda inferi
 
 ## O que a pessoa controla
 
-- **Música de fundo:** ligada ou desligada. É sempre o Lo-fi de Estudo. Padrão: ligada (`fundo: 'lofi_estudo'` no contrato). Quem tinha escolhido Mudo continua com a música desligada; quem tinha outro clima passa ao Lo-fi (`fundoUnicoDaPreferencia`).
+- **Música de fundo:** ligada ou desligada. É sempre o Lo-fi de Estudo. Padrão: desligada (`fundo: 'mudo'` no contrato). Quem tinha escolhido Mudo continua com a música desligada; quem tinha outro clima passa ao Lo-fi (`fundoUnicoDaPreferencia`).
 - **Efeitos sonoros:** ligados ou desligados. Padrão: ligados.
 - As duas chaves são independentes: uma nunca mexe na outra.
 - Não há controle de volume: vale o volume do aparelho, e a música já vem mixada baixa no catálogo.
@@ -38,7 +38,7 @@ Nas outras telas, o controle fica no Perfil.
 | Tudo desligado | Alto-falante cortado, `#5E6A85` | "Som: tudo desligado" |
 
 - Com a música ligada mas parada, o nome diz o motivo: "Som: música começa no primeiro toque" (antes do primeiro gesto) ou "Som: música pausada enquanto você grava".
-- Sem ponto de novidade: com a música tocando desde o primeiro toque, o som se mostra sozinho, e o aviso da primeira vez diz onde desligar (abaixo).
+- Sem ponto de novidade: o controle da aula e do Perfil permite ligar a música, e o aviso da primeira reprodução diz onde desligar (abaixo).
 
 ## Folha "Som"
 
@@ -101,19 +101,19 @@ Ordem: o contrato primeiro (Web & API), depois os arquivos e os testes de cada l
 - **Efeitos por cima (decisão do dono):** nenhum efeito para ou baixa a música. Eles tocam por cima, no volume constante deles: a música não muda o volume dos efeitos, e os efeitos não mudam o da música.
 - **Studoo falando** (ler em voz alta, frases de inglês, acorde, som de referência da prática): a música desce a 20% em cerca de 0,4 s e volta em 0,6 s quando a fala acaba. É o comportamento de hoje e continua: fala e gravação são casos separados da decisão sobre os efeitos.
 - **Para** durante a gravação do Explique e a voz ao vivo, com o app em segundo plano ou com a aba escondida. Ao voltar, recomeça subindo em 600 ms. Durante a gravação, os efeitos também se calam, menos o de fim de gravação, como o toca-sons já faz.
-- **Começo:** a música começa no primeiro gesto que a plataforma permite (toque, clique ou tecla), já na tela de entrada, subindo em 600 ms; no app também, desde o login. Abrir o Studoo nunca começa a tocar antes de um gesto. Na web, depois de recarregar a página inteira, o navegador exige um novo gesto antes de voltar a tocar (P26 da spec 07); trocar de tela sem recarregar não exige.
+- **Começo com preferência ligada:** a música começa no primeiro gesto que a plataforma permite (toque, clique ou tecla), já na tela de entrada, subindo em 600 ms; no app também, desde o login. Abrir o Studoo nunca começa a tocar antes de um gesto. Na web, depois de recarregar a página inteira, o navegador exige um novo gesto antes de voltar a tocar (P26 da spec 07); trocar de tela sem recarregar não exige.
 
 ## Como a pessoa descobre a música
 
-- A música, ligada por padrão, começa no primeiro gesto, já na tela de entrada.
+- A música começa desligada. Se a pessoa já a ligou neste aparelho, começa no primeiro gesto.
 - **Aviso da primeira vez:** quando a música toca pela primeira vez no aparelho, aparece o aviso do app (spec 11) "Música de fundo ligada.", com a ação "Desligar", que desliga na hora (`musicaAviso` e `desligarMusica`; guardado em `studoo.sons.avisoMusica`). Ele é discreto e aparece uma vez por aparelho: uma linha de 48 px, que não leva o foco, não bloqueia toques fora dele e some sozinha em 7 s. Na entrada e na recuperação, ele fica no alto, 8 px abaixo da barra da marca, para não cobrir o formulário; nas outras telas, fica no lugar de sempre, 16 px acima da cápsula ou da borda. O leitor de tela o anuncia. Não há tela, folha nem convite antes.
 - Depois, o controle está no botão de som da aula, no botão de som da entrada e da recuperação e na seção "Som" do Perfil.
 
 ## Primeira vez
 
-1. No primeiro acesso no aparelho, música e efeitos estão ligados. No primeiro gesto, já na tela de entrada, a música entra subindo em 600 ms, e o aviso "Música de fundo ligada." aparece com "Desligar". Na web, esse toque é o próprio gesto que libera o áudio.
+1. No primeiro acesso, só os efeitos estão ligados. Quando a pessoa liga a música pelo controle, ela entra subindo em 600 ms, e o aviso "Música de fundo ligada." aparece com "Desligar". Na web, esse toque é o próprio gesto que libera o áudio.
 2. O primeiro toque numa opção da aula já soa (`toque_opcao`), por cima da música.
-3. Na primeira abertura da folha, as duas chaves estão ligadas e a linha da música diz "Tocando" (ou "Carregando…" até o som chegar).
+3. Na primeira abertura da folha, a chave da música está desligada e a dos efeitos está ligada. Ao ligar a música, a linha diz "Tocando" (ou "Carregando…" até o som chegar).
 
 ## Movimento
 
@@ -125,7 +125,7 @@ Ordem: o contrato primeiro (Web & API), depois os arquivos e os testes de cada l
 - **Botão da aula:** o nome da tabela acima; na web, `aria-haspopup="dialog"`. Abre a folha com o foco no título "Som".
 - **Chaves:** na web, `role="switch"` com `aria-checked` e os rótulos "Música de fundo" e "Efeitos sonoros"; no app, `accessibilityRole="switch"` com `accessibilityState={{ checked }}`. O leitor diz "Música de fundo, ligada" ou "desligada", e "Efeitos sonoros, ligado" ou "desligado". O estado da música ("Tocando", "Carregando…", o erro) entra numa região `aria-live` educada; no app, `announceForAccessibility`.
 - **Teclado:** Tab passa pelas duas chaves; espaço ou Enter alterna.
-- **A música e o leitor de tela:** a música começa no primeiro toque também com o leitor ligado, e o aviso da primeira vez, com "Desligar", é anunciado logo depois. Ela fica a 60% do volume dela enquanto a folha "Som" está aberta, para o leitor ser ouvido.
+- **A música e o leitor de tela:** com a preferência de música ligada, a faixa começa no primeiro toque também com o leitor de tela ativo, e o aviso da primeira vez, com "Desligar", é anunciado logo depois. Ela fica a 60% do volume dela enquanto a folha "Som" está aberta, para o leitor ser ouvido.
 - **Perfil:** as duas linhas têm as mesmas chaves da folha, com os mesmos nomes.
 
 ## Efeitos dos momentos novos (19/11)
@@ -166,7 +166,7 @@ Os arquivos finais e as decisões de composição estão em [som/PRODUCAO.md](..
 1. **Onde o fundo toca: no app inteiro, depois da entrada.** Não é configurável, e não toca na entrada nem antes dela. Cortar o som a cada troca de tela cansa.
 2. **Modo silencioso do iPhone: os sons do Studoo respeitam** (`playsInSilentMode: false`, como o toca-sons já faz). Quem silencia o celular não espera o app tocando, e a P24 da spec 07 continua. Para a demonstração, o aparelho sai do silencioso antes.
 
-**De design (revistas com a música única):** duas chaves independentes, na folha e no Perfil, sem lista, carrossel nem prévia; o aviso discreto da primeira vez, com "Desligar"; o botão de som também na entrada e na recuperação; a música começa no primeiro gesto também no app. De antes, continuam: a folha no lugar de um botão que alterna; sem controle de volume; os textos curtos das opções; o ponto de novidade no lugar de um convite.
+**De design (revistas com a música única):** duas chaves independentes, na folha e no Perfil, sem lista, carrossel nem prévia; o aviso discreto da primeira vez, com "Desligar"; o botão de som também na entrada e na recuperação; a música já habilitada começa no primeiro gesto também no app. De antes, continuam: a folha no lugar de um botão que alterna; sem controle de volume; os textos curtos das opções; o ponto de novidade no lugar de um convite.
 
 ## Conferência antes de apresentar
 

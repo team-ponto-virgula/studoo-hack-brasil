@@ -7,7 +7,7 @@
  *   trocar o modo de áudio e sem criar reprodutor. Um efeito que não consegue tocar em até 120 ms do pedido (arquivo
  *   ainda carregando, preferências ainda chegando) fica calado: um som atrasado engana mais que nenhum.
  * - Uma música só (decisão do dono, 19/11): o Lo-fi de Estudo (`lofi_estudo`, o arquivo de d5bf5aa), em laço no app inteiro,
- *   ligada por padrão; "Mudo" escolhido continua em silêncio e os climas antigos viram o Lo-fi (`fundoUnicoDaPreferencia`).
+ *   desligada por padrão; "Mudo" escolhido continua em silêncio e os climas antigos viram o Lo-fi (`fundoUnicoDaPreferencia`).
  *   Os efeitos tocam por cima, sem parar, reiniciar nem baixar a música; a fala do Studoo baixa a 20% e a gravação e a voz
  *   ao vivo pausam. Pausar (gravação, voz, segundo plano) guarda a posição: a música volta do mesmo ponto, nunca do começo.
  * - Dois reprodutores alternados em cruzamento suave (150 ms) para não haver buraco na emenda do laço; o próximo já fica
@@ -172,7 +172,7 @@ class TocaSonsMobile {
         SecureStore.getItemAsync(CHAVE_FUNDO),
       ]);
       if (e !== null) efeitos = e === '1';
-      // Uma música só: "mudo" escolhido continua; qualquer outro valor (os climas antigos) e a instalação nova, o Lo-fi.
+      // O primeiro acesso é silencioso. Uma faixa escolhida antes continua ligada.
       fundo = fundoUnicoDaPreferencia(f);
     } catch {
       // Sem armazenamento: o padrão.

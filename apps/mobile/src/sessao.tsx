@@ -136,14 +136,15 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
     setSessao({ tipo: 'ativa', cliente });
   }
 
-  async function sair(cliente: ClienteNativo) {
+  async function sair(cliente: ClienteNativo, cadastro = false) {
     try {
       await cliente.logout();
     } catch (erro) {
       if (!sessaoInvalida(erro)) throw erro;
     }
     setSessao({ tipo: 'verificando' });
-    setSessao(await encerrarNoAparelho());
+    const entrada = await encerrarNoAparelho();
+    setSessao(cadastro && !entrada.erro ? { tipo: 'cadastro', email: '' } : entrada);
   }
 
   /** Conta excluída no servidor: o aparelho esquece a sessão e o que guardava dela, e a entrada mostra o aviso. */
@@ -181,7 +182,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
     case 'ativa':
       return (
         <ConsentimentoIa cliente={sessao.cliente} aoExcluida={aoExcluida}>
-          {(cliente) => <Estudo cliente={cliente} visitante={sessao.visitante === true} destino={destino} sair={() => sair(sessao.cliente)} expirar={expirar} />}
+          {(cliente) => <Estudo cliente={cliente} visitante={sessao.visitante === true} destino={destino} sair={(cadastro) => sair(sessao.cliente, cadastro)} expirar={expirar} />}
         </ConsentimentoIa>
       );
     case 'boasVindas':

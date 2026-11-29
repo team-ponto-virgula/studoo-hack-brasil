@@ -90,7 +90,7 @@ test('web: a ponte, o material, a proposta, o Explique, a transcrição, a confe
   assert.match(ler('src/app/ponte-reforco.tsx'), /\{!ponte \? \(erro \? <p role="status">\{erro\}<\/p> : <EsperaViva motivo="ponte" \/>\) : <>/);
   const estudio = ler('src/app/estudio.tsx');
   assert.match(estudio, /motivoDaEspera: MotivoDaEspera \| null = lendo \? 'material' : null/);
-  assert.match(estudio, /\}, false, 'proposta'\)/);
+  assert.match(estudio, /\}, false, 'proposta', true\)/);
   assert.match(estudio, /\}, 'transcricao'\);/);
   assert.match(estudio, /criarPonte\(licao\.id\)\), 'ponte'\);/);
   assert.match(estudio, /\}, 'correcao'\);/);

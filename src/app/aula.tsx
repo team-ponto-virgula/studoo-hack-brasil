@@ -481,16 +481,19 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
 
   useEffect(() => {
     if (!avaliacao) return;
-    tituloRetorno.current?.focus();
+    tituloRetorno.current?.focus({ preventScroll: true });
     // O painel de retorno cobre o pé da tela: rola até o fim do exercício (itens certos e errados, correção) ficar à vista.
     const quadro = window.requestAnimationFrame(() => {
       const exercicioNaTela = document.querySelector<HTMLElement>('.aula-quadro[data-etapa="exercicio"]');
       const rodape = document.querySelector<HTMLElement>('.aula-rodape');
       if (!exercicioNaTela || !rodape) return;
       const limite = window.innerHeight - rodape.getBoundingClientRect().height - 16;
-      const sobra = exercicioNaTela.getBoundingClientRect().bottom - limite;
+      const topo = document.querySelector('.aula-topo')?.getBoundingClientRect().bottom ?? 0;
+      const rotulo = avaliacao.correta ? undefined : document.querySelector('.aula-etapa')?.getBoundingClientRect().top;
+      const ateRotulo = rotulo === undefined ? Infinity : rotulo - topo - 8;
+      const sobra = Math.min(Math.max(0, exercicioNaTela.getBoundingClientRect().bottom - limite), ateRotulo);
       const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (sobra > 0) window.scrollBy({ top: sobra, behavior: reduzido ? 'auto' : 'smooth' });
+      if (sobra !== 0) window.scrollBy({ top: sobra, behavior: reduzido ? 'auto' : 'smooth' });
     });
     return () => window.cancelAnimationFrame(quadro);
   }, [avaliacao]);

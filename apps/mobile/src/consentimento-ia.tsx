@@ -36,6 +36,7 @@ type ContextoConsentimento = {
   /** null enquanto a primeira leitura não chegou (ou falhou). */
   estado: EstadoPrivacidade | null;
   permitido: boolean;
+  garantir: (exigirEstado?: boolean) => Promise<void>;
   /** Liga a permissão (Perfil, Privacidade): o mesmo aceite do cartão, sem o cartão. */
   permitir: () => Promise<void>;
   revogar: () => Promise<void>;
@@ -107,10 +108,15 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
    * Espera a permissão: na hora, se já vale; senão, abre o cartão (um só para pedidos ao mesmo tempo). Sem conseguir ler o
    * estado, segue: o servidor decide e, se recusar, o pedido volta para cá.
    */
-  const garantir = useCallback(async () => {
+  const garantir = useCallback(async (exigirEstado = false) => {
     let atual = estadoRef.current;
     if (!atual) {
-      try { atual = await recarregar(); } catch { return; }
+      try {
+        atual = await recarregar();
+      } catch (falha) {
+        if (exigirEstado) throw falha;
+        return;
+      }
     }
     if (consentimentoVigente(atual)) return;
     await new Promise<void>((resolver, recusar) => {
@@ -157,6 +163,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
   const valor = useMemo<ContextoConsentimento>(() => ({
     estado,
     permitido: permissaoVigente(estado),
+    garantir,
     permitir: aceitar,
     revogar: async () => { guardar(await cliente.revogarIa()); },
     excluirConta: async () => {
@@ -164,7 +171,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
       await aoExcluida();
     },
     politicaUrl,
-  }), [estado, aceitar, cliente, guardar, aoExcluida, politicaUrl]);
+  }), [estado, garantir, aceitar, cliente, guardar, aoExcluida, politicaUrl]);
 
   return (
     <Contexto.Provider value={valor}>

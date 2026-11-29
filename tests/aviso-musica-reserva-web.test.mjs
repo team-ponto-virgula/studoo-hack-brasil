@@ -1,8 +1,8 @@
 // Defeito do Lead (23/11, site publicado): o aviso "Música de fundo ligada. [Desligar]" cobria o título "O que você quer aprender?" na primeira tela do visitante em 768 px (e encostava no mascote em 390).
 // O aviso continua no alto, 8 px abaixo do cabeçalho (spec 16, item 14), mas reserva a altura dele no fluxo da página enquanto está à vista: o que vem logo depois do cabeçalho desce a altura do aviso mais
 // o respiro, e o aviso fica na faixa aberta. Num cabeçalho preso (o do mapa no celular, o da aula), que o conteúdo atravessa ao rolar, o cabeçalho ganha uma faixa do mesmo fundo atrás do aviso.
-// Regra da saída (Designer, spec 16 item 14, commit 4d455af): quando o aviso sai (7 s, "Desligar" ou o balão do nó), o espaço continua até a pessoa trocar de tela; o conteúdo não sobe de volta na mesma tela
-// (um salto de 56 px para cima, 7 s depois, mudaria de lugar o botão que ela ia tocar); na tela seguinte o espaço não existe mais.
+// Regra da saída (Designer, spec 16 item 14, commit 4d455af): quando o aviso some por tempo ou pelo balão do nó, o espaço continua até a pessoa trocar de tela; o conteúdo não sobe de volta na mesma tela
+// “Desligar” libera a faixa na mesma tela.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,12 +44,13 @@ test('o componente marca quem desce e escreve a altura numa variável; rolar a p
   assert.match(fonte, /new MutationObserver\(\(\) => posicionar\(\)\)/, 'a tela mudou: confere de novo quem desce');
 });
 
-test('a saída: o aviso some (7 s, "Desligar" ou balão do nó) e o espaço fica; só a troca de tela o solta, na hora', () => {
+test('a saída automática preserva o espaço até a troca de tela; desligar o som solta a reserva na hora', () => {
   const fonte = ler('src/app/ambiente-som.tsx');
   // Tirar a marca devolve o elemento ao lugar na hora: a transição vive na regra da marca, que sai com ela.
   assert.match(fonte, /function soltarEspaco\(elemento: HTMLElement\) \{\s*elemento\.removeAttribute\('data-aviso-musica-abaixo'\);\s*elemento\.style\.removeProperty\('--aviso-musica-reserva'\);\s*\}/);
+  assert.match(fonte, /if \(estado\.fundo === 'mudo'\) espaco\.soltar\(\);/);
   // A saída do aviso (a limpeza do efeito que o mostra) tira só a faixa do cabeçalho preso; o espaço não é solto ali.
-  const limpeza = /return \(\) => \{\s*\/\/ O aviso sai[^\n]*\n\s*marcarFaixa\(null, 0\);([\s\S]*?)\};\s*\}, \[visivel, caminho, espaco\]\);/.exec(fonte)?.[1] ?? '';
+  const limpeza = /return \(\) => \{\s*(?:\/\/[^\n]*\n\s*)*marcarFaixa\(null, 0\);([\s\S]*?)\};\s*\}, \[visivel, caminho, espaco\]\);/.exec(fonte)?.[1] ?? '';
   assert.ok(limpeza.length > 0, 'achei a limpeza do efeito do aviso');
   assert.doesNotMatch(limpeza, /soltarEspaco|espaco\.|devolver|setTimeout/, 'a saída do aviso não solta o espaço, nem devagar');
   assert.doesNotMatch(fonte, /function devolver|--aviso-musica-reserva', '0px'\);\s*window\.setTimeout/, 'o retorno devagar (320 ms) saiu');
@@ -106,18 +107,18 @@ test('o aviso some por tempo e o conteúdo não mexe na mesma tela; na tela segu
   assert.deepEqual(eventos, ['marcar principal 56', 'soltar principal']);
 });
 
-test('o aviso some pelo "Desligar" (ou pelo balão do nó) do mesmo jeito: o espaço fica e só sai com a troca de tela', () => {
+test('o balão preserva o espaço e Desligar devolve o espaço na mesma tela', () => {
   const { espaco, eventos } = novoEspaco();
   const caminho = elemento('caminho');
   espaco.reservar(caminho, 56, '/|plano');
   // O balão de um nó abre e fecha o aviso na hora: o mapa não pode pular sob o dedo que tocou o nó.
   espaco.conferir('/|plano');
   assert.equal(caminho.marca, true);
-  // O mesmo vale para "Desligar" e para a página que rolou (sem cabeçalho à vista, o componente pede espaço a ninguém: o que já estava fica).
+  // Com a página rolada, a reserva permanece. Desligar a remove explicitamente.
   espaco.reservar(null, 56, '/|plano');
   assert.equal(caminho.marca, true);
   assert.equal(espaco.elemento(), caminho);
-  espaco.conferir('/|licao');
+  espaco.soltar();
   assert.equal(caminho.marca, false);
   assert.deepEqual(eventos, ['marcar caminho 56', 'soltar caminho']);
 });

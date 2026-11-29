@@ -669,7 +669,8 @@ type Etapa = 'carregando' | 'perfil' | 'resumo' | 'pronto' | 'parar' | 'visitant
  * comunidade) e "Parar de compartilhar", com a confirmação dentro da folha. Sobe de baixo; o voltar do aparelho fecha (ou,
  * na confirmação, volta ao passo do link), como o Esc da web.
  */
-export function FolhaCompartilhar({ cliente, planoId, visitante, comunidade, aoFechar, aoMudarLink, aoMudarPerfil }: {
+export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunidade, aoFechar, aoMudarLink, aoMudarPerfil }: {
+  entrar: () => void;
   cliente: ClienteNativo;
   planoId: string;
   visitante: boolean;
@@ -806,7 +807,7 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, comunidade, aoF
             {etapa === 'visitante' && (
               <>
                 <Text style={socialEstilos.folhaTexto}>{m.visitante}</Text>
-                <AcoesDaFolha><Botao rotulo={m.fechar} acao={aoFechar} /></AcoesDaFolha>
+                <AcoesDaFolha><Botao rotulo={mensagens.login.entrar} acao={entrar} /><Botao variante="secundario" rotulo={m.fechar} acao={aoFechar} /></AcoesDaFolha>
               </>
             )}
             {etapa === 'erro' && (

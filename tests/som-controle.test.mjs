@@ -21,7 +21,7 @@ const { BotaoSom, FolhaSom, SecaoSomPerfil, ChaveStudoo } = await import('../src
 test('folha e perfil expõem as duas chaves independentes e identificam a faixa única', () => {
   for (const [Componente, props] of [[FolhaSom, { aoFechar() {} }], [SecaoSomPerfil, {}]]) {
     const html = renderToStaticMarkup(createElement(Componente, props));
-    assert.equal((html.match(/role="switch" aria-checked="true"/g) ?? []).length, 2);
+    assert.equal((html.match(/role="switch" aria-checked="true"/g) ?? []).length, 1);
     assert.match(html, /Música de fundo/);
     assert.match(html, /Lo-fi de Estudo, em laço/);
     assert.match(html, /Efeitos sonoros/);
@@ -36,18 +36,18 @@ test('folha e perfil expõem as duas chaves independentes e identificam a faixa 
     /role="switch" aria-checked="false" aria-labelledby="x"/);
 });
 
-test('o primeiro acesso e os fundos antigos ligados recebem o Lo-fi; Mudo continua silencioso', () => {
-  assert.deepEqual(PADRAO_PREFERENCIAS_SOM, { efeitosAtivos: true, fundo: 'lofi_estudo' });
-  for (const anterior of [null, 'foco_calmo', 'chuva_suave', 'lofi_estudo', 'biblioteca', 'brisa_natural']) {
+test('o primeiro acesso é silencioso e os fundos antigos ligados recebem o Lo-fi', () => {
+  assert.deepEqual(PADRAO_PREFERENCIAS_SOM, { efeitosAtivos: true, fundo: 'mudo' });
+  for (const anterior of ['foco_calmo', 'chuva_suave', 'lofi_estudo', 'biblioteca', 'brisa_natural']) {
     assert.equal(fundoUnicoDaPreferencia(anterior), 'lofi_estudo');
   }
-  assert.equal(fundoUnicoDaPreferencia('mudo'), 'mudo');
+  for (const valor of [null, undefined, 'mudo', 'desconhecido']) assert.equal(fundoUnicoDaPreferencia(valor), 'mudo');
 });
 
 test('o botão da aula anuncia o estado das duas chaves e abre a folha', () => {
   const html = renderToStaticMarkup(createElement(BotaoSom));
   assert.match(html, /aria-haspopup="dialog"/);
-  assert.match(html, /aria-label="Som: música começa no primeiro toque"/);
+  assert.match(html, /aria-label="Som: música desligada, efeitos ligados"/);
   assert.equal(t.botaoMusicaRotulo(true, false), 'Som: música ligada, efeitos desligados');
   assert.equal(t.botaoMusicaRotulo(false, true), 'Som: música desligada, efeitos ligados');
   assert.equal(t.botaoMusicaRotulo(true, true, 'gravando'), 'Som: música pausada enquanto você grava');

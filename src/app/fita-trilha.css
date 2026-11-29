@@ -21,8 +21,8 @@
 @media (min-width: 1024px) {
   .estudo .caminho {
     --lente-base: 64px;
-    --lateral: calc((100cqw - min(100cqw, 36rem)) / 2);
-    --coluna: calc(min(100cqw, 36rem) * 0.54);
+    --lateral: 0px;
+    --coluna: 50cqw;
   }
 }
 
@@ -283,8 +283,8 @@
   display: grid; place-items: center; margin: 0; line-height: 0;
   border: 0; color: var(--tinta); background: none; box-shadow: none; translate: none; font-size: 0; gap: 0;
 }
-/* A fita começa logo abaixo do título (alvo B): o mapa sobe até encostar no cabeçalho. */
-.estudo .painel--trilha > .caminho { margin-top: -24px; }
+/* A ponta arredondada da fita começa abaixo do cabeçalho. */
+.estudo .painel--trilha > .caminho { margin-top: 0; }
 .estudo .painel--trilha .trilha-compartilhar .icone { width: 20px; height: 20px; }
 .estudo .painel--trilha :is(.trilha-configurar, .trilha-compartilhar):active { opacity: 0.6; }
 .estudo .painel--trilha .trilha-configurar {
@@ -666,3 +666,6 @@
 .estudo .painel--planos .fita-pilha .plano-destaque .marca-recebida a { color: var(--fundo); text-decoration: underline; text-underline-offset: 3px; }
 /* Sem dado de progresso, o estado vazio em branco (5,5:1; o texto2 sumia no azul). */
 .estudo .painel--planos .fita-pilha .plano-destaque .progresso-vazio { margin-top: 10px; color: rgb(255 255 255 / 0.94); font-size: 0.9375rem; }
+
+.estudo .barra-lateral .navegacao .botao { text-decoration: none; }
+.estudo[data-direcao='clareza'] .previa-palco { row-gap: 12px; }

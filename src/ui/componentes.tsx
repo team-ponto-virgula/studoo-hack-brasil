@@ -41,12 +41,12 @@ export function AcaoPrincipal({ children, ref }: { children: ReactNode; ref?: Re
   return <div className="acao-principal" ref={ref}>{children}</div>;
 }
 
-export function EstadoErro({ codigo, children }: { codigo: string; children?: ReactNode }) {
+export function EstadoErro({ codigo, mensagem, children }: { codigo: string; mensagem?: string; children?: ReactNode }) {
   return (
     <div className="estado-erro">
       <Stu expressao="stu-encorajador" tamanho={48} animado="uma-vez" />
       <div className="estado-erro__corpo">
-        <p role="alert"><span className="sinal" aria-hidden="true">!</span>{textoErro(codigo)}</p>
+        <p role="alert"><span className="sinal" aria-hidden="true">!</span>{mensagem ?? textoErro(codigo)}</p>
         {children}
       </div>
     </div>

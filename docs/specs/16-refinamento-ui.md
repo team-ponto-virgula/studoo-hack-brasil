@@ -141,6 +141,7 @@ Os quatro momentos da demo ficam para o lote 3, com as capturas do Mobile & QA.
 ### P1
 
 **14. O aviso de música cobre o botão do balão no mapa** (web `explorar-2`)
+- A música começa desligada na web e no app. Quem quiser pode ligá-la no controle de som. Uma escolha já salva continua valendo.
 - **Regra:** o aviso "Música de fundo ligada." da primeira vez fica sempre no alto, 8 px abaixo do cabeçalho ou da barra da marca, em todas as telas, como já fica na entrada (spec 12). Ele nunca cobre o balão, os botões do rodapé ou a barra de abas.
 - O lote 3 mostrou o aviso cobrindo também "Prefiro escrever o assunto" (`a2`) e o balão do mapa (`d2` e `50`).
 - **Em tela baixa** (320 × 568), o aviso pode passar por cima do nó atual nos poucos segundos em que fica (decisão de 21/11: aceito, porque aparece uma vez por aparelho e some sozinho), com duas condições:
@@ -149,7 +150,8 @@ Os quatro momentos da demo ficam para o lote 3, com as capturas do Mobile & QA.
   Não entra regra de altura nem posição diferente por tela, e nada muda na spec 07.
 - **Espaço reservado para o aviso** (conferido em `fbf05eb`, 23/11): enquanto o aviso está à vista, o conteúdo logo depois do cabeçalho desce a altura dele mais 8 px (56 px), e o aviso nunca cobre título, mascote, campo ou botão. Aceito, com uma regra para a saída:
   - **ao entrar**, o conteúdo desce em 220 ms; com movimento reduzido, na hora;
-  - **ao sair** (7 s, "Desligar" ou o balão do nó), o aviso some, mas o espaço continua até a pessoa trocar de tela;
+  - **ao tocar em Desligar**, a música para e o espaço sai na mesma tela;
+  - **ao sair automaticamente** (7 s ou o balão do nó), o aviso some, mas o espaço continua até a pessoa trocar de tela;
   - o conteúdo não sobe de volta na mesma tela. Um salto de 56 px para cima, 7 s depois, mudaria de lugar o botão que a pessoa ia tocar;
   - na tela seguinte, o espaço não existe mais;
   - como o aviso aparece uma vez por aparelho, o vão vazio aparece no máximo uma vez.

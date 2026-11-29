@@ -34,10 +34,10 @@ test('Catálogo e arquivos batem nas duas plataformas (sem sobras nem faltas, by
   }
 
   assert.deepEqual(fundosEsperados, ['lofi-estudo.mp3']);
-  for (const anterior of [undefined, 'foco_calmo', 'chuva_suave', 'biblioteca', 'brisa_natural', 'lofi_estudo']) {
+  for (const anterior of ['foco_calmo', 'chuva_suave', 'biblioteca', 'brisa_natural', 'lofi_estudo']) {
     assert.equal(fundoUnicoDaPreferencia(anterior), 'lofi_estudo');
   }
-  assert.equal(fundoUnicoDaPreferencia('mudo'), 'mudo');
+  for (const valor of [null, undefined, 'mudo', 'desconhecido']) assert.equal(fundoUnicoDaPreferencia(valor), 'mudo');
 });
 
 test('Mesmos IDs de SFX e fundos declarados no mobile (FONTES_SFX e FONTES_FUNDOS) e na web', () => {
@@ -242,7 +242,9 @@ test('Web tocaSons: (1) primeiro gesto desbloqueia e toca no mesmo clique; (2) s
     assert.equal(inicios, 2, 'dois disparos da mesma interação tocam uma vez');
     assert.equal(requisicoes.filter(url => url.includes('/acerto.wav')).length, 1);
 
-    assert.equal(iniciosFundo, 1, 'a música única iniciou no primeiro gesto');
+    assert.equal(iniciosFundo, 0, 'o primeiro toque mantém a música desligada');
+    await tocaSons.definirFundo('lofi_estudo');
+    assert.equal(iniciosFundo, 1);
     assert.equal(paradasFundo, 0, 'acerto e os demais efeitos não interrompem o fundo');
     assert.deepEqual(requisicoes.filter(u => u.includes('/fundos/')), ['/sons/fundos/lofi-estudo.mp3?v=9b1e28811362']);
     tocaSons.definirAreaPermitida(false);

@@ -374,3 +374,6 @@
   color: var(--tinta2); font-family: var(--mono); font-size: 0.75rem; font-weight: 700; line-height: 1.3333; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .estudo[data-direcao='clareza'] .painel--aula .estudio-card textarea { border: 2px solid var(--tinta); }
+
+.estudo .reforco[data-concluida] { padding-bottom: 16px; }
+.estudo .reforco[data-concluida] .reforco__rodape { position: static; padding-inline: 0; }

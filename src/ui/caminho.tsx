@@ -1,5 +1,6 @@
 'use client';
 
+import { trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AssuntoDoStu, MotivoRever } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
@@ -259,7 +260,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const vindo = useRef<HTMLLIElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLOListElement>(null);
-  const [fita, setFita] = useState<{ d: string; largura: number; altura: number } | null>(null);
+  const [fita, setFita] = useState<{ d: string; trechos: string[]; largura: number; altura: number } | null>(null);
   const estavaMontando = useRef(montando);
   const base = useId();
   const idFita = `fita${base.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -277,8 +278,6 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   // Fita: o Stu fica embaixo à direita, abaixo da legenda de duas lições depois da atual (ou da última), como no protótipo.
   const indiceAtual = nos.findIndex((no) => no.estado === 'atual');
   const indiceStu = guiaNoCaminho && indiceAtual >= 0 ? Math.min(indiceAtual + 2, total - 1) : -1;
-  // O assunto impresso na fita: os títulos das lições em sequência (repetidos para a fita nunca ficar lisa no fim).
-  const assuntoDaFita = Array(3).fill(nos.map((no) => no.titulo.toLocaleUpperCase('pt-BR')).join('  ✦  ')).join('  ✦  ');
 
   // A fita passa pelo centro de cada nó: mede as posições do layout (offset*, relativas ao .caminho, sem as transformações
   // da entrada) e refaz quando a lista muda de tamanho (fontes, rótulos, nó novo).
@@ -294,7 +293,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
       if (pontos.length === 0) { setFita(null); return; }
       const largura = ol.offsetWidth;
       const altura = ol.offsetTop + ol.offsetHeight + 48;
-      setFita({ d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
+      setFita({ trechos: trechosDoLetreiro(pontos, comChegada ? { x: largura / 2, y: altura - 8 } : null), d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
     };
     medir();
     if (typeof ResizeObserver === 'undefined') return;
@@ -418,13 +417,21 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   }, [aberto]);
 
   function tocar(no: NoCaminho) {
+    if (no.estado === 'atual' && aoAbrir) {
+      setAberto(null);
+      aoAbrir(no);
+      return;
+    }
     setAberto((atual) => atual === no.id ? null : no.id);
   }
 
-  /** O balão da lição atual recebe o mesmo foco e enquadramento dos demais. */
+  /** O atalho de uma lição bloqueada leva o foco para a lição disponível. */
   function irParaAtual() {
     const atual = nos.find((item) => item.estado === 'atual');
-    if (atual) setAberto(atual.id);
+    if (atual) {
+      setAberto(null);
+      botoes.current.get(atual.id)?.focus();
+    }
   }
 
   function fechar() {
@@ -473,6 +480,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           <svg width={fita.largura} height={fita.altura} focusable="false">
             <defs>
               <path id={`${idFita}-trilho`} d={fita.d} />
+              {fita.trechos.map((d, i) => <path key={i} id={`${idFita}-letra-${i}`} d={d} />)}
               <mask id={`${idFita}-mascara`} maskUnits="userSpaceOnUse" x={-200} y={-200} width={fita.largura + 400} height={fita.altura + 400}>
                 <path className="caminho-fita__revela" d={fita.d} pathLength={1} />
               </mask>
@@ -480,9 +488,9 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
             <g mask={`url(#${idFita}-mascara)`}>
               <use href={`#${idFita}-trilho`} className="caminho-fita__borda" />
               <use href={`#${idFita}-trilho`} className="caminho-fita__faixa" />
-              <text className="caminho-fita__texto" dy="4.5">
-                <textPath href={`#${idFita}-trilho`} startOffset="96">{assuntoDaFita}</textPath>
-              </text>
+              {fita.trechos.map((_, i) => <text key={i} className="caminho-fita__texto" dy="4.5" textAnchor="middle">
+                <textPath href={`#${idFita}-letra-${i}`} startOffset="50%">{nos[i]?.titulo.toLocaleUpperCase('pt-BR')}</textPath>
+              </text>)}
             </g>
           </svg>
         </div>
@@ -607,7 +615,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 </button>
               ) : (
                 <button type="button" className="caminho-no__alvo" ref={(elemento) => guardarBotao(no.id, elemento)}
-                  aria-label={nome} aria-haspopup="dialog" aria-expanded={estaAberto}
+                  aria-label={nome} aria-haspopup={atual && aoAbrir ? undefined : "dialog"} aria-expanded={atual && aoAbrir ? undefined : estaAberto}
                   aria-controls={estaAberto ? idBalao : undefined} disabled={ocupado} onClick={() => tocar(no)}>
                   {conteudo}
                 </button>

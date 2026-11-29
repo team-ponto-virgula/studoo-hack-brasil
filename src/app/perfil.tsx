@@ -384,7 +384,7 @@ export function TelaPerfil({ perfil, focoNome, compartilhar, visitante, aoMudarP
         <BotaoExcluirConta visitante={visitante} />
       </section>
       {folha && (
-        <FolhaCompartilhar planoId={folha} visitante={false} comunidade={comunidade} anunciar={anunciar} aoFechar={() => setFolha(null)}
+        <FolhaCompartilhar planoId={folha} visitante={false} entrar={sair} comunidade={comunidade} anunciar={anunciar} aoFechar={() => setFolha(null)}
           aoMudarPerfil={aoMudarPerfil}
           aoMudarLink={(planoId, novo) => {
             const antigo = perfil?.links.find((item) => item.planoId === planoId);

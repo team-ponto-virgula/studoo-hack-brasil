@@ -81,7 +81,7 @@ test('lição na web: "Tentar novamente" repete a correção ou a conclusão que
   const estudo = ler('src/app/estudo.tsx');
   const aula = ler('src/app/aula.tsx');
   assert.match(estudo, /<Licao key=\{tela\.licao\.id\} licao=\{tela\.licao\} pendente=\{pendente\} erro=\{erro\}/, 'a lição recebe o código, não o cartão que recarrega a lista');
-  assert.match(estudo, /return resultado\.codigo;\n  \}\n\n  function sair\(\)/);
+  assert.match(estudo, /return resultado\.codigo;\n  \}\n\n  function sair\(/);
   assert.match(aula, /ultimaOperacao\.current = 'avaliar';\n\s*const resultado = await avaliar\(resposta, indice\)/);
   assert.match(aula, /ultimaOperacao\.current = 'concluir';\n\s*const conclusao = await concluir\(/);
   assert.match(aula, /if \(conclusao !== 'avaliacao_invalida'\) return;/);
