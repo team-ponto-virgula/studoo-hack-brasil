@@ -328,6 +328,12 @@ iniciar_metro() {
     erro "A cache na frente do Metro não respondeu na porta $PORTA_METRO."
   fi
 
+  # O Expo Go pede o manifesto assinado (expo-expect-signature, keyid expo-root). No primeiro pedido assim, o Expo CLI cria
+  # ~/.expo/codesigning/<projeto>/development-code-signing-settings-2.json (readAsync, em @expo/cli/build/src/utils/
+  # codesigning.js), e dois pedidos ao mesmo tempo gravam o mesmo arquivo: um deles volta com 500 ("ENOENT: ... rename") e
+  # o Expo Go para na tela "Studoo" (execuções 46218867413 e 46245630771, fluxo 1 do iPhone). Sem conta do Expo, ele não
+  # grava mais nada depois. Um pedido assinado aqui, sozinho, cria o arquivo antes do Expo Go; a resposta não importa.
+  curl -s -m 60 -o /dev/null -H "expo-platform: $plataforma" -H 'accept: application/expo+json,application/json'     -H 'expo-expect-signature: sig, keyid="expo-root", alg="rsa-v1_5-sha256"' "http://127.0.0.1:$PORTA_METRO/" || true
   manifesto="$(curl -sf -m 60 -H "expo-platform: $plataforma" -H 'accept: application/expo+json,application/json' "http://127.0.0.1:$PORTA_METRO/")" || {
     mostrar_registro "$REGISTROS/metro.log"
     erro "O Metro não entregou o manifesto do app ($plataforma)."
