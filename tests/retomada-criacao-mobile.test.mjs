@@ -172,6 +172,8 @@ test('o app permite abrir a lição pronta e identifica a próxima ainda em prep
   const codigo = ts.transpileModule(fonte, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   const exports = {};
   runInNewContext(codigo, { exports, require: nome => {
+    // O contrato entra pela pose do Stu do assunto (assuntoDaLicao); o resto do app não.
+    if (nome === '@studoo/contratos') return contratos;
     assert.equal(nome, './mensagens');
     return { mensagens };
   } });
