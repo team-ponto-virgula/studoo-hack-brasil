@@ -84,3 +84,10 @@ test('a explicação tem etapa própria e o reforço mantém o rodapé compacto'
   assert.match(ler('src/app/estudio.tsx'), /open=\{ensinoDireto \|\| undefined\}/);
   assert.match(aula, /\{!compacto && \(\s*<Mascote expressao=\{expressaoDaReacao\}/);
 });
+
+test('web e app só desenham o cartão de acertos quando há pelo menos um acerto', () => {
+  const web = ler('src/app/estudio.tsx');
+  const app = ler('apps/mobile/src/estudio-cenas.tsx');
+  assert.match(web, /\{ensino\.acertos\.length > 0 && \(\s*<div[^>]+data-tipo="acertos">/);
+  assert.match(app, /\{ensino\.acertos\.length > 0 && \(\s*<View style=\{\[cartao, caderno\.acertos\]\}>/);
+});

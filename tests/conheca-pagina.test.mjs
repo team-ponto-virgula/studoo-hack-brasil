@@ -83,6 +83,17 @@ test('Android: "Baixar para Android" leva ao APK, a linha de apoio traz o tamanh
   assert.doesNotMatch(texto(html), /Instale no celular/);
 });
 
+test('a demo vem antes da instalação no herói do celular, também na ordem de foco', () => {
+  for (const aparelho of ['iphone', 'android', 'ipad']) {
+    const html = desenhar({ aparelho, links: { testflight: 'https://testflight.apple.com/join/ABC123' } });
+    const heroi = html.split('data-lugar="heroi">')[1].split('class="cn-apoio"')[0];
+    const [demo, instalar] = botoes(heroi);
+    assert.equal(demo.texto, 'Experimentar sem conta');
+    assert.match(demo.atributos, /botao--primario/);
+    assert.match(instalar.atributos, /botao--texto/);
+  }
+});
+
 test('Android com o link trocado pela variável: a frase sai sem o tamanho', () => {
   const html = desenhar({ aparelho: 'android', links: { apk: 'https://exemplo.test/novo.apk', testflight: null } });
   assert.ok(texto(html).includes('Versão de teste para Android 7 ou mais novo. O arquivo instala direto, sem loja.'));

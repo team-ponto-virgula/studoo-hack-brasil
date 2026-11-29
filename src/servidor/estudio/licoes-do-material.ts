@@ -51,15 +51,14 @@ export const MINIMO_PARA_FIGURAS_MS = 12_000;
  * Cada lição cita um trecho da página de onde saiu. A IA devolve o trecho reescrito (a quebra de linha da foto vira " / ", " -> " ou um
  * espaço; a seta, o travessão e as aspas mudam de caractere), e conferir com `includes` recusava a proposta inteira (a pessoa via um
  * erro) em material de foto com várias linhas. Agora a conferência é tolerante e a referência continua sendo um trecho LITERAL do
- * material: o que se guarda é sempre uma parte da página, nunca o texto da IA.
+ * material: quando há correspondência, guarda-se o texto da página.
  *   1. literal; 2. normalizada (espaços e quebras valem um espaço, " / " e "|" de quebra, caixa, aspas, travessões, setas); 3. normalizada
- *   e sem acento; 4. a janela de linhas inteiras da página que mais se parece (mais de 80% das palavras); 5. a página inteira (os
- *   primeiros 200 caracteres). A proposta só falha se a lição cita uma página que não existe ou que quase não tem texto.
+ *   e sem acento; 4. a janela de linhas inteiras da página que mais se parece (mais de 80% das palavras); 5. apenas a indicação
+ *   da página, com trecho vazio. A proposta só falha se a lição cita uma página que não existe ou que quase não tem texto.
  */
 
 export const TRECHO_MINIMO = 20;
 export const TRECHO_MAXIMO = 400;
-export const TRECHO_DA_PAGINA_INTEIRA = 200;
 export const LIMIAR_DA_JANELA = 0.8;
 
 export type ComoACitacaoCasou = 'literal' | 'normalizada' | 'sem-acento' | 'melhor-janela' | 'pagina-inteira';
@@ -219,7 +218,7 @@ function literalDe(pagina: string, inicio: number, fim: number): string {
 
 /**
  * A citação de uma lição conferida com a página: o que se guarda é um trecho LITERAL dela (de 20 a 400 caracteres) e `como` diz por que
- * passo ele foi achado. `null` só quando a página quase não tem texto (menos de 20 caracteres): não há o que citar.
+ * passo ele foi achado. Sem correspondência, o trecho fica vazio. `null` só quando a página quase não tem texto (menos de 20 caracteres): não há o que citar.
  */
 export function localizarCitacao(pagina: string, citacao: string): CitacaoDoMaterial | null {
   if (pagina.trim().length < TRECHO_MINIMO) return null;
@@ -234,7 +233,7 @@ export function localizarCitacao(pagina: string, citacao: string): CitacaoDoMate
     const janela = melhorJanela(pagina, dada);
     if (janela) return { trecho: literalDe(pagina, janela.inicio, janela.fim), como: 'melhor-janela' };
   }
-  return { trecho: pagina.trim().slice(0, TRECHO_DA_PAGINA_INTEIRA).trim(), como: 'pagina-inteira' };
+  return { trecho: '', como: 'pagina-inteira' };
 }
 
 /**
