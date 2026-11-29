@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { falarTextoComFormulas, partirTextoComFormulas, type DesenhoEmLinha, type SegmentoDeTexto } from '@studoo/contratos';
+import { dinheiroSemQuebra, falarTextoComFormulas, partirTextoComFormulas, type DesenhoEmLinha, type SegmentoDeTexto } from '@studoo/contratos';
 import { itensDaFrase, pesoDoTexto, type ItemDaFrase } from './formula-em-linha';
 import { elementoDaPrimitiva } from './desenho-svg';
 
@@ -53,7 +53,7 @@ function montarItens(itens: readonly ItemDaFrase[], escala: number, cor: string 
   for (let indice = 0; indice < itens.length; indice++) {
     const item = itens[indice];
     if (item.tipo === 'texto') {
-      let texto = item.texto;
+      let texto = dinheiroSemQuebra(item.texto);
       if (itens[indice - 1]?.tipo === 'desenho' && FECHA.test(texto)) texto = SEM_QUEBRA + texto;
       if (itens[indice + 1]?.tipo === 'desenho' && ABRE.test(texto)) texto += SEM_QUEBRA;
       saida.push(texto);
@@ -64,7 +64,7 @@ function montarItens(itens: readonly ItemDaFrase[], escala: number, cor: string 
     const pontuacao = seguinte?.tipo === 'texto' ? FECHA.exec(seguinte.texto)?.[0] : undefined;
     if (!pontuacao || Platform.OS !== 'web') { saida.push(formula); continue; }
     saida.push(<Text key={`j${indice}`} style={{ whiteSpace: 'nowrap' } as TextStyle}>{formula}{pontuacao}</Text>);
-    const resto = (seguinte as Extract<ItemDaFrase, { tipo: 'texto' }>).texto.slice(pontuacao.length);
+    const resto = dinheiroSemQuebra((seguinte as Extract<ItemDaFrase, { tipo: 'texto' }>).texto.slice(pontuacao.length));
     if (resto) saida.push(itens[indice + 2]?.tipo === 'desenho' && ABRE.test(resto) ? resto + SEM_QUEBRA : resto);
     indice++;
   }
@@ -94,7 +94,7 @@ export function TextoComFormulas({ texto, estilo, accessibilityLabel, referencia
   const [largura, setLargura] = useState(0);
   const limite = largura > 0 ? Math.min(largura, LARGURA_MAXIMA) : LARGURA_MAXIMA;
   const temFormula = trechos.some((trecho) => trecho.tipo === 'formula');
-  if (!temFormula) return <Text ref={referencia} style={estilo} accessibilityLabel={accessibilityLabel} onLayout={onLayout} {...resto}>{trechos.map((trecho) => (trecho.tipo === 'texto' ? trecho.texto : '')).join('')}</Text>;
+  if (!temFormula) return <Text ref={referencia} style={estilo} accessibilityLabel={accessibilityLabel} onLayout={onLayout} {...resto}>{dinheiroSemQuebra(trechos.map((trecho) => (trecho.tipo === 'texto' ? trecho.texto : '')).join(''))}</Text>;
   const plano = StyleSheet.flatten(estilo) ?? {};
   const tamanho = typeof plano.fontSize === 'number' ? plano.fontSize : 16;
   const cor = typeof plano.color === 'string' ? plano.color : undefined;

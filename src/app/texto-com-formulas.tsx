@@ -1,7 +1,7 @@
 'use client';
 
 import { createElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ElementType, type HTMLAttributes, type ReactNode, type Ref } from 'react';
-import { falarTextoComFormulas, partirTextoComFormulas, textoSemFormulas, type DesenhoEmLinha, type SegmentoDeTexto } from '@studoo/contratos';
+import { dinheiroSemQuebra, falarTextoComFormulas, partirTextoComFormulas, textoSemFormulas, type DesenhoEmLinha, type SegmentoDeTexto } from '@studoo/contratos';
 import { elementoDaPrimitiva } from './desenho-svg';
 import { itensDaFrase, pesoDoTexto, type ItemDaFrase, type PesoDaFormula } from './formula-em-linha';
 import { montar } from './montar-svg';
@@ -48,7 +48,7 @@ const ABRE = /[(\[{«“]$/u;
  */
 export function montarItens(itens: readonly ItemDaFrase[]): ReactNode[] {
   const saida: ReactNode[] = [];
-  const textos = itens.map((item) => (item.tipo === 'texto' ? item.texto : ''));
+  const textos = itens.map((item) => (item.tipo === 'texto' ? dinheiroSemQuebra(item.texto) : ''));
   for (let indice = 0; indice < itens.length; indice++) {
     const item = itens[indice];
     if (item.tipo === 'texto') {
@@ -128,9 +128,9 @@ export function TextoComFormulas({ texto, como: Etiqueta = 'span', ref, medidas:
   const medidas = useMedidas(alvo, temFormula, forcadas);
   const limite = medidas && medidas.largura > 0 ? Math.min(medidas.largura, LARGURA_MAXIMA) : LARGURA_MAXIMA;
   const itens = useMemo(() => (medidas && temFormula ? itensDaFrase(trechos, medidas.tamanho, 1, limite, medidas.peso) : null), [medidas, temFormula, trechos, limite]);
-  if (!temFormula) return createElement(Etiqueta, { ref: definir, ...resto }, trechos.map((trecho) => (trecho.tipo === 'texto' ? trecho.texto : '')).join(''));
+  if (!temFormula) return createElement(Etiqueta, { ref: definir, ...resto }, dinheiroSemQuebra(trechos.map((trecho) => (trecho.tipo === 'texto' ? trecho.texto : '')).join('')));
   // Antes da medida (e no servidor): o texto linear, que já é o texto inteiro, só que sem o desenho.
-  if (!itens) return createElement(Etiqueta, { ref: definir, ...resto }, textoSemFormulas(texto));
+  if (!itens) return createElement(Etiqueta, { ref: definir, ...resto }, dinheiroSemQuebra(textoSemFormulas(texto)));
   return createElement(Etiqueta, { ref: definir, 'data-formulas': '', ...resto },
     <span className="somente-leitor">{falarTextoComFormulas(texto)}</span>,
     <span aria-hidden="true">{montarItens(itens)}</span>);
