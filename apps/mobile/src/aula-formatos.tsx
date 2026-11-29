@@ -1348,7 +1348,9 @@ const formatos = StyleSheet.create({
   // .ordenar__vazio: o texto do corpo (16 px) na cor secundária.
   /** O toque de um link de texto: 48 dp de altura, mesmo com o texto numa linha só. */
   linkAlvo: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textDecorationLine: 'underline' },
+  // "Mostrar texto" e "Recomeçar": a cara da ação de texto da Fita (tinta sublinhada), como .escuta__texto e .exercicio-recomecar na
+  // web. Ficam no Pressable: o "Mostrar texto" leva o estado de aberto (aria-expanded), que o Botao do app não passa.
+  link: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textDecorationLine: 'underline', textDecorationColor: cores.tinta },
   avisoSemVoz: { color: cores.alerta, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 20 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2,
     borderBottomWidth: 4, borderColor: cores.gelo, backgroundColor: cores.fundo },

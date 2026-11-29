@@ -44,7 +44,7 @@ export function FormularioSuporte({ tipo, alvo, nomeAlvo, inicial = '', logado =
   }
   return <div className="atendimento">
     {tipo && alvo
-      ? <Link className="voltar-pagina" href={`/${tipo === 'trilha' ? 't' : 'p'}/${alvo}`}>{mensagens.voltar}</Link>
+      ? <Link className="botao botao--texto voltar-pagina" href={`/${tipo === 'trilha' ? 't' : 'p'}/${alvo}`}>{mensagens.voltar}</Link>
       : <VoltarDaPagina destino={logado ? '/?tela=perfil' : '/login'} />}
     <h1><Marcado texto={tipo ? mensagens.comunidade.denuncia[tipo === 'trilha' ? 'tituloTrilha' : 'tituloPerfil'] : 'Suporte do Studoo'} /></h1>
     {tipo && <><p className="denuncia__alvo">{nomeAlvo || <code>{alvo}</code>}</p>

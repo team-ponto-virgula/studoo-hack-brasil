@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { avisoDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
+import { CATALOGO_STU, avisoDemonstracao, dicaDaEspera, type NomeStu, type PlanoResumo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Desenho, Fronteira, Icone, Mascote, coresDaRegiao } from '../ui';
 import { desenhosQueBalancam, enfeitesDaLinha } from '../ui/mundo-desenhos';
-import { posicaoX, semQuebrarHifen, tracadoDaFita } from '../ui/caminho';
+import { posicaoX, semQuebrarHifen, tracadoDaFita, type NoCaminho } from '../ui/caminho';
 import { nosDaPrevia, type TrilhaEmGeracao } from './geracao-ao-vivo';
 import { DURACAO_ACOMPANHAR_MS, DURACAO_ATE_O_NO_1_MS, entradaMaisNova, rolagemParaCentrarNo, rolarAte, trocarDicasDaEspera, type EstadoDaEspera } from './previa-trilha-regras';
 import { tocaSons } from './sons';
@@ -46,6 +46,15 @@ function origemDoCirculo(painel: HTMLElement, faltaRolar = 0) {
   const y = no ? no.top + no.height / 2 + faltaRolar : caixa.top + caixa.height / 2;
   return { '--origem-x': `${x}px`, '--origem-y': `${y}px`,
     '--raio': `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px` };
+}
+
+/**
+ * A pose da miniatura do bilhete: o Stu do assunto da lição. Na revisão, sem assunto ou com uma chave cuja imagem ainda não
+ * entrou no kit, nenhuma (fica o glifo).
+ */
+function poseDoBilhete(no: NoCaminho): NomeStu | null {
+  const nome = `assunto-${no.assunto}`;
+  return no.assunto && !no.titulo.startsWith('Revis') && nome in CATALOGO_STU ? (nome as NomeStu) : null;
 }
 
 export function medirPassagem(geracao: TrilhaEmGeracao, painel: HTMLElement): PassagemCriada {
@@ -97,6 +106,12 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
 }) {
   const nos = useMemo(() => nosDaPrevia(geracao), [geracao]);
   const { proposta } = geracao;
+  // Revisão da Garça (28/11): a impressora só sai depois de imprimir a última linha (o som e o anúncio de cada lição dependem
+  // disso) e enquanto a pessoa não está lendo nela; "Começar a lição 1" já aparece no rodapé assim que a proposta chega.
+  // Uma proposta que já chega pronta (reabrir) vai direto ao mapa.
+  const [montouImprimindo] = useState(() => !geracao.proposta);
+  const [impressora, setImpressora] = useState({ terminou: false, lendo: false });
+  const imprimindo = !proposta || (montouImprimindo && (!impressora.terminou || impressora.lendo));
   const aviso = avisoDemonstracao(proposta?.origem);
   const painel = useRef<HTMLElement>(null);
   const mapa = useRef<HTMLDivElement>(null);
@@ -136,7 +151,6 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
   const [viuTrofeu, setViuTrofeu] = useState(false);
   const [licaoAnunciada, setLicaoAnunciada] = useState('');
   const ultimoPouso = useRef(-Infinity);
-  const [explicacao, setExplicacao] = useState<string | null>(null);
   const [semNovidade, setSemNovidade] = useState(false);
   const [demorou, setDemorou] = useState(false);
   const [estreito, setEstreito] = useState(false);
@@ -186,6 +200,8 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
   useLayoutEffect(() => {
     const area = mapa.current;
     if (!area) return;
+    // O mapa ainda escondido (a impressora termina a fila): a apresentação da proposta, com o foco em "Começar", espera.
+    if (proposta && imprimindo) return;
     if (proposta) {
       if (propostaApresentada.current === proposta.token) return;
       propostaApresentada.current = proposta.token;
@@ -213,7 +229,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     // A mesma rolagem própria da trilha pronta (sem `scrollTo` suave nativo): o que anda nesta área é sempre uma só, e a proposta que chega no meio dela a substitui.
     cancelarRolagem.current?.();
     cancelarRolagem.current = rolarAte(area, Math.max(0, centro - area.clientHeight * 0.6), movimentoReduzido() ? 0 : DURACAO_ACOMPANHAR_MS, () => undefined);
-  }, [nos.length, proposta, acompanhando]);
+  }, [nos.length, proposta, acompanhando, imprimindo]);
 
   function voltarAAcompanhar() {
     const area = mapa.current;
@@ -323,10 +339,11 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     </header>
     <div className="previa-palco">
       <PlacaDaGeracao texto={placa} anunciado={placaAnunciada} />
-      {!proposta && <span className="somente-leitor" role="status">{licaoAnunciada}</span>}
+      {/* Sempre montada: o anúncio da última lição impressa não se perde na troca para o mapa. */}
+      <span className="somente-leitor" role="status">{licaoAnunciada}</span>
       {/* Fita: enquanto a trilha é montada, a impressora; com a proposta pronta, o mapa da prévia (o caminho, a passagem e o troféu). */}
-      {!proposta && <Impressora fluxos={geracao.fluxos} aoImprimir={imprimiu} stu={<Mascote expressao="stu-impressora" tamanho={120} animado="laco" />} />}
-      <div className="previa-mapa" hidden={!proposta} ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {
+      {imprimindo && <Impressora fluxos={geracao.fluxos} aoImprimir={imprimiu} aoMudarEstado={setImpressora} stu={<Mascote expressao="stu-impressora" tamanho={120} animado="laco" />} />}
+      <div className="previa-mapa" hidden={imprimindo} ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {
         const area = ev.currentTarget;
         if (salvando) return;
         const { scrollTop, scrollHeight, clientHeight } = area;
@@ -351,35 +368,40 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
           {nos.map((no, i) => {
             const x = posicaoX(i), antes = posicaoX(i - 1);
             const novaParte = i > 0 && no.trecho !== nos[i - 1].trecho;
+            const miniatura = poseDoBilhete(no);
             const seguinte = nos[i + 1], fronteira = seguinte && seguinte.trecho !== no.trecho;
             // Fita (alvo B): na proposta, o Stu fica embaixo à direita, abaixo da legenda da terceira lição.
             const comStu = proposta ? i === Math.min(2, nos.length - 1) && !stuNoTrofeu : i === nos.length - 1;
             const pose = passagem ? 'stu-comemorando' : salvando ? 'stu-estudando' : falhou ? 'stu-encorajador' : proposta ? 'stu-feliz' : 'stu-curioso';
-            const mostrar = explicacao === no.id && !salvando;
             return <li key={no.id} className="previa-no" data-lado={x >= 50 ? 'direita' : 'esquerda'} data-fronteira={fronteira || undefined} data-nova-parte={novaParte || undefined} data-primeiro={i === 0 || undefined} data-mais-novo={i === nos.length - 1 || undefined}
-              style={{ ...coresDaRegiao(no.trecho), '--x': `${x}%` } as CSSProperties}>
+              style={{ ...coresDaRegiao(no.trecho), '--x': `${x}%`, '--i': i } as CSSProperties}>
               <CenarioDaPrevia trecho={no.trecho} indice={i} />
               {i > 0 && <LigacaoRascunho de={antes} ate={x} />}
               <div className="previa-no__centro">
-                <button type="button" className="previa-no__alvo" disabled={salvando} aria-expanded={mostrar} aria-label={no.titulo}
-                  onFocus={ev => {
-                    if (ev.currentTarget.matches(':focus-visible')) setAcompanhando(false);
-                  }} onClick={() => setExplicacao(mostrar ? null : no.id)}>
-                  <span className="previa-no__face" onAnimationEnd={ev => {
+                {/* Bilhete (pedido do Miguel): cada lição dá um norte, com o olho, o título e o resumo sempre à vista, ligada ao
+                    nó por um fio. Não é botão (a prévia não abre lição): o texto à vista é o que o leitor de tela lê, na mesma
+                    ordem; o nó, o fio e a miniatura são enfeite. */}
+                <div className="previa-no__alvo">
+                  <span className="previa-no__face" aria-hidden="true" onAnimationEnd={ev => {
                     if (ev.animationName === 'previa-pousar' || ev.animationName === 'previa-aparecer') pousou(ev.currentTarget, i + 1, no.titulo);
                   }}><Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} /><span className="previa-no__numero">{String(i + 1).padStart(2, '0')}</span></span>
-                  {/* Fita: a legenda na coluna da direita, com o olho "LIÇÃO 0X" (e "PARTE N" na primeira lição de uma parte). */}
-                  <span className="previa-no__legenda">
-                    {novaParte && <span className="previa-no__parte">{mensagens.trilha.parte(no.trecho + 1)}{'​'}</span>}
-                    <span className="previa-no__olho">{mensagens.trilha.olhoLicao(i + 1)}{'​'}</span>
-                    <span className="previa-no__titulo">{semQuebrarHifen(no.titulo)}</span>
-                  </span>
-
-                </button>
+                  <div className="previa-no__legenda">
+                    {/* "PARTE N" fica fora do bilhete; o leitor de tela já ouve a parte no marco do fim da anterior. */}
+                    {novaParte && <span className="previa-no__parte" aria-hidden="true">{mensagens.trilha.parte(no.trecho + 1)}</span>}
+                    <div className="previa-no__bilhete">
+                      {/* A pose do Stu do assunto (decorativa; o texto do bilhete já diz tudo). Revisão, ou sem assunto: o glifo. */}
+                      <span className="previa-no__miniatura" aria-hidden="true" data-stu={miniatura ? '' : undefined}>
+                        {miniatura ? <Mascote expressao={miniatura} tamanho={48} /> : <Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} />}
+                      </span>
+                      <p className="previa-no__olho">{mensagens.trilha.olhoLicao(i + 1)}</p>
+                      <p className="previa-no__titulo">{semQuebrarHifen(no.titulo)}</p>
+                      {no.resumo && <p className="previa-no__resumo">{no.resumo}</p>}
+                    </div>
+                  </div>
+                </div>
                 {comStu && <div className="previa-stu" data-esquerda={x > 64 || undefined}>
                   <Mascote key={pose} expressao={pose} tamanho={80} animado={falhou || (viuTrofeu && !salvando) ? undefined : !proposta || !passagem && salvando ? 'laco' : 'uma-vez'} sombra />
                 </div>}
-                {mostrar && <p className="previa-no__explicacao">{no.resumo || mensagens.licao.audio.previaAbre}</p>}
               </div>
               {fronteira && <>
                 <Fronteira trechoSeguinte={seguinte.trecho} />
@@ -400,7 +422,8 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
         {proposta && existente && !ocupado && <aside className="geracao-repetida"><p>{t.repetida(existente.titulo)}</p>
           <Botao variante="secundario" onClick={() => abrirExistente(existente.id)}>{t.abrirExistente}</Botao></aside>}
       </div>
-      {!acompanhando && !ocupado && nos.length > 0 && !(proposta && trofeuAVista) && (
+      {/* Na montagem, quem acompanha a lição nova é a impressora (o mapa fica oculto); aqui, só a proposta. */}
+      {proposta && !acompanhando && !ocupado && nos.length > 0 && !trofeuAVista && (
         <button type="button" className="previa-seguir" onClick={voltarAAcompanhar}>
           <Icone nome="seta" />{proposta ? t.verFimDaTrilha : t.verLicaoNova(nos.length)}
         </button>

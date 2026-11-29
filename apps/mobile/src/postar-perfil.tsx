@@ -223,7 +223,10 @@ function LinhaDaTrilha({ indice, linha, salvando, erro, ligadaOtimista, desativa
   else if (estado === 'recusada') linhaDeEstado = (
     <View style={estilosPostar.recusada}>
       <View style={[estilosPostar.selo, estilosPostar.seloAlerta]}><Text style={[estilosPostar.seloTexto, { color: '#9A5B00' }]}>{seg.seloNaoPublicada}</Text></View>
-      <Text accessibilityRole="link" onPress={() => abrirPaginaDoStudoo(seg.rotas.suporte)} style={estilosPostar.link}>{seg.falarComSuporte}</Text>
+      {/* Garça (WCAG 2.5.8): o texto segue de 13 na linha do selo; o toque cresce por hitSlop até 44 de altura, sem crescer a linha. */}
+      <Pressable accessibilityRole="link" hitSlop={{ top: 13, bottom: 13, left: 4, right: 8 }} onPress={() => abrirPaginaDoStudoo(seg.rotas.suporte)}>
+        <Text style={estilosPostar.link}>{seg.falarComSuporte}</Text>
+      </Pressable>
     </View>
   );
   return (
@@ -257,5 +260,6 @@ const estilosPostar = StyleSheet.create({
   seloTexto: { color: '#5E6A85', fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800' },
   seloAlerta: { backgroundColor: '#FFF6EA' },
   recusada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
-  link: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link ao lado do selo, na tinta sublinhada (como a ação de texto comum).
+  link: { color: cores.tinta, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800', textDecorationLine: 'underline' },
 });

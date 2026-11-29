@@ -482,10 +482,9 @@ function Entrada({ boasVindas, erroInicial, emailInicial, entrar, google, apple,
         testID="entrar" desativado={!podeEntrar} ocupado={ocupado && !experimentando} carregando={ocupado && !experimentando} acao={() => void enviar()} />}>
       <TopoDaEntrada ilustracao={ilustracao} nivel={nivel} recolher={recolher} respiro={respiro} />
       {/* Como na web 4.4: "Ver como funciona" abre a apresentação sem sessão, em quatro passos. */}
-      <Pressable ref={linkComoFunciona} testID="ver-como-funciona" accessibilityRole="button" disabled={ocupado} hitSlop={8}
-        onPress={() => setVendoApresentacao(true)} style={({ pressed }) => [entradaEstilos.link, pressed && { opacity: 0.7 }]}>
-        <Text style={entradaEstilos.linkTexto}>{mensagens.acesso.verComoFunciona}</Text>
-      </Pressable>
+      {/* Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, alinhada ao texto da introdução. */}
+      <Botao plano variante="texto" referencia={linkComoFunciona} testID="ver-como-funciona" desativado={ocupado}
+        rotulo={mensagens.acesso.verComoFunciona} acao={() => setVendoApresentacao(true)} estilo={entradaEstilos.link} />
       <Animated.View style={[entradaEstilos.formulario, nivel >= 1 && entradaEstilos.formularioCompacto, !recolher && respiro > 0 && { marginTop: (nivel >= 1 ? 16 : 28) + respiro },
         { transform: [{ translateX: tremor }] }]}>
         {/* Fita: o formulário é um ingresso (bilhete); depois da senha, o picote separa o canhoto (esqueci, ajuda, criar
@@ -533,34 +532,33 @@ function Entrada({ boasVindas, erroInicial, emailInicial, entrar, google, apple,
             rotulo={mensagens.entrada.mostrarSenha} desativado={ocupado}
             acao={() => setMostrarSenha((atual) => !atual)} />} />
         <Picote recuo={20} corDoFuro={cores.papel} />
-        {/* Como na web, o link e o erro ficam dentro do formulário (vão de 20, e tremem com ele). O link é .acesso-link: 44 de
-            altura, texto no centro e sem sublinhado até 767 px; não é um botão com borda. */}
-        {configuracaoCarregada && recuperacaoDisponivel && (
-          <Pressable testID="esqueci-senha" accessibilityRole="link" disabled={ocupado} accessibilityState={{ disabled: ocupado }}
-            hitSlop={{ top: 2, bottom: 2 }} onPress={() => recuperar(email)}
-            style={({ pressed }) => [entradaEstilos.linkCentro, pressed && { opacity: 0.7 }]}>
-            <Text style={entradaEstilos.linkTexto}>{mensagens.acesso.esqueci}</Text>
-          </Pressable>
-        )}
-        {/* Spec 14: o suporte do Studoo, embaixo de "Esqueci minha senha" (abre /suporte no navegador do sistema). */}
-        <BotaoPrecisaDeAjuda desativado={ocupado} />
-        {/* Como na web: "Ainda não tem conta? Criar conta", só quando o servidor oferece o cadastro. */}
-        {configuracaoCarregada && cadastroDisponivel && (
-          <Pressable testID="criar-conta" accessibilityRole="link" disabled={ocupado} accessibilityState={{ disabled: ocupado }}
-            accessibilityLabel={`${mensagens.acesso.semConta} ${mensagens.acesso.criarConta}`}
-            hitSlop={{ top: 2, bottom: 2 }} onPress={() => criarConta(email)}
-            style={({ pressed }) => [entradaEstilos.linkCentro, pressed && { opacity: 0.7 }]}>
-            <Text style={entradaEstilos.ajudaTexto}>{mensagens.acesso.semConta}{' '}<Text style={entradaEstilos.linkTexto}>{mensagens.acesso.criarConta}</Text></Text>
-          </Pressable>
-        )}
+        {/* O canhoto, junto e compacto (pedido do Miguel, 28/11, como .entrada-canhoto da web): "Esqueci minha senha" e o
+            suporte numa linha que quebra, e "Ainda não tem conta? Criar conta" logo abaixo. Ações de texto comuns (tinta
+            sublinhada, alvo de 44), com o papel de link. */}
+        <View testID="entrada-canhoto">
+          <View style={estilos.acoesTexto}>
+            {configuracaoCarregada && recuperacaoDisponivel && (
+              <Botao plano variante="texto" papel="link" rotulo={mensagens.acesso.esqueci} testID="esqueci-senha" desativado={ocupado}
+                acao={() => recuperar(email)} />
+            )}
+            {/* Spec 14: o suporte do Studoo (abre /suporte no navegador do sistema). */}
+            <BotaoPrecisaDeAjuda desativado={ocupado} />
+          </View>
+          {/* Como na web: "Ainda não tem conta? Criar conta", só quando o servidor oferece o cadastro. */}
+          {configuracaoCarregada && cadastroDisponivel && (
+            <View style={entradaEstilos.criar}>
+              <Text style={entradaEstilos.ajudaTexto}>{mensagens.acesso.semConta}</Text>
+              <Botao plano variante="texto" papel="link" rotulo={mensagens.acesso.criarConta} testID="criar-conta" desativado={ocupado}
+                acao={() => criarConta(email)} estilo={entradaEstilos.criarAcao} />
+            </View>
+          )}
+        </View>
         {erro && !limiteVisitante && <EstadoErro mensagem={erro} estilo={entradaEstilos.erro} />}
         </Sobe>
         {/* Política pública (revisão Apple), ao alcance antes de criar conta ou entrar como visitante. */}
         {politica && (
-          <Pressable testID="entrada-privacidade" accessibilityRole="link" disabled={ocupado} hitSlop={{ top: 2, bottom: 2 }}
-            onPress={() => abrirNoNavegador(politica)} style={({ pressed }) => [entradaEstilos.linkCentro, pressed && { opacity: 0.7 }]}>
-            <Text style={entradaEstilos.linkTexto}>{mensagens.privacidade.politica}</Text>
-          </Pressable>
+          <Botao plano variante="texto" papel="link" testID="entrada-privacidade" desativado={ocupado}
+            rotulo={mensagens.privacidade.politica} acao={() => abrirNoNavegador(politica)} />
         )}
       </Animated.View>
     </Tela>
@@ -608,14 +606,14 @@ const entradaEstilos = StyleSheet.create({
   // .entrada-conteudo deixa 96 embaixo e o rodapé fixo cobre 76: sobram 20 entre o último item e o rodapé.
   conteudo: { paddingBottom: 20 },
   visitante: { gap: 8, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: cores.destaqueBorda, backgroundColor: cores.nevoa },
-  // Como .acesso-link da web no celular: 44 px de altura logo abaixo da introdução, sem sublinhado (globals.css, até 767 px).
-  link: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  // O "Esqueci minha senha" é item da grade do formulário: ocupa a largura toda, com o texto no centro.
-  linkCentro: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  // "Ver como funciona": a ação de texto comum, à esquerda, com o texto rente ao da introdução (alvo de 52 de altura).
+  link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   // .estado-erro não tem margem própria: o vão de 20 do formulário já separa o cartão do link.
   erro: { marginTop: 0 },
-  linkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
-  ajudaTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  ajudaTexto: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  // "Ainda não tem conta?" e a ação "Criar conta" lado a lado, centrados, quebrando se faltar lugar (como .entrada-criar).
+  criar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' },
+  criarAcao: { paddingHorizontal: 6 },
   // O botão da Apple na altura dos botões do Studoo (52 com o degrau).
   apple: { width: '100%', height: 52 },
   // A web deixa 24 px nas laterais do "Entrar" (342 px em 390).

@@ -179,7 +179,8 @@
   pointer-events: none;
   transform: rotate(-6deg);
 }
-.campo--resposta:has(> .aula-carimbo) { position: relative; }
+/* O carimbo se ancora no próprio campo ou cartão (o V/F não tinha posição: o carimbo subia para o título). */
+:is(.campo--resposta, .vf__valores label):has(> .aula-carimbo) { position: relative; }
 .campo--resposta > .aula-carimbo { top: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .aula-carimbo { animation: aula-carimbo 540ms cubic-bezier(0.3, 0, 0.4, 1) both; }
@@ -219,8 +220,7 @@
 .estudo[data-direcao='clareza'] .aula-retorno p { color: #2b3563; }
 .estudo[data-direcao='clareza'] .aula-rodape[data-retorno='errada'] .aula-retorno__icone { display: none; }
 .estudo[data-direcao='clareza'] .aula-rodape[data-retorno='certa'] .aula-retorno__icone { border: 2px solid var(--tinta); background: var(--sucesso-claro); box-shadow: 0 3px 0 var(--tinta); }
-/* As saídas de texto do painel ("Pular por agora") sublinhadas na tinta, como no protótipo. */
-.estudo[data-direcao='clareza'] .aula-rodape[data-retorno] .aula-rodape__acoes > .botao--texto { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* As ações de texto do painel ("Pular por agora") vêm da variante comum do botão de texto (tinta sublinhada); a nota abaixo delas na tinta suave. */
 .estudo[data-direcao='clareza'] .aula-rodape__pular { color: var(--tinta2); }
 @media (prefers-reduced-motion: no-preference) {
   /* O bilhete sobe do pé da tela com mola. */
@@ -283,6 +283,9 @@
   rotate: 1.2deg;
   text-align: center;
 }
+/* Primeira vitória (#153): o cabeçalho próprio leva a cena e o título, nada se sobrepõe ao recibo; sem o respiro de 62 do Stu,
+   o recibo abre com o nome da lição a 22, o mesmo dos lados (o app faz igual em fita-aula.tsx). */
+.primeira-vitoria + .conclusao-recibo { padding-top: 22px; }
 .conclusao-recibo::before, .conclusao-recibo::after { content: ''; position: absolute; left: 0; right: 0; height: 14px; }
 .conclusao-recibo::before {
   top: -13px;

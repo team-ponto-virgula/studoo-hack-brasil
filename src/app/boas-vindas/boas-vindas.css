@@ -25,4 +25,4 @@
 .boas-vindas__paginacao button span { width: 8px; height: 8px; border-radius: 50%; background: var(--borda-campo); }
 .boas-vindas__paginacao button[aria-current] span { width: 24px; border-radius: 999px; background: var(--acesso-blue); }
 .boas-vindas__acoes .acesso__principal { margin-top: 0; }
-.boas-vindas .boas-vindas__entrar { width: fit-content; max-width: 100%; margin: 4px auto 0; color: var(--acesso-blue); font-size: 1rem; font-weight: 800; text-align: center; text-decoration: none; }
+.boas-vindas .boas-vindas__entrar { display: flex; width: fit-content; max-width: 100%; margin: 4px auto 0; }

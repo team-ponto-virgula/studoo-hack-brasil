@@ -680,7 +680,9 @@ export function Titulo({ children, testID, foco = false, estilo, linhas, equilib
  * (a altura total não muda, então nada pula na tela). O botão de texto não tem relevo.
  */
 export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAntes, desativado = false, ocupado = false, carregando = false, variante = 'primario',
-  compacto = false, esmaecido = false, fonte, estilo, nomeAcessivel, peso, giroIcone, referencia, afundado = false, giro = false, umaLinha = false, plano = false }: {
+  compacto = false, esmaecido = false, fonte, estilo, nomeAcessivel, peso, giroIcone, referencia, afundado = false, giro = false, umaLinha = false, plano = false, papel = 'button' }: {
+  /** O papel para o leitor de tela: `link` quando a ação leva a outra tela ou página (como <a> na web), com a mesma aparência. */
+  papel?: 'button' | 'link';
   /** Apresentação opt-in da direção Clareza: sem relevo, CTA 52 e alternativa 44. Não muda ações ou estados. */
   plano?: boolean;
   /** O rótulo numa linha só (o "Ajustar pedido" que volta ao lado do botão principal, sem quebrar enquanto ele encolhe). */
@@ -736,7 +738,7 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
     return () => pressao.stopAnimation();
   }, [bloqueado, reduzir, pressao]);
   const principal = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo';
-  let corTexto: string = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo' ? cores.fundo : variante === 'destrutivo' ? '#B3261E' : variante === 'destrutivoBaixo' ? cores.erro : variante === 'texto' ? cores.acao : cores.tinta;
+  let corTexto: string = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo' ? cores.fundo : variante === 'destrutivo' ? '#B3261E' : variante === 'destrutivoBaixo' ? cores.erro : variante === 'texto' ? cores.tinta : cores.tinta;
   if (desativado || esmaecido) corTexto = cores.textoSecundario;
   // Como .botao da web: a face de 48 com borda de 2 que fecha em volta e o degrau de 4 por fora, na cor do lábio
   // (--labio); nos botões claros, a borda e o degrau somam a faixa de 6 da web. O botão de texto não tem degrau.
@@ -757,7 +759,9 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
               style={{ width: imagemAntes.tamanho, height: imagemAntes.tamanho, marginRight: 4, opacity: apagado ? 0.38 : 1 }} />
           )}
           <Text numberOfLines={giro || umaLinha ? 1 : undefined} style={[estilos.botaoTexto, { color: corTexto }, compacto && estilos.botaoTextoCompacto, plano && { fontSize: principal ? 17 : 16, lineHeight: principal ? 24 : 22, fontWeight: principal ? '900' : '700' }, fonte !== undefined && { fontSize: fonte, lineHeight: Math.round(fonte * 1.5) },
-            peso !== undefined && { fontWeight: peso }]}>{rotulo}</Text>
+            peso !== undefined && { fontWeight: peso },
+            // Fita, como .botao--texto da web: a ação de texto é a tinta sublinhada.
+            variante === 'texto' && !apagado && estilos.botaoTextoSublinhado]}>{rotulo}</Text>
           {icone && <View style={giroIcone ? { transform: [{ rotate: giroIcone }] } : undefined}><Icone nome={icone} tamanho={20} cor={corTexto} sistema /></View>}
         </>
       )}
@@ -766,7 +770,7 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
 
   if (comDegrau) {
     return (
-      <Pressable ref={referencia} testID={testID} accessibilityRole="button" accessibilityLabel={nomeAcessivel ?? rotulo} accessibilityHint={dica}
+      <Pressable ref={referencia} testID={testID} accessibilityRole={papel} accessibilityLabel={nomeAcessivel ?? rotulo} accessibilityHint={dica}
         accessibilityState={{ disabled: bloqueado, busy: ocupado || carregando }} aria-busy={ocupado || carregando} disabled={bloqueado}
         onPressIn={() => pressionar(0.97)} onPressOut={() => pressionar(1)} onPress={acao}
         onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
@@ -786,7 +790,7 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
     <Pressable
       ref={referencia}
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={papel}
       accessibilityLabel={nomeAcessivel ?? rotulo}
       accessibilityHint={dica}
       accessibilityState={{ disabled: bloqueado, busy: ocupado || carregando }} aria-busy={ocupado || carregando}
@@ -918,7 +922,7 @@ export function Campo({ rotulo, campoRef, erro, erroComAlerta = false, acessorio
             !!erro && focado && estilos.entradaErroFocada, !!acessorio && estilos.entradaComAcessorio, props.style]}>
           {(estilo) => (
             <TextInput {...props} ref={referencia} accessibilityLabel={rotulo} accessibilityLabelledBy={rotuloOculto ? undefined : rotuloId} accessibilityHint={dica}
-              placeholderTextColor={props.placeholderTextColor ?? '#7A84A0'} style={estilo}
+              placeholderTextColor={props.placeholderTextColor ?? cores.tintaSuave} style={estilo}
               onFocus={(evento) => { setFocado(true); rolagem?.focar(caixa.current); props.onFocus?.(evento); }}
               onBlur={(evento) => { setFocado(false); rolagem?.focar(null); props.onBlur?.(evento); }} />
           )}
@@ -1581,7 +1585,9 @@ export const estilos = StyleSheet.create({
   // Como na web, o corpo pede pelo menos 220 de largura: em 360, ele desce para baixo do Stu (flex-wrap, vão de 14 entre as linhas).
   estadoErro: {
     marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 14, columnGap: 16, paddingVertical: 16, paddingHorizontal: 18,
-    borderWidth: 2, borderRadius: 20, borderColor: 'rgba(194, 59, 78, 0.4)', backgroundColor: cores.erroFundo,
+    // Fita, como .estado-erro da web: bilhete branco na tinta, com o tom de erro na faixa da esquerda e o degrau de 4.
+    borderWidth: 2, borderLeftWidth: 8, borderRadius: 18, borderColor: cores.tinta, borderLeftColor: '#F0B5BE', backgroundColor: cores.fundo,
+    boxShadow: `0 4px 0 ${cores.tinta}`,
   },
   estadoErroStu: { flexShrink: 0 },
   estadoErroCorpo: { flex: 1, minWidth: 220, gap: 10 },
@@ -1715,6 +1721,9 @@ export const estilos = StyleSheet.create({
   botaoTexto: { color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center', flexShrink: 1 },
   giro: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
   botaoTextoCompacto: { fontSize: 14, lineHeight: 20 },
+  botaoTextoSublinhado: { textDecorationLine: 'underline', textDecorationColor: cores.tinta },
+  // Duas ou mais ações de texto seguidas: numa linha centrada que quebra, como .acoes-texto da web (cada alvo segue com 44).
+  acoesTexto: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
   // .aula-fechar e .campo-senha__alternar da web: 44 × 44. O toque chega a 48 dp por fora (hitSlop de 2), sem mudar o
   // desenho (P8 da spec 07).
   botaoIcone: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },

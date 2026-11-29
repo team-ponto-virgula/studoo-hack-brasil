@@ -42,7 +42,7 @@ import {
   type TipoTrecho,
 } from '@studoo/contratos';
 import { mensagens, textoDaFalta } from '../mensagens/pt-BR';
-import { Botao, Confete, Icone, Mascote, Stu, precarregarAnimacoesStu, type NomeIcone } from '../ui';
+import { Botao, Confete, EstadoErro, Icone, Mascote, Stu, precarregarAnimacoesStu, type NomeIcone } from '../ui';
 import { FiguraDoExercicio, VisuaisDaLicao, alturaDoDesenhoDaFigura, caixaDaFigura, descricaoDaFiguraRevelada } from './desenho';
 import { ApoioDaLicao } from './estudio';
 import { useFolgaDaEtapa } from './aula-folga';
@@ -220,15 +220,19 @@ export function respostaLegivel(exercicio: LicaoDetalhe['exercicio'], resposta: 
   }
 }
 
-export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSuaVez, aoDesconectar }: {
+export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSuaVez, aoDesconectar, erro }: {
   licao: LicaoDetalhe;
   pendente: string | null;
   avaliar: (resposta: string, indice: number) => Promise<Avaliacao | null>;
-  concluir: (comprovante: string, resumo: ResumoLicao, pratica?: AutoAvaliacao) => Promise<boolean>;
+  /** `true` quando gravou; senão, o código da falha (`avaliacao_invalida` é a confirmação vencida). */
+  concluir: (comprovante: string, resumo: ResumoLicao, pratica?: AutoAvaliacao) => Promise<true | string>;
   voltar: () => void;
   /** O "Sua vez" do "Resolva comigo" (spec 15): sem isto, o exemplo fica em texto. */
   responderSuaVez?: (escolha: EscolhaNoSuaVez) => Promise<unknown>;
   aoDesconectar?: () => void;
+  /** O código do erro do estudo (rede no Verificar, conclusão): o cartão fica logo depois da barra presa, no fluxo, sem empurrá-la
+      (como no app), e o "Tentar novamente" repete a operação que falhou, com a mesma resposta (revisão da Garça, 28/11). */
+  erro?: string | null;
 }) {
   const aviso = avisoDemonstracao(licao.origem);
   const etapas = useMemo(() => etapasDaLicao(licao), [licao]);
@@ -308,6 +312,8 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   const posicoesDasEtapas = useRef<Record<number, number>>({});
   const voltandoEtapa = useRef(false);
   const formulario = useRef<HTMLFormElement>(null);
+  /** A última operação enviada (corrigir a resposta ou concluir), que o "Tentar novamente" do cartão de erro repete. */
+  const ultimaOperacao = useRef<'avaliar' | 'concluir' | null>(null);
   const continuarAgora = useRef<() => void>(() => undefined);
   const sairAgora = useRef<(peloVoltar?: boolean) => boolean>(() => false);
   const envioAtual = useRef<AbortController | null>(null);
@@ -523,25 +529,30 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     };
   }, [licao.id]);
 
-  // Atalhos: no exercício de escolha, 1, 2, 3… marcam a opção; depois do retorno, Enter continua.
+  // Atalhos: no exercício de escolha, A, B, C (ou 1, 2, 3…) marcam a opção; Enter envia e, depois do retorno, continua.
+  // WCAG 2.1.4: as teclas de um caractere só valem com o foco dentro do exercício (a pergunta recebe o foco ao chegar nele).
+  // O Enter também tem dono: envia só de dentro do formulário e continua só do painel de retorno (onde o foco cai); em
+  // botão, link, campo de texto e no "Rever a explicação" (summary) ele age como o navegador manda.
   useEffect(() => {
     function teclas(evento: KeyboardEvent) {
       if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.repeat || ocupado) return;
       const alvo = evento.target instanceof HTMLElement ? evento.target : null;
       if (alvo?.closest('.estudio-apoio')) return;
+      const nativo = Boolean(alvo?.closest('button, a, textarea, summary, select, [role="button"], [contenteditable="true"]'));
       if (avaliacao) {
-        if (evento.key === 'Enter' && !alvo?.closest('button, a, textarea')) {
+        if (evento.key === 'Enter' && !nativo && alvo?.closest('.aula-rodape')) {
           evento.preventDefault();
           continuarAgora.current();
         }
         return;
       }
-      if (evento.key === 'Enter' && !alvo?.closest('button, a, textarea') && exercicio && respostaCompleta(exercicio, resposta, iniciais[indice]) && !ocupado) {
+      if (evento.key === 'Enter' && !nativo && alvo && formulario.current?.contains(alvo) && exercicio && respostaCompleta(exercicio, resposta, iniciais[indice]) && !ocupado) {
         evento.preventDefault();
         formulario.current?.requestSubmit();
         return;
       }
       if (exercicio?.tipo !== 'multipla_escolha' || alvo?.matches('input[type="text"], textarea')) return;
+      if (!alvo?.closest('.aula-quadro[data-etapa="exercicio"]')) return;
       // As alternativas têm letras (A, B, C); os números também valem, como antes.
       const letra = evento.key.length === 1 ? evento.key.toLowerCase().charCodeAt(0) - 97 : -1;
       const numero = letra >= 0 && letra < 26 ? letra : Number.parseInt(evento.key, 10) - 1;
@@ -566,6 +577,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     envioAtual.current = envio;
     const somDoEnvio = tocaSons.sinalDosEfeitos;
     void tocaSons.tocarEfeito('toque_opcao');
+    ultimaOperacao.current = 'avaliar';
     const resultado = await avaliar(resposta, indice).finally(() => {
       if (envioAtual.current === envio) envioAtual.current = null;
     });
@@ -663,14 +675,24 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       ponteConstruida: Object.values(pontesPorExercicio).some(Boolean),
       ensinouStu: ensinou,
     };
-    if (await concluir(comprovante, resumo, autoAvaliacao ?? undefined)) {
+    ultimaOperacao.current = 'concluir';
+    const conclusao = await concluir(comprovante, resumo, autoAvaliacao ?? undefined);
+    if (conclusao === true) {
       guardarAndamento(licao.id, null);
       return;
     }
+    // Rede ou servidor: a aula fica onde está, e o "Tentar novamente" conclui de novo com a mesma confirmação.
+    if (conclusao !== 'avaliacao_invalida') return;
     // A confirmação expirou: a aula volta ao último exercício para a pessoa responder de novo.
     setRevisao(null);
     setAvaliacoes((atuais) => atuais.map((atual, posicao) => (posicao === exercicios.length - 1 ? null : atual)));
     setPasso(ultimoExercicio(etapas));
+  }
+
+  /** "Tentar novamente" do cartão de erro: repete a operação que falhou (a conclusão, ou a correção com a mesma resposta). */
+  function repetir() {
+    if (ultimaOperacao.current === 'concluir') void avancar();
+    else formulario.current?.requestSubmit();
   }
 
   /** Recomeçar do zero (quem voltou no meio e prefere começar de novo), depois de confirmar: as respostas se perdem. */
@@ -808,13 +830,15 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         {/* O som, sempre à vista no alto da aula (spec 12): abre a folha por cima da lição. */}
         <BotaoSom />
       </header>
+      {erro && <EstadoErro codigo={erro}><Botao variante="secundario" disabled={ocupado} onClick={repetir}>{mensagens.tentarNovamente}</Botao></EstadoErro>}
       {/* Na revisão rápida, o quadro entra de novo, mesmo quando o exercício é o mesmo (o último, pulado agora). */}
       <div className="aula-miolo" key={`${passo}-${rodadaDeOpcoes}`} ref={refDoMiolo} data-folga={folga || undefined} data-voltando={etapaVista.voltando || undefined}>
         {passo > 0 && !revisao && (
-          <button type="button" className="aula-voltar-etapa" disabled={ocupado}
+          // Fita: a ação de texto comum (tinta, sublinhado de 2 px); a classe só põe no lugar.
+          <Botao variante="texto" className="aula-voltar-etapa" disabled={ocupado}
             onClick={() => { voltandoEtapa.current = true; setPasso((atual) => Math.max(0, atual - 1)); }}>
             <Icone nome="seta" />{t.etapaAnterior}
-          </button>
+          </Botao>
         )}
         {etapa.tipo === 'ensino' ? (
           // Spec 19, L1: no "Ensine ao Stu" esta linha é o título da etapa (recebe o foco) e leva a marca "Opcional"; o cartão que repetia o nome saiu.
@@ -1776,7 +1800,7 @@ export function EtapaExercicio({ exercicio, indice, total, resposta, inicial, mu
       break;
     case 'multipla_escolha':
       campo = (
-        <fieldset className="opcoes" disabled={ocupado || respondido}>
+        <fieldset className="opcoes" disabled={ocupado || respondido} aria-describedby="opcoes-atalho">
           <legend>{t.resposta}</legend>
           {exercicio.opcoes.map((opcao, posicao) => (
             <label key={opcao.id} data-retorno={resposta === opcao.id ? retorno : undefined}>
@@ -1786,7 +1810,7 @@ export function EtapaExercicio({ exercicio, indice, total, resposta, inicial, mu
               {resposta === opcao.id && retorno === 'errada' && <Carimbo />}
             </label>
           ))}
-          <p className="opcoes-atalho">{t.atalho(exercicio.opcoes.length)}</p>
+          <p className="opcoes-atalho" id="opcoes-atalho">{t.atalho(exercicio.opcoes.length)}</p>
         </fieldset>
       );
       break;
@@ -2185,7 +2209,7 @@ function EtapaPratica({ pratica, titulo, escolha, escolher, recurso, passos, fal
                 : t.pratica.comeceAntes}
         </legend>
         {!praticou && !escolha && (
-          <button type="button" className="como-foi__sem-cronometro" onClick={() => setSemCronometro(true)}>{t.audio.jaPratiquei}</button>
+          <Botao variante="texto" className="como-foi__sem-cronometro" onClick={() => setSemCronometro(true)}>{t.audio.jaPratiquei}</Botao>
         )}
         <div className="como-foi__opcoes">
           {AUTOAVALIACOES.map((valor) => (

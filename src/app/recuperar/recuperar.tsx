@@ -103,11 +103,13 @@ export function Recuperar() {
         {validacao && <p role="alert" className="campo-erro">{validacao}</p>}
         {erro && <EstadoErro codigo={erro} />}
         <AcaoPrincipal><Botao type="submit" disabled={ocupado}>{etapa === 'email' ? ocupado ? m.enviando : m.enviar : ocupado ? m.salvando : m.salvar}</Botao></AcaoPrincipal>
-        {etapa === 'email'
-          ? <Botao variante="texto" disabled={ocupado} onClick={() => { setEtapa('codigo'); setValidacao(''); setErro(null); }}>{m.tenhoCodigo}</Botao>
-          : <Botao variante="texto" disabled={ocupado || espera > 0} onClick={enviar}>{espera ? m.aguarde(espera) : m.reenviar}</Botao>}
       </form>}
-      <Link className="acesso-link entrada-esqueci" href="/suporte">{mensagens.seguranca.precisaDeAjuda}</Link>
+      {/* Ações de texto (pedido do Miguel, 28/11): a ação da etapa e o suporte numa linha que quebra, como no app. */}
+      <div className="acoes-texto recuperar-ajuda">
+        {etapa === 'email' && <Botao variante="texto" disabled={ocupado} onClick={() => { setEtapa('codigo'); setValidacao(''); setErro(null); }}>{m.tenhoCodigo}</Botao>}
+        {etapa === 'codigo' && <Botao variante="texto" disabled={ocupado || espera > 0} onClick={enviar}>{espera ? m.aguarde(espera) : m.reenviar}</Botao>}
+        <Link className="botao botao--texto" href="/suporte">{mensagens.seguranca.precisaDeAjuda}</Link>
+      </div>
       {etapa === 'pronto' && <AcaoPrincipal><Link className="botao botao--primario" href="/login">{m.entrar}</Link></AcaoPrincipal>}
     </section>
   </main>;

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Line, Pattern, Polygon, Rect } from 'react-native-svg';
 import type { AutoAvaliacao } from '@studoo/contratos';
@@ -113,12 +113,15 @@ export function BilheteDoRetorno({ certa, children, estilo }: { certa: boolean; 
 export function NumeroRolando({ valor, formatar, atraso = 0 }: { valor: number; formatar: (valor: number) => string; atraso?: number }) {
   const reduzir = useMovimentoReduzido();
   const [atual, setAtual] = useState(reduzir === false ? 0 : valor);
+  // Rola uma vez só: o segundo plano conta como movimento reduzido, e a volta ao app não pode recomeçar a contagem do zero.
+  const rolou = useRef(false);
   useEffect(() => {
-    if (reduzir !== false) { setAtual(valor); return; }
+    // Com movimento reduzido (ou se a preferência mudar no meio: a limpeza abaixo para a contagem), o valor final na hora.
+    if (reduzir !== false || rolou.current) { rolou.current = true; setAtual(valor); return; }
     const progresso = new Animated.Value(0);
     const ouvinte = progresso.addListener(({ value }) => setAtual(Math.round(valor * value)));
     const animacao = Animated.timing(progresso, { toValue: 1, duration: 600, delay: atraso, easing: Easing.out(Easing.cubic), useNativeDriver: false });
-    animacao.start();
+    animacao.start(({ finished }) => { if (finished) rolou.current = true; });
     return () => { animacao.stop(); progresso.removeListener(ouvinte); };
   }, [valor, atraso, reduzir]);
   return <>{formatar(atual)}</>;
@@ -196,7 +199,8 @@ export function Recibo({ children, acima, alturaAcima = 0, testID }: { children:
             <Serrilha cor={cores.tinta} lado="baixo" />
           </View>
           <Serrilha cor={cores.fundo} lado="cima" />
-          <View style={estilosFitaAula.recibo}>{children}</View>
+          {/* Sem nada por cima (a primeira vitória tem o cabeçalho próprio), sem o respiro de 62 do Stu. */}
+          <View style={[estilosFitaAula.recibo, !acima && estilosFitaAula.reciboSemAcima]}>{children}</View>
           <Serrilha cor={cores.fundo} lado="baixo" />
         </Animated.View>
       </View>
@@ -215,7 +219,7 @@ const formatarTempo = (segundos: number) => `${Math.floor(segundos / 60)}:${Stri
  */
 export function ReciboDaConclusao({ cabeca, stu, alturaDoStu, resumo, legenda, proxima, resumoDaTrilha }: {
   cabeca: ReactNode;
-  stu: ReactNode;
+  stu?: ReactNode;
   alturaDoStu: number;
   resumo?: { segundos: number; acertosDePrimeira: number; exercicios: number; etapas: number; pratica?: AutoAvaliacao; ponteConstruida?: boolean };
   legenda?: string;
@@ -270,6 +274,8 @@ export const estilosFitaAula = StyleSheet.create({
   fenda: { overflow: 'hidden', paddingHorizontal: 10, paddingBottom: 18 },
   reciboAcima: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   recibo: { paddingTop: 62, paddingHorizontal: 22, paddingBottom: 22, backgroundColor: cores.fundo },
+  // Sem o Stu por cima, só o nome da lição no alto: 22, o respiro dos lados.
+  reciboSemAcima: { paddingTop: 22 },
   reciboSombra: { position: 'absolute', top: 6, left: 5, right: -5, bottom: -6 },
   serrilhaCima: { marginBottom: -1 },
   serrilhaBaixo: { marginTop: -1 },

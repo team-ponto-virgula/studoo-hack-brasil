@@ -1,4 +1,4 @@
-import type { MotivoRever, PlanoDetalhe } from '@studoo/contratos';
+import type { AssuntoDoStu, MotivoRever, PlanoDetalhe } from '@studoo/contratos';
 import { mensagens } from './mensagens';
 
 /*
@@ -11,7 +11,7 @@ export type EstadoNo = 'concluida' | 'atual' | 'bloqueada' | 'previa';
 /** `andamento`: a lição atual foi começada e tem o andamento guardado (o balão diz Continuar). Como na web. */
 /** `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever". Como na web. */
 /** `resumo`: na prévia, o que a lição ensina (aparece embaixo do título). Como na web. */
-export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
+export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string; assunto?: AssuntoDoStu };
 
 export type SeloDoNo = { icone: NomeIcone; texto: string; rever: boolean };
 

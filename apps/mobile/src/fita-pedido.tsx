@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { focoVisivel } from './foco';
+import { Sobe } from './fita-contas';
+import { Icone } from './icone';
 import { estilos, useMovimentoReduzido } from './interface';
 import { cores, fontes } from './tema';
+import type { NomeIcone } from './trilha';
 
 /*
  * Fita (docs/ui/DIRECAO-FITA.md §3), a nova trilha: as ideias como fitas adesivas que rolam como letreiro, a amarela a +4°
@@ -29,8 +32,10 @@ export function FitasDeIdeias({ amarela, azul, stu, desativada, rotulo }: {
   const baixa = height <= 820;
   return (
     <View testID="ideias-pedido" role="group" accessibilityLabel={rotulo} style={[fitaEstilos.faixa, baixa && { height: 140 }]}>
-      <Fita cor="azul" ideias={azul} desativada={desativada} topo={baixa ? 86 : 104} />
+      {/* A amarela primeiro, como na web: o leitor de tela e o foco percorrem a amarela e depois a azul ("Surpreenda-me" no fim).
+          A azul fica por baixo pelo zIndex (1 contra 2), não pela ordem. */}
       <Fita cor="amarela" ideias={amarela} desativada={desativada} topo={baixa ? 62 : 78} />
+      <Fita cor="azul" ideias={azul} desativada={desativada} topo={baixa ? 86 : 104} />
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
         style={fitaEstilos.stu}>{stu(baixa ? 72 : 88)}</View>
     </View>
@@ -120,7 +125,37 @@ function IdeiaDaFita({ ideia, azul, desativada, oculta }: { ideia: IdeiaNaFita; 
   );
 }
 
+/**
+ * Uma saída de "Outros caminhos" no pé do pedido (.pedido-novo > .por-link__abrir da web): bilhete-faixa com o ícone numa caixinha
+ * lavanda na tinta, o rótulo em tinta 800 e a seta mono; contorno de 2 e degrau de 4 na tinta, alvo de 58. Sobe em sequência
+ * (`indice`, 80 ms entre peças); com movimento reduzido, já está no lugar. O leitor de tela ouve só o rótulo (a seta é desenho).
+ */
+export function FaixaDeCaminho({ icone, rotulo, desativado, acao, testID, indice }: {
+  icone: NomeIcone; rotulo: string; desativado: boolean; acao: () => void; testID: string; indice: number;
+}) {
+  const [focado, setFocado] = useState(false);
+  return (
+    <Sobe indice={indice}>
+      <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={rotulo} accessibilityState={{ disabled: desativado }}
+        disabled={desativado} onPress={acao} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
+        style={({ pressed }) => [fitaEstilos.caminho, pressed && fitaEstilos.caminhoApertado, focado && estilos.foco]}>
+        <View style={fitaEstilos.caminhoIcone}><Icone nome={icone} tamanho={18} cor={cores.tinta} /></View>
+        <Text style={[fitaEstilos.caminhoTexto, desativado && { color: cores.tintaSuave }]}>{rotulo}</Text>
+        <Text style={fitaEstilos.caminhoSeta} accessible={false} importantForAccessibility="no">→</Text>
+      </Pressable>
+    </Sobe>
+  );
+}
+
 const fitaEstilos = StyleSheet.create({
+  caminho: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8, paddingLeft: 8, paddingRight: 16,
+    borderWidth: 2, borderColor: cores.tinta, borderRadius: 16, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
+  caminhoApertado: { transform: [{ translateY: 2 }], boxShadow: `0 2px 0 ${cores.tinta}` },
+  // Lavanda da Fita (--lavanda da web; não há token no app).
+  caminhoIcone: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.tinta, borderRadius: 10,
+    backgroundColor: '#E9E7FF' },
+  caminhoTexto: { flex: 1, color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 22 },
+  caminhoSeta: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 18, lineHeight: 22 },
   faixa: { height: 168, marginTop: 10, marginHorizontal: -20 },
   fita: { position: 'absolute', left: -40, right: -40, height: 48, justifyContent: 'center', overflow: 'hidden', borderTopWidth: 2, borderBottomWidth: 2, borderColor: cores.tinta },
   trilho: { flexDirection: 'row', alignSelf: 'flex-start' },

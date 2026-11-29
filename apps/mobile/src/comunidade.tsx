@@ -20,6 +20,7 @@ import {
 import { cores, fontes } from './tema';
 import { Stu } from './mascote';
 import { Marcado, Sobe, estilosContas, giroDaPilha } from './fita-contas';
+import { FaixaDeCaminho } from './fita-pedido';
 import { tocaSons } from './sons';
 
 /*
@@ -708,15 +709,9 @@ function FichaTema({ rotulo, marcada, aoTocar, testID }: { rotulo: string; marca
   );
 }
 
-/** "Ver trilhas da comunidade" no pedido, logo depois de "Adicionar por link". */
+/** "Ver trilhas da comunidade" no pedido, logo depois de "Adicionar por link": o segundo bilhete-faixa de "Outros caminhos". */
 export function IrAoExplorar({ ocupado, acao }: { ocupado: boolean; acao: () => void }) {
-  return (
-    <Pressable testID="ir-ao-explorar" accessibilityRole="button" accessibilityState={{ disabled: ocupado }} disabled={ocupado} onPress={acao}
-      style={({ pressed }) => [socialEstilos.porLinkAbrir, pressed && { backgroundColor: cores.nevoa }]}>
-      <Icone nome="bussola" tamanho={18} cor={cores.acao} />
-      <Text style={socialEstilos.porLinkAbrirTexto}>{c.irAoExplorar}</Text>
-    </Pressable>
-  );
+  return <FaixaDeCaminho testID="ir-ao-explorar" icone="bussola" rotulo={c.irAoExplorar} desativado={ocupado} acao={acao} indice={2} />;
 }
 
 /** O que o Explorar guarda quando a pessoa abre um perfil ou uma trilha dele: ao voltar, a mesma aba, tema, lista e rolagem. */
@@ -1373,7 +1368,8 @@ const comunidadeEstilos = StyleSheet.create({
   // "por" em cinza, sem negrito (600); só o nome sublinhado, na cor do link.
   donoLinha: { flexShrink: 1, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   donoPor: { color: cores.textoSecundario, fontWeight: '600' },
-  donoNome: { color: cores.acao, textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  donoNome: { color: cores.tinta, textDecorationLine: 'underline' },
   donoTexto: { flexShrink: 1, color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   legenda: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23.2 },
   meta: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 20, fontWeight: '800' },

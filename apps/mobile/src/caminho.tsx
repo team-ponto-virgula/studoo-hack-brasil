@@ -28,7 +28,7 @@ import { Stu } from './mascote';
 import type { NomeStu } from '@studoo/contratos';
 import { RITMO_DA_GERACAO, atrasosDaLicao } from './geracao-ritmo';
 import { ouvirVoltar } from './voltar';
-import { AvisoDoStu, COLUNA_DA_FITA, EtiquetaDaFita, FitaDoMapa, LENTE_ATUAL_DA_FITA, LENTE_DA_FITA, LegendaDaFita, LenteDaFita, ParteDaFita,
+import { AvisoDoStu, BilheteDaFita, COLUNA_DA_FITA, EsqueletoDaFita, TOPO_DO_BILHETE, EtiquetaDaFita, FitaDoMapa, LENTE_ATUAL_DA_FITA, LENTE_DA_FITA, LegendaDaFita, LenteDaFita, ParteDaFita,
   espacoNaFita, inicioDasLegendas, posicaoNaFita } from './fita-trilha';
 
 /*
@@ -260,6 +260,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   else if (fita && stuAviso && !stuNaChegada) indiceStu = Math.min(2, total - 1);
   const avisoVisivel = fita && stuAviso && indiceStu >= 0 && !!stu;
   const [centros, setCentros] = useState<Record<string, number>>({});
+  // Prévia na Fita: a altura de cada bilhete (a linha cresce com ele).
+  const [alturasBilhete, setAlturasBilhete] = useState<Record<string, number>>({});
   const [alturaLista, setAlturaLista] = useState(0);
   const [alturaInicio, setAlturaInicio] = useState(0);
   const colunaPx = (largura * COLUNA_DA_FITA) / 100;
@@ -492,6 +494,12 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           if (discreto) depois += (seguinte?.estado === 'atual' ? 12 : 22) * selosDoNo(no).length;
           let espaco = seguinte || vaiAteChegada || vaiAteVindo ? medidas.linhas + depois : 32;
           if (fita) espaco = seguinte || vaiAteChegada ? espacoNaFita(no, seguinte, fimDoTrecho, comStu) : comStu ? 150 : 32;
+          // Prévia na Fita: o bilhete (e o Stu embaixo dele, e o "PARTE N" do próximo) cabe antes do nó seguinte.
+          const comBilhete = fita && no.estado === 'previa';
+          const alturaBilhete = alturasBilhete[no.id] ?? 120;
+          if (comBilhete && (seguinte || vaiAteChegada)) {
+            espaco = Math.max(espaco, TOPO_DO_BILHETE + alturaBilhete - lenteDoNo + 28 + (fimDoTrecho ? 38 : 0) + (comStu ? 86 : 0));
+          }
           const surgir = montando && no.estado === 'previa';
           const recem = no.id === recemConcluida;
           const guia = guiaNoCaminho && no.estado === 'atual';
@@ -537,7 +545,14 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                   atrasoNome={novo ? atrasos.nome : undefined} rascunho={rascunho && no.estado === 'previa' && !firmar}
                   respira={indice === 0 && criacao === 'criando'} virouAtual={indice === 0 && firmar} />
               </Entra>
-              {fita && no.estado !== 'atual' && (
+              {comBilhete && (
+                <Entra ativo={comEntrada} atraso={atrasoEntrada + 100} reduzir={reduzir}>
+                  <BilheteDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={largura * 0.41 + 42} largura={largura - (largura * 0.41 + 42) - 12}
+                    cordao={largura * 0.41 + 42 - ((largura * x) / 100 + lenteDoNo / 2)}
+                    aoMedir={(altura) => setAlturasBilhete((antes) => (antes[no.id] === altura ? antes : { ...antes, [no.id]: altura }))} />
+                </Entra>
+              )}
+              {fita && no.estado !== 'atual' && !comBilhete && (
                 <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                   <Entra ativo={comEntrada} atraso={atrasoEntrada + 100} reduzir={reduzir}>
                     <LegendaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={legendas} largura={largura - legendas - 16} centro={lenteDoNo / 2} />
@@ -551,7 +566,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
               )}
               {fita && comStu && (guiaNoCaminho || avisoVisivel) && (
                 <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-                  style={[caminhoEstilos.stuDaFita, { top: lenteDoNo / 2 + (no.estado === 'atual' ? 96 : 40) }]}>
+                  style={[caminhoEstilos.stuDaFita, { top: comBilhete ? TOPO_DO_BILHETE + alturaBilhete + 10 : lenteDoNo / 2 + (no.estado === 'atual' ? 96 : 40) }]}>
                   <Stu nome="stu-feliz" tamanho={76} animado="uma-vez" />
                 </View>
               )}
@@ -569,7 +584,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
               {montando && <Nascimento x={x} largura={largura} lente={medidas.lente} atraso={atrasos.no} animar={novo} reduzir={reduzir} />}
               {indice === (fita ? indiceStu : 0) && (criacao !== null || stuNoNo1) && (
                 <StuDoNo1 x={x} largura={largura} lente={medidas.lente} tamanho={fita ? 76 : medidas.guia} criacao={criacao ?? 'pronta'} reduzir={reduzir}
-                  lugar={fita ? { left: largura - 28 - 76, top: lenteDoNo / 2 + 50 } : undefined} />
+                  lugar={fita ? { left: largura - 28 - 76, top: comBilhete ? TOPO_DO_BILHETE + alturaBilhete + 10 : lenteDoNo / 2 + 50 } : undefined} />
               )}
               {fimDoTrecho && fita && (
                 <Parte fita claro={claro} numero={trechos.indexOf(no.trecho) + 2} trecho={seguinte.trecho} resumo={resumoTrechos.get(seguinte.trecho)} />
@@ -1193,7 +1208,7 @@ function No({ no, posicao, x, largura, comRotulo, medidas, reduzir, ocupado, abr
     </Animated.View>
   );
   const moeda = (pressionado: boolean) => fita ? (
-    <LenteDaFita no={no} numero={numero} pressionado={pressionado} firme={no.estado === 'previa' && !rascunho} recem={recem} liberada={liberada}
+    <LenteDaFita no={no} numero={numero} pressionado={pressionado} focado={focado} firme={no.estado === 'previa' && !rascunho} recem={recem} liberada={liberada}
       atraso={atrasoLiberacao} confete={recem && reduzir === false ? <Confete quantidade={14} /> : undefined} />
   ) : (
     <View style={atual ? { transform: [{ scale: 1.14 }] } : null}>
@@ -1869,30 +1884,9 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
   );
 }
 
-/** Carregando a trilha: esqueleto com a forma da faixa do topo e do mapa, nas cores dos campos. */
+/** Carregando a trilha: o esqueleto da Fita (como .skeleton-trilha em fita-trilha.css na web). */
 export function SkeletonTrilha() {
-  const { lente } = useMedidas();
-  // Como .skeleton-trilha da web: três barras (60% × 28, a linha inteira e 40% × 12) e o chão da primeira região com quatro
-  // nós claros nas posições 50%, 67%, 74% e 67%, 46 pontos entre eles e 56 de respiro em cima e embaixo.
-  return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={mensagens.trilha.carregando} accessibilityLiveRegion="polite"
-      style={caminhoEstilos.skeleton}>
-      <View style={caminhoEstilos.skeletonCabecalho}>
-        <View style={[caminhoEstilos.skeletonLinha, { width: '60%', height: 28 }]} />
-        <View style={caminhoEstilos.skeletonLinha} />
-        <View style={[caminhoEstilos.skeletonLinha, { width: '40%', height: 12 }]} />
-      </View>
-      <View style={[caminhoEstilos.skeletonCaminho, { backgroundColor: coresDaRegiao(0).chao }]}>
-        {[50, 67, 74, 67].map((x, indice) => (
-          // A sombra de 8 da web (0 8px 0, branco a 45%) vira um segundo círculo atrás; o passo entre os nós continua 72 + 46.
-          <View key={indice} style={{ width: lente, height: lente + 8, marginLeft: `${x}%` as DimensionValue, transform: [{ translateX: -lente / 2 }] }}>
-            <View style={[circulo(lente), caminhoEstilos.skeletonNoSombra]} />
-            <View style={[circulo(lente), caminhoEstilos.skeletonNo]} />
-          </View>
-        ))}
-      </View>
-    </View>
-  );
+  return <EsqueletoDaFita rotulo={mensagens.trilha.carregando} />;
 }
 
 const caminhoEstilos = StyleSheet.create({
@@ -2027,13 +2021,6 @@ const caminhoEstilos = StyleSheet.create({
   folhaAcao: { paddingRight: 8, paddingTop: 4 },
   fechar: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
   fecharPressionado: { backgroundColor: cores.nevoa },
-  // Esqueletos
-  skeleton: { gap: 20 },
-  skeletonCabecalho: { gap: 10, paddingVertical: 8, paddingHorizontal: 4 },
-  skeletonLinha: { height: 16, borderRadius: 8, backgroundColor: cores.gelo },
-  skeletonCaminho: { gap: 38, paddingTop: 56, paddingBottom: 48 },
-  skeletonNo: { backgroundColor: 'rgba(255, 255, 255, 0.75)' },
-  skeletonNoSombra: { position: 'absolute', top: 8, backgroundColor: 'rgba(255, 255, 255, 0.45)' },
   vindoLente: { borderWidth: 3, borderStyle: 'dashed', borderColor: '#C3CDEE', backgroundColor: 'rgba(255, 255, 255, 0.7)' },
   // Geração (spec 04): o anel azul da lição que nasce (.no--novo) e o Stu que anda.
   anelNovo: { position: 'absolute', zIndex: 2, borderWidth: 4, borderColor: '#9FB1F0', boxShadow: '0 0 0 8px rgba(37, 99, 255, 0.12)' },

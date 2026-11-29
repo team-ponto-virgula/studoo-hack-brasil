@@ -277,11 +277,16 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           ))}
           <div className="pedido-fitas__stu" aria-hidden="true">{stu}</div>
         </div>
+        {/* Protótipo s1-b: as fitas entre o ingresso e "Montar minha trilha". O DOM segue a ordem visual, então o Tab também. */}
         <Botao type="submit" className="pedido-criar" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
       </form>
       {modo === 'material' && alternar}
+      {/* Fita: o rodapé vira "Outros caminhos" (olho mono, bilhetes-faixa e o link discreto em fita-pedido.css). As saídas seguem
+          filhas diretas da tela, como pede a fileira das telas largas (clareza.css). */}
+      {porLink && <h2 className="pedido-outros">{mensagens.pedido.outrosCaminhos}</h2>}
       {porLink}
-      <button type="button" className="pedido-como" onClick={comoFunciona}>{mensagens.inicio.saberMais}</button>
+      {/* "Ver como funciona": o botão de texto comum (tinta sublinhada), sem estilo próprio de link. */}
+      <Botao variante="texto" className="pedido-como" onClick={comoFunciona}>{mensagens.inicio.saberMais}</Botao>
     </section></div>
     </>
   );

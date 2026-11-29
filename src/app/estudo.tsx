@@ -76,6 +76,7 @@ import './clareza.css';
 import './fita-pedido.css';
 import './fita-trilha.css';
 import './fita-aula.css';
+import { Marcado } from './fita-contas';
 import './fita-contas.css';
 import { DiagnosticoDoPedido, ResumoDiagnostico } from './diagnostico';
 import { MetaDiariaDoEstudo, PrepararPrimeiroEstudo, type PreparacaoPrimeiroEstudo } from './onboarding/jornada';
@@ -1053,7 +1054,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     if (resultado.ok) navegar({ tipo: 'licao', plano, licao: resultado.dados }, { animar: true });
   }
 
-  async function concluir(plano: PlanoDetalhe, licao: LicaoDetalhe, comprovante: string, resumo?: ResumoLicao, pratica?: AutoAvaliacao) {
+  async function concluir(plano: PlanoDetalhe, licao: LicaoDetalhe, comprovante: string, resumo?: ResumoLicao, pratica?: AutoAvaliacao): Promise<true | string> {
     requisicaoJornada.current += 1;
     const estavaNoPrimeiroEstudo = Boolean(jornadaRef.current?.onboarding && !jornadaRef.current.onboarding.concluidoEm);
     const resultado = await executar('concluir', () => cliente.concluirLicao(licao.id, comprovante, pratica,
@@ -1077,7 +1078,8 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       }
       return true;
     }
-    return false;
+    // A aula decide pelo código: só a confirmação vencida (avaliacao_invalida) a devolve ao último exercício.
+    return resultado.codigo;
   }
 
   function sair() {
@@ -1350,6 +1352,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   const idsComAvisoPronto = new Set(avisosDeCriacao.filter((item) => item.fase === 'pronta').map((item) => item.pendente.pedidoId));
   const planosNaLista = idsComAvisoPronto.size > 0 ? planos.filter((plano) => !idsComAvisoPronto.has(plano.id)) : planos;
   const visivel = !carregandoTrilha && !carregandoLicao;
+  const naAula = visivel && tela.tipo === 'licao';
   const comNavegacao = ((inicio === 'carregando' && tinhaTrilhas) || (inicio === 'pronto' && ['planos', 'objetivo', 'plano', 'perfil', 'explorar', 'configuracoes'].includes(tela.tipo))) && visivel;
   const abaNovaTrilha = tela.tipo === 'objetivo';
   const abrirFolha = compartilhar ? (planoId: string) => setFolha(planoId) : undefined;
@@ -1368,10 +1371,11 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         {mensagens.tentarNovamente}
       </Botao>
     );
+  const cartaoDeErro = erro && <EstadoErro codigo={erro}>{acaoDoErro(erro)}</EstadoErro>;
   const ofertaRetomar = inicio === 'pronto' && !onboardingAtivo && jornada?.onboarding && !jornada.onboarding.concluidoEm
     ? <div className="retencao-retomar" data-testid="retomar-primeiro-estudo">
       <p>Seu primeiro estudo está guardado. Continue de onde parou.</p>
-      <button type="button" data-testid="retomar-primeiro-estudo-acao" disabled={jornadaPendente || ocupado}
+      <button type="button" className="botao botao--texto" data-testid="retomar-primeiro-estudo-acao" disabled={jornadaPendente || ocupado}
         onClick={() => void retomarPrimeiroEstudo()}>Continuar primeiro estudo</button>
       {erroJornada && <p role="alert" className="jornada-erro">{erroJornada}</p>}
     </div> : null;
@@ -1389,7 +1393,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         aoRecusar={() => { navegar({ tipo: 'preparacao-onboarding' }); setErroJornada(mensagens.erros.conteudo_nocivo); }}
         aoDesconectar={() => irParaLogin(true)} />
       {erroJornada && <p className="jornada-erro" role="alert">{erroJornada}</p>}
-      <button className="jornada-texto jornada-texto--discreto" type="button" disabled={jornadaPendente}
+      <button className="botao botao--texto jornada-adiar" type="button" disabled={jornadaPendente}
         data-testid="onboarding-adiar" onClick={() => void adiarPrimeiroEstudo()}>Mais tarde</button>
     </main>;
   }
@@ -1457,7 +1461,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
 
         <main id="conteudo-principal" className="estudo-principal" tabIndex={-1} ref={principal} aria-busy={ocupado}>
           <p className="somente-leitor" role="status">{anuncio}</p>
-          {erro && <EstadoErro codigo={erro}>{acaoDoErro(erro)}</EstadoErro>}
+          {/* Na lição, o cartão entra logo depois da barra presa da aula (não acima dela, empurrando-a para baixo), e o "Tentar
+              novamente" dele repete a correção ou a conclusão que falhou (Licao, prop erro), em vez de recarregar a lista. */}
+          {!naAula && cartaoDeErro}
           {inicio === 'pronto' && tela.tipo !== 'planos' && <CriacoesEmCurso criacoes={avisosDeCriacao} agora={agora} online={online} aoAcionar={aoAcionarCriacao} />}
           {inicio === 'carregando' && <SkeletonTrilha />}
           {inicio === 'pronto' && carregandoTrilha && <SkeletonTrilha />}
@@ -1500,6 +1506,25 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
             const proximo = jornada?.retencao.proximoPasso;
             const destaque = salvo ?? planosNaLista.find(p => p.id === proximo?.planoId) ?? planoInicial(planosNaLista);
             const restantes = destaque ? planosNaLista.filter((item) => item.id !== destaque.id) : planosNaLista;
+            // Revisão da Garça: a ordem do DOM (leitura e foco) segue a visual, como no app (PilhaDeTrilhas): na pilha, as de trás
+            // vêm antes da carta da frente; com mais de duas, a pilha desfaz e elas vêm depois (fita-trilha.css). O título
+            // "Outras trilhas" é só para leitor de tela e nomeia a lista.
+            const pilhaSolta = restantes.length > 2;
+            const outras = restantes.length > 0 && (
+              <>
+                <h2 className="planos-secao-titulo" id="outras-trilhas">{mensagens.planos.outrasTrilhas}</h2>
+                <ul className="planos-ativos" aria-labelledby="outras-trilhas">
+                  {restantes.map((plano, indice) => (
+                    <li key={plano.id} style={{ '--ordem': indice } as CSSProperties}>
+                      <CartaoPlano plano={plano} regiao={planos.findIndex((p) => p.id === plano.id)} ocupado={ocupado}
+                        secundario abrir={() => void abrirPlano(plano.id)} apagar={() => apagarPlano(plano)}
+                        compartilhar={abrirFolha && !plano.recebida ? () => abrirFolha(plano.id) : undefined}
+                        configurar={() => irPara({ tipo: 'configuracoes', planoId: plano.id, volta: 'planos' })} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            );
             return (
               <section className="painel painel--planos">
                 <div className="planos-cabeca">
@@ -1508,10 +1533,11 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
                 <CriacoesEmCurso criacoes={avisosDeCriacao} agora={agora} online={online} aoAcionar={aoAcionarCriacao} />
                 {salvo && aviso ? <p className="trilha-aviso" role="status">{aviso.texto}</p>
                   : <p className="introducao">{mensagens.planos.subtitulo}</p>}
-                {/* Fita: a pilha. "Seu próximo passo" vem primeiro na leitura e fica na frente; as outras trilhas ficam atrás,
-                    inclinadas (a lista sobe com `order`), cada uma tocável e com o seu "•••". */}
+                {/* Fita: a pilha. "Seu próximo passo" fica na frente; as outras trilhas ficam atrás, inclinadas, cada uma tocável e
+                    com o seu "•••". A leitura segue o que se vê: as de trás primeiro (de cima para baixo) e depois a da frente. */}
                 <div className="fita-pilha" style={{ '--cartas': restantes.length } as CSSProperties}>
                 <span className="fita-pilha__stu" aria-hidden="true"><Mascote expressao="stu-pilha" tamanho={96} animado="laco" /></span>
+                {!pilhaSolta && outras}
                 {destaque && (
                   <CartaoDestaque plano={destaque} regiao={planos.findIndex((p) => p.id === destaque.id)}
                     ocupado={ocupado} abrir={() => void (proximo?.planoId === destaque.id ? continuarProximoPasso() : abrirPlano(destaque.id))} apagar={() => apagarPlano(destaque)}
@@ -1520,21 +1546,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
                     compartilhar={abrirFolha && !destaque.recebida ? () => abrirFolha(destaque.id) : undefined}
                     configurar={() => irPara({ tipo: 'configuracoes', planoId: destaque.id, volta: 'planos' })} />
                 )}
-                {restantes.length > 0 && (
-                  <>
-                    <p className="planos-secao-titulo">{mensagens.planos.outrasTrilhas}</p>
-                    <ul className="planos-ativos">
-                      {restantes.map((plano, indice) => (
-                        <li key={plano.id} style={{ '--ordem': indice } as CSSProperties}>
-                          <CartaoPlano plano={plano} regiao={planos.findIndex((p) => p.id === plano.id)} ocupado={ocupado}
-                            secundario abrir={() => void abrirPlano(plano.id)} apagar={() => apagarPlano(plano)}
-                            compartilhar={abrirFolha && !plano.recebida ? () => abrirFolha(plano.id) : undefined}
-                            configurar={() => irPara({ tipo: 'configuracoes', planoId: plano.id, volta: 'planos' })} />
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
+                {pilhaSolta && outras}
                 </div>
                 <Botao variante="secundario" className="planos-nova" disabled={ocupado} onClick={() => irPara({ tipo: 'objetivo' })}>
                   <span aria-hidden="true">+</span> {mensagens.planos.novo}
@@ -1589,7 +1601,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
               aoAdicionado={(id, nome, ja) => void aoAdicionarPorLink(id, nome, ja)} />
           )}
           {visivel && tela.tipo === 'licao' && (
-            <Licao key={tela.licao.id} licao={tela.licao} pendente={pendente}
+            <Licao key={tela.licao.id} licao={tela.licao} pendente={pendente} erro={erro}
               aoDesconectar={() => irParaLogin(true)}
               avaliar={async (resposta, indice) => {
                 const resultado = await executar('avaliar', () => cliente.avaliarLicao(tela.licao.id, resposta, indice));
@@ -1610,7 +1622,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
           )}
           {inicio === 'pronto' && visivel && !visitante && ['planos', 'objetivo', 'plano', 'concluida'].includes(tela.tipo) && falhaRetencao && (
             <p className="retencao-falha" role="status">Não foi possível atualizar sua meta.
-              <button type="button" onClick={() => void atualizarJornadaAgora()}>Tentar novamente</button>
+              <button type="button" className="botao botao--texto" onClick={() => void atualizarJornadaAgora()}>Tentar novamente</button>
             </p>
           )}
           {visivel && ['planos', 'objetivo'].includes(tela.tipo) && ofertaRetomar}
@@ -1732,6 +1744,7 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
   const enfeites = regiaoDoTrecho(Math.max(0, regiao)).enfeites;
 
   return (
+    <>
     <article className="plano-destaque">
       <MenuCartao plano={plano} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} />
       <div className="plano-destaque__cena" style={coresDaRegiao(Math.max(0, regiao))} aria-hidden="true">
@@ -1748,19 +1761,24 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
         </div>
         <h2>{plano.titulo}</h2>
         <span className="plano-destaque__placar" aria-hidden="true">{concluidas}<small>/{total}</small></span>
-        {retencao?.proximoPasso?.planoId === plano.id && <p className="plano-destaque__proxima">Próxima: {retencao.proximoPasso.licaoTitulo}</p>}
         <MarcaCompartilhar plano={plano} />
         <BarraProgresso progresso={plano.progresso} comPercentual />
         {total > 0 && <SegmentosDaTrilha concluidas={concluidas} total={total} />}
-        {retencao && <MetaDiariaDoEstudo resumo={retencao} salvar={salvarMeta} />}
       </div>
       <div className="plano-destaque__acoes">
         <Botao variante="primario" aria-label={`${acao}: ${plano.titulo}`} disabled={ocupado} onClick={abrir}>
           {acao}<Icone nome="seta" />
         </Botao>
-        {verCaminho && <button className="plano-destaque__caminho" type="button" disabled={ocupado} onClick={verCaminho}>Meu caminho</button>}
       </div>
     </article>
+    {/* Fita: a Jornada Azul (#153) fica embaixo da carta da frente, num bilhete (no azul, o texto escuro e o link azul não
+        tinham contraste), como estudoEstilos.destaqueJornada no app: a meta do dia, a próxima lição e "Meu caminho". */}
+    {(retencao || verCaminho) && <div className="plano-destaque__jornada">
+      {retencao && <MetaDiariaDoEstudo resumo={retencao} salvar={salvarMeta} />}
+      {retencao?.proximoPasso?.planoId === plano.id && <p className="plano-destaque__proxima">Próxima: {retencao.proximoPasso.licaoTitulo}</p>}
+      {verCaminho && <button className="botao botao--texto plano-destaque__caminho" type="button" disabled={ocupado} onClick={verCaminho}>Meu caminho</button>}
+    </div>}
+    </>
   );
 }
 
@@ -2001,7 +2019,9 @@ function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirL
           <div className="trilha-topo__acoes">
             {/* Spec 16, item 26: "Compartilhar" (ou o estado curto) e a engrenagem sempre à vista, como no app; o "•••" sozinho escondia as duas ações mais usadas (o "Postar no meu perfil" fica no "•••" dos cartões de Minhas trilhas e na folha de compartilhar). */}
             {!plano.recebida && compartilhar && (
-              <Botao variante="secundario" className="trilha-compartilhar" data-estado={estadoDoCompartilhamento(plano.link)} disabled={ocupado} aria-label={mensagens.compartilhar.entradaRotulo(plano.titulo)} onClick={compartilhar}>
+              <Botao variante="secundario" className="trilha-compartilhar" data-estado={estadoDoCompartilhamento(plano.link)} disabled={ocupado}
+                aria-label={estadoDoCompartilhamento(plano.link) === 'sem-link' ? mensagens.compartilhar.entradaRotulo(plano.titulo) : `${mensagens.compartilhar.entradaRotulo(plano.titulo)} (${rotuloDoEstado(estadoDoCompartilhamento(plano.link))})`}
+                title={rotuloDoEstado(estadoDoCompartilhamento(plano.link))} onClick={compartilhar}>
                 <Icone nome="compartilhar" />{rotuloDoEstado(estadoDoCompartilhamento(plano.link))}
               </Botao>
             )}
@@ -2096,10 +2116,12 @@ function ProximoPasso({ titulo, detalhe, abrindo, ocupado, aoAbrir, andamento = 
  * `atraso` depois de montar (o recibo sai da fenda primeiro).
  */
 function Contador({ valor, formatar, atraso = 0 }: { valor: number; formatar: (valor: number) => string; atraso?: number }) {
-  const [atual, setAtual] = useState(0);
+  // O valor final por padrão (movimento reduzido, ou antes do navegador responder); só rola do zero sem a preferência.
+  const [atual, setAtual] = useState(() => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : valor);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const midia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (midia.matches) {
       setAtual(valor);
       return;
     }
@@ -2110,8 +2132,15 @@ function Contador({ valor, formatar, atraso = 0 }: { valor: number; formatar: (v
       setAtual(Math.round(valor * (1 - (1 - fracao) ** 3)));
       if (fracao < 1) quadro = window.requestAnimationFrame(passo);
     }
+    // A preferência ligada no meio da contagem interrompe o quadro e põe o valor final.
+    function aoMudar() {
+      if (!midia.matches) return;
+      window.cancelAnimationFrame(quadro);
+      setAtual(valor);
+    }
+    midia.addEventListener('change', aoMudar);
     quadro = window.requestAnimationFrame(passo);
-    return () => window.cancelAnimationFrame(quadro);
+    return () => { window.cancelAnimationFrame(quadro); midia.removeEventListener('change', aoMudar); };
   }, [valor, atraso]);
 
   return <>{formatar(atual)}</>;
@@ -2154,7 +2183,7 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
       {/* Primeira vitória (#153): o cabeçalho próprio entra no lugar do Stu e do título; o recibo continua com os números. */}
       {primeiraVitoria ? <header className="primeira-vitoria" data-testid="primeira-vitoria" style={estiloVisualOnboarding}>
         <CenaStuOnboarding nome="stu-celebrando" compacto />
-        <h1 tabIndex={-1}>{PRIMEIRA_VITORIA_VISUAL.titulo}</h1>
+        <h1 tabIndex={-1}><Marcado texto={PRIMEIRA_VITORIA_VISUAL.titulo} /></h1>
         <p>{PRIMEIRA_VITORIA_VISUAL.descricao}</p>
       </header> : (
       <div className="conclusao-cena" aria-hidden="true" data-trilha={trilhaFeita || undefined}>
@@ -2164,7 +2193,8 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
       </div>
       )}
       <div className="conclusao-recibo" data-trilha={trilhaFeita || undefined}>
-        {!primeiraVitoria && <div className="conclusao-heroi">
+        {/* Na primeira vitória o título fica no cabeçalho; o recibo abre só com o nome da lição (o app faz igual). */}
+        {primeiraVitoria ? <p className="conclusao-licao">{licao.titulo}</p> : <div className="conclusao-heroi">
           <h1 tabIndex={-1}>{trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}</h1>
           <p className="conclusao-licao">{licao.titulo}</p>
         </div>}

@@ -21,6 +21,7 @@ import { LinhaDasRegras, RecusaDoConteudo } from './seguranca';
 import { mensagemDoCodigo, mensagens } from './mensagens';
 import { cores, fontes } from './tema';
 import { estilosContas } from './fita-contas';
+import { FaixaDeCaminho } from './fita-pedido';
 import { Stu } from './mascote';
 import { tocaSons } from './sons';
 import type { NomeIcone } from './trilha';
@@ -284,7 +285,8 @@ export function rotuloDoCompartilhamento(estado: EstadoDoCompartilhamento): stri
 }
 
 /** "Compartilhada" (selo da dona) ou "Compartilhada por Ana", com a foto de agora (trilha recebida), como `MarcaCompartilhar`. */
-export function MarcaCompartilhar({ marcas }: { marcas: MarcasCompartilhar }) {
+/** `sobreAzul`: na carta azul da frente (Minhas trilhas), a frase e o nome em branco (o azul do link sumia no azul, 1:1). */
+export function MarcaCompartilhar({ marcas, sobreAzul = false }: { marcas: MarcasCompartilhar; sobreAzul?: boolean }) {
   if (marcas.recebida) {
     // Sem nome (quem compartilhou excluiu a conta, banca P0-3): a frase não se monta (`recebidaTemNome`, do contrato).
     if (!recebidaTemNome(marcas.recebida)) return null;
@@ -293,7 +295,8 @@ export function MarcaCompartilhar({ marcas }: { marcas: MarcasCompartilhar }) {
     return (
       <View style={socialEstilos.marcaRecebida}>
         {foto && <Avatar nome={nome} cor="azul" foto={foto} tamanho={24} />}
-        <FraseComNome frase={m.compartilhadaPor(nome)} nome={nome} perfilId={perfilId} estilo={socialEstilos.marcaRecebidaTexto} />
+        <FraseComNome frase={m.compartilhadaPor(nome)} nome={nome} perfilId={perfilId}
+          estilo={[socialEstilos.marcaRecebidaTexto, sobreAzul && socialEstilos.marcaRecebidaSobreAzul]} estiloNome={sobreAzul ? socialEstilos.nomeLinkSobreAzul : undefined} />
       </View>
     );
   }
@@ -971,9 +974,7 @@ export function PreviaTrilha({ trilha, acoes, calor }: {
             {trilha.dono.demo && <SeloDemo />}
             {trilha.dono.resumo && <Text style={socialEstilos.quemResumo}>{trilha.dono.resumo}</Text>}
             {trilha.dono.perfilId && abrirPerfil && (
-              <Pressable accessibilityRole="link" onPress={() => abrirPerfil(trilha.dono.perfilId!)} style={socialEstilos.quemLink}>
-                <Text style={socialEstilos.link}>{m.verPerfil(nome)}</Text>
-              </Pressable>
+              <Botao plano variante="texto" papel="link" rotulo={m.verPerfil(nome)} acao={() => abrirPerfil(trilha.dono.perfilId!)} estilo={socialEstilos.quemLink} />
             )}
             {calor?.seguir}
           </View>
@@ -1079,11 +1080,8 @@ export function AdicionarPorLink({ cliente, ocupado: ocupadoFora, aoAdicionar, a
 
   if (!aberto) {
     return (
-      <Pressable testID="por-link-abrir" accessibilityRole="button" accessibilityState={{ disabled: ocupadoFora }} disabled={ocupadoFora}
-        onPress={() => setAberto(true)} style={({ pressed }) => [socialEstilos.porLinkAbrir, pressed && { backgroundColor: cores.nevoa }]}>
-        <Icone nome="compartilhar" tamanho={18} cor={cores.acao} />
-        <Text style={socialEstilos.porLinkAbrirTexto}>{m.porLink}</Text>
-      </Pressable>
+      // Fita: o primeiro bilhete-faixa de "Outros caminhos" no pé do pedido, como na web.
+      <FaixaDeCaminho testID="por-link-abrir" icone="compartilhar" rotulo={m.porLink} desativado={ocupadoFora} acao={() => setAberto(true)} indice={1} />
     );
   }
   const empilhar = width <= 420;
@@ -1148,6 +1146,9 @@ export const socialEstilos = StyleSheet.create({
 
   marcaRecebida: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, marginBottom: 8 },
   marcaRecebidaTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '800' },
+  // Na carta azul: branco a 94% na frase (cerca de 5,6:1) e o nome em branco sublinhado (6:1), como a web.
+  marcaRecebidaSobreAzul: { color: 'rgba(255, 255, 255, 0.94)' },
+  nomeLinkSobreAzul: { color: cores.fundo, textDecorationLine: 'underline' },
   seloCompartilhada: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginBottom: 6, paddingHorizontal: 10,
     paddingVertical: 3, borderRadius: 999, backgroundColor: cores.ceu },
   // Os selos da spec 14: neutro (#F1F4FD / #5E6A85) e âmbar (#FFF6EA / #9A5B00), 13 px 800, no lugar do "Compartilhada".
@@ -1158,7 +1159,8 @@ export const socialEstilos = StyleSheet.create({
   seloCompartilhadaTexto: { color: cores.acaoEscura, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 19.5, fontWeight: '900' },
   trilhaRecebida: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4, marginTop: 8 },
   trilhaRecebidaTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
-  link: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  link: { color: cores.tinta, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', textDecorationLine: 'underline' },
   trilhaAviso: { marginTop: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: '#E3F6EA', color: '#14513B',
     fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', overflow: 'hidden' },
   seloNivel: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3,
@@ -1278,16 +1280,14 @@ export const socialEstilos = StyleSheet.create({
   situacao: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '900' },
   botaoAlto: { minHeight: 52 },
 
-  porLinkAbrir: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', gap: 8, minHeight: 44,
-    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
-  porLinkAbrirTexto: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   porLink: { ...estilosContas.bilhete, width: '100%', gap: 14, padding: 18 },
   porLinkTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
   porLinkForm: { gap: 6 },
   porLinkLinha: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 4 },
   porLinkInativo: { gap: 4 },
 
-  nomeLink: { color: cores.acao, textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  nomeLink: { color: cores.tinta, textDecorationLine: 'underline' },
   cabecaSeguidores: { fontWeight: '900', color: cores.texto },
   seloDemo: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 2, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9A227',
     borderRadius: 999, backgroundColor: '#FFFAEA' },
@@ -1309,5 +1309,6 @@ export const socialEstilos = StyleSheet.create({
   quemRotulo: estilosContas.olhoSecao,
   quemNome: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 18, lineHeight: 27, fontWeight: '900' },
   quemResumo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23.2 },
-  quemLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  // Fita, ações de texto (pedido do Miguel, 28/11): "Ver perfil" é a ação de texto comum, rente ao texto.
+  quemLink: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

@@ -23,7 +23,7 @@ export function BoasVindas({ cadastroDisponivel }: { cadastroDisponivel: boolean
   return <EstruturaAcesso variante="boas-vindas" rodape={false} voltar={quadro > 0 ? () => mostrar(quadro - 1) : undefined}>
     <section className="boas-vindas" aria-labelledby="boas-vindas-titulo" style={estiloVisualOnboarding}>
       <div key={quadro} className="boas-vindas__quadro acesso__entrada-etapa">
-        <h1 id="boas-vindas-titulo" ref={titulo} tabIndex={-1} className="acesso__titulo">{atual.titulo.split('\n')[0]}<br /><span>{atual.titulo.split('\n')[1]}</span></h1>
+        <h1 id="boas-vindas-titulo" ref={titulo} tabIndex={-1} className="acesso__titulo">{atual.titulo.split('\n')[0]}<br /><span className="marca-texto">{atual.titulo.split('\n')[1]}</span></h1>
         <p className="boas-vindas__descricao">{atual.descricao}</p>
         <CenaStuOnboarding nome={atual.stu}>
         <figure className="boas-vindas__exemplo">
@@ -51,7 +51,7 @@ export function BoasVindas({ cadastroDisponivel }: { cadastroDisponivel: boolean
         {quadro < quadros.length - 1
           ? <button className="acesso__principal" type="button" onClick={() => mostrar(quadro + 1)}><span>Continuar</span><SetaAcesso /></button>
           : <Link className="acesso__principal" href={cadastroDisponivel ? '/cadastro' : '/login'}><span>{cadastroDisponivel ? 'Criar minha conta' : 'Entrar'}</span><SetaAcesso /></Link>}
-        <Link className="acesso__outros-metodos boas-vindas__entrar" href="/login">Já tenho conta</Link>
+        <Link className="botao botao--texto boas-vindas__entrar" href="/login">Já tenho conta</Link>
       </div>
     </section>
   </EstruturaAcesso>;

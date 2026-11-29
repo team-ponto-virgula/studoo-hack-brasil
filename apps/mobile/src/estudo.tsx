@@ -40,6 +40,7 @@ import { FolhaPostarNoPerfil, erroDePostar, estadoNoPerfil, ligadaNoPerfil, useA
 import { tocaSons } from './sons';
 import { useCriacoesPendentes, type CriacaoAcompanhada } from './use-criacoes-pendentes';
 import { Bilhete, MarcaTexto, Olho, Picote } from './fita';
+import { Marcado, Sobe, estilosContas } from './fita-contas';
 import { FitasDeIdeias, type IdeiaNaFita } from './fita-pedido';
 import { ImpressoraDaCriacao } from './fita-criacao';
 import { ReciboDaConclusao } from './fita-aula';
@@ -349,12 +350,10 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     return <View style={{ gap: 8, marginBottom: 16 }}>
       {erroJornada && <EstadoErro mensagem={erroJornada} testID="erro-atualizar-jornada"
         acao={{ rotulo: 'Tentar novamente', testID: 'tentar-jornada', acao: () => { void carregarJornadaInicial(); } }} />}
-      {pendente && <Pressable accessibilityRole="button" testID="retomar-onboarding" disabled={salvandoJornada || ocupado}
-        onPress={() => void retomarPrimeiroEstudo()} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao, fontWeight: '500' }}>
-          {salvandoJornada ? 'Retomando…' : 'Continuar primeiro estudo'}
-        </Text>
-      </Pressable>}
+      {/* Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, à esquerda. */}
+      {pendente && <Botao plano variante="texto" testID="retomar-onboarding" desativado={salvandoJornada || ocupado}
+        rotulo={salvandoJornada ? 'Retomando…' : 'Continuar primeiro estudo'} acao={() => void retomarPrimeiroEstudo()}
+        estilo={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />}
     </View>;
   }
   useEffect(() => {
@@ -1418,7 +1417,8 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
               acao={() => paraRever ? void abrirLicao(etapa.plano, paraRever) : abrir({ tipo: 'objetivo' })} />
           ) : proxima && <Botao plano rotulo={mensagens.licao.avancar} testID="proxima-licao" desativado={ocupado}
             estilo={estudoEstilos.acaoPiloto} acao={() => void abrirLicao(etapa.plano, proxima)} />}
-          {<Botao plano rotulo={primeiraVitoria ? "Ver meu caminho" : completa ? 'Ver mapa da trilha' : mensagens.licao.voltar} testID="voltar-plano"
+          {/* Na primeira vitória também "Voltar à trilha", como a web (o "Ver meu caminho" do #153 era só do app). */}
+          {<Botao plano rotulo={completa ? 'Ver mapa da trilha' : mensagens.licao.voltar} testID="voltar-plano"
             variante={proxima || completa ? 'secundario' : 'primario'} desativado={ocupado}
             estilo={proxima || completa ? undefined : estudoEstilos.acaoPiloto} acao={() => abrir(voltarATrilha(etapa))} />}
           {primeiraVitoria && destinoAposPrimeiroEstudo.current && <Botao variante="texto" rotulo="Ver conteúdo compartilhado" testID="retomar-destino-onboarding"
@@ -1813,8 +1813,9 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
             {stuDoPedido(tamanhoDoStu)}
           </View>}
         </View>
-        {/* Nas ideias, a fala só vai ao leitor de tela (o ingresso e a fita já dizem o que fazer), como na web. */}
-        {!baixa && !recusado && <Text accessibilityLiveRegion="polite" style={[estudoEstilos.pedidoFala, modo === 'material' ? estudoEstilos.pedidoFalaMaterial : estudoEstilos.pedidoFalaOculta]}>{modo === 'material' ? mensagens.inicio.materialTexto : fala}</Text>}
+        {/* Protótipo s1-b: nas ideias, a fala só vai ao leitor de tela (região viva ao digitar ou escolher ideia), como na web. */}
+        {/* Na janela baixa, o subtítulo do material sai; nas ideias a fala segue montada (oculta da vista), para a região viva anunciar. */}
+        {!recusado && (modo === 'ideia' || !baixa) && <Text accessibilityLiveRegion="polite" style={[estudoEstilos.pedidoFala, modo === 'material' ? estudoEstilos.pedidoFalaMaterial : estudoEstilos.pedidoFalaOculta]}>{modo === 'material' ? mensagens.inicio.materialTexto : fala}</Text>}
       </View>
       {aviso && <Text style={estudoEstilos.aviso}>{aviso}</Text>}
       {erro && <EstadoErro mensagem={erro} foco acao={acaoErro} />}
@@ -1844,16 +1845,23 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
           <Picote />
           {alternar}
         </Bilhete>
-        {/* As ideias como fitas adesivas que rolam e param no toque; o Stu em pé na amarela. */}
-        <FitasDeIdeias rotulo={mensagens.pedido.sugestoes} desativada={ocupado} stu={stuDoPedido}
-          amarela={ideias.filter((_, indice) => indice % 2 === 0)} azul={[...ideias.filter((_, indice) => indice % 2 === 1), surpresa]} />
+        {/* As ideias como fitas adesivas que rolam e param no toque; o Stu em pé na amarela. Com o material aberto, saem de
+            cena (o letreiro não anda fora de vista). */}
+        {modo === 'ideia' && <FitasDeIdeias rotulo={mensagens.pedido.sugestoes} desativada={ocupado} stu={stuDoPedido}
+          amarela={ideias.filter((_, indice) => indice % 2 === 0)} azul={[...ideias.filter((_, indice) => indice % 2 === 1), surpresa]} />}
+        {/* Protótipo s1-b: "Montar minha trilha" depois das fitas; a ordem de foco segue a visual, como na web. */}
         <Botao plano rotulo={mensagens.inicio.criar} testID="gerar-trilha" icone="seta" fonte={17} estilo={estudoEstilos.criar}
           desativado={ocupado || recusado || !texto} acao={tentar} />
       </View>
       {modo === 'material' && alternar}
-      <View style={[estudoEstilos.saidasPedido, width <= 600 && estudoEstilos.saidasEstreitas, larga && estudoEstilos.saidasLargas]}>
+      {/* Fita: o pé do pedido é "Outros caminhos" (olho mono, bilhetes-faixa e o link discreto), como na web. */}
+      {porLink && <Sobe><Olho estilo={[estudoEstilos.outrosCaminhos, larga && estudoEstilos.outrosCaminhosLargo]}>{mensagens.pedido.outrosCaminhos}</Olho></Sobe>}
+      <View style={[estudoEstilos.saidasPedido, !porLink && estudoEstilos.saidasSemCaminhos, larga && estudoEstilos.saidasLargas]}>
         {porLink}
-        <LinkComoFunciona desativado={ocupado} acao={comoFunciona} />
+        {/* "Como funciona?" reabre a apresentação: o botão de texto comum (tinta sublinhada), como na web. */}
+        <Sobe indice={3} estilo={estudoEstilos.como}>
+          <Botao variante="texto" rotulo={mensagens.inicio.saberMais} testID="como-funciona" desativado={ocupado} acao={comoFunciona} />
+        </Sobe>
       </View>
     </Tela>
   );
@@ -1943,18 +1951,6 @@ function CampoObjetivo({ campoRef, valor, aoMudar, editavel, dica, brilho, baixo
   );
 }
 
-/** "Como funciona?": reabre a apresentação. */
-function LinkComoFunciona({ desativado, acao }: { desativado: boolean; acao: () => void }) {
-  const [focado, setFocado] = useState(false);
-  return (
-    <Pressable testID="como-funciona" accessibilityRole="button" accessibilityState={{ disabled: desativado }} disabled={desativado}
-      onPress={acao} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
-      style={({ pressed }) => [estudoEstilos.como, pressed && estudoEstilos.comoPressionado, focado && estilos.foco]}>
-      <Text style={[estudoEstilos.comoTexto, desativado && { color: cores.textoSecundario }]}>{mensagens.inicio.saberMais}</Text>
-    </Pressable>
-  );
-}
-
 /** Área de interesse: mostra as ideias dela. A escolhida fica marcada, o ícone pula e o leitor de tela ouve que está selecionada. */
 function Area({ nome, icone, testID, escolhida, desativada, acao }: {
   nome: string;
@@ -1990,11 +1986,28 @@ function useFilaDaGeracao(nos: readonly NoCaminho[]) {
   const [contados, setContados] = useState(0);
   const ultimaEntrada = useRef(0);
   const relogios = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const anunciadas = useRef(0);
   const lista = useRef(nos);
   lista.current = nos;
+  // Movimento reduzido (revisão da Garça, 28/11): sem fila. O que chegou entra na hora, os relógios pendentes param e o leitor
+  // de tela ouve a última lição que chegou; com a proposta inteira, "Começar a lição 1" aparece sem esperar 320 a 520 ms por lição.
+  const imediato = useMovimentoReduzido() !== false;
   useEffect(() => () => relogios.current.forEach(clearTimeout), []);
   useEffect(() => {
-    if (mostrados >= nos.length) return;
+    if (!imediato) return;
+    relogios.current.forEach(clearTimeout);
+    relogios.current = [];
+    setMostrados(nos.length);
+    setContados(nos.length);
+    ultimaEntrada.current = Date.now();
+    const licao = lista.current[nos.length - 1];
+    if (licao && nos.length > anunciadas.current) {
+      anunciadas.current = nos.length;
+      AccessibilityInfo.announceForAccessibility(mensagens.geracao.anuncioLicao(nos.length, falarTextoComFormulas(licao.titulo)));
+    }
+  }, [imediato, nos.length]);
+  useEffect(() => {
+    if (imediato || mostrados >= nos.length) return;
     const abriu = (indice: number) => indice > 0 && lista.current[indice].trecho !== lista.current[indice - 1].trecho;
     const espera = mostrados === 0 ? 0 : Math.max(0, ultimaEntrada.current + intervaloDaFila(abriu(mostrados - 1)) - Date.now());
     const relogio = setTimeout(() => {
@@ -2004,12 +2017,15 @@ function useFilaDaGeracao(nos: readonly NoCaminho[]) {
       relogios.current.push(setTimeout(() => {
         setContados((atual) => Math.max(atual, indice + 1));
         const licao = lista.current[indice];
-        if (licao) AccessibilityInfo.announceForAccessibility(mensagens.geracao.anuncioLicao(indice + 1, falarTextoComFormulas(licao.titulo)));
+        if (licao && indice + 1 > anunciadas.current) {
+          anunciadas.current = indice + 1;
+          AccessibilityInfo.announceForAccessibility(mensagens.geracao.anuncioLicao(indice + 1, falarTextoComFormulas(licao.titulo)));
+        }
       }, atrasosDaLicao(abriu(indice)).nome));
     }, espera);
     return () => clearTimeout(relogio);
-  }, [mostrados, nos.length]);
-  return { mostrados, contados };
+  }, [imediato, mostrados, nos.length]);
+  return imediato ? { mostrados: nos.length, contados: nos.length } : { mostrados, contados };
 }
 
 /**
@@ -2069,6 +2085,8 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
   const programada = useRef<{ inicio: number; alvo: number; ate: number } | null>(null);
   const ultimoAlvo = useRef<number | null>(null);
   const centros = useRef(new Map<string, number>());
+  /** Fita: na montagem, a lição mais nova já impressa (a impressora mede as linhas no lugar do mapa). */
+  const ultimaImpressa = useRef<string | null>(null);
   const fim = useRef<Faixa | null>(null);
   const [acompanhando, setAcompanhando] = useState(true);
   const acompanhandoAgora = useRef(true);
@@ -2325,6 +2343,16 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
     rolarPara(alvo);
   }
 
+  /** Fita: a impressora mede cada linha impressa como o mapa mede o nó; a mais nova é a que a tela acompanha na montagem. */
+  function aoMedirLinha(indice: number, topo: number, base: number) {
+    const id = todos[indice]?.id;
+    if (!id || pronta) return;
+    centros.current.set(id, (topo + base) / 2);
+    const atual = ultimaImpressa.current ? todos.findIndex((no) => no.id === ultimaImpressa.current) : -1;
+    if (indice >= atual) ultimaImpressa.current = id;
+    if (acompanhandoAgora.current && id === ultimaImpressa.current) rolarAteLicao(id);
+  }
+
   function aoMedirNo(id: string, topo: number, base: number) {
     // A base vem 56 abaixo da lente (o nome): o centro da lente fica no meio do que sobra.
     centros.current.set(id, topo + (base - topo - 56) / 2);
@@ -2381,7 +2409,8 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
     }
     // Rolando sozinha até a lição nova (ou, no fim, até o troféu), a tela volta a acompanhar. Só descendo: com poucas
     // lições, a nova ainda aparece no alto, e a própria subida que parou o acompanhamento o ligaria de novo.
-    const centro = ultimo ? centros.current.get(ultimo.id) : undefined;
+    const seguida = pronta ? ultimo?.id : ultimaImpressa.current;
+    const centro = seguida ? centros.current.get(seguida) : undefined;
     const voltou = y > anterior && (pronta
       ? fim.current !== null && fim.current.topo + 120 <= y + (visivel.current || height)
       : centro !== undefined && vagaAVista(centro, y, visivel.current || height, coberto.current));
@@ -2400,7 +2429,7 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
       rolagem.current?.scrollToEnd({ animated: reduzir === false });
       return;
     }
-    if (ultimo) rolarAteLicao(ultimo.id);
+    if (ultimaImpressa.current) rolarAteLicao(ultimaImpressa.current);
   }
 
   // Piloto A: voltar de 44 e título Quicksand 24/30, sem cortar nem reduzir títulos longos. A faixa mede sua altura real.
@@ -2555,7 +2584,7 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
       )}
       {/* Fita: enquanto a trilha é montada, a impressora (como na web); com a proposta pronta, o mapa. O som e o anúncio de cada
           lição seguem a fila da geração. */}
-      {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} />}
+      {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} aoMedirLinha={aoMedirLinha} />}
       {/* A prévia é rascunho, sem confete no troféu; no toque, o nó 1 e o Stu contam a criação (spec 04, "Criar a trilha"). */}
       {pronta && <Caminho claro nos={nos} extraChegada={44}
         chegada={pronta} montando={!pronta} acompanhar={aoChegarAoFim} semFala respiroNoAlto={alturaPlaca + 20} aoMedirNo={aoMedirNo}
@@ -2932,11 +2961,20 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
         <View style={[estudoEstilos.barraPlano, estilosTopo.barra]}>
           <View style={estudoEstilos.barraPlanoTexto}>
             <View style={estilosTopo.linha}>
-              <Olho>{mensagens.trilha.suaTrilha}</Olho>
+              {/* Pós-junção (#153): a meta do dia é um segundo olho mono logo abaixo de "SUA TRILHA", dentro da linha (44): o
+                  cabeçalho não cresce. Como .trilha-topo__meta na web. */}
+              <View style={estilosTopo.olhos}>
+                <Olho>{mensagens.trilha.suaTrilha}</Olho>
+                {retencao && <Olho testID="meta-hoje" estilo={estilosTopo.meta}>
+                  Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
+                </Olho>}
+              </View>
               <SincroniaNaLinha texto={textoSincronia(sincronia, Date.now())} visivel={sincronia.estado !== 'atualizado'} />
               <View style={{ flex: 1 }} />
               {comCompartilhar && compartilhar && (
-                <BotaoIcone icone="compartilhar" testID="plano-compartilhar" rotulo={mensagens.compartilhar.entradaRotulo(plano.titulo)} tamanho={20}
+                <BotaoIcone icone="compartilhar" testID="plano-compartilhar" tamanho={20}
+                  rotulo={estadoDoCompartilhamento(plano.link) === 'sem-link' ? mensagens.compartilhar.entradaRotulo(plano.titulo)
+                    : `${mensagens.compartilhar.entradaRotulo(plano.titulo)} (${rotuloDoCompartilhamento(estadoDoCompartilhamento(plano.link))})`}
                   cor={cores.tinta} desativado={ocupado} acao={compartilhar} />
               )}
               {configurar && (
@@ -2947,9 +2985,6 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
             <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estilosTopo.titulo}>{plano.titulo}</Titulo>
             {plano.recebida && <TrilhaRecebida recebida={plano.recebida} />}
             {etapa.aviso && <AvisoDaTrilha texto={etapa.aviso} />}
-            {retencao && <Text testID="meta-hoje" style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.tintaSuave, marginTop: 4 }}>
-              Hoje: {retencao.licoesHoje} de {retencao.metaLicoesDia} {retencao.metaLicoesDia === 1 ? 'lição' : 'lições'}
-            </Text>}
           </View>
           <PlacarDaTrilha concluidas={plano.progresso.concluidas} total={plano.progresso.total} />
         </View>
@@ -2989,18 +3024,19 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
         {plano.preparo === 'interrompido' && <Botao rotulo={textosPreparo.retomar} desativado={ocupado} acao={retomar} />}
       </View>}
       {nos.length > 0 && !proximo && !plano.preparo && (
-        <View style={estudoEstilos.concluidoCartao}>
+        // Fita: o aviso vira bilhete na tinta, com a marca-texto no título (como .trilha-concluida em fita-trilha.css).
+        <Bilhete estiloFora={estudoEstilos.concluidoFora} estilo={estudoEstilos.concluidoCartao}>
           <View style={estudoEstilos.concluidoTitulo}>
-            <Icone nome="trofeu" tamanho={22} cor={cores.alerta} />
-            <Text style={[estudoEstilos.concluidoTexto, { color: cores.alerta }]}>{mensagens.trilha.concluido}</Text>
+            <Icone nome="trofeu" tamanho={22} cor={cores.tinta} />
+            <Text style={estudoEstilos.concluidoTexto}><MarcaTexto>{mensagens.trilha.concluido}</MarcaTexto></Text>
           </View>
-          <Text style={estilos.textoSecundario}>{mensagens.trilha.concluidoTexto}</Text>
+          <Text style={estudoEstilos.concluidoCorpo}>{mensagens.trilha.concluidoTexto}</Text>
           {largo && <View style={estudoEstilos.acaoNaTela}>{novo}</View>}
           {compartilhar && (
             <Botao rotulo={mensagens.compartilhar.concluidaAcao} iconeAntes="compartilhar" variante="secundario" testID="trofeu-compartilhar"
               desativado={ocupado} acao={compartilhar} estilo={{ alignSelf: 'flex-start', marginTop: 8 }} />
           )}
-        </View>
+        </Bilhete>
       )}
       {nos.length > 0 ? (
         <Caminho nos={nos} stu={!proximo && plano.preparo ? textosPreparo[plano.preparo] : falaDoStu(nos)} stuAviso={!proximo && Boolean(plano.preparo)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
@@ -3175,20 +3211,19 @@ function CartaoDestaque({ plano, ocupado, abrir, apagar, compartilhar, configura
     <CartaDaFrente testID="plano-destaque" total={atras} rotulo={concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}
       titulo={plano.titulo} concluidas={concluidas} totalLicoes={total}
       capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
-      marca={<MarcaCompartilhar marcas={plano} />}
+      marca={<MarcaCompartilhar marcas={plano} sobreAzul />} percentual={plano.progresso.percentual}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
         testID="apagar-destaque" estiloBotao={menuDaPilha.frente} corDosPontos={cores.fundo} />}
       acao={<Botao rotulo={continuar ? 'Continuar' : acao} testID="abrir-destaque" icone="seta" variante="secundario"
         nomeAcessivel={`${continuar ? 'Continuar' : acao}: ${plano.titulo}`} desativado={ocupado} acao={continuar ?? abrir} />} />
     {/* Jornada Azul (#153), embaixo da carta da frente: a meta do dia, a próxima lição e "Meu caminho" quando "Continuar"
         leva direto à lição. */}
-    {(retencao || continuar) && <View style={estudoEstilos.destaqueJornada}>
+    {(retencao || continuar) && <Sobe indice={atras + 2} estilo={estudoEstilos.destaqueJornada}>
       {retencao && <MetaDoDiaMobile resumo={retencao} mudarMeta={mudarMeta} />}
       {retencao?.proximoPasso?.planoId === plano.id && <Text testID="proxima-licao-retencao"
         style={{ fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.tintaSuave }}>Próxima: {retencao.proximoPasso.licaoTitulo}</Text>}
-      {continuar && <Pressable testID="ver-caminho-destaque" accessibilityRole="button" onPress={abrir} disabled={ocupado}
-        style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, color: cores.acao }}>Meu caminho</Text></Pressable>}
-    </View>}
+      {continuar && <Botao plano variante="texto" papel="link" testID="ver-caminho-destaque" rotulo="Meu caminho" desativado={ocupado} acao={abrir} />}
+    </Sobe>}
     </>
   );
 }
@@ -3223,7 +3258,7 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
   // Fita: uma carta de trás da pilha (ouro e lavanda, ±3°), inteira tocável, com a contagem mono e o "•••".
   return (
     <CartaDeTras testID={`abrir-plano-${indice}`} indice={ordem} total={atras} titulo={plano.titulo}
-      contagem={`${mensagens.planos.contagemCurta(concluidas, total)}${concluido ? ' ✓' : ''}`} marca={<MarcaCompartilhar marcas={plano} />}
+      contagem={mensagens.planos.contagemCurta(concluidas, total)} concluida={concluido ? mensagens.planos.concluido : undefined} marca={<MarcaCompartilhar marcas={plano} />}
       capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
       nomeAcessivel={`${acao}: ${plano.titulo}. ${mensagens.planos.contagem(concluidas, total)}`} desativado={ocupado} abrir={abrir}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
@@ -3291,12 +3326,24 @@ function TelaConcluida({ etapa, acoes, mensagem, rodape, ocupado, visitante, com
       {/* Sem chuva de confete quando ficou exercício sem acerto ou a prática não saiu: a conclusão vira um lembrete gentil. */}
       {/* Fita (s6-b), como a web: o Stu acima do recibo, que sai da fenda (M8) com o título, só as linhas que a lição teve
           (sem pontos nem medalha, D16), o picote, a próxima lição (ou o resumo da trilha) e o código de barras. */}
-      <ReciboDaConclusao alturaDoStu={110}
-        stu={primeiraVitoria ? <CenaStuOnboarding nome="stu-celebrando" compacto />
+      {/* Primeira vitória (#153), como .primeira-vitoria na web: o cabeçalho próprio (a cena, o título com a marca-texto e a frase)
+          fica acima do recibo, que segue só com os números; nada se sobrepõe a ele. */}
+      {primeiraVitoria && <View testID="primeira-vitoria" style={[estudoEstilos.conclusaoTopo, estudoEstilos.primeiraVitoria]}>
+        <CenaStuOnboarding nome="stu-celebrando" compacto />
+        <Titulo testID="titulo-conclusao" foco estilo={[estudoEstilos.textoCentro, estudoEstilos.conclusaoTitulo, estudoEstilos.reciboTitulo]}>
+          <Marcado texto={PRIMEIRA_VITORIA_VISUAL.titulo} />
+        </Titulo>
+        <Text style={[estudoEstilos.conclusaoLicao, estudoEstilos.textoCentro, estudoEstilos.reciboLicao]}>{PRIMEIRA_VITORIA_VISUAL.descricao}</Text>
+      </View>}
+      <ReciboDaConclusao alturaDoStu={primeiraVitoria ? 0 : 110}
+        stu={primeiraVitoria ? undefined
           : <Stu nome={trilhaFeita ? 'stu-celebrando' : comLembrete ? 'stu-encorajador' : 'stu-comemorando'} tamanho={110} animado="acontecimento" acontecimento="conclusao" ciclos={1} />}
-        cabeca={<View style={estudoEstilos.conclusaoTopo}>
+        cabeca={primeiraVitoria
+          // Na primeira vitória o título fica no cabeçalho; o recibo abre com o nome da lição, como .conclusao-licao na web.
+          ? <Text style={[estudoEstilos.conclusaoLicao, estudoEstilos.textoCentro, estudoEstilos.reciboLicao]}>{licao.titulo}</Text>
+          : <View style={estudoEstilos.conclusaoTopo}>
           <Titulo testID="titulo-conclusao" foco estilo={[estudoEstilos.textoCentro, estudoEstilos.conclusaoTitulo, estudoEstilos.reciboTitulo]}>
-            {primeiraVitoria ? PRIMEIRA_VITORIA_VISUAL.titulo : trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}
+            {trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}
           </Titulo>
           <Text style={[estudoEstilos.conclusaoLicao, estudoEstilos.textoCentro, estudoEstilos.reciboLicao]}>{trilhaFeita ? plano.titulo : licao.titulo}</Text>
         </View>}
@@ -3362,11 +3409,11 @@ function CartaoHistoria({ titulo, texto, tipo }: { titulo: string; texto: string
 
 const estudoEstilos = StyleSheet.create({
   // "Minhas trilhas" sem trilhas: o mesmo bloco do vazio do Explorar (tracejado, céu, 22 de respiro, raio 20).
-  semTrilhas: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: cores.gelo,
-    borderRadius: 20, backgroundColor: cores.ceu, marginTop: 8, maxWidth: 560 },
-  semTrilhasTexto: { flexGrow: 1, flexShrink: 1, flexBasis: 256, gap: 8, alignItems: 'flex-start' },
-  semTrilhasTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
-  semTrilhasCorpo: { color: '#5E6A85', fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
+  semTrilhas: { marginTop: 8, marginBottom: 6, maxWidth: 560 },
+  semTrilhasBilhete: { gap: 12, padding: 22 },
+  semTrilhasTexto: { gap: 8, alignItems: 'flex-start' },
+  semTrilhasTitulo: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
+  semTrilhasCorpo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
   semTrilhasAcao: { alignSelf: 'stretch', marginTop: 8 },
   // Fim da rolagem como a web desde bf8cf37: 40 entre o último conteúdo e o rodapé ou a barra fixos (conclusão, minhas
   // trilhas, nova trilha).
@@ -3381,7 +3428,8 @@ const estudoEstilos = StyleSheet.create({
   historiaSincronia: { flex: 1, color: '#17684A', fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 21, textAlign: 'left' },
   // .plano-destaque no celular: 16 de respiro, a cena de 96 com cantos de 18 dentro do cartão, 14 entre a cena e o corpo e o
   // fundo em degradê (135°, #f6f8ff até o branco aos 62%).
-  destaqueJornada: { gap: 8, marginTop: 12 },
+  // Fita: a Jornada Azul num bilhete embaixo da carta da frente (como .plano-destaque__jornada na web).
+  destaqueJornada: { ...estilosContas.bilhete, gap: 6, marginTop: 14, paddingTop: 14, paddingHorizontal: 18, paddingBottom: 10 },
   destaqueFora: { marginTop: 24 },
   destaque: {
     padding: 16, gap: 14, borderWidth: 2, borderRadius: 24, borderColor: cores.tinta,
@@ -3465,8 +3513,9 @@ const estudoEstilos = StyleSheet.create({
   // .painel--trilha: 20 entre a faixa do nome e o mapa (o conteúdo já tem 24 em cima).
   // .painel--trilha: 20 da faixa "SUA TRILHA" até o mapa (o conteúdo das telas de estudo começa a 28).
   caminhoNaTrilha: { marginTop: -8 },
-  concluidoCartao: { gap: 8, marginBottom: 12, padding: 18, borderRadius: 22, borderWidth: 2, borderBottomWidth: 5,
-    borderColor: '#FFE08A', backgroundColor: '#FFF8E1' },
+  concluidoFora: { marginBottom: 17 },
+  concluidoCartao: { gap: 6, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18 },
+  concluidoCorpo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22.5 },
   descobertaHero:{flexDirection:'row',alignItems:'center',gap:8,marginBottom:20},
   descobertaSelo:{fontSize:10,fontWeight:'800',color:cores.acao,letterSpacing:1,marginBottom:8},
   descobertaMascote:{backgroundColor:'#fff1c9',borderRadius:45},
@@ -3542,7 +3591,7 @@ const estudoEstilos = StyleSheet.create({
   proximoTituloRodape: { fontSize: 15, lineHeight: 18.75, fontWeight: '800' },
   concluido: { gap: 8 },
   concluidoTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  concluidoTexto: { flex: 1, color: cores.sucesso, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24 },
+  concluidoTexto: { flex: 1, color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 22, lineHeight: 26.4, letterSpacing: -0.44 },
   acaoNaTela: { alignItems: 'flex-start', marginTop: 8 },
   acoesTopo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   // .trilha-compartilhar: 10 abaixo do nome da trilha. Com o botão, na fileira inteira, para a engrenagem alinhar pelo centro
@@ -3575,6 +3624,8 @@ const estudoEstilos = StyleSheet.create({
   // Fita (s6-b): o título grande do recibo e o nome da lição na tinta suave, como .conclusao-recibo na web.
   reciboTitulo: { color: cores.tinta, fontSize: 34, lineHeight: 37, letterSpacing: -1.4 },
   reciboLicao: { color: cores.tintaSuave },
+  // O cabeçalho da primeira vitória: 14 até o recibo, como .conclusao-recibo { margin-top: 14px } na web.
+  primeiraVitoria: { marginBottom: 14 },
   cena: { width: 110, height: 110, alignItems: 'center', justifyContent: 'flex-end', marginBottom: 0 },
   // O anel branco de 4 (box-shadow 0 0 0 4px) fica por fora do círculo de 50 (right 6 e bottom 30 na web).
   seloAnel: { position: 'absolute', right: -5, bottom: 5, padding: 3, borderRadius: 18, backgroundColor: cores.fundo },
@@ -3612,11 +3663,9 @@ const estudoEstilos = StyleSheet.create({
   // Pedido
   luzCampo: { position: 'absolute', left: -2, right: -2, top: -2, bottom: -2, borderRadius: 20, borderWidth: 2, borderColor: cores.acao },
   // Como .pedido-como da web: 44 px, centralizado, 800.
-  como: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 12 },
-  comoPressionado: { backgroundColor: cores.nevoa },
+  como: { alignSelf: 'center' },
   comoSinal: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5EBFF' },
   comoSinalTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 13, lineHeight: 16 },
-  comoTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   aviso: { marginTop: 14, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: cores.nevoa,
     color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24 },
   // A confirmação na lista segue .trilha-aviso da web. O aviso de cancelamento continua usando o estilo neutro.
@@ -3631,6 +3680,7 @@ const estudoEstilos = StyleSheet.create({
   entradaPedidoFocada: { outlineWidth: 0 },
   entradaPedidoVazia: { fontWeight: '600' },
   // A face do "Montar minha trilha" tem 56 na web (o degrau de 4 vem por fora).
+  // Logo depois do ingresso: o mesmo vão de 14 do formulário da web (.pedido-formulario gap).
   criar: { minHeight: 52 },
   acaoPiloto: { minHeight: 52 },
   campoErro: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
@@ -3639,8 +3689,10 @@ const estudoEstilos = StyleSheet.create({
   contador: { alignSelf: 'flex-end' },
   // Coluna útil de 704 no tablet, com os 20 de respiro da Tela de cada lado.
   pedidoLargo: { maxWidth: 744 },
-  saidasPedido: { marginTop: 21, gap: 26 },
-  saidasEstreitas: { gap: 4 },
+  outrosCaminhos: { marginTop: 28 },
+  outrosCaminhosLargo: { textAlign: 'center' },
+  saidasPedido: { marginTop: 12, gap: 12 },
+  saidasSemCaminhos: { marginTop: 21 },
   saidasLargas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   ideiasRolagem: { marginTop: 14, marginHorizontal: -20 },
   ideias: { gap: 10, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 6 },
@@ -3723,16 +3775,20 @@ function VazioDasTrilhas({ pulo, criar }: { pulo: number; criar: () => void }) {
     return () => animacao.stop();
   }, [pulo, reduzir, salto]);
   return (
+    // Fita (paridade com .planos-vazio da web): bilhete na tinta com o Stu da pilha em laço, o picote e o texto embaixo.
     <Animated.View testID="planos-vazio" style={[estudoEstilos.semTrilhas, estiloDeEntrada(entrada, 8, 1)]}>
+      <Bilhete estilo={estudoEstilos.semTrilhasBilhete}>
       <Animated.View testID="planos-vazio-stu" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-        style={{ transform: [{ translateY: salto.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}>
-        <Stu nome="stu-curioso" tamanho={96} halo animado="uma-vez" />
+        style={{ alignSelf: 'flex-start', transform: [{ translateY: salto.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}>
+        <Stu nome="stu-pilha" tamanho={96} animado="laco" />
       </Animated.View>
+      <Picote recuo={22} corDoFuro={cores.papel} estilo={{ marginVertical: 4 }} />
       <View style={estudoEstilos.semTrilhasTexto}>
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={estudoEstilos.semTrilhasTitulo}>{t.vazioTitulo}</Text>
         <Text style={estudoEstilos.semTrilhasCorpo}>{t.vazioTexto}</Text>
         <Botao rotulo={t.vazioAcao} testID="planos-vazio-criar" acao={criar} estilo={estudoEstilos.semTrilhasAcao} />
       </View>
+      </Bilhete>
     </Animated.View>
   );
 }

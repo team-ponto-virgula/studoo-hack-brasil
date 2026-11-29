@@ -175,13 +175,14 @@ test('a capa escolhida aparece nos cartões de Minhas trilhas e no alto do mapa,
   // .plano-cartao__capa da web); sem capa, a ilustração de sempre. A foto da própria trilha vai com a sessão (em revisão,
   // só a dona a vê); a recebida, sem o token.
   // Direção Fita (pilha, s4-b): os cartões viraram cartas sem a ilustração da região; a capa escolhida continua, no alto da
-  // carta azul da frente e como miniatura nas de trás (fita-trilha.tsx). O "concluída" virou o ✓ junto da contagem mono.
+  // carta azul da frente e como miniatura nas de trás (fita-trilha.tsx). O "Concluída" é um olho mono acima do título.
   for (const nome of ['CartaoDestaque', 'CartaoPlano']) {
     const corpo = corpoDe(nome);
     assert.match(corpo, /capa=\{plano\.capa \? <CapaDaTrilha semente=\{plano\.id\} tema=\{plano\.tema \?\? null\} capa=\{plano\.capa\} estilo=\{StyleSheet\.absoluteFill\} daDona=\{!plano\.recebida\} \/> : undefined\}/,
       `${nome}: a capa escolhida na carta`);
   }
-  assert.match(corpoDe('CartaoPlano'), /concluido \? ' ✓' : ''/, 'a trilha concluída continua marcada');
+  // Revisão da Garça: o "Concluída" volta como texto na carta (olho mono com o troféu), não só um ✓.
+  assert.match(corpoDe('CartaoPlano'), /concluida=\{concluido \? mensagens\.planos\.concluido : undefined\}/, 'a trilha concluída continua marcada, por extenso');
   assert.match(web, /export function CapaDaTrilha/);
 
   // No mapa: .trilha-capa (4:1, até 140, cantos de 20), na imagem grande; no celular, acima da faixa parada.
@@ -226,9 +227,10 @@ test('salvar um campo alterado toca "salvo" (spec 12); a capa toca pelo aviso "C
   assert.match(app, /if \(!desativado && conf\.tema !== tema\) void salvar\('tema', \{ tema \}\);/);
 });
 
-test('o "Voltar" tem 48 de altura e o toque cresce 12 por fora, como todo botão de texto (spec 04, banca da noite §9)', () => {
+test('o "Voltar" é a ação de texto comum, com a seta antes e alvo de 44 (spec 04, banca da noite §9)', () => {
+  // Fita, ações de texto (pedido do Miguel, 28/11): o Pressable próprio virou Botao variante="texto" (tinta sublinhada,
+  // alvo de 44 do `plano`); a margem de -8 continua alinhando a seta com o título.
   const voltar = app.slice(app.indexOf('function Voltar('), app.indexOf('\n}\n', app.indexOf('function Voltar(')));
-  assert.match(voltar, /<Pressable testID="configuracoes-voltar" accessibilityRole="button" onPress=\{acao\} hitSlop=\{12\}/);
-  // O desenho não muda: 48 de altura, 10 de respiro nos lados e a margem de -8 que alinha a seta com o título.
-  assert.match(app, /voltar: \{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 48, marginLeft: -8, paddingHorizontal: 10 \}/);
+  assert.match(voltar, /<Botao plano variante="texto" testID="configuracoes-voltar" iconeAntes="setaVoltar" rotulo=\{k\.voltar\} acao=\{acao\}/);
+  assert.match(app, /voltar: \{ alignSelf: 'flex-start', gap: 6, marginLeft: -8, paddingHorizontal: 10 \}/);
 });

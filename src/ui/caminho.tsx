@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { MotivoRever } from '@studoo/contratos';
+import type { AssuntoDoStu, MotivoRever } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao } from './componentes';
 import { Mascote } from './mascote';
@@ -18,7 +18,7 @@ export type EstadoNo = 'concluida' | 'atual' | 'bloqueada' | 'previa';
  * `rever`: por que vale rever a lição concluída (`motivoParaRever`); o mapa marca "Vale rever" e o balão diz o motivo.
  */
 /** `resumo`: na prévia, o que a lição ensina (o balão do toque mostra). */
-export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string };
+export type NoCaminho = { id: string; titulo: string; estado: EstadoNo; trecho: number; emPreparo?: true; ponte?: { concluida: boolean }; andamento?: boolean; rever?: MotivoRever; resumo?: string; assunto?: AssuntoDoStu };
 
 /** O título sem quebra no meio de uma palavra com hífen (“check-" numa linha e “in” na outra). */
 export function semQuebrarHifen(texto: string): ReactNode {
@@ -141,13 +141,17 @@ function resumoDosTrechos(nos: readonly NoCaminho[]) {
   return resumo;
 }
 
+/** O andamento de uma parte: "2 lições" na prévia, "1 de 2 concluídas" ou "Parte concluída". */
+function textoDaParte(resumo: { total: number; feitas: number; previa: boolean }) {
+  if (resumo.previa) return mensagens.trilha.parteLicoes(resumo.total);
+  return resumo.feitas === resumo.total ? mensagens.trilha.parteVencida : mensagens.trilha.parteProgresso(resumo.feitas, resumo.total);
+}
+
 /** Faixa que abre cada parte da trilha: número, andamento e, quando vencida, o dourado. Sem nome de assunto. */
 function FaixaParte({ numero, resumo, trecho }: { numero: number; trecho: number; resumo?: { total: number; feitas: number; previa: boolean } }) {
   if (!resumo) return null;
   const vencida = !resumo.previa && resumo.feitas === resumo.total;
-  const texto = resumo.previa
-    ? mensagens.trilha.parteLicoes(resumo.total)
-    : vencida ? mensagens.trilha.parteVencida : mensagens.trilha.parteProgresso(resumo.feitas, resumo.total);
+  const texto = textoDaParte(resumo);
   return (
     <span className="caminho-parte" data-vencida={vencida || undefined} aria-hidden="true" style={coresDaRegiao(trecho)}>
       <span className="caminho-parte__selo"><Icone nome={vencida ? 'trofeu' : 'bandeira'} /></span>
@@ -510,7 +514,13 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
             : (selos.length > 0
               ? `${no.titulo}. ${selosTexto}. ${posicao}, ${estado.toLocaleLowerCase('pt-BR')}.`
               : mensagens.trilha.nomeNo(no.titulo, posicao, estado.toLocaleLowerCase('pt-BR')));
-          const nome = atual && selos.length > 0 ? `${nomeBase} ${selosTexto}.` : nomeBase;
+          // Fita (alvo B): à vista, só "PARTE N" da segunda em diante; o leitor de tela ouve a parte e o andamento no nome do
+          // primeiro nó de cada parte, inclusive a primeira ("Parte 1, 1 de 2 concluídas. …") e a única de uma trilha de uma
+          // parte só, como no app (a faixa é aria-hidden; sem o prefixo, o andamento sumia para o leitor de tela).
+          const resumoDaParte = resumoTrechos.get(no.trecho);
+          const abreParte = resumoDaParte && (indice === 0 || nos[indice - 1].trecho !== no.trecho);
+          const prefixoParte = abreParte ? `${mensagens.trilha.parte(trechos.indexOf(no.trecho) + 1)}, ${textoDaParte(resumoDaParte)}. ` : '';
+          const nome = prefixoParte + (atual && selos.length > 0 ? `${nomeBase} ${selosTexto}.` : nomeBase);
           let linha = no.estado === 'previa' ? posicao : estado;
           if (abrindo === no.id) linha = mensagens.trilha.abrindo;
           const enfeites = enfeitesDaLinha(no.trecho, indice);
@@ -533,7 +543,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 {liberada && <span className="caminho-no__cadeado"><Icone nome="cadeado" /></span>}
                 {recem && <Confete quantidade={12} />}
                 {/* Um balão só no nó atual: a ação e o nome da lição juntos (\u200B evita colar palavras no axe). */}
-                {atual && <span className="caminho-no__etiqueta">{olhoParte}<span className="caminho-no__etiqueta-olho">{mensagens.trilha.olhoAgora(indice + 1)}{'​'}</span><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span></span>}
+                {atual && <span className="caminho-no__etiqueta">{olhoParte}<span className="caminho-no__etiqueta-olho">{mensagens.trilha.olhoAgora(indice + 1)}{'​'}</span><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span>{selos.map((selo) => <span key={selo.texto} className="caminho-ponte" data-rever={selo.texto === mensagens.trilha.valeRever || undefined}>{'​'}<Icone nome={selo.icone} />{selo.texto}</span>)}</span>}
                 {no.estado === 'bloqueada' && <span className="caminho-no__selo"><Icone nome="cadeado" /></span>}
               </span>
               {/* O nome de cada lição fica à vista embaixo do nó (o atual já mostra o nome no balão "Começar"): dá para achar uma lição para rever sem tocar uma por uma. */}

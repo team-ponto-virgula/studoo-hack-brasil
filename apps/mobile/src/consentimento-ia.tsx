@@ -3,7 +3,7 @@ import { CAMINHO_POLITICA, consentimentoVigente, privacidadeDoErro, type EstadoP
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { origemConfigurada, type ClienteNativo } from './api-nativa';
-import { CartaoConfirmacao } from './interface';
+import { Botao, CartaoConfirmacao } from './interface';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
 import { cores, fontes } from './tema';
@@ -193,11 +193,11 @@ export function ListaProvedores({ estado, politica }: { estado: EstadoPrivacidad
               <Text style={c.itemTexto}>{uso}</Text>
             </View>
           ))}
-          <Text accessibilityRole="link" onPress={() => abrirNoNavegador(provedor.politica)} style={c.link}>{k.politicaDe(provedor.nome)}</Text>
+          <Botao plano variante="texto" papel="link" rotulo={k.politicaDe(provedor.nome)} acao={() => abrirNoNavegador(provedor.politica)} estilo={c.link} />
         </Sobe>
       ))}
       {politica && (
-        <Text testID="consentimento-politica" accessibilityRole="link" onPress={() => abrirNoNavegador(politica)} style={c.link}>{k.politica}</Text>
+        <Botao plano variante="texto" papel="link" testID="consentimento-politica" rotulo={k.politica} acao={() => abrirNoNavegador(politica)} estilo={c.link} />
       )}
     </View>
   );
@@ -271,6 +271,6 @@ const c = StyleSheet.create({
   marca: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23 },
   itemTexto: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 16, lineHeight: 23 },
   semIa: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 14, lineHeight: 21 },
-  link: { alignSelf: 'flex-start', color: cores.acaoEscura, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24, textDecorationLine: 'underline',
-    paddingVertical: 10 },
+  // Fita, ações de texto (pedido do Miguel, 28/11): as políticas são a ação de texto comum (papel de link), rentes ao texto.
+  link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

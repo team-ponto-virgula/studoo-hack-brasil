@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ErroStudoo, type PassoDiagnostico, type PerfilDiagnostico } from '@studoo/contratos';
+import { ErroStudoo, LIMITE_PERGUNTAS_DIAGNOSTICO, type PassoDiagnostico, type PerfilDiagnostico } from '@studoo/contratos';
 import { clienteStudooWeb as cliente } from '../contratos/cliente-web';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Stu } from '../ui';
@@ -75,20 +75,27 @@ export function DiagnosticoDoPedido({ objetivo, ativo, continuar, cancelar, aoRe
     }
   }
 
+  // Como o app: o olho "Pergunta N · até 4" acima do enunciado (o servidor numera a partir de 1).
+  const olho = exibido?.tipo === 'pergunta' && <p className="olho">Pergunta {exibido.numero} · até {LIMITE_PERGUNTAS_DIAGNOSTICO}</p>;
   const cabecalho = <h1 id="diagnostico-titulo" tabIndex={-1} ref={titulo}>
     {exibido?.tipo === 'pergunta' ? exibido.pergunta.enunciado : exibido?.tipo === 'resultado' ? 'Seu ponto de partida' : 'Por onde começamos?'}
   </h1>;
 
   return <section className="painel painel--pedido" aria-labelledby="diagnostico-titulo" aria-busy={ocupado}>
     {/* Na abertura, o Stu acompanha o título, como em "O que você quer aprender?"; nas perguntas, o título é o enunciado e ocupa a linha toda. */}
+    {olho}
     {exibido ? cabecalho : <header className="pedido-heroi">
       <div className="pedido-heroi__stu" aria-hidden="true"><Stu expressao="stu-curioso" tamanho={96} animado="uma-vez" /></div>
       {cabecalho}
     </header>}
-    <p className="diagnostico-pedido"><span>{mensagens.pedido.seuPedido}</span> <strong>{objetivo}</strong></p>
-    {!passo && <p>Responda algumas perguntas rápidas para ajustar a trilha ao que você quer aprender e ao que já sabe fazer.</p>}
+    {/* Fita (docs/ui/DIRECAO-FITA.md, Diagnóstico): o pedido como bilhete, o mesmo ingresso do pedido, agora preenchido; na
+        abertura, o convite fica no canhoto, depois do picote. Igual ao app (apps/mobile/src/diagnostico.tsx). */}
+    <div className="bilhete diagnostico-bilhete">
+      <p className="diagnostico-pedido"><span>{mensagens.pedido.seuPedido}</span> <strong>{objetivo}</strong></p>
+      {!passo && <><div className="picote" aria-hidden="true" /><p className="diagnostico-convite">Responda algumas perguntas rápidas para ajustar a trilha ao que você quer aprender e ao que já sabe fazer.</p></>}
+    </div>
     {ocupado && <EsperaViva motivo="diagnostico" compacta />}
-    {erro && <p role="alert">{erro === 'outro' ? 'Não foi possível carregar a pergunta. Você pode tentar novamente ou montar a trilha direto.' : mensagens.erros[erro]}</p>}
+    {erro && <p role="alert" className="aviso-erro">{erro === 'outro' ? 'Não foi possível carregar a pergunta. Você pode tentar novamente ou montar a trilha direto.' : mensagens.erros[erro]}</p>}
     <div className="estudio-acoes">
       {erro ? <Botao disabled={ocupado} onClick={() => void consultar(ultimaOpcao)}>{erro === 'consentimento_ia' ? mensagens.privacidade.permitirAgora : mensagens.tentarNovamente}</Botao>
         : !passo && <Botao disabled={ocupado} onClick={() => void consultar()}>Responder perguntas</Botao>}
@@ -98,10 +105,12 @@ export function DiagnosticoDoPedido({ objetivo, ativo, continuar, cancelar, aoRe
         <ResumoDiagnostico perfil={exibido.perfil} />
         <Botao onClick={() => continuar(exibido.id)}>Montar minha trilha</Botao>
       </>}
+      <div className="acoes-texto">
       <Botao variante="texto" onClick={() => continuar(passo && anteriores.length ? passo.id : undefined)}>Pular perguntas</Botao>
       {(posicaoRevisao ?? anteriores.length) > 0 && <Botao variante="texto" disabled={ocupado}
         onClick={() => setPosicaoRevisao((posicaoRevisao ?? anteriores.length) - 1)}>Pergunta anterior</Botao>}
       <Botao variante="texto" onClick={cancelar}>Voltar ao pedido</Botao>
+      </div>
     </div>
   </section>;
 }

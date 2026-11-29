@@ -1099,7 +1099,8 @@ const s = StyleSheet.create({
   acoesMaterial: { gap: 12, marginTop: 6 },
   legendaPrimeira: { marginTop: 12, marginBottom: -2 },
   // O "Saiba mais" no fim do aviso (spec 16, item 35): o azul de ação em 800, com alvo de toque pelo parágrafo inteiro da linha.
-  saibaMaisNaLinha: { color: cores.acao, fontWeight: '800' },
+  // "Saiba mais" fecha a frase: na tinta sublinhada, como a ação de texto comum.
+  saibaMaisNaLinha: { color: cores.tinta, fontWeight: '800', textDecorationLine: 'underline' },
   nomeMaterial: { fontSize: 17.6, lineHeight: 22.88, letterSpacing: -0.264, marginTop: 6 },
   seloMaterial: { marginTop: -2, marginBottom: 10 },
   // A pergunta do desafio da ponte como a do exercício (24 px, -1 px) e as opções no espaço da lista da aula.

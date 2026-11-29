@@ -756,7 +756,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
           onLayout={(evento) => setAlturaDaPilula(evento.nativeEvent.layout.height)}
           style={({ pressed }) => [licaoEstilos.maisAbaixoAlvo, licaoEstilos.maisAbaixo, pressed && { opacity: 0.7 }]}>
           {/* .aula-mais-abaixo .icone: 16 px, girada para baixo. */}
-          <View style={{ transform: [{ rotate: '90deg' }] }}><Icone nome="seta" tamanho={16} cor={cores.acao} /></View>
+          <View style={{ transform: [{ rotate: '90deg' }] }}><Icone nome="seta" tamanho={16} cor={cores.tinta} /></View>
           <Text style={licaoEstilos.maisAbaixoTexto}>{t.maisAbaixo}</Text>
         </Pressable>
         {rodape}
@@ -836,13 +836,16 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
       estiloConteudo={licaoEstilos.conteudo} estiloRodapeConteudo={licaoEstilos.rodapeConteudo}
       estiloRodape={ponteAberta ? undefined : retorno === 'certa' ? licaoEstilos.rodapeCerto : retorno === 'errada' ? licaoEstilos.rodapeErrado : undefined}>
       {/* Com a ponte aberta, a etapa fica recolhida (sem desmontar: a resposta e as medidas continuam), como na web 4D. */}
+      {/* Como na web: o erro (rede no Verificar, conclusão) fica no alto, logo depois da barra fixa, em foco, e a tela sobe até ele.
+          O cartão de erro da web (3A), sem ação: na lição, a nova tentativa é o próprio botão do rodapé (Verificar, Concluir). */}
+      {erro && <EstadoErro mensagem={erro} testID="erro-licao" foco />}
       <View style={ponteAberta ? licaoEstilos.recolhido : undefined}>
       {/* Como na web: na revisão rápida, a etapa entra de novo, mesmo com o mesmo exercício (o último, pulado agora). */}
       <EntradaDaEtapa key={`${passo}-${rodadaDeOpcoes}`} voltando={etapaVista.voltando}>
         {passo > 0 && !revisao && (
           <Pressable testID="etapa-anterior" accessibilityRole="button" disabled={ocupado || (ensinando && ensinoOcupado)} hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
             onPress={() => { voltandoEtapa.current = true; setPasso((atual) => Math.max(0, atual - 1)); }} style={licaoEstilos.voltarEtapa}>
-            <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="seta" tamanho={16} cor={cores.acao} /></View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="seta" tamanho={16} cor={cores.tinta} /></View>
             <Text style={licaoEstilos.voltarEtapaTexto}>{t.etapaAnterior}</Text>
           </Pressable>
         )}
@@ -859,9 +862,6 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
         {/* Rodada 4B da web: o nome da lição é o título no conceito e na prática; no exemplo, o título é "Exemplo" e, no
             exercício, a própria pergunta. O nome continua pequeno no topo. */}
         {(etapa.tipo === 'conceito' || etapa.tipo === 'pratica') && <Titulo testID="titulo-licao" foco={passo === 0} equilibrado estilo={licaoEstilos.tituloLicao}>{textoSemFormulas(licao.titulo)}</Titulo>}
-        {/* Como na web: o erro (rede no Verificar, conclusão) fica no alto, em foco, e a tela sobe até ele. */}
-        {/* O cartão de erro da web (3A), sem ação: na lição, a nova tentativa é o próprio botão do rodapé (Verificar, Concluir). */}
-        {erro && <EstadoErro mensagem={erro} testID="erro-licao" foco />}
         {avisoRetomada && (
           <View testID="aviso-retomada" accessibilityLiveRegion="polite" style={licaoEstilos.aviso}>
             <Text style={licaoEstilos.avisoTexto}>{confirmandoRecomeco ? t.recomecarPergunta : t.retomada}</Text>
@@ -1425,11 +1425,13 @@ const licaoEstilos = StyleSheet.create({
   // 48 dp de toque sem empurrar a etapa: as margens negativas devolvem o espaço que o visual de antes ocupava.
   // .aula-voltar-etapa: 4 de respiro em cima e embaixo (29 de altura), na largura da coluna, 6 embaixo mais o vão de 14 da grade;
   // o alvo de 48 cresce por fora (hitSlop), sem mudar o desenho (P8).
-  voltarEtapa: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch', paddingVertical: 4, marginTop: 4, marginBottom: 20 },
+  // Fita: "Etapa anterior" com a cara da ação de texto comum (Botao variante="texto": tinta sublinhada, 16 px, alvo de 44+), como
+  // a web (<Botao variante="texto">). Fica no Pressable porque a seta vem antes e virada, o que o Botao do app não faz.
+  voltarEtapa: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 44, marginTop: 4, marginBottom: 16 },
   // .aula-miolo começa 4 abaixo do topo do conteúdo (a margem de cima do "Etapa anterior"): sem o link (primeira etapa e
   // revisão), o selo da etapa fica nesse mesmo ponto.
   etapaNoTopo: { marginTop: 4 },
-  voltarEtapaTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
+  voltarEtapaTexto: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textDecorationLine: 'underline', textDecorationColor: cores.tinta },
   marcadores: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
   marcadoresTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   marcadorAlvo: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginVertical: -8 },
@@ -1453,7 +1455,8 @@ const licaoEstilos = StyleSheet.create({
   // .aula-mais-abaixo: borda de 2 em volta e o degrau de 2 por fora (box-shadow 0 2px 0 gelo).
   maisAbaixo: { alignSelf: 'center', minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 4,
     borderRadius: 999, borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo, boxShadow: `0 2px 0 ${cores.gelo}` },
-  maisAbaixoTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
+  // A pílula flutua sobre o conteúdo (precisa do fundo), mas o texto é a tinta da Fita, como as ações de texto (.aula-mais-abaixo).
+  maisAbaixoTexto: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   dica: { gap: 4, marginTop: 14, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 4, borderLeftColor: '#E0A92E', borderRadius: 12,
     backgroundColor: '#FFF8E6' },
   dicaTopo: { flexDirection: 'row', alignItems: 'center', gap: 6 },

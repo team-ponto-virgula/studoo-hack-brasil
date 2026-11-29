@@ -175,3 +175,119 @@ html .folha-aceite__rodape { border-top: 2px dashed var(--tinta); }
 html :is(.atendimento section, .atendimento > form) { margin: 1.25rem 0; padding: 18px; background: var(--fundo); }
 html .atendimento code { padding: 2px 8px; border: 1.5px solid var(--tinta); border-radius: 8px; font-family: var(--mono); }
 html .atendimento input:not([type=radio]), html .atendimento textarea { border: 2px solid var(--tinta); border-radius: 14px; }
+
+/* ── Jornada Azul (#153) na Fita: primeiro estudo, meta do dia, primeira vitória, boas-vindas e o acesso novo ─────────
+   Mesma gramática do resto da casa (olho mono, marca-texto, bilhete, botão retrô, entrada em sequência); fluxo, texto e
+   ações continuam os do #153. */
+html :is(.jornada-preparo, .acesso) { color: var(--tinta); background: var(--papel); }
+html :is(.jornada-preparo h1, .acesso__titulo, .primeira-vitoria h1) { color: var(--tinta); }
+html :is(.jornada-introducao, .acesso__descricao, .boas-vindas__descricao, .primeira-vitoria > p) { color: var(--tinta2); }
+html .jornada-etapa { color: var(--tinta2); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+/* Os passos como os segmentos da carta da frente: contorno na tinta, feito em ouro. */
+html .jornada-preparo__passos { height: 12px; }
+html .jornada-preparo__passos > span { border: 2px solid var(--tinta); border-radius: 4px; background: var(--fundo); }
+html .jornada-preparo__passos > span[data-ativo] { background: var(--marca); }
+html .jornada-campo textarea:not(:focus):not([aria-invalid='true']) { border: 2px solid var(--tinta); }
+html .jornada-campo textarea { border-width: 2px; }
+/* O exemplo do campo na tinta2 (cerca de 9:1 no branco; #7a84a0 dava 3,73:1, revisão da Garça). */
+html .jornada-campo textarea::placeholder { color: var(--tinta2); }
+/* O botão retrô: contorno de 2 e degrau de 4 na tinta (como .botao--primario). */
+html :is(.jornada-primario, .acesso__principal) { --labio: var(--tinta); border-color: var(--tinta); }
+html :is(.jornada-primario, .acesso__principal):disabled { --labio: var(--tinta2); border-color: var(--tinta2); }
+html .acesso__provedor:not(:disabled) { border: 2px solid var(--tinta); box-shadow: 0 3px 0 var(--tinta); }
+html .acesso input:not(:focus):not([aria-invalid='true']):not(:disabled) { border: 2px solid var(--tinta); }
+html .acesso input { border-width: 2px; }
+/* A meta como opção de bilhete (pilha leve): contorno de 2, degrau de 3, escolhida em ouro claro; o número em ouro. */
+html .jornada-meta { border-color: var(--tinta); border-radius: 16px; color: var(--tinta); box-shadow: 0 3px 0 var(--tinta); }
+html .jornada-meta[data-selecionada] { border-color: var(--tinta); background: #fff6db; box-shadow: 0 3px 0 var(--tinta); }
+html .jornada-meta__numero { border: 2px solid var(--tinta); color: var(--tinta); background: var(--fundo); }
+html .jornada-meta[data-selecionada] .jornada-meta__numero { color: var(--tinta); background: var(--marca); }
+html .jornada-meta__texto > span { color: var(--tinta2); }
+html .jornada-meta input { border: 2px solid var(--tinta); }
+html .jornada-meta input:checked { border-color: var(--tinta); }
+html .jornada-meta input:checked::before { background: var(--tinta); }
+
+/* A meta do dia: a barra como os segmentos (contorno na tinta, preenchida em ouro). */
+html .meta-estudo { color: var(--tinta); }
+html .meta-estudo progress { height: 12px; border: 2px solid var(--tinta); border-radius: 6px; background: var(--fundo); }
+html .meta-estudo progress::-webkit-progress-bar { background: var(--fundo); border-radius: 4px; }
+html .meta-estudo progress::-webkit-progress-value { background: var(--marca); border-radius: 0; }
+html .meta-estudo progress::-moz-progress-bar { background: var(--marca); border-radius: 0; }
+html .meta-estudo__ajuda { color: var(--tinta2); }
+/* Embaixo da carta da frente (fora do azul): a meta, a próxima lição e "Meu caminho" num bilhete. */
+html .plano-destaque__jornada { position: relative; z-index: 1; display: grid; gap: 6px; margin-top: 14px; padding: 14px 18px 10px; border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 5px 0 var(--tinta); }
+html .plano-destaque__jornada .plano-destaque__proxima { color: var(--tinta2); }
+html .plano-destaque__jornada .plano-destaque__caminho { justify-self: center; }
+@media (prefers-reduced-motion: no-preference) {
+  html .plano-destaque__jornada { animation: fita-subir 360ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--cartas, 0) * 80ms + 160ms) backwards; }
+}
+
+/* A primeira vitória: o estado num bilhete leve; as lentes do Stu no contorno da tinta. */
+html .primeira-vitoria__estado { border: 2px solid var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); }
+html .cena-onboarding__lentes > span { border: 2px solid var(--tinta); background: var(--fundo); opacity: 1; }
+
+/* Boas-vindas: o exemplo é um bilhete, o "Exemplo" no olho mono, os pontos viram ouro na tinta. */
+html .boas-vindas__exemplo { border: 2px solid var(--tinta); border-radius: 22px; box-shadow: 0 5px 0 var(--tinta); }
+html .boas-vindas__exemplo figcaption { color: var(--tinta2); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+html .boas-vindas__linha { color: var(--tinta); }
+html .boas-vindas__linha--azul { color: var(--acao); }
+html .boas-vindas__linha--erro { color: var(--alerta); }
+html .boas-vindas__exemplo progress { height: 12px; border: 2px solid var(--tinta); border-radius: 6px; background: var(--fundo); }
+html .boas-vindas__exemplo progress::-webkit-progress-bar { background: var(--fundo); }
+html .boas-vindas__exemplo progress::-webkit-progress-value { background: var(--marca); border-radius: 0; }
+html .boas-vindas__exemplo progress::-moz-progress-bar { background: var(--marca); border-radius: 0; }
+html .boas-vindas__paginacao button span { width: 10px; height: 10px; border: 2px solid var(--tinta); background: var(--fundo); }
+html .boas-vindas__paginacao button[aria-current] span { width: 26px; background: var(--marca); }
+html .boas-vindas .acesso__titulo > .marca-texto { color: var(--tinta); }
+
+/* Movimento: os blocos sobem em sequência; as metas assentam como a pilha leve. A troca de quadro das boas-vindas sobe de
+   novo (o quadro remonta pela `key`). Com movimento reduzido, tudo já no lugar (acesso.css também zera). */
+@media (prefers-reduced-motion: no-preference) {
+  html :is(.jornada-preparo__conteudo, .boas-vindas__quadro, .primeira-vitoria) > * {
+    animation: fita-subir 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--fita-n, 0) * 80ms);
+  }
+  html .boas-vindas__quadro.acesso__entrada-etapa { animation: none; }
+  html .jornada-metas > .jornada-meta {
+    animation: fita-assentar 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--fita-n, 0) * 80ms);
+  }
+  html .jornada-metas > .jornada-meta:nth-of-type(even) { --fita-giro: 2deg; }
+}
+html :is(.jornada-preparo__conteudo, .boas-vindas__quadro, .primeira-vitoria) > :nth-child(2),
+html .jornada-metas > .jornada-meta:nth-of-type(2) { --fita-n: 1; }
+html :is(.jornada-preparo__conteudo, .boas-vindas__quadro, .primeira-vitoria) > :nth-child(3),
+html .jornada-metas > .jornada-meta:nth-of-type(3) { --fita-n: 2; }
+html :is(.jornada-preparo__conteudo, .boas-vindas__quadro, .primeira-vitoria) > :nth-child(n + 4) { --fita-n: 3; }
+
+/* ── Ações de texto (pedido do Miguel, 28/11): a ação de texto comum (.botao--texto: tinta sublinhada, marca-texto no ponteiro)
+   também nos links; duas ou mais seguidas em .acoes-texto, numa linha centrada que quebra; o alvo segue com 44 ou mais. ── */
+/* O canhoto do login, junto e compacto: "Esqueci minha senha" e o suporte numa linha, "Ainda não tem conta? Criar conta" logo abaixo. */
+html .entrada-canhoto { display: grid; justify-items: center; gap: 0; }
+html .entrada-criar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0; color: var(--tinta2); font-size: 0.9375rem; }
+html .entrada-criar > .botao--texto { padding-inline: 6px; }
+/* "Ver como funciona" alinhado ao texto de cima (o padding do botão de texto fica para fora) e a política na tinta. */
+html .entrada-como { justify-self: start; align-self: flex-start; margin-inline-start: -12px; }
+html .entrada-privacidade { color: var(--tinta); }
+/* No canhoto, 15 px e 8 de respiro lateral: o suporte cabe numa linha a partir de ~380 px; mais estreito, quebra centrado. */
+html .entrada-canhoto .botao--texto { padding-inline: 8px; font-size: 0.9375rem; }
+/* Cadastro: os dois links numa linha (a grade antiga de .cadastro-links empilhava). Recuperar: o suporte centrado, perto da ação. */
+html .cadastro-links.acoes-texto { display: flex; gap: 0 8px; }
+html .recuperar-ajuda { margin-top: 8px; }
+/* Cadastro e recuperar: 15 px e 8 de respiro, como o canhoto do login, para as duas ações caberem numa linha. */
+html :is(.recuperar-ajuda, .cadastro-links, .recuperar-cartao .acoes-texto) > .botao--texto { padding-inline: 8px; font-size: 0.9375rem; }
+/* Links no meio do texto ou soltos que não podem ser .botao (frase com link, nome de quem compartilhou, política): a mesma
+   aparência da ação de texto comum (tinta, sublinhado de 2 px, marca-texto ouro no ponteiro), sem mudar a semântica de link.
+   Na carta azul, fita-trilha.css deixa o nome em branco (regra mais específica). */
+html :is(.link-texto, .trilha-recebida a, .marca-recebida a, .cartao-trilha__dono a, .politica a, .privacidade-provedores a, .quem-compartilhou__link) {
+  color: var(--tinta); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  html :is(.link-texto, .trilha-recebida a, .marca-recebida a, .cartao-trilha__dono a, .politica a, .privacidade-provedores a, .quem-compartilhou__link, .postar-linha__texto a):hover {
+    text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em; text-decoration-skip-ink: none;
+  }
+}
+/* "Falar com o suporte" ao lado do selo de recusada (Garça, WCAG 2.5.8): texto de 13 com o alvo crescido por padding vertical
+   e margem negativa igual, 44 px de altura sem mudar a linha; na aparência da ação de texto comum. */
+html .postar-linha__texto a { display: inline-block; justify-self: start; align-self: flex-start; padding-block: 13px; margin-block: -13px;
+  color: var(--tinta); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }

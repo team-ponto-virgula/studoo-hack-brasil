@@ -1,4 +1,4 @@
-import { interpretarEventoGeracao, type EventoGeracao, type PropostaPlano } from '@studoo/contratos';
+import { assuntoDaLicao, interpretarEventoGeracao, type AssuntoDoStu, type EventoGeracao, type PropostaPlano } from '@studoo/contratos';
 import type { NoCaminho } from './trilha';
 
 /*
@@ -11,7 +11,8 @@ export type TrilhaEmGeracao = {
   objetivo: string;
   titulo: string | null;
   /** `resumos[i]`: o que a lição i ensina, quando o gerador diz (aparece na prévia). */
-  fluxos: { titulo: string; licoes: string[]; resumos?: (string | undefined)[] }[];
+  /** `assuntos[i]`: a pose do Stu que a IA escolheu para a lição i, quando manda. */
+  fluxos: { titulo: string; licoes: string[]; resumos?: (string | undefined)[]; assuntos?: (AssuntoDoStu | undefined)[] }[];
   proposta: PropostaPlano | null;
   propostaExpiraEm?: number;
   deMaterial?: boolean;
@@ -59,7 +60,7 @@ export function aplicarEvento(trilha: TrilhaEmGeracao, evento: EventoGeracao): T
       return { ...trilha, titulo: evento.titulo, objetivo: evento.objetivo };
     case 'fluxo': {
       const fluxos = [...trilha.fluxos];
-      fluxos[evento.fluxo] = { titulo: evento.titulo, licoes: fluxos[evento.fluxo]?.licoes ?? [], resumos: fluxos[evento.fluxo]?.resumos };
+      fluxos[evento.fluxo] = { titulo: evento.titulo, licoes: fluxos[evento.fluxo]?.licoes ?? [], resumos: fluxos[evento.fluxo]?.resumos, assuntos: fluxos[evento.fluxo]?.assuntos };
       return { ...trilha, fluxos };
     }
     case 'licao': {
@@ -69,7 +70,9 @@ export function aplicarEvento(trilha: TrilhaEmGeracao, evento: EventoGeracao): T
       licoes[evento.licao] = evento.titulo;
       const resumos = [...(fluxo.resumos ?? [])];
       resumos[evento.licao] = evento.resumo;
-      fluxos[evento.fluxo] = { ...fluxo, licoes, resumos };
+      const assuntos = [...(fluxo.assuntos ?? [])];
+      assuntos[evento.licao] = evento.assunto;
+      fluxos[evento.fluxo] = { ...fluxo, licoes, resumos, assuntos };
       return { ...trilha, fluxos };
     }
     case 'pronto': {
@@ -81,6 +84,7 @@ export function aplicarEvento(trilha: TrilhaEmGeracao, evento: EventoGeracao): T
           titulo: fluxo.titulo,
           licoes: fluxo.licoes.map((licao) => licao.titulo),
           resumos: fluxo.licoes.map((licao) => licao.resumo),
+          assuntos: fluxo.licoes.map((licao) => licao.assunto),
         })),
         proposta,
         propostaExpiraEm: expiraEmDaProposta(proposta),
@@ -97,13 +101,22 @@ export function expiraEmDaProposta(proposta: PropostaPlano): number | undefined 
     ? Date.now() + validaPorMs : undefined;
 }
 
-/** Nós da prévia, num caminho único na ordem da trilha; o trecho só posiciona o marco. */
+/**
+ * Nós da prévia, num caminho único na ordem da trilha; o trecho só posiciona o marco. Cada um leva a pose do Stu do
+ * assunto (a da IA, ou a das palavras da lição, ou a do título e objetivo da trilha), que vira a miniatura do bilhete.
+ */
 export function nosDaPrevia(trilha: TrilhaEmGeracao): NoCaminho[] {
-  return trilha.fluxos.flatMap((fluxo, trecho) => fluxo.licoes.map((titulo, licao): NoCaminho => ({
-    id: `previa-${trecho}-${licao}`,
-    titulo,
-    estado: 'previa',
-    trecho,
-    ...(fluxo.resumos?.[licao] ? { resumo: fluxo.resumos[licao] } : {}),
-  })));
+  const daTrilha = `${trilha.titulo ?? ''} ${trilha.objetivo}`;
+  return trilha.fluxos.flatMap((fluxo, trecho) => fluxo.licoes.map((titulo, licao): NoCaminho => {
+    const resumo = fluxo.resumos?.[licao];
+    const assunto = assuntoDaLicao({ titulo, resumo, assunto: fluxo.assuntos?.[licao] }, daTrilha);
+    return {
+      id: `previa-${trecho}-${licao}`,
+      titulo,
+      estado: 'previa',
+      trecho,
+      ...(resumo ? { resumo } : {}),
+      ...(assunto ? { assunto } : {}),
+    };
+  }));
 }

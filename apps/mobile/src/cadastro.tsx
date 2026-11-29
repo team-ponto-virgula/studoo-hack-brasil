@@ -1,7 +1,7 @@
 import { codigoAceito, normalizarEmailEntrada, senhaAceita } from '@studoo/contratos/autenticacao';
 import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { criarClienteNativo, origemConfigurada } from './api-nativa';
 import { lembrarEmailDoCodigo } from './codigo-do-link';
@@ -12,7 +12,7 @@ import { Icone } from './icone';
 import { Botao, BotaoIcone, Campo, EstadoErro, Tela, Titulo, estilos } from './interface';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
-import { cores, fontes } from './tema';
+import { cores } from './tema';
 import Svg, { Line } from 'react-native-svg';
 import { Olho, Picote } from './fita';
 import { Marcado, Sobe, estilosContas } from './fita-contas';
@@ -147,23 +147,22 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
         <Campo rotulo={m.confirmarSenha} testID="cadastro-confirmacao" value={confirmacao} onChangeText={(v) => { setConfirmacao(v); setErro(undefined); }}
           secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" maxLength={256}
           editable={!ocupado} returnKeyType="go" onSubmitEditing={concluir} />
-        <Botao variante="texto" testID="cadastro-reenviar" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />
-        <Botao variante="texto" testID="cadastro-trocar-email" rotulo={m.trocarEmail} desativado={ocupado}
-          acao={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setErro(undefined); }} />
+        {/* Fita, ações de texto (pedido do Miguel, 28/11): as duas ações de texto numa linha centrada que quebra. */}
+        <View style={estilos.acoesTexto}>
+          <Botao plano variante="texto" testID="cadastro-reenviar" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />
+          <Botao plano variante="texto" testID="cadastro-trocar-email" rotulo={m.trocarEmail} desativado={ocupado}
+            acao={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setErro(undefined); }} />
+        </View>
       </>}
       {erro && <EstadoErro mensagem={erro} foco />}
       {/* Fita: o picote separa o canhoto (política e "Já tenho conta"); a ação principal fica no rodapé fixo do app. */}
       <Picote recuo={20} />
-      {politica && (
-        <Pressable testID="cadastro-politica" accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={() => abrirNoNavegador(politica)}
-          style={({ pressed }) => [visual.link, pressed && { opacity: 0.7 }]}>
-          <Text style={visual.linkTexto}>{m.politica}</Text>
-        </Pressable>
-      )}
-      <Pressable testID="cadastro-ja-tenho-conta" accessibilityRole="link" disabled={ocupado} hitSlop={{ top: 2, bottom: 2 }} onPress={voltar}
-        style={({ pressed }) => [visual.link, pressed && { opacity: 0.7 }]}>
-        <Text style={visual.linkTexto}>{mensagens.acesso.jaTenhoConta}</Text>
-      </Pressable>
+      {/* O canhoto junto e compacto (pedido do Miguel, 28/11): a política e "Já tenho conta" numa linha que quebra, como
+          ações de texto comuns com o papel de link. */}
+      <View style={estilos.acoesTexto}>
+        {politica && <Botao plano variante="texto" papel="link" testID="cadastro-politica" rotulo={m.politica} acao={() => abrirNoNavegador(politica)} />}
+        <Botao plano variante="texto" papel="link" testID="cadastro-ja-tenho-conta" rotulo={mensagens.acesso.jaTenhoConta} desativado={ocupado} acao={voltar} />
+      </View>
     </View>
     </Sobe>
   </Tela>;
@@ -183,7 +182,4 @@ const visual = StyleSheet.create({
   ingresso: { padding: 20, marginTop: 8 },
   simbolo: { width: 56, height: 56, borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: '#E9E7FF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   aviso: { padding: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: cores.tinta, backgroundColor: cores.papel },
-  // Como .acesso-link da web: 44 de altura, texto no centro.
-  link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-  linkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
 });

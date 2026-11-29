@@ -41,10 +41,20 @@ test('item 4: com folga o miolo vira coluna e o conjunto fica no meio do que sob
   assert.match(miolo, /align-content: start;/);
 });
 
-test('item 5: a dica "use as teclas de A a C" só aparece com teclado e ponteiro fino (hover: hover e pointer: fine) e nunca no app', () => {
-  assert.match(css, /\.opcoes-atalho \{ display: none;/, 'escondida por padrão (toque)');
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.opcoes-atalho \{ display: block; \}/);
-  assert.match(aula, /<p className="opcoes-atalho">\{t\.atalho\(exercicio\.opcoes\.length\)\}<\/p>/);
+// Mudou na Fita (regra do Miguel, 28/11): o protótipo s5-b não mostra a dica; ela fica só para o leitor de tela, como a
+// descrição do grupo de opções (antes aparecia com mouse e sumia no toque, inclusive para o leitor). E as teclas de um
+// caractere só valem com o foco dentro do exercício (WCAG 2.1.4), não na página inteira.
+test('item 5: a dica "use as teclas de A a C" é só para o leitor de tela (descreve as opções), as letras só valem dentro do exercício, e nunca no app', () => {
+  assert.match(css, /\.opcoes-atalho \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\);/, 'visualmente oculta, mas lida');
+  assert.doesNotMatch(css, /\.opcoes-atalho \{ display: (none|block);/, 'sem display, que esconderia do leitor');
+  assert.match(aula, /<fieldset className="opcoes" disabled=\{ocupado \|\| respondido\} aria-describedby="opcoes-atalho">/);
+  assert.match(aula, /<p className="opcoes-atalho" id="opcoes-atalho">\{t\.atalho\(exercicio\.opcoes\.length\)\}<\/p>/);
+  assert.match(aula, /if \(!alvo\?\.closest\('\.aula-quadro\[data-etapa="exercicio"\]'\)\) return;/, 'WCAG 2.1.4: só com o foco no exercício');
+  // Revisão da Garça (28/11): Enter no "Rever a explicação" (summary) abria o resumo e, ao mesmo tempo, enviava o exercício ou
+  // avançava a aula. Agora o Enter é nativo em summary, botão, link e campo; envia só de dentro do formulário e avança só do painel.
+  assert.match(aula, /const nativo = Boolean\(alvo\?\.closest\('button, a, textarea, summary, select, \[role="button"\], \[contenteditable="true"\]'\)\);/);
+  assert.match(aula, /if \(evento\.key === 'Enter' && !nativo && alvo\?\.closest\('\.aula-rodape'\)\) \{\s*evento\.preventDefault\(\);\s*continuarAgora\.current\(\);/);
+  assert.match(aula, /if \(evento\.key === 'Enter' && !nativo && alvo && formulario\.current\?\.contains\(alvo\)/);
   for (const arquivo of ['apps/mobile/src/licao.tsx', 'apps/mobile/src/estudo.tsx']) assert.doesNotMatch(ler(arquivo), /licao\.atalho|\bt\.atalho\(/, `${arquivo}: o app não tem a dica`);
 });
 

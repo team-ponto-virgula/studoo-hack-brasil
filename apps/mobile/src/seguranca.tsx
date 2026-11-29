@@ -37,10 +37,9 @@ export function abrirPaginaDoStudoo(caminho: string) {
 export function BotaoPrecisaDeAjuda({ desativado = false, testID = 'precisa-de-ajuda' }: { desativado?: boolean; testID?: string }) {
   if (!enderecoDoStudoo(s.rotas.suporte)) return null;
   return (
-    <Pressable testID={testID} accessibilityRole="link" accessibilityState={{ disabled: desativado }} disabled={desativado} hitSlop={{ top: 2, bottom: 2 }}
-      onPress={() => abrirPaginaDoStudoo(s.rotas.suporte)} style={seg.ajudaEntrada}>
-      <Text style={seg.ajudaEntradaTexto}>{s.precisaDeAjuda}</Text>
-    </Pressable>
+    // Fita: a ação de texto comum (tinta sublinhada, alvo de 44), com o papel de link (abre /suporte no navegador).
+    <Botao plano variante="texto" papel="link" rotulo={s.precisaDeAjuda} testID={testID} desativado={desativado}
+      acao={() => abrirPaginaDoStudoo(s.rotas.suporte)} />
   );
 }
 
@@ -163,8 +162,6 @@ export function RecusaDoConteudo({ testID = 'conteudo-recusado' }: { testID?: st
 }
 
 const seg = StyleSheet.create({
-  ajudaEntrada: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  ajudaEntradaTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
   // Fita: a lista é um bilhete (contorno de 2 e degrau de 5 na tinta), com o tracejado claro entre as linhas (.seguranca-lista).
   lista: { ...estilosContas.bilhete, overflow: 'hidden' },
   linha: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 8 },
@@ -179,7 +176,8 @@ const seg = StyleSheet.create({
   seloAlerta: { backgroundColor: '#FFF6EA' },
   seloAlertaTexto: { color: '#9A5B00' },
   estadoTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 20 },
-  link: { color: cores.acao, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  link: { color: cores.tinta, fontWeight: '800', textDecorationLine: 'underline' },
   // Designer (20/11): 12 acima, depois do último cartão de nível, e 16 abaixo, antes do bloco seguinte.
   regras: { color: '#5E6A85', fontFamily: fontes.corpo, fontSize: 14, lineHeight: 20, marginTop: 12, marginBottom: 16 },
 });

@@ -2,7 +2,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
 import { join, resolve } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { mensagens } from '@studoo/contratos/experiencia';
+
+register('data:text/javascript,' + encodeURIComponent(`export async function load(url, contexto, proximo) {
+  if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+  return proximo(url, contexto);
+}`));
 
 const raiz = resolve(import.meta.dirname, '..');
 const entrada = readFileSync(join(raiz, 'src/app/login/entrada.tsx'), 'utf8');
@@ -49,7 +58,9 @@ test('a conta sem trilhas abre o pedido (sem foco sozinho até 1023 px, para a c
 test('"Entrar" fica dentro do formulário, logo depois da senha, e "Esqueci minha senha" embaixo dele; sem rodapé preso', () => {
   const senha = entrada.indexOf('id="senha"');
   const entrar = entrada.indexOf('<div className="entrada-entrar">');
-  const esqueci = entrada.indexOf('className="acesso-link entrada-esqueci"');
+  // Fita, ações de texto (pedido do Miguel, 28/11): o canhoto depois do picote junta Esqueci e o suporte numa .acoes-texto,
+  // com a aparência da ação de texto comum; segue depois de Entrar e dentro do formulário.
+  const esqueci = entrada.indexOf('<div className="entrada-canhoto">');
   assert.ok(senha > 0 && entrar > senha && esqueci > entrar, 'senha, Entrar e Esqueci, nessa ordem');
   assert.ok(entrar < entrada.indexOf('</form>'), 'dentro do formulário');
   assert.doesNotMatch(entrada, /<AcaoPrincipal>/);
@@ -68,13 +79,28 @@ test('no celular: sem faixa até 860 px de altura (120 px acima), título 28/34,
 
 // Fita (docs/ui/DIRECAO-FITA.md §3, 28/11): a fileira rolável de ideias virou duas fitas adesivas que rolam como letreiro e
 // param no toque (src/app/fita-pedido.css); com movimento reduzido, a fita para e rola com o dedo. Cada ideia segue um botão de 44.
-test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me fecha a fita azul', () => {
-  const pedido = readFileSync(join(raiz, 'src/app/pedido.tsx'), 'utf8');
+// Revisão da Garça (28/11): a ordem vem do HTML renderizado, não da posição no fonte. Regra do Miguel (28/11, protótipo primeiro):
+// volta o s1-b, com as fitas entre o ingresso e "Montar minha trilha"; o DOM segue a ordem visual, então o Tab vai do campo à
+// "Tenho um material" (canhoto), às ideias e por fim à ação principal. A segunda volta do letreiro fica fora do Tab e do leitor.
+test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me fecha a fita azul', async () => {
+  const { Pedido } = await import('../src/app/pedido.tsx');
+  const html = renderToStaticMarkup(createElement(Pedido, {
+    onProposta: () => {}, objetivo: '', ocupado: false, aviso: null, falha: null, temPlanos: false, aoMudar: () => {}, anunciar: () => {},
+    gerar: () => {}, verPlanos: () => {}, comoFunciona: () => {},
+  }));
+  const formulario = html.slice(html.indexOf('<form'), html.indexOf('</form>'));
+  const controles = [...formulario.matchAll(/<(textarea|button)\b([^>]*)>/g)]
+    .filter(([, , atributos]) => !/tabindex="-1"/.test(atributos))
+    .map(([, tag, atributos]) => tag === 'textarea' ? 'campo' : (atributos.match(/class="([^"]*)"/)?.[1] ?? ''));
+  assert.equal(controles[0], 'campo');
+  assert.match(controles[1], /pedido-alternar/);
+  assert.match(controles.at(-1), /pedido-criar/, 'a ação principal depois das fitas, como na tela');
+  const ideias = controles.slice(2, -1);
+  assert.ok(ideias.length >= 3 && ideias.every((classe) => /pedido-ideia/.test(classe)), 'depois, só as ideias');
+  assert.match(ideias.at(-1), /pedido-ideia--surpresa/, 'Surpreenda-me fecha a fita azul');
+  assert.equal((formulario.match(/class="pedido-fita__volta" aria-hidden="true"/g) ?? []).length, 2, 'a segunda volta de cada fita é só visual');
+  assert.doesNotMatch(html, /pedido-alternar__selo/);
   const estilo = readFileSync(join(raiz, 'src/app/fita-pedido.css'), 'utf8');
-  const ideias = pedido.indexOf('tema.exemplos.map');
-  assert.ok(pedido.indexOf('className="pedido-alternar"') < ideias);
-  assert.ok(ideias > 0 && pedido.indexOf('onClick={surpreender}') > ideias);
-  assert.doesNotMatch(pedido, /pedido-alternar__selo|pedido\.seuMaterial/);
   assert.match(estilo, /\.pedido-fita__trilho \{[^}]*animation: pedido-letreiro/);
   assert.match(estilo, /\.pedido-fita:is\(:hover, :focus-within, :active\) \.pedido-fita__trilho \{ animation-play-state: paused; \}/);
   assert.match(estilo, /prefers-reduced-motion: reduce\) \{[^@]*\.pedido-fita \{ overflow-x: auto;/);

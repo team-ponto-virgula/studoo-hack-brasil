@@ -705,10 +705,9 @@ function EditorPerfil({ cliente, perfil, aoMudarPerfil, registrarGuarda, definir
           </View>
         </Pressable>
         <View style={perfilEstilos.fotoTexto}>
-          <Pressable testID="foto-link" accessibilityRole="button" disabled={salvando} onPress={tocarNaFoto} hitSlop={6}
-            style={({ pressed }) => [perfilEstilos.fotoLink, pressed && { opacity: 0.7 }]}>
-            <Text style={perfilEstilos.fotoLinkTexto}>{salvo.foto ? p.fotoTrocar : p.fotoAdicionar}</Text>
-          </Pressable>
+          {/* Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, rente ao texto, com alvo de 44. */}
+          <Botao variante="texto" testID="foto-link" desativado={salvando} rotulo={salvo.foto ? p.fotoTrocar : p.fotoAdicionar}
+            acao={tocarNaFoto} estilo={perfilEstilos.fotoLink} />
           <Text style={perfilEstilos.dica}>{p.fotoDica}</Text>
           <AvisoMidiaEmRevisao tipo="foto" moderacao={salvo.fotoModeracao} />
           {erroFoto && <Text accessibilityRole="alert" style={socialEstilos.erro}>{erroFoto}</Text>}
@@ -848,7 +847,8 @@ const perfilEstilos = StyleSheet.create({
   linkMeta: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '700' },
   linkAcoes: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8 },
   // .link-texto: "Abra uma trilha" no meio da frase, sublinhado na cor da ação.
-  linkTexto: { color: cores.acao, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  linkTexto: { color: cores.tinta, fontWeight: '800', textDecorationLine: 'underline' },
   email: { gap: 2 },
   emailLinha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   emailRotulo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '800' },
@@ -871,8 +871,7 @@ const perfilEstilos = StyleSheet.create({
     borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: cores.acao,
     shadowColor: cores.texto, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
   fotoTexto: { flex: 1, gap: 2, minWidth: 0 },
-  fotoLink: { alignSelf: 'flex-start' },
-  fotoLinkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
+  fotoLink: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
   // .campo: rótulo, caixa e dica com 6 entre eles; .dica em Nunito 400 de 14/20.
   campo: { gap: 6 },
   rotulo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 20, fontWeight: '800' },

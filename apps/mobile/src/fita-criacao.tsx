@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { ritmoDaLetra, trechoDecodificando } from '@studoo/contratos';
 import { Olho, Picote } from './fita';
-import { useMovimentoReduzido } from './interface';
+import { focoVisivel } from './foco';
+import { DeslocamentoDaRolagem, estilos, useMovimentoReduzido } from './interface';
 import { Stu } from './mascote';
 import { mensagens } from './mensagens';
 import { cores, fontes } from './tema';
@@ -14,17 +15,40 @@ import { cores, fontes } from './tema';
  * em mono, com o recorte em zigue-zague; a lição da vez letra a letra, num ritmo irregular, com o trecho decodificando;
  * embaixo, o contador grande das lições prontas e o Stu da impressora. Com movimento reduzido, cada lição sai já impressa.
  * Só a montagem: com a proposta pronta, a tela volta ao mapa. O som e o anúncio de cada lição continuam com a fila da geração.
+ * Como os nós do mapa: cada lição impressa é um botão que abre o resumo; cada linha informa onde está na rolagem
+ * (`aoMedirLinha`, como o aoMedirNo do caminho), para a tela acompanhar a lição nova e a pílula "Ver a lição nova" levar até ela.
  */
 
-type Fluxo = { titulo: string; licoes: string[] };
+type Fluxo = { titulo: string; licoes: string[]; resumos?: (string | undefined)[] };
 
-export function ImpressoraDaCriacao({ fluxos }: { fluxos: readonly Fluxo[] }) {
+export function ImpressoraDaCriacao({ fluxos, aoMedirLinha }: {
+  fluxos: readonly Fluxo[];
+  /** A linha `indice` (na ordem das lições), já impressa, em coordenadas do conteúdo que rola. */
+  aoMedirLinha?: (indice: number, topo: number, base: number) => void;
+}) {
   const reduzir = useMovimentoReduzido();
   const { height } = useWindowDimensions();
-  const linhas = fluxos.flatMap((fluxo, parte) => fluxo.licoes.map((titulo, licao) => ({ titulo, parte, novaParte: licao === 0, tituloDaParte: fluxo.titulo })));
+  const linhas = fluxos.flatMap((fluxo, parte) => fluxo.licoes.map((titulo, licao) => ({
+    titulo, parte, novaParte: licao === 0, tituloDaParte: fluxo.titulo, resumo: fluxo.resumos?.[licao],
+  })));
   const [impressas, setImpressas] = useState(0);
   const [letras, setLetras] = useState(0);
+  const [aberta, setAberta] = useState<number | null>(null);
   const atual = linhas[impressas];
+
+  // Onde cada linha está: o deslocamento da rolagem (faixa presa) + a impressora + a máquina + o papel + a linha.
+  const deslocamento = useContext(DeslocamentoDaRolagem);
+  const posicoes = useRef({ raiz: 0, maquina: 0, papel: 0, linhas: new Map<number, { y: number; altura: number }>() });
+  const medir = useRef<(indice: number) => void>(() => undefined);
+  medir.current = (indice) => {
+    const linha = posicoes.current.linhas.get(indice);
+    // A linha só conta quando sai inteira (a da vez ainda não foi anunciada).
+    if (!aoMedirLinha || deslocamento === null || !linha || indice >= impressas) return;
+    const topo = deslocamento + posicoes.current.raiz + posicoes.current.maquina + posicoes.current.papel + linha.y;
+    aoMedirLinha(indice, topo, topo + linha.altura);
+  };
+  const medirTodas = () => { for (const indice of posicoes.current.linhas.keys()) medir.current(indice); };
+  useEffect(() => { medir.current(impressas - 1); }, [impressas, deslocamento]);
 
   useEffect(() => {
     if (!atual || reduzir === null) return;
@@ -43,30 +67,42 @@ export function ImpressoraDaCriacao({ fluxos }: { fluxos: readonly Fluxo[] }) {
 
   return (
     // A mesma altura do palco da web (a tela menos a faixa e o rodapé): o contador fica no pé, como lá.
-    <View style={[criacaoEstilos.impressora, { minHeight: Math.max(0, height - 330) }]}>
-      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <View style={criacaoEstilos.fendaFora}>
+    <View style={[criacaoEstilos.impressora, { minHeight: Math.max(0, height - 330) }]}
+      onLayout={(evento) => { posicoes.current.raiz = evento.nativeEvent.layout.y; medirTodas(); }}>
+      <View onLayout={(evento) => { posicoes.current.maquina = evento.nativeEvent.layout.y; medirTodas(); }}>
+        <View style={criacaoEstilos.fendaFora} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <View style={criacaoEstilos.fenda}>
             <Luz reduzir={reduzir !== false} />
             <Olho cor="#C9D2FF">{mensagens.geracao.imprimindo(Math.min(impressas + 1, Math.max(linhas.length, 1)))}</Olho>
             <View style={criacaoEstilos.fendaRisco} />
           </View>
         </View>
-        <View style={criacaoEstilos.papel}>
-          {linhas.slice(0, impressas + 1).map((linha, indice) => (
-            <LinhaDoPapel key={`${linha.parte}-${indice}`} reduzir={reduzir !== false} ultima={indice === impressas && impressas < linhas.length}>
-              {linha.novaParte && linha.parte > 0 && <Picote recuo={18} corDoFuro={cores.papel} estilo={criacaoEstilos.picote} />}
-              {linha.novaParte && <Olho estilo={criacaoEstilos.parte}>{mensagens.trilha.parte(linha.parte + 1)}{linha.tituloDaParte ? ` · ${linha.tituloDaParte}` : ''}</Olho>}
-              <View style={[criacaoEstilos.item, indice < impressas && !linhas[indice + 1]?.novaParte && criacaoEstilos.itemTracejado]}>
-                <Text style={criacaoEstilos.numero}>{String(indice + 1).padStart(2, '0')}</Text>
-                {indice === impressas ? <Escrevendo titulo={linha.titulo} letras={letras} reduzir={reduzir !== false} />
-                  : <Text style={criacaoEstilos.titulo}>{linha.titulo}</Text>}
-                <Text style={criacaoEstilos.visto}>{indice < impressas ? '✓' : ''}</Text>
-              </View>
-            </LinhaDoPapel>
-          ))}
+        <View style={criacaoEstilos.papel} onLayout={(evento) => { posicoes.current.papel = evento.nativeEvent.layout.y; medirTodas(); }}>
+          {linhas.slice(0, impressas + 1).map((linha, indice) => {
+            const escrevendo = indice === impressas;
+            const mostrar = aberta === indice && !escrevendo;
+            const numero = String(indice + 1).padStart(2, '0');
+            const tracejada = !linhas[indice + 1]?.novaParte && criacaoEstilos.itemTracejado;
+            return (
+              <LinhaDoPapel key={`${linha.parte}-${indice}`} reduzir={reduzir !== false} ultima={escrevendo && impressas < linhas.length}
+                aoMedir={(y, altura) => { posicoes.current.linhas.set(indice, { y, altura }); medir.current(indice); }}>
+                {linha.novaParte && linha.parte > 0 && <Picote recuo={18} corDoFuro={cores.papel} estilo={criacaoEstilos.picote} />}
+                {linha.novaParte && <Olho estilo={criacaoEstilos.parte}>{mensagens.trilha.parte(linha.parte + 1)}{linha.tituloDaParte ? ` · ${linha.tituloDaParte}` : ''}</Olho>}
+                {escrevendo
+                  // A da vez fica fora do leitor até sair inteira (aí a fila da geração anuncia "Lição N: …").
+                  ? <View style={criacaoEstilos.item} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                    <Text style={criacaoEstilos.numero}>{numero}</Text>
+                    <Escrevendo titulo={linha.titulo} letras={letras} reduzir={reduzir !== false} />
+                    <Text style={criacaoEstilos.visto} />
+                  </View>
+                  : <LinhaImpressa indice={indice} numero={numero} titulo={linha.titulo} aberta={mostrar} tracejada={!linhas[indice + 1]?.novaParte}
+                    alternar={() => setAberta(mostrar ? null : indice)} />}
+                {mostrar && <Text style={[criacaoEstilos.resumo, tracejada]}>{linha.resumo || mensagens.licao.audio.previaAbre}</Text>}
+              </LinhaDoPapel>
+            );
+          })}
           {impressas >= linhas.length && (
-            <View style={criacaoEstilos.item}>
+            <View style={criacaoEstilos.item} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
               <Text style={criacaoEstilos.numero}>{String(linhas.length + 1).padStart(2, '0')}</Text>
               <View style={criacaoEstilos.vazio} />
             </View>
@@ -77,7 +113,7 @@ export function ImpressoraDaCriacao({ fluxos }: { fluxos: readonly Fluxo[] }) {
       <View style={criacaoEstilos.contador}>
         <View>
           <Olho>{mensagens.geracao.licoesProntas}</Olho>
-          <Text importantForAccessibility="no" style={criacaoEstilos.numeroGrande}>{impressas}</Text>
+          <Text style={criacaoEstilos.numeroGrande}>{impressas}</Text>
         </View>
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <Stu nome="stu-impressora" tamanho={height <= 820 ? 96 : 120} animado="laco" />
@@ -87,8 +123,24 @@ export function ImpressoraDaCriacao({ fluxos }: { fluxos: readonly Fluxo[] }) {
   );
 }
 
+/** A lição impressa: um botão que abre o resumo, como o nó do mapa (anel de foco só pelo teclado, como :focus-visible). */
+function LinhaImpressa({ indice, numero, titulo, aberta, tracejada, alternar }: {
+  indice: number; numero: string; titulo: string; aberta: boolean; tracejada: boolean; alternar: () => void;
+}) {
+  const [focado, setFocado] = useState(false);
+  return (
+    <Pressable testID={`impressa-${indice}`} accessibilityRole="button" accessibilityState={{ expanded: aberta }}
+      accessibilityLabel={`${numero} ${titulo}`} onPress={alternar} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
+      style={[criacaoEstilos.item, !aberta && tracejada && criacaoEstilos.itemTracejado, focado && estilos.foco]}>
+      <Text style={criacaoEstilos.numero}>{numero}</Text>
+      <Text style={[criacaoEstilos.titulo, aberta && criacaoEstilos.tituloAberto]}>{titulo}</Text>
+      <Text style={criacaoEstilos.visto}>✓</Text>
+    </Pressable>
+  );
+}
+
 /** A linha nova desce do papel com a mola 305/33 (M4); com movimento reduzido, já no lugar. */
-function LinhaDoPapel({ children, reduzir, ultima }: { children: ReactNode; reduzir: boolean; ultima: boolean }) {
+function LinhaDoPapel({ children, reduzir, ultima, aoMedir }: { children: ReactNode; reduzir: boolean; ultima: boolean; aoMedir: (y: number, altura: number) => void }) {
   const [descida] = useState(() => new Animated.Value(reduzir || !ultima ? 1 : 0));
   useEffect(() => {
     if (reduzir) { descida.setValue(1); return; }
@@ -97,7 +149,8 @@ function LinhaDoPapel({ children, reduzir, ultima }: { children: ReactNode; redu
     return () => mola.stop();
   }, [descida, reduzir]);
   return (
-    <Animated.View style={{ opacity: descida, transform: [{ translateY: descida.interpolate({ inputRange: [0, 1], outputRange: [-20, 0] }) }] }}>
+    <Animated.View onLayout={(evento) => aoMedir(evento.nativeEvent.layout.y, evento.nativeEvent.layout.height)}
+      style={{ opacity: descida, transform: [{ translateY: descida.interpolate({ inputRange: [0, 1], outputRange: [-20, 0] }) }] }}>
       {children}
     </Animated.View>
   );
@@ -152,10 +205,12 @@ const criacaoEstilos = StyleSheet.create({
     borderLeftWidth: 2, borderRightWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo },
   picote: { marginTop: 8, marginBottom: 18 },
   parte: { paddingTop: 4, marginBottom: 4 },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 10 },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 10, borderRadius: 6 },
   itemTracejado: { borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: '#C7CBE6' },
   numero: { width: 30, color: cores.tinta, fontFamily: fontes.mono, fontWeight: '600', fontSize: 15, lineHeight: 20 },
   titulo: { flex: 1, color: cores.tinta, fontFamily: fontes.mono, fontWeight: '600', fontSize: 15, lineHeight: 20 },
+  tituloAberto: { textDecorationLine: 'underline', textDecorationColor: cores.ouro },
+  resumo: { marginTop: -4, paddingLeft: 38, paddingBottom: 12, color: cores.tintaSuave, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21 },
   bloco: { color: cores.tinta, backgroundColor: cores.ouro },
   cursor: { color: cores.acao },
   visto: { width: 22, color: cores.sucesso, fontWeight: '800', fontSize: 15, lineHeight: 20, textAlign: 'center' },

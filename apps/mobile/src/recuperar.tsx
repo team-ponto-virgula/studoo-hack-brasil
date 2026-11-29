@@ -88,12 +88,14 @@ export function RecuperarAcesso({ emailInicial, codigoInicial, voltar }: { email
       </>}
       {/* Fita: o picote separa o canhoto; a ação principal fica no rodapé fixo do app. */}
       <Picote recuo={20} />
-      {etapa === 'email' ? <Botao variante="texto" rotulo={m.tenhoCodigo} desativado={ocupado} acao={() => { setEtapa('codigo'); setErro(undefined); }} />
-        : <Botao variante="texto" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />}
     </View>}
     {erro && <EstadoErro mensagem={erro} foco />}
-    {/* Spec 14: o suporte também na recuperação de senha. */}
-    <BotaoPrecisaDeAjuda desativado={ocupado} testID="recuperar-ajuda" />
+    {/* O canhoto junto e compacto (pedido do Miguel, 28/11): a ação da etapa e o suporte (spec 14) numa linha que quebra. */}
+    <View style={[estilos.acoesTexto, etapa !== 'pronto' && { marginTop: 8 }]}>
+      {etapa === 'email' ? <Botao plano variante="texto" rotulo={m.tenhoCodigo} desativado={ocupado} acao={() => { setEtapa('codigo'); setErro(undefined); }} />
+        : etapa === 'codigo' ? <Botao plano variante="texto" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} /> : null}
+      <BotaoPrecisaDeAjuda desativado={ocupado} testID="recuperar-ajuda" />
+    </View>
     </Sobe>
   </Tela>;
 }

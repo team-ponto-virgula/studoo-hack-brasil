@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
 import { Olho } from './fita';
 import { Icone } from './icone';
+import { CATALOGO_STU, type NomeStu } from '@studoo/contratos';
+import { Stu } from './mascote';
 import { degrauFora, useMovimentoReduzido } from './interface';
 import { mensagens } from './mensagens';
 import { cores, fontes } from './tema';
@@ -148,10 +150,12 @@ export function FitaDoMapa({ pontos: naLista, fim: fimNaLista, largura, altura, 
  * maior, com o anel duplo. À frente e na proposta, o mesmo círculo, sem tracejado (`firme` fica para a passagem da criação). A recém-concluída e a recém-liberada dão um pulo
  * (de 0,7 ou 0,84 até 1) e a concluída solta confete; com movimento reduzido, paradas.
  */
-export function LenteDaFita({ no, numero, pressionado, firme = false, recem = false, liberada = false, atraso = 0, confete }: {
+export function LenteDaFita({ no, numero, pressionado, focado = false, firme = false, recem = false, liberada = false, atraso = 0, confete }: {
   no: NoCaminho;
   numero: number;
   pressionado: boolean;
+  /** Foco do teclado (ou do leitor de tela): o anel azul em volta do nó. */
+  focado?: boolean;
   firme?: boolean;
   recem?: boolean;
   liberada?: boolean;
@@ -182,6 +186,7 @@ export function LenteDaFita({ no, numero, pressionado, firme = false, recem = fa
           : <Text style={[estilosTrilha.numero, atual && { fontSize: 26 }]}>{String(numero).padStart(2, '0')}</Text>}
         {confete}
       </View>
+      {focado && <View pointerEvents="none" style={[estilosTrilha.foco, { width: lente + 16, height: lente + 16, borderRadius: (lente + 16) / 2 }]} />}
     </Animated.View>
   );
 }
@@ -212,6 +217,63 @@ export function LegendaDaFita({ no, numero, esquerda, largura, centro, parte }: 
 }
 
 /**
+ * Na prévia da proposta, cada lição é um bilhete que dá um norte (pedido do Miguel; como .previa-no__bilhete na web): o
+ * olho "LIÇÃO 0X" com a miniatura (o glifo do livro, ou da revisão), o título e o resumo sempre à vista, ligado ao nó por
+ * um fio na tinta. "PARTE N" fica fora, em cima. A altura medida vai a `aoMedir` para a linha crescer junto. O nó já leva o
+ * título e o resumo no nome acessível; o bilhete é enfeite para o leitor de tela.
+ */
+export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, aoMedir }: {
+  no: NoCaminho;
+  numero: number;
+  parte?: string;
+  esquerda: number;
+  largura: number;
+  /** Do nó até o bilhete. */
+  cordao: number;
+  aoMedir: (altura: number) => void;
+}) {
+  // Sem assunto, na revisão ou com chave cuja imagem ainda não entrou no kit: o glifo.
+  const nomePose = `assunto-${no.assunto}`;
+  const pose = no.assunto && !no.titulo.startsWith('Revis') && nomePose in CATALOGO_STU ? (nomePose as NomeStu) : null;
+  return (
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      onLayout={(evento) => aoMedir(evento.nativeEvent.layout.height)}
+      style={[estilosBilhete.lugar, { left: esquerda, width: largura }]}>
+      {parte && <View style={[estilosTrilha.parte, estilosBilhete.parte]}><Olho cor={cores.tinta}>{parte}</Olho></View>}
+      <View style={[estilosBilhete.fio, { width: cordao + 2, left: -cordao }]} />
+      <View style={degrauFora(4, 16, cores.tinta)}>
+        <View style={estilosBilhete.bilhete}>
+          <View style={estilosBilhete.olho}>
+            {/* A pose do Stu do assunto (como na web); na revisão, ou sem assunto, o glifo. */}
+            {pose
+              ? <View style={[estilosBilhete.miniatura, estilosBilhete.miniaturaStu]}><Stu nome={pose} tamanho={48} /></View>
+              : <View style={estilosBilhete.miniatura}><Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} tamanho={14} cor={cores.tinta} /></View>}
+            <Olho>{mensagens.trilha.olhoLicao(numero)}</Olho>
+          </View>
+          <Text style={estilosBilhete.titulo}>{no.titulo}</Text>
+          {no.resumo ? <Text style={estilosBilhete.resumo}>{no.resumo}</Text> : null}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** O bilhete começa 4 acima do nó: o fio sai do centro do nó (30) e encosta no bilhete na altura do olho. */
+export const TOPO_DO_BILHETE = -4;
+
+const estilosBilhete = StyleSheet.create({
+  lugar: { position: 'absolute', top: TOPO_DO_BILHETE, zIndex: 3 },
+  parte: { position: 'absolute', bottom: '100%', left: 0, right: 0, marginBottom: 8 },
+  fio: { position: 'absolute', top: LENTE_DA_FITA / 2 - TOPO_DO_BILHETE - 1, height: 2.5, backgroundColor: cores.tinta },
+  bilhete: { gap: 6, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, borderWidth: 2, borderColor: cores.tinta, borderRadius: 16, backgroundColor: cores.fundo },
+  olho: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  miniatura: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.tinta, borderRadius: 6, backgroundColor: cores.nevoa },
+  miniaturaStu: { width: 56, height: 56, overflow: 'hidden', borderRadius: 12 },
+  titulo: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 18 },
+  resumo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '600', fontSize: 13, lineHeight: 18 },
+});
+
+/**
  * A etiqueta-bilhete da lição atual: na coluna da direita, inclinada 2°, presa ao nó por um cordão na tinta, com o olho
  * "AGORA · LIÇÃO 2", o título e o retrô "Começar/Continuar". Toca como o nó (o leitor de tela já ouve o nó com a ação).
  * Entra balançando de 10° até 2° (com movimento reduzido, já no lugar).
@@ -232,6 +294,9 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
   tocar: () => void;
 }) {
   const reduzir = useMovimentoReduzido();
+  // Mapa estreito (360): como o @container (max-width: 375px) da web, o olho "AGORA · LIÇÃO 1" não quebra e o título encolhe.
+  const estreita = largura < 150;
+  const selos = selosDoNo(no);
   const [altura, setAltura] = useState(0);
   const [entrada] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -258,10 +323,14 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
       <Pressable testID="balao-no-atual" disabled={desativado} onPress={tocar} accessible={false}>
         {({ pressed }) => (
           <View style={degrauFora(5, 18, cores.tinta)}>
-            <View style={estilosTrilha.etiqueta}>
+            <View style={[estilosTrilha.etiqueta, estreita && { paddingHorizontal: 12 }]}>
               <OlhoDaParte texto={parte} />
-              <Olho>{mensagens.trilha.olhoAgora(numero)}</Olho>
-              <Text numberOfLines={3} style={estilosTrilha.etiquetaTitulo}>{no.titulo}</Text>
+              <Olho estilo={estreita && estilosTrilha.etiquetaOlhoEstreita}>{mensagens.trilha.olhoAgora(numero)}</Olho>
+              <Text numberOfLines={3} style={[estilosTrilha.etiquetaTitulo, estreita && estilosTrilha.etiquetaTituloEstreita, selos.length > 0 && { marginBottom: 4 }]}>{no.titulo}</Text>
+              {/* O reforço ("Reforço", "Ponte construída", "Vale rever") continua à vista na lição atual, como na legenda. */}
+              {selos.map((selo, i) => (
+                <Text key={selo.texto} style={[estilosTrilha.selo, selo.rever && { color: '#9A5B00' }, i === selos.length - 1 && { marginBottom: 10 }]}>{selo.texto}</Text>
+              ))}
               <View style={[degrauFora(4, 14, cores.tinta, pressed)]}>
                 <View style={estilosTrilha.retro}>
                   <Text style={estilosTrilha.retroTexto}>{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}</Text>
@@ -310,18 +379,76 @@ export function PlacarDaTrilha({ concluidas, total }: { concluidas: number; tota
 
 /** O andamento da sincronia na linha do olho: some quando está salvo; atualizando ou sem rede, texto mono. */
 export function SincroniaNaLinha({ texto, visivel }: { texto: string; visivel: boolean }) {
+  // Salvo, o texto sai da vista (alvo B), mas o leitor de tela ouve "Progresso salvo agora" quando a sincronia termina.
+  const textoAtual = useRef(texto);
+  textoAtual.current = texto;
+  useEffect(() => {
+    if (!visivel) AccessibilityInfo.announceForAccessibility(textoAtual.current);
+  }, [visivel]);
   if (!visivel) return null;
   return <Text testID="selo-sincronia" accessibilityLiveRegion="polite" numberOfLines={1} style={estilosTopo.sincronia}>{texto}</Text>;
 }
+
+/**
+ * Carregando a trilha, na Fita (como .skeleton-trilha em fita-trilha.css): olho, título e placar em gelo; a fita clara em
+ * zigue-zague com quatro nós brancos (13% e 41% da largura) e as legendas em barras na coluna da direita. Parado.
+ */
+export function EsqueletoDaFita({ rotulo }: { rotulo: string }) {
+  const [largura, setLargura] = useState(0);
+  const passo = 104;
+  const centros = [0, 1, 2, 3].map((i) => ({ x: largura * (i % 2 ? 0.41 : 0.13), y: 24 + 30 + i * passo }));
+  const altura = 24 * 2 + 60 + 3 * passo;
+  const d = largura ? centros.reduce((caminho, ponto, i) => {
+    if (i === 0) return `M${ponto.x} 0L${ponto.x} ${ponto.y}`;
+    const antes = centros[i - 1];
+    const meio = (antes.y + ponto.y) / 2;
+    return `${caminho}C${antes.x} ${meio} ${ponto.x} ${meio} ${ponto.x} ${ponto.y}`;
+  }, '') + `L${centros[3].x} ${altura}` : '';
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={rotulo} accessibilityLiveRegion="polite" style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 16, paddingTop: 10 }}>
+        <View style={{ flex: 1, gap: 8 }}>
+          <View style={[estilosEsqueleto.barra, { width: '34%', height: 12, marginTop: 16, marginBottom: 6 }]} />
+          <View style={[estilosEsqueleto.barra, { width: '86%', height: 30 }]} />
+        </View>
+        <View style={[estilosEsqueleto.barra, { width: 56, height: 48, borderRadius: 12 }]} />
+      </View>
+      <View onLayout={(evento) => setLargura(evento.nativeEvent.layout.width)} style={{ height: altura, marginHorizontal: -20 }}>
+        {largura > 0 && (
+          <Svg width={largura} height={altura} style={StyleSheet.absoluteFill}>
+            <Path d={d} fill="none" stroke="#E3E8FF" strokeWidth={56} />
+          </Svg>
+        )}
+        {largura > 0 && centros.map((centro, i) => (
+          <View key={i} style={{ position: 'absolute', top: centro.y - 30, left: 0, right: 0, height: 60 }}>
+            <View style={[estilosEsqueleto.no, { left: centro.x - 30 }]} />
+            <View style={{ position: 'absolute', top: 15, left: largura * 0.54 + 14, right: 16, gap: 6 }}>
+              <View style={[estilosEsqueleto.barra, { width: '40%', height: 10, borderRadius: 5 }]} />
+              <View style={[estilosEsqueleto.barra, { width: '90%', height: 14, borderRadius: 7 }]} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const estilosEsqueleto = StyleSheet.create({
+  barra: { borderRadius: 8, backgroundColor: cores.gelo },
+  no: { position: 'absolute', top: 0, width: 60, height: 60, borderRadius: 30, borderWidth: 3, borderColor: cores.gelo, backgroundColor: cores.fundo },
+});
 
 export const estilosTopo = StyleSheet.create({
   // O cabeçalho preso, opaco (papel a 100%): com a rolagem, nada aparece por trás dele.
   barra: { alignItems: 'flex-start', backgroundColor: cores.papel },
   linha: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  olhos: { flexShrink: 1, gap: 2 },
+  meta: { letterSpacing: 0.66 },
   titulo: { marginTop: 2, fontSize: 34, lineHeight: 37, letterSpacing: -1.36 },
   placar: { alignItems: 'flex-end', paddingTop: 4 },
   placarNumero: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 52, lineHeight: 50, letterSpacing: -2.6 },
-  placarTotal: { color: '#9AA0C2' },
+  // O denominador escurece: 3,5:1 sobre o papel (texto grande), como na web.
+  placarTotal: { color: '#7A82A8' },
   placarRotulo: { marginTop: 2, textTransform: 'none' },
   sincronia: { flexShrink: 1, color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
 });
@@ -356,21 +483,45 @@ function useCartaEntrando(ordem: number) {
  */
 export function PilhaDeTrilhas({ frente, atras, stu }: { frente: ReactNode; atras: ReactNode[]; stu: ReactNode }) {
   const entradaStu = useCartaEntrando(atras.length + 2);
+  const solta = atras.length > 2;
   return (
     <View testID="pilha-de-trilhas" style={estilosPilha.pilha}>
       <Animated.View pointerEvents="none" style={[estilosPilha.stu, { opacity: entradaStu, transform: [{ translateY: entradaStu.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}>
         {stu}
       </Animated.View>
-      <View style={estilosPilha.coluna}>
-        <View style={{ zIndex: 50 }}>{frente}</View>
-        {atras.map((carta, indice) => <View key={indice} style={{ zIndex: 40 - indice, marginBottom: -28 }}>{carta}</View>)}
-      </View>
+      {/* Ordem visual = ordem de leitura (B, C e a da frente, como a web). Com mais de duas trilhas atrás, a pilha desfaz: o
+          próximo passo fica no alto e as outras vêm embaixo, em lista (como .fita-pilha:has(li:nth-child(3)) na web). */}
+      {solta ? (
+        <PilhaSolta.Provider value>
+          <View style={{ zIndex: 50 }}>{frente}</View>
+          <OutrasTrilhas />
+          {atras.map((carta, indice) => <View key={indice} style={{ marginTop: 14 }}>{carta}</View>)}
+        </PilhaSolta.Provider>
+      ) : (
+        <View>
+          {atras.length > 0 && <OutrasTrilhas />}
+          {atras.map((carta, indice) => <View key={indice} style={{ zIndex: 10 + indice, marginBottom: -28 }}>{carta}</View>)}
+          <View style={{ zIndex: 50 }}>{frente}</View>
+        </View>
+      )}
     </View>
   );
 }
 
+/**
+ * Revisão da Garça: "Outras trilhas" como título só para leitor de tela (o protótipo não o mostra), igual ao
+ * h2.planos-secao-titulo da web: antes das cartas de trás na pilha; na pilha desfeita, entre o próximo passo e a lista.
+ */
+function OutrasTrilhas() {
+  return <Text accessibilityRole="header" testID="outras-trilhas" style={estilosPilha.soLeitor}>{mensagens.planos.outrasTrilhas}</Text>;
+}
+
 /** Uma trilha de trás: faixa em ouro (a primeira) ou lavanda, inclinada, com o título, a contagem mono e o "•••". */
-export function CartaDeTras({ indice, total, titulo, contagem, capa, marca, menu, nomeAcessivel, desativado, abrir, testID }: {
+const PilhaSolta = createContext(false);
+
+export function CartaDeTras({ indice, total, titulo, contagem, concluida, capa, marca, menu, nomeAcessivel, desativado, abrir, testID }: {
+  /** "Concluída": olho mono com o troféu acima do título (como .plano-cartao__selo na web). */
+  concluida?: string;
   /** A capa escolhida, como miniatura de 48 à esquerda do título (como .plano-cartao__capa na web). */
   capa?: ReactNode;
   indice: number;
@@ -386,7 +537,8 @@ export function CartaDeTras({ indice, total, titulo, contagem, capa, marca, menu
   testID: string;
 }) {
   const ouro = indice % 2 === 0;
-  const inclinacao = ouro ? -3 : 3;
+  const solta = useContext(PilhaSolta);
+  const inclinacao = solta ? 0 : ouro ? -3 : 3;
   const entrada = useCartaEntrando(total - 1 - indice);
   return (
     <Animated.View style={{
@@ -399,8 +551,13 @@ export function CartaDeTras({ indice, total, titulo, contagem, capa, marca, menu
       <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={nomeAcessivel} disabled={desativado} onPress={abrir}>
         {({ pressed }) => (
           <View style={[degrauFora(5, 24, cores.tinta), pressed && { transform: [{ translateY: 3 }] }]}>
-            <View style={[estilosPilha.carta, { backgroundColor: ouro ? cores.ouro : '#E9E7FF' }]}>
+            <View style={[estilosPilha.carta, { backgroundColor: ouro ? cores.ouro : '#E9E7FF' }, solta && { minHeight: 0, paddingBottom: 16 }]}>
               {capa && <View style={estilosPilha.cartaCapa}>{capa}</View>}
+              {concluida && (
+                <View style={[estilosPilha.cartaConcluida, capa ? { marginLeft: 60 } : null]}>
+                  <Icone nome="trofeu" tamanho={14} cor={cores.tinta} /><Olho cor={cores.tinta}>{concluida}</Olho>
+                </View>
+              )}
               <View style={[estilosPilha.cartaTopo, capa ? { marginLeft: 60 } : null]}>
                 <Text numberOfLines={2} style={estilosPilha.cartaTitulo}>{titulo}</Text>
                 <Text style={estilosPilha.cartaContagem}>{contagem}</Text>
@@ -416,7 +573,9 @@ export function CartaDeTras({ indice, total, titulo, contagem, capa, marca, menu
 }
 
 /** O próximo passo: cartão azul na frente, título grande em branco, "1/6" gigante, segmentos e o retrô branco. */
-export function CartaDaFrente({ total, rotulo, titulo, concluidas, totalLicoes, capa, marca, menu, acao, testID }: {
+export function CartaDaFrente({ total, rotulo, titulo, concluidas, totalLicoes, percentual, capa, marca, menu, acao, testID }: {
+  /** O percentual do progresso; nulo (sem dado), o estado vazio, como a BarraProgresso da web. */
+  percentual: number | null;
   /** Quantas cartas há atrás: a da frente entra depois delas. */
   total: number;
   rotulo: string;
@@ -436,6 +595,9 @@ export function CartaDaFrente({ total, rotulo, titulo, concluidas, totalLicoes, 
     <Animated.View testID={testID} style={[degrauFora(6, 26, cores.tinta), {
       opacity: entrada, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }],
     }]}>
+      {/* Revisão da Garça: o menu vem no começo da carta, como na web (antes de Continuar, Mudar meta e Meu caminho); à vista,
+          segue no canto (absoluto, com zIndex para ficar sobre a carta azul). */}
+      <View style={estilosPilha.frenteMenu}>{menu}</View>
       <View style={estilosPilha.frente}>
         {capa && <View style={estilosPilha.capa}>{capa}</View>}
         <Olho cor="rgba(255, 255, 255, 0.94)" estilo={{ fontSize: 12, lineHeight: 16 }}>{rotulo}</Olho>
@@ -446,7 +608,12 @@ export function CartaDaFrente({ total, rotulo, titulo, concluidas, totalLicoes, 
           </Text>
         </View>
         {marca}
-        <Text style={estilosPilha.frenteProgresso}>{mensagens.planos.contagem(concluidas, totalLicoes)}</Text>
+        {/* Revisão da Garça: sem dado, o estado vazio (e não "0 de 0"); com dado, a contagem à vista e o percentual no nome
+            acessível (o protótipo não mostra o percentual; na web ele vai no aria-valuenow do progressbar). */}
+        {percentual === null
+          ? <Text testID={`${testID}-sem-progresso`} style={estilosPilha.frenteProgresso}>{mensagens.planos.semProgresso}</Text>
+          : <Text testID={`${testID}-progresso`} accessibilityLabel={`${mensagens.planos.contagem(concluidas, totalLicoes)}, ${mensagens.trilha.percentual(percentual)}`}
+              style={estilosPilha.frenteProgresso}>{mensagens.planos.contagem(concluidas, totalLicoes)}</Text>}
         {segmentos > 0 && (
           <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={estilosPilha.segmentos}>
             {Array.from({ length: segmentos }, (_, indice) => (
@@ -456,7 +623,6 @@ export function CartaDaFrente({ total, rotulo, titulo, concluidas, totalLicoes, 
         )}
         {acao}
       </View>
-      <View style={estilosPilha.frenteMenu}>{menu}</View>
     </Animated.View>
   );
 }
@@ -480,7 +646,10 @@ export const estilosTrilha = StyleSheet.create({
   legendaResumo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '600', fontSize: 12, lineHeight: 16 },
   selo: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 0.66, textTransform: 'uppercase' },
   etiquetaLugar: { position: 'absolute', zIndex: 3 },
+  foco: { position: 'absolute', borderWidth: 3, borderColor: cores.acao },
   etiqueta: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 16, borderWidth: 2, borderColor: cores.tinta, borderRadius: 18, backgroundColor: cores.fundo },
+  etiquetaOlhoEstreita: { letterSpacing: 0.66 },
+  etiquetaTituloEstreita: { fontSize: 15, lineHeight: 17.25 },
   etiquetaTitulo: { marginTop: 6, marginBottom: 12, color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 17, lineHeight: 19.5, letterSpacing: -0.34 },
   retro: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderWidth: 2,
     borderColor: cores.tinta, borderRadius: 14, backgroundColor: cores.acao },
@@ -495,11 +664,11 @@ export const estilosTrilha = StyleSheet.create({
 const estilosPilha = StyleSheet.create({
   pilha: { marginTop: 52 },
   stu: { position: 'absolute', top: -50, right: 10, zIndex: 0 },
-  coluna: { flexDirection: 'column-reverse', paddingHorizontal: 0 },
   carta: { minHeight: 88, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 34, borderWidth: 2, borderColor: cores.tinta, borderRadius: 24 },
   cartaTopo: { flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingRight: 48 },
   cartaTitulo: { flex: 1, color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 20 },
   cartaContagem: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 0.96 },
+  cartaConcluida: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 6 },
   cartaCapa: { position: 'absolute', top: 12, left: 14, width: 48, height: 48, overflow: 'hidden', borderWidth: 2, borderColor: cores.tinta, borderRadius: 12 },
   cartaMenu: { position: 'absolute', top: 8, right: 10, zIndex: 2 },
   frente: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 22, borderWidth: 2, borderColor: cores.tinta, borderRadius: 26, backgroundColor: cores.acao },
@@ -510,9 +679,11 @@ const estilosPilha = StyleSheet.create({
   placarTotal: { color: '#BFD0FF', fontSize: 28 },
   // Texto pequeno sobre o azul: branco a 94% (cerca de 4,7:1 sobre o azul de ação), como a web.
   frenteProgresso: { marginTop: 10, color: 'rgba(255, 255, 255, 0.94)', fontFamily: fontes.corpo, fontWeight: '600', fontSize: 15, lineHeight: 20 },
+  // Só para leitor de tela (o mesmo padrão de caminho.tsx e comunidade.tsx).
+  soLeitor: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
   segmentos: { flexDirection: 'row', gap: 6, marginTop: 16, marginBottom: 18 },
   segmento: { flex: 1, height: 12, borderWidth: 2, borderColor: cores.tinta, borderRadius: 4, backgroundColor: 'rgba(255, 255, 255, 0.9)' },
-  frenteMenu: { position: 'absolute', top: 12, right: 12 },
+  frenteMenu: { position: 'absolute', top: 12, right: 12, zIndex: 2 },
   nova: { minHeight: 52, marginTop: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderStyle: 'dashed', borderColor: cores.tinta, borderRadius: 18 },
   novaTexto: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15 },
 });

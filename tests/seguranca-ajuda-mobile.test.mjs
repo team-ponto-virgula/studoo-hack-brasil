@@ -48,11 +48,13 @@ test('Ajuda e suporte: as três páginas do Studoo no navegador do sistema, na o
 
 test('Entrada e recuperação: "Precisa de ajuda? Fale com o suporte" logo embaixo de "Esqueci minha senha" e na recuperação', async () => {
   const entrada = await ler('apps/mobile/src/sessao.tsx');
-  assert.match(entrada, /\{mensagens\.acesso\.esqueci\}<\/Text>\s*<\/Pressable>\s*\)\}\s*\{\/\*[^*]*\*\/\}\s*<BotaoPrecisaDeAjuda desativado=\{ocupado\} \/>/);
+  // Fita, ações de texto (pedido do Miguel, 28/11): "Esqueci minha senha" e o suporte lado a lado na mesma linha de ações
+  // de texto (estilos.acoesTexto); o suporte é a ação de texto comum com papel de link (alvo de 44 do `plano`).
+  assert.match(entrada, /testID="esqueci-senha"[\s\S]{0,200}\)\}\s*\{\/\*[^*]*\*\/\}\s*<BotaoPrecisaDeAjuda desativado=\{ocupado\} \/>/);
   const recuperar = await ler('apps/mobile/src/recuperar.tsx');
   assert.match(recuperar, /<BotaoPrecisaDeAjuda desativado=\{ocupado\} testID="recuperar-ajuda" \/>/);
   const seg = await ler('apps/mobile/src/seguranca.tsx');
-  assert.match(seg, /export function BotaoPrecisaDeAjuda[\s\S]{0,400}minHeight: 44|ajudaEntrada: \{ minHeight: 44/);
+  assert.match(seg, /export function BotaoPrecisaDeAjuda[\s\S]{0,400}<Botao plano variante="texto" papel="link"/);
   assert.equal(s.precisaDeAjuda, 'Precisa de ajuda? Fale com o suporte');
 });
 

@@ -1036,6 +1036,8 @@ export const mensagens = {
         /** Fita: o olho mono do campo-ingresso (docs/ui/DIRECAO-FITA.md §3). */
         seuAssunto: 'Seu assunto',
         seuPedido: 'Seu pedido',
+        /** Fita: o olho mono do rodapé do pedido, sobre "Adicionar por link" e "Ver trilhas da comunidade". */
+        outrosCaminhos: 'Outros caminhos',
         instrucoes: 'Pode ser qualquer assunto. Conte o tema e o que você já sabe: a IA do Studoo monta uma trilha de lições curtas, e você confere antes de começar.',
         objetivo: 'Seu objetivo de estudo',
         dica: 'Dica: diga o tema, o que você já sabe e aonde quer chegar.',
@@ -1701,7 +1703,7 @@ export function textoDaFalta(falta: FaltaParaVerificar): string {
  */
 export const palavrasMarcadas = [
     'qualquer coisa', 'sua conta', 'acesso', 'Senha atualizada', 'lição', 'outro jeito', 'seu jeito', 'no mapa', 'interessa',
-    'Perfil', 'Explorar', 'Configurações', 'Suporte', 'privacidade',
+    'Perfil', 'Explorar', 'Configurações', 'Suporte', 'privacidade', 'aprender', 'por dia',
 ] as const;
 
 /** Parte o título em [antes, palavra marcada, depois], ou devolve null se nenhuma palavra da lista estiver nele. */

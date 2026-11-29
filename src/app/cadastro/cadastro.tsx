@@ -118,14 +118,15 @@ export function Cadastro({ googleDisponivel }: { googleDisponivel: boolean }) {
         <AcaoPrincipal><Botao type="submit" disabled={ocupado}>
           {etapa === 'email' ? (ocupado ? m.enviando : m.enviar) : (ocupado ? m.criando : m.criar)}
         </Botao></AcaoPrincipal>
-        {etapa === 'codigo' && <>
+        {etapa === 'codigo' && <div className="acoes-texto">
           <Botao variante="texto" disabled={ocupado || espera > 0} onClick={enviar}>{espera ? m.aguarde(espera) : m.reenviar}</Botao>
           <Botao variante="texto" disabled={ocupado} onClick={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setValidacao(''); setErro(null); }}>{m.trocarEmail}</Botao>
-        </>}
+        </div>}
       </form>
-      <div className="cadastro-links">
-        <a className="acesso-link" href="/privacidade" target="_blank" rel="noopener">{m.politica}</a>
-        <Link className="acesso-link" href="/login">{mensagens.acesso.jaTenhoConta}</Link>
+      {/* Ações de texto (pedido do Miguel, 28/11): os dois links numa linha que quebra, com a aparência da ação de texto comum. */}
+      <div className="cadastro-links acoes-texto">
+        <a className="botao botao--texto" href="/privacidade" target="_blank" rel="noopener">{m.politica}</a>
+        <Link className="botao botao--texto" href="/login">{mensagens.acesso.jaTenhoConta}</Link>
       </div>
     </section>
   </main>;

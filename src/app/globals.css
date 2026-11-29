@@ -173,7 +173,9 @@ button, input, textarea { font: inherit; }
 .botao--sucesso { --labio: var(--tinta); color: var(--fundo); border-color: var(--tinta); background: var(--sucesso); }
 .botao--alerta { --labio: var(--tinta); color: var(--fundo); border-color: var(--tinta); background: var(--alerta); }
 .botao--secundario { --labio: var(--tinta); color: var(--tinta); border-color: var(--tinta); background: var(--fundo); }
-.botao--texto { padding-inline: 12px; background: transparent; box-shadow: none; }
+/* Fita: a ação de texto é a tinta sublinhada (2 px), como uma linha impressa no bilhete; no ponteiro, a marca-texto ouro passa por baixo. */
+.botao--texto { padding-inline: 12px; color: var(--tinta); background: transparent; box-shadow: none;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .botao:active:not(:disabled):not(.botao--texto) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
 .botao:disabled { --labio: var(--gelo); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); cursor: default; }
 /* Falta um passo (como contar como foi a prática): o botão parece desativado, mas responde ao toque e leva até o que falta. */
@@ -185,7 +187,11 @@ button, input, textarea { font: inherit; }
   .botao--primario:hover:not(:disabled) { background: color-mix(in srgb, var(--acao) 88%, #000); }
   .botao--sucesso:hover:not(:disabled) { background: #1a6b4f; }
   .botao--alerta:hover:not(:disabled) { background: #8a5100; }
-  .botao--secundario:hover:not(:disabled), .botao--texto:hover:not(:disabled) { background: var(--nevoa); }
+  .botao--secundario:hover:not(:disabled) { background: var(--nevoa); }
+  /* A marca-texto é o próprio sublinhado engrossado e subido para baixo das letras (o sublinhado pinta antes do texto): segue só as palavras,
+     mesmo quando o botão estica até a coluna, e acompanha a quebra de linha. */
+  .botao--texto:hover:not(:disabled) { text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em;
+    text-decoration-skip-ink: none; }
   .botao[aria-disabled='true']:not(:disabled):hover { --labio: var(--gelo); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); }
 }
 .botao--texto:disabled { background: transparent; border-color: transparent; }
@@ -207,7 +213,7 @@ button, input, textarea { font: inherit; }
   transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
 }
 
-.campo input::placeholder, .campo textarea::placeholder { color: #7a84a0; }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--tinta2); }
 .campo input:focus, .campo textarea:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px rgb(36 87 221 / 0.16); }
 .campo textarea { min-height: 136px; resize: vertical; }
 .campo input:disabled, .campo textarea:disabled { background: var(--nevoa); }
@@ -248,16 +254,26 @@ button, input, textarea { font: inherit; }
   align-items: center;
   gap: 14px 16px;
   padding: 16px 18px;
-  border: 2px solid color-mix(in srgb, var(--erro) 40%, transparent);
-  border-radius: 20px;
+  /* Fita: bilhete branco na tinta, com o tom de erro na faixa da esquerda (como .criacao-aviso[data-tom='erro']). */
+  border: 2px solid var(--tinta);
+  border-left: 8px solid #f0b5be;
+  border-radius: 18px;
   color: var(--erro);
-  background: #fff5f6;
+  background: var(--fundo);
+  box-shadow: 0 4px 0 var(--tinta);
 }
 .estado-erro .stu { width: 48px; flex: none; }
 .estado-erro__corpo { display: grid; justify-items: start; gap: 10px; flex: 1; min-width: min(100%, 220px); }
 
 .estado-erro p, .feedback h3 { display: flex; align-items: flex-start; gap: 8px; }
 .estado-vazio { color: var(--texto2); }
+/* Fita: aviso de erro no fluxo, bilhete branco na tinta com o tom na faixa da esquerda (o .estado-erro sem o Stu). */
+.aviso-erro { padding: 12px 16px; border: 2px solid var(--tinta); border-left: 8px solid #f0b5be; border-radius: 16px; color: var(--erro);
+  font-weight: 700; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
+/* Fita: as ações de texto de uma tela numa linha só, que quebra e fica centrada, em vez de uma pilha de linhas soltas. */
+.acoes-texto { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+/* Vence o .estudio-acoes .botao { width: 100% } do celular (estudio.css): na linha, cada ação tem a largura do texto. */
+.acoes-texto > .botao.botao--texto { width: auto; }
 
 .sinal {
   display: inline-grid;
@@ -1125,7 +1141,7 @@ button { touch-action: manipulation; }
   .aula-miolo h1 { text-wrap: wrap; }
   .painel--concluida .acao-principal { display: flex; flex-direction: column; gap: 10px; }
 }
-.recuperar .botao { text-decoration: none; }
+.recuperar .botao:not(.botao--texto) { text-decoration: none; }
 @media (max-width: 767px) {
   .entrada-cabecalho h1 { text-wrap: wrap; }
   .entrada-forma .formulario { margin-top: 28px; }

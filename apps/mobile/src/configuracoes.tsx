@@ -463,11 +463,8 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
  */
 function Voltar({ acao }: { acao: () => void }) {
   return (
-    <Pressable testID="configuracoes-voltar" accessibilityRole="button" onPress={acao} hitSlop={12}
-      style={({ pressed }) => [confEstilos.voltar, pressed && { opacity: 0.7 }]}>
-      <Icone nome="setaVoltar" tamanho={20} cor={cores.acao} />
-      <Text style={confEstilos.voltarTexto}>{k.voltar}</Text>
-    </Pressable>
+    // Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, com a seta antes do rótulo.
+    <Botao plano variante="texto" testID="configuracoes-voltar" iconeAntes="setaVoltar" rotulo={k.voltar} acao={acao} estilo={confEstilos.voltar} />
   );
 }
 
@@ -594,8 +591,7 @@ const confEstilos = StyleSheet.create({
   painel: { gap: 20 },
   topo: { gap: 2 },
   // .configuracoes__voltar é um botão de texto: 44 de altura e 8 dos lados, mais a borda transparente de 2 (48 e 10).
-  voltar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 48, marginLeft: -8, paddingHorizontal: 10 },
-  voltarTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
+  voltar: { alignSelf: 'flex-start', gap: 6, marginLeft: -8, paddingHorizontal: 10 },
   recebida: {
     paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: cores.ceu,
     color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 23.2,
