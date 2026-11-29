@@ -1231,7 +1231,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
               {/* Com uma criação em curso, o convite "Nenhuma trilha ainda" sairia contraditório: só o título e o aviso. */}
               {avisosDeCriacao.length === 0 && <div className="planos-vazio" data-testid="planos-vazio">
                 <div className="planos-vazio__halo" aria-hidden="true">
-                  <span key={puloVazio} data-pular={puloVazio > 0 || undefined}><Mascote expressao="stu-curioso" tamanho={96} /></span>
+                  <span key={puloVazio} data-pular={puloVazio > 0 || undefined}><Mascote expressao="stu-curioso" tamanho={96} animado="uma-vez" /></span>
                 </div>
                 <h2>{mensagens.planos.vazioTitulo}</h2>
                 <p>{mensagens.planos.vazioTexto}</p>

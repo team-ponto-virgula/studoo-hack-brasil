@@ -8,7 +8,7 @@
 // - o catálogo tipado em packages/contratos/src/catalogo-mascote.ts.
 // Determinístico: a mesma tabela dá os mesmos bytes. Uso: npm run mascote:gerar
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 
@@ -69,10 +69,17 @@ const medidas = (recorte, px) => (recorte.width >= recorte.height
 
 // Animado: a transformação comum que leva o GIF (352 px) ao quadro do PNG (1024), medida pela mediana entre as imagens
 // do personagem (a caixa do primeiro quadro do GIF contra a caixa útil do PNG).
+// Um WebP animado com o mesmo nome (os clipes do Animador, quadros RGBA já recortados, em resolução maior) vale no lugar
+// do GIF. O primeiro quadro dele é a imagem parada, então a transformação dele é medida só nele, com a mesma conta. O GIF
+// antigo continua na pasta e na mediana, para a transformação comum (e as outras imagens) não mudar.
 const animado = tabela.animado;
 const gifDe = (item) => join(raiz, animado.origem, item.origem.replace(/\.png$/, '.gif'));
+const origemAnimada = (item) => {
+  const webp = join(raiz, animado.origem, item.origem.replace(/\.png$/, '.webp'));
+  return existsSync(webp) ? { arquivo: webp, propria: true } : { arquivo: gifDe(item), propria: false };
+};
 const comAnimacao = tabela.itens.filter((item) => item.faixasAnimadas?.length);
-/** As caixas (alfa acima do limiar) de cada quadro de um GIF, os quadros em RGBA e os tempos. */
+/** As caixas (alfa acima do limiar) de cada quadro de um GIF ou WebP animado, os quadros em RGBA e os tempos. */
 async function quadrosDoGif(arquivo) {
   const meta = await sharp(arquivo).metadata();
   const quadros = [];
@@ -86,17 +93,20 @@ async function quadrosDoGif(arquivo) {
     quadros.push({ data, largura: info.width, altura: info.height });
     caixas.push({ x0, y0, x1, y1 });
   }
-  return { quadros, caixas, atrasos: meta.delay, lado: meta.width };
+  return { quadros, caixas, atrasos: meta.delay, largura: meta.width, altura: meta.pageHeight ?? meta.height };
 }
 const gifs = new Map();
 const amostras = [];
+const proprias = new Map();
 for (const item of comAnimacao) {
-  const gif = await quadrosDoGif(gifDe(item));
+  const origem = origemAnimada(item);
+  const gif = await quadrosDoGif(origem.arquivo);
   gifs.set(item.nome, gif);
   const png = await caixaUtil(join(pastaOriginais, item.origem));
-  const q = gif.caixas[0];
-  const escala = (png.y1 - png.y0 + 1) / (q.y1 - q.y0 + 1);
-  amostras.push({ escala, dx: png.x0 - escala * q.x0, dy: png.y0 - escala * q.y0 });
+  const amostraDe = (q) => { const escala = (png.y1 - png.y0 + 1) / (q.y1 - q.y0 + 1); return { escala, dx: png.x0 - escala * q.x0, dy: png.y0 - escala * q.y0 }; };
+  if (!origem.propria) { amostras.push(amostraDe(gif.caixas[0])); continue; }
+  proprias.set(item.nome, amostraDe(gif.caixas[0]));
+  if (existsSync(gifDe(item))) amostras.push(amostraDe((await quadrosDoGif(gifDe(item))).caixas[0]));
 }
 const mediana = (valores) => { const v = [...valores].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
 const transformacao = { escala: mediana(amostras.map((a) => a.escala)), dx: mediana(amostras.map((a) => a.dx)), dy: mediana(amostras.map((a) => a.dy)) };
@@ -136,19 +146,19 @@ for (const item of tabela.itens) {
  */
 async function gerarAnimacao(item, recorte) {
   const gif = gifs.get(item.nome);
-  const { escala, dx, dy } = transformacao;
+  const { escala, dx, dy } = proprias.get(item.nome) ?? transformacao;
   const para1024 = (x, y) => [dx + escala * x, dy + escala * y];
   const uniao = gif.caixas.reduce((u, c) => ({ x0: Math.min(u.x0, c.x0), y0: Math.min(u.y0, c.y0), x1: Math.max(u.x1, c.x1), y1: Math.max(u.y1, c.y1) }));
   const [ux0, uy0] = para1024(uniao.x0, uniao.y0);
   const [ux1, uy1] = para1024(uniao.x1 + 1, uniao.y1 + 1);
   const [gx0, gy0] = para1024(0, 0);
-  const [gx1, gy1] = para1024(gif.lado, gif.lado);
+  const [gx1, gy1] = para1024(gif.largura, gif.altura);
   const folga = animado.folga;
   // Em px do GIF, inteiros, dentro dele.
   const ax0 = Math.max(0, Math.floor((Math.max(gx0, Math.min(recorte.left, ux0 - folga)) - dx) / escala));
   const ay0 = Math.max(0, Math.floor((Math.max(gy0, Math.min(recorte.top, uy0 - folga)) - dy) / escala));
-  const ax1 = Math.min(gif.lado, Math.ceil((Math.min(gx1, Math.max(recorte.left + recorte.width, ux1 + folga)) - dx) / escala));
-  const ay1 = Math.min(gif.lado, Math.ceil((Math.min(gy1, Math.max(recorte.top + recorte.height, uy1 + folga)) - dy) / escala));
+  const ax1 = Math.min(gif.largura, Math.ceil((Math.min(gx1, Math.max(recorte.left + recorte.width, ux1 + folga)) - dx) / escala));
+  const ay1 = Math.min(gif.altura, Math.ceil((Math.min(gy1, Math.max(recorte.top + recorte.height, uy1 + folga)) - dy) / escala));
   const [cx0, cy0] = para1024(ax0, ay0);
   const [cx1, cy1] = para1024(ax1, ay1);
   const caixa = [(cx0 - recorte.left) / recorte.width, (cy0 - recorte.top) / recorte.height, (cx1 - cx0) / recorte.width, (cy1 - cy0) / recorte.height]
@@ -168,14 +178,35 @@ async function gerarAnimacao(item, recorte) {
     const k = px / maiorLado;
     const w = Math.round((cx1 - cx0) * k);
     const h = Math.round((cy1 - cy0) * k);
+    const propria = proprias.has(item.nome);
     const redimensionados = [];
-    for (const q of quadros) redimensionados.push(await sharp(q).resize(w, h, { kernel: 'lanczos3' }).png().toBuffer());
+    if (propria) {
+      // Os clipes do Animador vêm de vídeo, com um tremor fino de cor entre os quadros que pesa no WebP. Estabiliza: um pixel
+      // que mudou até `estabilizar` níveis em relação ao quadro anterior (já estabilizado) fica igual a ele, e o
+      // transparente vira 0,0,0,0. O WebP então reaproveita o que não mexeu.
+      const limite = animado.estabilizar;
+      let anterior = null;
+      for (const q of quadros) {
+        const atual = await sharp(q).resize(w, h, { kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer();
+        for (let i = 0; i < atual.length; i += 4) {
+          if (atual[i + 3] < 3) { atual[i] = 0; atual[i + 1] = 0; atual[i + 2] = 0; atual[i + 3] = 0; continue; }
+          if (anterior && Math.abs(atual[i] - anterior[i]) <= limite && Math.abs(atual[i + 1] - anterior[i + 1]) <= limite
+            && Math.abs(atual[i + 2] - anterior[i + 2]) <= limite && Math.abs(atual[i + 3] - anterior[i + 3]) <= limite) {
+            atual[i] = anterior[i]; atual[i + 1] = anterior[i + 1]; atual[i + 2] = anterior[i + 2]; atual[i + 3] = anterior[i + 3];
+          }
+        }
+        anterior = atual;
+        redimensionados.push(await sharp(atual, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer());
+      }
+    } else {
+      for (const q of quadros) redimensionados.push(await sharp(q).resize(w, h, { kernel: 'lanczos3' }).png().toBuffer());
+    }
     // Teto por lado de saída (E6); passou, a qualidade desce um degrau (o peso vem dos quadros, então desce pouco).
     const linha = animado.tetos.find(([ladoTeto]) => px <= ladoTeto);
     const teto = (item.nome === 'stu-acolhida' ? linha[2] : linha[1]) * 1024;
-    for (const qualidade of [animado.webp.quality, 50, 40, 30]) {
+    for (const qualidade of propria ? animado.qualidadesClipe : [animado.webp.quality, 50, 40, 30]) {
       const bytes = await sharp(redimensionados, { join: { animated: true } })
-        .webp({ ...animado.webp, quality: qualidade, alphaQuality: Math.min(animado.webp.alphaQuality, qualidade), loop: 0, delay: gif.atrasos }).toBuffer();
+        .webp({ ...animado.webp, quality: qualidade, alphaQuality: Math.min(animado.webp.alphaQuality, qualidade), loop: 0, delay: gif.atrasos, ...(propria ? { minSize: true } : {}) }).toBuffer();
       if (bytes.length <= teto) return { bytes, w, h };
     }
     throw new Error(`${item.nome} em ${px} px não cabe no teto de ${teto / 1024} KB`);
