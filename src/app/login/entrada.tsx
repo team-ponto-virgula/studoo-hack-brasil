@@ -12,6 +12,8 @@ import { mensagens } from '../../mensagens/pt-BR';
 import { Botao, EstadoErro, Icone, Logo, Mascote, Paisagem, Skeleton, Stu } from '../../ui';
 import { Apresentacao } from '../apresentacao';
 import { tocaSons } from '../sons';
+import { Marcado } from '../fita-contas';
+import '../fita-contas.css';
 
 type ErrosCampo = { email?: string; senha?: string };
 
@@ -185,12 +187,12 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
           <header className="entrada-cabecalho">
             <div className="som-marca"><Logo /><BotaoSom /></div>
             <Paisagem compacta className="entrada-banner">
-              <Mascote expressao="stu-acolhida" tamanho={76} sombra prioridade animado="laco" className="stu" />
+              <Mascote expressao="stu-bilhete" tamanho={76} sombra prioridade animado="laco" className="stu" />
             </Paisagem>
             {/* Refino 10 (spec 16): até 767 px o Stu da acolhida (72, acenando) fica à direita do título, alinhado ao topo dele; a faixa de paisagem de cima sai. Parado com movimento reduzido. */}
             <div className="entrada-titulo-faixa">
-              <h1>{mensagens.login.titulo}</h1>
-              <Mascote expressao="stu-acolhida" tamanho={72} prioridade animado="laco" className="entrada-stu-celular" />
+              <h1><Marcado texto={mensagens.login.titulo} /></h1>
+              <Mascote expressao="stu-bilhete" tamanho={72} prioridade animado="laco" className="entrada-stu-celular" />
             </div>
             <p className="introducao">{mensagens.login.instrucoes}</p>
             <button ref={linkComoFunciona} type="button" className="acesso-link" onClick={() => setVendoApresentacao(true)}>

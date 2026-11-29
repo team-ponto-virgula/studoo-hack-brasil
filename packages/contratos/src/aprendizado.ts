@@ -25,6 +25,7 @@ export { ALTURA_DA_LINHA_EM_EM, LARGURA_MAXIMA_EM_LINHA, PISO_EM_LINHA, formulaC
 export { caminhoValido, larguraDoTexto, semGlifo, temGlifo } from './texto-vetorial';
 export * from './licao';
 export * from './codigo-realce';
+export * from './impressora';
 export * from './som';
 export { fundoUnicoDaPreferencia } from './catalogo-sons';
 export * from './fala';

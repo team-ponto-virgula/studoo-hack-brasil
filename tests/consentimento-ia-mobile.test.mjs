@@ -36,6 +36,8 @@ function carregar() {
         './mensagens': { mensagens: { privacidade: {} }, mensagemDeErro: String },
         './social': { abrirNoNavegador: vazio },
         './tema': { cores: {}, fontes: {} },
+        // Fita (docs/ui/DIRECAO-FITA.md): os provedores entram em sequência como bilhetes da pilha leve (fita-contas.tsx).
+        './fita-contas': { Sobe: 'Sobe', estilosContas: {}, giroDaPilha: () => 0 },
       };
       assert.ok(nome in modulos, `módulo sem dublê: ${nome}`);
       return modulos[nome];

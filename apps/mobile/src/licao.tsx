@@ -30,7 +30,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef, type MutableRe
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { useAparecer, usePulinho, useTremor } from './animacoes';
+import { useAparecer, usePulinho } from './animacoes';
 import {
   TranscritorContexto,
   Associar,
@@ -56,6 +56,8 @@ import { Icone } from './icone';
 import { Botao, BotaoIcone, Campo, EstadoErro, Tela, Titulo, estilos, useBalanco, useMovimentoReduzido, caixaAlta, SeloDemonstracao, Chevron, degrauFora, quebraEquilibrada } from './interface';
 import { mensagens, textoDaFalta } from './mensagens';
 import { Opcao, letras } from './opcao';
+import { BilheteDoRetorno, Carimbo, CORES_FITA_AULA, FioDeContas } from './fita-aula';
+import { Olho } from './fita';
 import { BotaoSom } from './som';
 import { Stu } from './mascote';
 import { tocaSons } from './sons';
@@ -321,7 +323,6 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
   const voltandoEtapa = useRef(false);
   const alturaVisivel = useRef(0);
   const reduzir = useMovimentoReduzido();
-  const tremor = useTremor(errosSeguidos);
 
   const etapa = etapas[passo];
   /** Spec 15: com `resolucao`, a etapa Exemplo é o "Resolva comigo" (o contador de etapas não muda). */
@@ -365,7 +366,9 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
       : exercicios.length > 1 ? t.exercicioDe(indice + 1, exercicios.length) : t.exercicio;
   }
   // A reação do Stu mora no painel de retorno (spec 13, emenda de 19/11): só depois da resposta.
-  const reacaoDoStu: ReacaoDoStu | undefined = !avaliacao ? undefined : !avaliacao.correta ? 'erro'
+  // Fita: no erro que leva o carimbo (múltipla escolha, V/F e lacuna), o Stu do carimbo, parado, como na web.
+  const carimbado = Boolean(avaliacao && !avaliacao.correta && exercicio && ['multipla_escolha', 'verdadeiro_falso', 'lacuna'].includes(exercicio.tipo));
+  const reacaoDoStu: ReacaoDoStu | undefined = !avaliacao ? undefined : carimbado ? 'carimbo' : !avaliacao.correta ? 'erro'
     : pontesPorExercicio[indice] ? 'ponte' : primeiras[indice] === true ? 'primeira' : 'acerto';
 
   useEffect(() => {
@@ -665,9 +668,9 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
       <View style={licaoEstilos.topoColuna}>
         <View style={licaoEstilos.andamento} accessible accessibilityRole="progressbar" accessibilityLabel={andamento}
           accessibilityValue={{ min: 0, max: total, now: revisao ? total : passo + 1 }}>
-          {/* Como a web (aula.tsx): meia etapa enquanto a etapa atual não foi vencida; a etapa inteira depois do acerto. */}
-          <BarraDaAula fracao={revisao ? 1 : (avaliacao?.correta ? passo + 1 : passo + 0.5) / total} certa={avaliacao?.correta === true} />
-          <Text style={licaoEstilos.posicao}>{andamento}</Text>
+          {/* Fita, como a web: "ETAPA 3 DE 5" no olho mono, em cima do fio de contas (no lugar da barra). */}
+          <Olho>{andamento}</Olho>
+          <FioDeContas total={total} atual={passo} revisao={Boolean(revisao && exercicio)} certa={avaliacao?.correta === true} />
         </View>
         {/* Como na web (rodada 4B): o nome da lição fica pequeno no topo; no exercício, o título é a pergunta. */}
         <Text testID="titulo-topo" numberOfLines={1} style={licaoEstilos.tituloTopo}>{textoSemFormulas(licao.titulo)}</Text>
@@ -771,10 +774,13 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
     switch (atual.tipo) {
       case 'lacuna':
         return (
-          <Campo testID="resposta-licao" rotulo={t.resposta} value={resposta} onChangeText={mudarResposta}
-            editable={!ocupado && !respondido} autoCorrect={false} autoCapitalize="none" returnKeyType="send"
-            onSubmitEditing={() => void enviar()}
-            style={[licaoEstilos.respostaCampo, retorno === 'certa' && licaoEstilos.respostaCerta, retorno === 'errada' && licaoEstilos.respostaErrada]} />
+          <View>
+            <Campo testID="resposta-licao" rotulo={t.resposta} value={resposta} onChangeText={mudarResposta}
+              editable={!ocupado && !respondido} autoCorrect={false} autoCapitalize="none" returnKeyType="send"
+              onSubmitEditing={() => void enviar()}
+              style={[licaoEstilos.respostaCampo, retorno === 'certa' && licaoEstilos.respostaCerta, retorno === 'errada' && licaoEstilos.respostaErrada]} />
+            {retorno === 'errada' && <Carimbo texto={t.erradaLonge} estilo={{ top: 16 }} />}
+          </View>
         );
       case 'multipla_escolha':
         return (
@@ -784,7 +790,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
             {atual.opcoes.map((opcao, posicao) => (
               <Opcao key={opcao.id} id={opcao.id} letra={letras[posicao] ?? String(posicao + 1)} texto={opcao.texto}
                 selecionada={opcao.id === resposta} retorno={opcao.id === resposta ? retorno : null}
-                desativada={ocupado || respondido} apagada={respondido && opcao.id !== resposta}
+                desativada={ocupado || respondido} apagada={respondido && opcao.id !== resposta} carimbo={t.erradaLonge}
                 acao={() => { mudarResposta(opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
             ))}
             </View>
@@ -806,6 +812,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
                   <Opcao key={opcao.id} id={`justificativa-${opcao.id}`} letra={letras[posicao] ?? String(posicao + 1)} texto={opcao.texto}
                     selecionada={opcao.id === escolhida} retorno={opcao.id === escolhida ? corDaParte('justificativa') : null}
                     desativada={ocupado || respondido} apagada={respondido && opcao.id !== escolhida}
+                    carimbo={corDaParte('valor') === 'errada' ? undefined : t.erradaLonge}
                     acao={() => { salvar(opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
                 ))}
               </View>
@@ -840,14 +847,11 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
           </Pressable>
         )}
         <View style={[licaoEstilos.etapa, !(passo > 0 && !revisao) && licaoEstilos.etapaNoTopo]}>
-          <View style={[licaoEstilos.etapaIcone, { backgroundColor: coresDaEtapa[etapa.tipo].fundo }]}>
-            {/* .aula-etapa .icone: caixa de 28 com 4 de respiro, desenho de 20. */}
-            <Icone nome={etapa.tipo === 'exemplo' && resolva.ativo ? 'lapis' : iconesDaEtapa[etapa.tipo]} tamanho={20} cor={coresDaEtapa[etapa.tipo].texto} />
-          </View>
+          {/* Fita, como a web: a etapa no olho mono ("EXERCÍCIO 1 DE 2"), sem o ícone colorido. */}
           <Text ref={ensinando ? tituloEtapa : undefined} testID={ensinando ? 'titulo-ensino' : undefined}
             accessibilityRole={ensinando ? 'header' : undefined}
             accessibilityLabel={ensinando ? `${nomeEtapa}, ${mensagens.estudio.ensinoOpcional}` : undefined}
-            style={[licaoEstilos.etapaTexto, { color: coresDaEtapa[etapa.tipo].texto }, caixaAlta]}>{nomeEtapa}</Text>
+            style={[licaoEstilos.etapaTexto, caixaAlta]}>{nomeEtapa}</Text>
           {ensinando && <View style={licaoEstilos.marcaOpcional} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             <Text style={licaoEstilos.opcionalTexto}>{mensagens.estudio.ensinoOpcional}</Text>
           </View>}
@@ -936,7 +940,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
           </View>
         )}
         {exercicio && (
-          <Animated.View style={[licaoEstilos.quadro, respiroQuadro, { transform: [{ translateX: tremor }] }]}
+          <Animated.View style={[licaoEstilos.quadro, respiroQuadro, licaoEstilos.quadroNoPapel]}
             onLayout={(evento) => {
               exercicioY.current = evento.nativeEvent.layout.y;
               fimDoExercicio.current = evento.nativeEvent.layout.y + evento.nativeEvent.layout.height;
@@ -1129,7 +1133,7 @@ function ExplicacaoDoStu({ children }: { children: ReactNode }) {
   const balao = useAparecer(120, 420, true);
   return (
     <View style={licaoEstilos.explicacao}>
-      <Stu nome="stu-feliz" tamanho={58} halo animado="uma-vez" estilo={licaoEstilos.stu} />
+      <Stu nome="stu-marca-texto" tamanho={58} halo estilo={licaoEstilos.stu} />
       <Animated.View style={[licaoEstilos.balao, {
         opacity: balao, transform: [{ scale: balao.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }],
       }]}>
@@ -1141,13 +1145,15 @@ function ExplicacaoDoStu({ children }: { children: ReactNode }) {
 }
 
 /** A reação do Stu no painel de retorno (spec 13, emenda de 19/11). */
-type ReacaoDoStu = 'acerto' | 'primeira' | 'ponte' | 'erro';
+type ReacaoDoStu = 'acerto' | 'primeira' | 'ponte' | 'erro' | 'carimbo';
 /** Acerto feliz; de primeira comemorando (com o pulo); depois da ponte animado; erro encorajador (sem tremer). */
 const expressaoDaReacao: Record<ReacaoDoStu, NomeStu> = {
   acerto: 'stu-feliz',
   primeira: 'stu-comemorando',
   ponte: 'stu-animado',
   erro: 'stu-encorajador',
+  // Fita: o erro com o carimbo na opção (múltipla escolha, V/F, lacuna), parado.
+  carimbo: 'stu-carimbo',
 };
 /** Borda de cima (2), respiro de cima (8) e de baixo (14) do rodapé da aula: o painel inteiro cabe em metade da janela. */
 const MOLDURA_DO_RODAPE = 24;
@@ -1270,13 +1276,14 @@ function PainelRetorno({ avaliacao, titulo, extras, ocupado, concluindo, tentarD
   return (
     <Animated.View testID="painel-retorno" style={[{ gap: 6, maxHeight: alturaMaxima, opacity: subida,
       transform: [{ translateY: subida.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}>
+      <BilheteDoRetorno certa={certa} estilo={licaoEstilos.encolhe}>
       <View ref={area} testID="feedback-licao" accessible accessibilityRole="alert"
         accessibilityLabel={`${titulo} ${certa ? mensagens.licao.correta : mensagens.licao.incorreta}. ${falarTextoComFormulas(avaliacao.feedback)} ${extras.map(falarTextoComFormulas).join(' ')}${certa && descricaoDaFigura ? ` ${descricaoDaFigura}` : ''}`}
         style={[licaoEstilos.retorno, licaoEstilos.encolhe]}>
         {/* Como na web: o ícone pequeno ao lado do título e o texto na largura toda, embaixo (o painel ocupava ~40% da tela). */}
         <View style={licaoEstilos.retornoCabecalho}>
           {/* .aula-retorno__icone no celular: círculo de 34 com o degrau de 3 por fora (sombra da web) e o ícone de 20 com traço 3,2. */}
-          <Animated.View style={[degrauFora(3, 17, certa ? cores.sucesso : '#B4650D'), {
+          {certa && <Animated.View style={[degrauFora(3, 17, cores.tinta), {
             transform: [
               { scale: icone.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) },
               { rotate: icone.interpolate({ inputRange: [0, 1], outputRange: ['-30deg', '0deg'] }) },
@@ -1286,7 +1293,7 @@ function PainelRetorno({ avaliacao, titulo, extras, ocupado, concluindo, tentarD
               <Icone nome={certa ? 'check' : iconeErro} tamanho={20} cor={cores.fundo} traco={3.2} />
               {certa && <Confete quantidade={14} />}
             </View>
-          </Animated.View>
+          </Animated.View>}
           <Text style={[licaoEstilos.retornoTitulo, !certa && licaoEstilos.retornoTituloErrado, { flex: 1 },
             comStu && licaoEstilos.retornoTituloComStu]}>{titulo}</Text>
           {comStu && (
@@ -1325,6 +1332,7 @@ function PainelRetorno({ avaliacao, titulo, extras, ocupado, concluindo, tentarD
             desativado={ocupado} ocupado={concluindo} carregando={concluindo} acao={continuar} />
         </View>
       </View>
+      </BilheteDoRetorno>
     </Animated.View>
   );
 }
@@ -1332,7 +1340,8 @@ function PainelRetorno({ avaliacao, titulo, extras, ocupado, concluindo, tentarD
 /** Opção do exercício: cartão com relevo e a letra; depois da resposta, a escolhida fica verde (pula) ou âmbar. */
 
 /** O fundo do painel de retorno (o rodapé da aula depois da resposta) e o esmaecer do texto que rola. */
-const CORES_DO_PAINEL = { certa: '#E3F6EA', errada: '#FFF1E0' };
+// Fita: o painel é um bilhete branco (a faixa no alto leva a cor do resultado); o rodapé fica no papel.
+const CORES_DO_PAINEL = { certa: cores.fundo, errada: cores.fundo };
 
 /** O Stu de 72 acima do cartão curto do Exemplo (spec 16, item 4), com 12 até o cartão. */
 export const STU_DA_ETAPA = 72;
@@ -1366,7 +1375,8 @@ const licaoEstilos = StyleSheet.create({
   // em 10 e a faixa mede 62.
   topo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: -4, marginTop: 2 },
   topoColuna: { flex: 1, minWidth: 0, gap: 2 },
-  andamento: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // Fita: o olho mono em cima do fio de contas.
+  andamento: { gap: 6 },
   tituloTopo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 21 },
   /** A aula começa mais perto do topo (rodada 4B da web). */
   // 40 entre o último conteúdo e o rodapé fixo no fim da rolagem (bf8cf37: o vão de 22 do painel mais os 18 do rodapé).
@@ -1381,7 +1391,8 @@ const licaoEstilos = StyleSheet.create({
   // .aula-miolo h1 { margin-top: -6px } vale também para o título dentro do quadro (vence o .aula-pergunta).
   tituloQuadro: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 24, letterSpacing: -0.5, lineHeight: 28, marginTop: -6 },
   /** A pergunta como título do exercício, como `.aula-pergunta` da web: entrelinha de 27,6 e 6 embaixo. */
-  pergunta: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 30, letterSpacing: -0.6, lineHeight: 36, marginTop: -6, marginBottom: 6 },
+  // Fita: a pergunta grande e apertada (27, -0,035em), como a web.
+  pergunta: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 27, letterSpacing: -0.95, lineHeight: 30, marginTop: -6, marginBottom: 6 },
   /** Com visual, o enunciado desce para 22 (spec 15, seção 3): as opções começam na primeira tela. */
   perguntaComVisual: { fontSize: 22, lineHeight: 25.3, letterSpacing: -0.8 },
   /** O formulário da resposta: 4 em cima (.aula-quadro .formulario). */
@@ -1396,18 +1407,20 @@ const licaoEstilos = StyleSheet.create({
   notaRodape: { textAlign: 'center', fontSize: 14, lineHeight: 21, fontWeight: '700' },
   // O aviso de pular no painel do erro, como na web: 15 px em 700, na cor do texto.
   avisoPular: { textAlign: 'center', color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 21, fontWeight: '700' },
-  retornoTexto: { fontSize: 15, lineHeight: 21 },
+  retornoTexto: { fontSize: 15, lineHeight: 21, color: CORES_FITA_AULA.textoRetorno },
   // "Pular por agora" no painel do erro: botão de texto de 16 px, 44 de altura e 8 de respiro, sem quebrar.
   pular: { minHeight: 48, paddingHorizontal: 8 },
   etapa: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   etapaIcone: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  etapaTexto: { flexShrink: 1, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21, letterSpacing: 0.6 },
-  marcaOpcional: { marginLeft: 'auto', borderRadius: 999, backgroundColor: cores.superficieSutil, paddingHorizontal: 10, paddingVertical: 3 },
-  opcionalTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 13, lineHeight: 18 },
+  // Fita: o olho mono (12/16, 700, 0,14em) na tinta suave.
+  etapaTexto: { flexShrink: 1, color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.68 },
+  marcaOpcional: { marginLeft: 'auto', borderRadius: 999, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, paddingHorizontal: 10, paddingVertical: 3 },
+  opcionalTexto: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
   // Como .aula-miolo h1 da web no celular: clamp(1,5rem, 4,6vw, 2rem) = 24 px, entrelinha 1,15.
   // .aula-miolo h1 no celular: 24 px na entrelinha de 1,15; com o vão de 14 da etapa e o -6 de cima, fica a 8 da etapa e a 14 do
   // objetivo (a introdução já tem 8 em cima).
-  tituloLicao: { fontSize: 30, lineHeight: 36, marginTop: 4, marginBottom: 6 },
+  // Fita: o título 34/37, -1,4 (o h1 da web no celular).
+  tituloLicao: { fontSize: 34, lineHeight: 37, letterSpacing: -1.4, marginTop: 4, marginBottom: 6 },
   revisao: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   // 48 dp de toque sem empurrar a etapa: as margens negativas devolvem o espaço que o visual de antes ocupava.
   // .aula-voltar-etapa: 4 de respiro em cima e embaixo (29 de altura), na largura da coluna, 6 embaixo mais o vão de 14 da grade;
@@ -1451,8 +1464,9 @@ const licaoEstilos = StyleSheet.create({
   explicacao: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 14 },
   stu: { marginTop: 6 },
   // .aula-balao: borda de 2 em volta e o degrau de 4 por fora (box-shadow 0 4px 0 gelo).
-  balao: { flex: 1, gap: 10, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: cores.gelo, backgroundColor: cores.fundo },
-  balaoSeta: { position: 'absolute', top: 24, left: -10, width: 16, height: 16, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: cores.gelo,
+  // Fita: o balão como bilhete (contorno de 2 e degrau de 5 na tinta, como a web).
+  balao: { flex: 1, gap: 10, padding: 16, borderRadius: 22, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 5px 0 ${cores.tinta}` },
+  balaoSeta: { position: 'absolute', top: 24, left: -10, width: 16, height: 16, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: cores.tinta,
     borderBottomLeftRadius: 3, backgroundColor: cores.fundo, transform: [{ rotate: '45deg' }] },
   balaoTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
   // O primeiro cartão de apoio fica 113 px abaixo do último texto do exercício, como na web. Embaixo, a margem de 24 do último
@@ -1467,9 +1481,12 @@ const licaoEstilos = StyleSheet.create({
   apoioComPonte: { marginTop: 16, marginBottom: -12 },
   // .aula-quadro: borda de 2 que fecha em volta e o degrau de 4 por fora (box-shadow 0 4px 0, na cor da borda); 14 da
   // etiqueta (o vão de .aula-miolo).
-  quadro: { marginTop: 10, gap: 12, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: cores.gelo, backgroundColor: cores.fundo },
-  quadroExemplo: { borderColor: '#E2E8F4', backgroundColor: '#F4F7FF' },
-  quadroPratica: { borderColor: '#E2D1F5', backgroundColor: '#FBF8FF' },
+  // Fita: o quadro como bilhete; o exemplo e a prática com a faixa no alto (borda de cima grossa, ouro e lavanda).
+  quadro: { marginTop: 10, gap: 12, padding: 18, borderRadius: 22, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 5px 0 ${cores.tinta}` },
+  quadroExemplo: { borderTopWidth: 10, borderTopColor: cores.ouro },
+  quadroPratica: { borderTopWidth: 10, borderTopColor: cores.ceu },
+  // O exercício fica direto no papel, como a web: quem tem relevo são as opções.
+  quadroNoPapel: { padding: 0, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', boxShadow: 'none' },
   // .aula-consulta: 12 de respiro e vão de 10 (a consulta da prática).
   consulta: { gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: '#FFE3A3', backgroundColor: '#FFFAF0' },
   // .aula-consulta--recolhivel: sem respiro próprio; o resumo tem 48 com 10 × 14 (52 com a borda) e o conteúdo aberto fica a 12
@@ -1489,14 +1506,15 @@ const licaoEstilos = StyleSheet.create({
   consultaBotaoTexto: { color: '#8A5A00', fontFamily: fontes.corpo, fontWeight: '900', fontSize: 16 },
   consultaRotulo: { color: '#8A5A00', fontFamily: fontes.corpo, fontWeight: '900', fontSize: 12, lineHeight: 16, letterSpacing: 0.8 },
   respostaCampo: { minHeight: 58, fontSize: 20, lineHeight: 26, fontWeight: '700' },
-  respostaCerta: { borderColor: cores.sucessoClaro, color: cores.sucesso, backgroundColor: '#EEFAF3' },
-  respostaErrada: { borderColor: '#E3A24A', backgroundColor: '#FFF6EA' },
+  respostaCerta: { borderColor: cores.tinta, color: cores.sucesso, backgroundColor: CORES_FITA_AULA.certa },
+  respostaErrada: { borderColor: cores.tinta, backgroundColor: CORES_FITA_AULA.errada },
   // Entre a pergunta e "Sua resposta", 22 na web: 6 da pergunta, o vão de 12 do cartão e 4 do formulário. As opções têm vão de
   // 12 (.opcoes) e a legenda fica a 8 da primeira.
   opcoes: { gap: 12 },
   opcoesGrupo: { gap: 8 },
-  rodapeCerto: { borderTopColor: 'transparent', backgroundColor: CORES_DO_PAINEL.certa },
-  rodapeErrado: { borderTopColor: 'transparent', backgroundColor: CORES_DO_PAINEL.errada },
+  // Fita: o rodapé do retorno fica no papel; o bilhete do painel é que tem cor (a faixa).
+  rodapeCerto: { borderTopColor: 'transparent', backgroundColor: cores.papel },
+  rodapeErrado: { borderTopColor: 'transparent', backgroundColor: cores.papel },
   retorno: { gap: 2 },
   retornoCabecalho: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   retornoIcone: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.sucessoClaro },
@@ -1505,7 +1523,7 @@ const licaoEstilos = StyleSheet.create({
   // .aula-retorno h2 no celular: 1,1875rem com entrelinha de 34 px (a altura do ícone) e -0,015em.
   retornoTitulo: { color: cores.sucesso, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 19, lineHeight: 34, letterSpacing: -0.285 },
   // Compacto: a web troca só o tamanho (1,0625rem); a entrelinha de 34 px continua, e o título fica a 16 do "Continuar".
-  retornoTituloErrado: { color: '#8A4B00' },
+  retornoTituloErrado: { color: cores.tinta },
   // Com o Stu: 52 de respiro à direita (o quadro de 42 mais 10), para o título nunca passar por baixo dele.
   retornoTituloComStu: { marginRight: 52 },
   // O quadro de 42 na ponta direita, alinhado pela base com a linha do título (34): sobe 8 no respiro de cima do rodapé.

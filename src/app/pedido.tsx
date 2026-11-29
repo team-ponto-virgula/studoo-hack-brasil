@@ -169,6 +169,27 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
     sugerir(opcoes[Math.floor(Math.random() * opcoes.length)]);
   }
 
+  // Convida: curioso, uma vez; escrevendo: encorajador, parado; ideia aplicada: animado, no acontecimento;
+  // lendo o material: concentrado, em laço (spec 13, §A2, §B4 e §E1). Um Stu só: em pé na fita amarela, ou no alto com o material.
+  const stu = lendoDemorado ? <Stu expressao="stu-concentrado" tamanho={96} animado="laco" />
+    : falha ? <Stu expressao="stu-encorajador" tamanho={96} />
+      : escolhida !== null && escolhida === texto ? <Stu expressao="stu-animado" tamanho={96} animado="acontecimento" acontecimento={brilho} />
+        : texto.length > 0 ? <Stu expressao="stu-encorajador" tamanho={96} />
+          : <Stu expressao="stu-curioso" tamanho={96} animado="uma-vez" />;
+  const titulo: string = modo === 'material' ? mensagens.inicio.materialTitulo : mensagens.pedido.titulo;
+  const alternar = (
+    <button type="button" className="pedido-alternar" disabled={ocupado} onClick={() => setModo(modo === 'ideia' ? 'material' : 'ideia')}>
+      <span className="pedido-alternar__icone" aria-hidden="true"><Icone nome={modo === 'ideia' ? 'livro' : 'lampada'} /></span>
+      <span className="pedido-alternar__texto">
+        <strong>
+          {modo === 'ideia' ? mensagens.inicio.material : mensagens.inicio.voltarIdeia}
+        </strong>
+        <small>{modo === 'ideia' ? mensagens.inicio.materialDica : mensagens.inicio.ideiaDica}</small>
+      </span>
+      <Icone nome="seta" />
+    </button>
+  );
+
   return (
     <>
     {pedidoDiagnostico && <div hidden={!diagnosticoAberto}>
@@ -184,18 +205,10 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
     </div>}
     <div hidden={diagnosticoAberto}><section className="painel painel--pedido pedido-novo" data-modo={modo}>
       <header className="pedido-heroi">
-        <div className="pedido-heroi__stu" aria-hidden="true">
-          <span className="pedido-heroi__halo" />
-          {/* Convida: curioso, uma vez; escrevendo: encorajador, parado; ideia aplicada: animado, no acontecimento;
-              lendo o material: concentrado, em laço (spec 13, §A2, §B4 e §E1). */}
-          {lendoDemorado ? <Stu expressao="stu-concentrado" tamanho={96} animado="laco" />
-            : falha ? <Stu expressao="stu-encorajador" tamanho={96} />
-              : escolhida !== null && escolhida === texto ? <Stu expressao="stu-animado" tamanho={96} animado="acontecimento" acontecimento={brilho} />
-                : texto.length > 0 ? <Stu expressao="stu-encorajador" tamanho={96} />
-                  : <Stu expressao="stu-curioso" tamanho={96} animado="uma-vez" />}
-          <span className="pedido-heroi__estrela">✦</span>
-        </div>
-        <h1 tabIndex={-1}>{modo === 'material' ? mensagens.inicio.materialTitulo : mensagens.pedido.titulo}</h1>
+        {modo === 'material' && <div className="pedido-heroi__stu" aria-hidden="true">{stu}</div>}
+        <p className="olho" aria-hidden="true">{mensagens.planos.novo}</p>
+        {/* Fita: a última palavra do título leva a marca-texto, que varre na entrada (M3). */}
+        <h1 tabIndex={-1} key={titulo}>{titulo.slice(0, titulo.lastIndexOf(' ') + 1)}<span className="marca-texto">{titulo.slice(titulo.lastIndexOf(' ') + 1)}</span></h1>
         {!recusado && <p className="pedido-heroi__fala" aria-live="polite">{modo === 'material' ? mensagens.inicio.materialTexto : fala}</p>}
       </header>
       {aviso && <p className="pedido-aviso">{aviso}</p>}
@@ -217,44 +230,54 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           aoMudarLeitura={setLendoMaterial} />
       </div>
       <form hidden={modo !== 'ideia'} className="formulario pedido-formulario" method="post" noValidate onSubmit={enviar}>
-        <div className="campo pedido-campo">
-          <label htmlFor="objetivo" className="somente-leitor">{mensagens.inicio.campo}</label>
-          {/* O campo cresce com o texto e com o exemplo (o placeholder), também com a letra ampliada: a cópia invisível do texto (data-replica) dá a altura (banca P2-5). */}
-          <div className="pedido-campo__caixa" data-replica={objetivo || mensagens.inicio.exemplo} data-vazio={!objetivo || undefined}>
-            <textarea ref={campo} id="objetivo" name="objetivo" rows={2} maxLength={LIMITES_GERACAO.objetivoMax} required
-              value={objetivo} disabled={ocupado} aria-invalid={mostrarCurto || undefined} aria-describedby={descricao}
-              placeholder={mensagens.inicio.exemplo} data-brilho={brilho ? (brilho % 2 ? 'a' : 'b') : undefined}
-              onChange={evento => mudarTema(evento.target.value)} />
+        {/* Fita: o campo é um ingresso, com o assunto em cima e, depois do picote, "Tenho um material". */}
+        <div className="bilhete pedido-ingresso">
+          <div className="campo pedido-campo">
+            <label htmlFor="objetivo" className="somente-leitor">{mensagens.inicio.campo}</label>
+            <span className="olho" aria-hidden="true">{mensagens.pedido.seuAssunto}</span>
+            {/* O campo cresce com o texto e com o exemplo (o placeholder), também com a letra ampliada: a cópia invisível do texto (data-replica) dá a altura (banca P2-5). */}
+            <div className="pedido-campo__caixa" data-replica={objetivo || mensagens.inicio.exemplo} data-vazio={!objetivo || undefined}>
+              <textarea ref={campo} id="objetivo" name="objetivo" rows={2} maxLength={LIMITES_GERACAO.objetivoMax} required
+                value={objetivo} disabled={ocupado} aria-invalid={mostrarCurto || undefined} aria-describedby={descricao}
+                placeholder={mensagens.inicio.exemplo} data-brilho={brilho ? (brilho % 2 ? 'a' : 'b') : undefined}
+                onChange={evento => mudarTema(evento.target.value)} />
+            </div>
+            {mostrarCurto && <p className="campo-erro" id="objetivo-erro">{mensagens.pedido.curto(LIMITES_GERACAO.objetivoMin)}</p>}
+            <small id="objetivo-dica" className="somente-leitor">{mensagens.inicio.ajuda}</small>
+            <small id="objetivo-privacidade" className="somente-leitor">{mensagens.pedido.privacidade}</small>
+            {mostrarContador && <small id="objetivo-contador">{mensagens.pedido.contador(objetivo.length, LIMITES_GERACAO.objetivoMax)}</small>}
           </div>
-          {mostrarCurto && <p className="campo-erro" id="objetivo-erro">{mensagens.pedido.curto(LIMITES_GERACAO.objetivoMin)}</p>}
-          <small id="objetivo-dica" className="somente-leitor">{mensagens.inicio.ajuda}</small>
-          <small id="objetivo-privacidade" className="somente-leitor">{mensagens.pedido.privacidade}</small>
-          {mostrarContador && <small id="objetivo-contador">{mensagens.pedido.contador(objetivo.length, LIMITES_GERACAO.objetivoMax)}</small>}
+          <div className="picote" aria-hidden="true" />
+          {alternar}
+        </div>
+        {/* Fita: as ideias são fitas adesivas que rolam como letreiro (a amarela por cima, com o Stu em pé nela) e param no toque.
+            A segunda volta do letreiro é só a continuação visual: fora do leitor de tela e do Tab, mas tocável. */}
+        <div className="pedido-ideias" role="group" aria-label={mensagens.pedido.sugestoes}>
+          {[0, 1].map(faixa => (
+            <div key={faixa} className="pedido-fita" data-cor={faixa ? 'azul' : 'amarela'}>
+              <div className="pedido-fita__trilho">
+                {[0, 1].map(volta => (
+                  <div key={volta} className="pedido-fita__volta" aria-hidden={volta ? true : undefined}>
+                    {tema.exemplos.map((exemplo, indice) => indice % 2 === faixa && (
+                      <button key={exemplo} type="button" className="pedido-ideia" tabIndex={volta ? -1 : undefined} aria-pressed={texto === exemplo} disabled={ocupado} onClick={() => sugerir(exemplo)}>
+                        <Desenho nome={iconeDoExemplo(tema, exemplo)} />{exemplo}
+                      </button>
+                    ))}
+                    {faixa === 1 && (
+                      <button type="button" className="pedido-ideia pedido-ideia--surpresa" tabIndex={volta ? -1 : undefined} disabled={ocupado} onClick={surpreender}>
+                        <Desenho nome="estrela" />{mensagens.pedido.surpresa}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="pedido-fitas__stu" aria-hidden="true">{stu}</div>
         </div>
         <Botao type="submit" className="pedido-criar" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
       </form>
-      <button type="button" className="pedido-alternar" disabled={ocupado} onClick={() => setModo(modo === 'ideia' ? 'material' : 'ideia')}>
-        <span className="pedido-alternar__icone" aria-hidden="true"><Icone nome={modo === 'ideia' ? 'livro' : 'lampada'} /></span>
-        <span className="pedido-alternar__texto">
-          <strong>
-            {modo === 'ideia' ? mensagens.inicio.material : mensagens.inicio.voltarIdeia}
-          </strong>
-          <small>{modo === 'ideia' ? mensagens.inicio.materialDica : mensagens.inicio.ideiaDica}</small>
-        </span>
-        <Icone nome="seta" />
-      </button>
-      {modo === 'ideia' && (
-        <div className="pedido-ideias" role="group" aria-label={mensagens.pedido.sugestoes}>
-          {tema.exemplos.map(exemplo => (
-            <button key={exemplo} type="button" className="pedido-ideia" aria-pressed={texto === exemplo} disabled={ocupado} onClick={() => sugerir(exemplo)}>
-              <Desenho nome={iconeDoExemplo(tema, exemplo)} />{exemplo}
-            </button>
-          ))}
-          <button type="button" className="pedido-ideia pedido-ideia--surpresa" disabled={ocupado} onClick={surpreender}>
-            <Desenho nome="estrela" />{mensagens.pedido.surpresa}
-          </button>
-        </div>
-      )}
+      {modo === 'material' && alternar}
       {porLink}
       <button type="button" className="pedido-como" onClick={comoFunciona}>{mensagens.inicio.saberMais}</button>
     </section></div>

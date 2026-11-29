@@ -1,16 +1,17 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { avisoDemonstracao, dicaDaEspera, type PlanoResumo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Desenho, Fronteira, Icone, Mascote, coresDaRegiao } from '../ui';
 import { desenhosQueBalancam, enfeitesDaLinha } from '../ui/mundo-desenhos';
-import { posicaoX, semQuebrarHifen } from '../ui/caminho';
+import { posicaoX, semQuebrarHifen, tracadoDaFita } from '../ui/caminho';
 import { nosDaPrevia, type TrilhaEmGeracao } from './geracao-ao-vivo';
 import { DURACAO_ACOMPANHAR_MS, DURACAO_ATE_O_NO_1_MS, entradaMaisNova, rolagemParaCentrarNo, rolarAte, trocarDicasDaEspera, type EstadoDaEspera } from './previa-trilha-regras';
 import { tocaSons } from './sons';
 import './previa-trilha.css';
 import { ResumoDiagnostico } from './diagnostico';
+import { Impressora } from './impressora';
 
 export type EstadoAceite = 'livre' | 'iniciando' | 'salvando' | 'erro' | 'erro-salvar' | 'expirada';
 export type PassagemCriada = { geracao: TrilhaEmGeracao; estilo: CSSProperties; reduzida: boolean; rolagem: number };
@@ -103,6 +104,34 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
   const maiorRolagem = useRef(0);
   const propostaApresentada = useRef<string | null>(null);
   const trofeu = useRef<HTMLDivElement>(null);
+  // Fita (alvo B), como o mapa da trilha: a fita azul em zigue-zague passa pelos centros dos nós até o troféu, medida no
+  // próprio mapa (a rolagem dele) e refeita quando o tamanho muda.
+  const percurso = useRef<HTMLOListElement>(null);
+  const [fita, setFita] = useState<{ d: string; largura: number; altura: number } | null>(null);
+  const idFita = `previa-fita${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const assuntoDaFita = Array(3).fill(nos.map((no) => no.titulo.toLocaleUpperCase('pt-BR')).join('  ✦  ')).join('  ✦  ');
+  useLayoutEffect(() => {
+    const area = mapa.current;
+    const lista = percurso.current;
+    if (!proposta || !area || !lista) return;
+    const medir = () => {
+      const caixa = area.getBoundingClientRect();
+      const centro = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - caixa.left + r.width / 2 + area.scrollLeft, y: r.top - caixa.top + r.height / 2 + area.scrollTop };
+      };
+      const pontos = [...lista.querySelectorAll(':scope > li .previa-no__face')].map(centro);
+      if (!pontos.length || caixa.width === 0) return;
+      const premio = trofeu.current?.querySelector('.previa-premio');
+      const fim = premio ? centro(premio) : null;
+      setFita({ d: tracadoDaFita(pontos, fim?.x ?? null, fim?.y ?? 0), largura: area.scrollWidth, altura: area.scrollHeight });
+    };
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(lista);
+    observador.observe(area);
+    return () => observador.disconnect();
+  }, [proposta, nos.length]);
   const [trofeuAVista, setTrofeuAVista] = useState(false);
   const [viuTrofeu, setViuTrofeu] = useState(false);
   const [licaoAnunciada, setLicaoAnunciada] = useState('');
@@ -250,6 +279,14 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     void tocaSons.tocarEfeito('geracao_licao');
   }
 
+  /** Fita: a impressora terminou uma lição (M4). O leitor de tela ouve "Lição N: …" e o som toca, no máximo um a cada 400 ms. */
+  function imprimiu(numero: number, titulo: string) {
+    setLicaoAnunciada(t.anuncioLicao(numero, titulo));
+    if (performance.now() - ultimoPouso.current < 400) return;
+    ultimoPouso.current = performance.now();
+    void tocaSons.tocarEfeito('geracao_licao');
+  }
+
   const acaoPrincipal = proposta && (retomada ? retomada.acao && (
     <Botao key="principal" className="previa-comecar" aria-disabled={retomada.acao.desabilitada || undefined} onClick={() => { if (!retomada.acao?.desabilitada) retomada.aoAcionar(); }}>
       {retomada.acao.rotulo}
@@ -287,7 +324,9 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     <div className="previa-palco">
       <PlacaDaGeracao texto={placa} anunciado={placaAnunciada} />
       {!proposta && <span className="somente-leitor" role="status">{licaoAnunciada}</span>}
-      <div className="previa-mapa" ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {
+      {/* Fita: enquanto a trilha é montada, a impressora; com a proposta pronta, o mapa da prévia (o caminho, a passagem e o troféu). */}
+      {!proposta && <Impressora fluxos={geracao.fluxos} aoImprimir={imprimiu} stu={<Mascote expressao="stu-impressora" tamanho={120} animado="laco" />} />}
+      <div className="previa-mapa" hidden={!proposta} ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {
         const area = ev.currentTarget;
         if (salvando) return;
         const { scrollTop, scrollHeight, clientHeight } = area;
@@ -300,12 +339,21 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
           maiorRolagem.current = Math.max(maiorRolagem.current, scrollTop);
         }
       }}>
-        <ol className="previa-percurso" aria-label={t.contexto}>
+        {proposta && fita && (
+          <svg className="previa-fita" aria-hidden="true" width={fita.largura} height={fita.altura}>
+            <defs><path id={idFita} d={fita.d} /></defs>
+            <path className="previa-fita__borda" d={fita.d} pathLength={1} />
+            <path className="previa-fita__faixa" d={fita.d} pathLength={1} />
+            <text className="previa-fita__texto" dy="4.5"><textPath href={`#${idFita}`} startOffset="96">{assuntoDaFita}</textPath></text>
+          </svg>
+        )}
+        <ol className="previa-percurso" aria-label={t.contexto} ref={percurso}>
           {nos.map((no, i) => {
             const x = posicaoX(i), antes = posicaoX(i - 1);
             const novaParte = i > 0 && no.trecho !== nos[i - 1].trecho;
             const seguinte = nos[i + 1], fronteira = seguinte && seguinte.trecho !== no.trecho;
-            const comStu = proposta ? i === 0 && !stuNoTrofeu : i === nos.length - 1;
+            // Fita (alvo B): na proposta, o Stu fica embaixo à direita, abaixo da legenda da terceira lição.
+            const comStu = proposta ? i === Math.min(2, nos.length - 1) && !stuNoTrofeu : i === nos.length - 1;
             const pose = passagem ? 'stu-comemorando' : salvando ? 'stu-estudando' : falhou ? 'stu-encorajador' : proposta ? 'stu-feliz' : 'stu-curioso';
             const mostrar = explicacao === no.id && !salvando;
             return <li key={no.id} className="previa-no" data-lado={x >= 50 ? 'direita' : 'esquerda'} data-fronteira={fronteira || undefined} data-nova-parte={novaParte || undefined} data-primeiro={i === 0 || undefined} data-mais-novo={i === nos.length - 1 || undefined}
@@ -319,8 +367,14 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
                   }} onClick={() => setExplicacao(mostrar ? null : no.id)}>
                   <span className="previa-no__face" onAnimationEnd={ev => {
                     if (ev.animationName === 'previa-pousar' || ev.animationName === 'previa-aparecer') pousou(ev.currentTarget, i + 1, no.titulo);
-                  }}><Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} /></span>
-                  <span className="previa-no__titulo">{semQuebrarHifen(no.titulo)}</span>
+                  }}><Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} /><span className="previa-no__numero">{String(i + 1).padStart(2, '0')}</span></span>
+                  {/* Fita: a legenda na coluna da direita, com o olho "LIÇÃO 0X" (e "PARTE N" na primeira lição de uma parte). */}
+                  <span className="previa-no__legenda">
+                    {novaParte && <span className="previa-no__parte">{mensagens.trilha.parte(no.trecho + 1)}{'​'}</span>}
+                    <span className="previa-no__olho">{mensagens.trilha.olhoLicao(i + 1)}{'​'}</span>
+                    <span className="previa-no__titulo">{semQuebrarHifen(no.titulo)}</span>
+                  </span>
+
                 </button>
                 {comStu && <div className="previa-stu" data-esquerda={x > 64 || undefined}>
                   <Mascote key={pose} expressao={pose} tamanho={80} animado={falhou || (viuTrofeu && !salvando) ? undefined : !proposta || !passagem && salvando ? 'laco' : 'uma-vez'} sombra />

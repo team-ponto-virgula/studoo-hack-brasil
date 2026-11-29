@@ -39,7 +39,8 @@ test('a conta sem trilhas abre o pedido (sem foco sozinho até 1023 px, para a c
   assert.ok(inicio > 0);
   const vazio = estudo.slice(inicio, fim);
   assert.match(vazio, /data-testid="planos-vazio"/);
-  assert.match(vazio, /expressao="stu-curioso" tamanho=\{96\}/);
+  // Fita (adendo do maestro): o vazio de Minhas trilhas usa o stu-pilha em laço, no bilhete.
+  assert.match(vazio, /expressao="stu-pilha" tamanho=\{96\} animado="laco"/);
   assert.match(vazio, /vazioTitulo[\s\S]*vazioTexto[\s\S]*focarCampo: true[\s\S]*vazioAcao/);
   assert.doesNotMatch(vazio, /<Pedido|role="dialog"/);
   assert.match(estudo, /const abaNovaTrilha = tela\.tipo === 'objetivo';/);
@@ -65,14 +66,17 @@ test('no celular: sem faixa até 860 px de altura (120 px acima), título 28/34,
   assert.match(bloco, /\.entrada-cabecalho \.acesso-link \{ min-height: 44px; \}/);
 });
 
-test('no pedido as sugestões formam uma fileira rolável e Surpreenda-me fecha a lista', () => {
+// Fita (docs/ui/DIRECAO-FITA.md §3, 28/11): a fileira rolável de ideias virou duas fitas adesivas que rolam como letreiro e
+// param no toque (src/app/fita-pedido.css); com movimento reduzido, a fita para e rola com o dedo. Cada ideia segue um botão de 44.
+test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me fecha a fita azul', () => {
   const pedido = readFileSync(join(raiz, 'src/app/pedido.tsx'), 'utf8');
-  const estilo = readFileSync(join(raiz, 'src/app/pedido.css'), 'utf8');
+  const estilo = readFileSync(join(raiz, 'src/app/fita-pedido.css'), 'utf8');
   const ideias = pedido.indexOf('tema.exemplos.map');
   assert.ok(pedido.indexOf('className="pedido-alternar"') < ideias);
   assert.ok(ideias > 0 && pedido.indexOf('onClick={surpreender}') > ideias);
   assert.doesNotMatch(pedido, /pedido-alternar__selo|pedido\.seuMaterial/);
-  assert.match(estilo, /\.pedido-ideias\s*\{[^}]*overflow-x: auto/);
-  assert.match(estilo, /\.pedido-ideias\s*\{[^}]*flex-wrap: nowrap/);
-  assert.match(estilo, /\.pedido-ideia\s*\{[^}]*min-height: 44px/);
+  assert.match(estilo, /\.pedido-fita__trilho \{[^}]*animation: pedido-letreiro/);
+  assert.match(estilo, /\.pedido-fita:is\(:hover, :focus-within, :active\) \.pedido-fita__trilho \{ animation-play-state: paused; \}/);
+  assert.match(estilo, /prefers-reduced-motion: reduce\) \{[^@]*\.pedido-fita \{ overflow-x: auto;/);
+  assert.match(estilo, /\.pedido-ideia \{[^}]*min-height: 44px/);
 });

@@ -25,6 +25,8 @@ import { iconesDosTemas, type IdTema } from './temas';
 import { cores, fontes } from './tema';
 import type { NomeIcone } from './trilha';
 import { focoVisivel } from './foco';
+import { Olho } from './fita';
+import { Marcado, estilosContas } from './fita-contas';
 import { ouvirVoltar, travarGesto } from './voltar';
 
 /*
@@ -136,7 +138,7 @@ export function Apresentacao({ primeiraVez, semSessao = false, rotuloFinalUltimo
                   indice === passo && apresentacaoEstilos.pontoAtivo]} />
               ))}
             </View>
-            <Text style={apresentacaoEstilos.posicao}>{mensagens.apresentacao.posicao(passo + 1, total)}</Text>
+            <Olho>{mensagens.apresentacao.posicao(passo + 1, total)}</Olho>
           </View>
           {!ultimo && <Botao rotulo={mensagens.apresentacao.pular} testID="pular-apresentacao" variante="texto" compacto fonte={16} estilo={{ paddingHorizontal: 12 }} acao={() => concluir()} />}
         </View>
@@ -166,7 +168,7 @@ export function Apresentacao({ primeiraVez, semSessao = false, rotuloFinalUltimo
             )}
             <Text ref={(titulo) => { titulos.current[indice] = titulo; }} testID={`titulo-apresentacao-${indice}`} accessible
               accessibilityRole="header" accessibilityLabel={`${mensagens.apresentacao.posicao(indice + 1, total)}: ${item.titulo}`} textBreakStrategy="balanced"
-              style={[estilos.titulo, quebraEquilibrada, apresentacaoEstilos.titulo]}>{item.titulo}</Text>
+              style={[estilos.titulo, quebraEquilibrada, apresentacaoEstilos.titulo]}><Marcado texto={item.titulo} /></Text>
             <Text style={[estilos.introducao, apresentacaoEstilos.texto]}>{item.texto}</Text>
           </ScrollView>
         ))}
@@ -199,7 +201,7 @@ function AreaDaApresentacao({ id, nome, escolhida, escolher }: { id: IdTema; nom
         style={{ transform: [{ scale: pulo }, { rotate: pulo.interpolate({ inputRange: [1, 1.3], outputRange: ['0deg', '-12deg'] }) }] }}>
         <Desenho nome={iconesDosTemas[id]} largura={36} />
       </Animated.View>
-      <Text style={[apresentacaoEstilos.areaTexto, escolhida && { color: cores.acaoEscura }]}>{nome}</Text>
+      <Text style={[apresentacaoEstilos.areaTexto, escolhida && { color: cores.tinta }]}>{nome}</Text>
     </Pressable>
   );
 }
@@ -209,7 +211,7 @@ function AreaDaApresentacao({ id, nome, escolhida, escolher }: { id: IdTema; nom
  * "Exemplo" (spec 16, item 9, decisão de c103c3b; spec 04, banca §2): a apresentação mostra o app, não um modo.
  */
 function Quadro({ children }: { children: ReactNode }) {
-  return <View style={apresentacaoEstilos.quadro}>{children}</View>;
+  return <View style={[estilosContas.bilhete, apresentacaoEstilos.quadro]}>{children}</View>;
 }
 
 /** Momento 1: o cartão "Fonte do seu material" da lição, com o exemplo de demonstração do contrato. */
@@ -346,10 +348,10 @@ function ArteProgresso({ largura, ativo }: { largura: number; ativo: boolean }) 
 const apresentacaoEstilos = StyleSheet.create({
   andamento: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   pontos: { flexDirection: 'row', gap: 6 },
-  ponto: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.gelo },
-  pontoFeito: { backgroundColor: '#9FB1F0' },
-  pontoAtivo: { width: 28, backgroundColor: cores.acao },
-  posicao: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 20 },
+  // Fita: o andamento como contas na tinta (contorno de 2); a feita na tinta suave, a atual em ouro e mais larga (como a web).
+  ponto: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo },
+  pontoFeito: { backgroundColor: cores.tintaSuave },
+  pontoAtivo: { width: 30, backgroundColor: cores.ouro },
   topo: { backgroundColor: cores.fundo },
   // min-height de 48 da .apresentacao-topo mais os 12 de cima (no Yoga a altura mínima conta o padding): no último passo,
   // sem o "Pular", a linha não encolhe e o conteúdo fica na mesma altura dos outros passos.
@@ -369,14 +371,17 @@ const apresentacaoEstilos = StyleSheet.create({
   camada: { position: 'absolute', left: 0, top: 0 },
   pontinho: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: 'rgba(11, 27, 92, 0.24)' },
   noFace: { alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(255, 255, 255, 0.2)' },
-  // Moldura dos momentos: como `.apresentacao-quadro` da web no celular (12 de respiro, cantos de 22, borda gelo, fundo névoa).
-  quadro: { gap: 10, padding: 12, borderRadius: 22, borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.nevoa },
+  // Moldura dos momentos: como `.apresentacao-quadro` da web no celular (12 de respiro, cantos de 22, fundo névoa); na Fita,
+  // um bilhete (contorno de 2 e degrau de 5 na tinta) inclinado -1°.
+  quadro: { gap: 10, padding: 12, backgroundColor: cores.nevoa, transform: [{ rotate: '-1deg' }] },
   sincronia: { position: 'absolute', top: '6%', right: '5%' },
-  areas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 14, borderRadius: 28, backgroundColor: cores.ceu },
+  // Fita: as áreas na moldura com contorno de 2 na tinta; cada área com contorno de 2 e degrau de 4 na tinta; a escolhida com
+  // o fundo ouro claro (#FFF6DB); o toque afunda 3 (o degrau vai a 1), como .apresentacao-area da web.
+  areas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 14, borderRadius: 22, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.ceu },
   area: { width: '47.5%', flexGrow: 1, minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12,
-    borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: cores.gelo, backgroundColor: cores.fundo },
-  areaEscolhida: { borderColor: cores.acao, borderBottomColor: '#9FB1F0', backgroundColor: '#EEF2FF' },
-  areaAfundada: { borderBottomWidth: 2, marginTop: 3 },
+    borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
+  areaEscolhida: { borderColor: cores.tinta, backgroundColor: '#FFF6DB' },
+  areaAfundada: { transform: [{ translateY: 3 }], boxShadow: `0 1px 0 ${cores.tinta}` },
   areaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 20 },
   seloFora: { position: 'absolute', right: '5%', bottom: '7%' },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 14, paddingVertical: 9, borderRadius: 999,

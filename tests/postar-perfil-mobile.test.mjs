@@ -53,7 +53,8 @@ test('Perfil: o botão ao lado do título ou embaixo do estado vazio; visitante 
   const fonte = await ler('apps/mobile/src/perfil.tsx');
   assert.match(fonte, /\{comunidade && perfil\.links\.length > 0 && \(\s*<Botao rotulo=\{p\.postar\.botao\} testID="postar-abrir"/);
   assert.match(fonte, /perfil\.links\.length === 0 && comunidade \? \(\s*<View testID="postar-vazio"[^>]*>\s*<Text style=\{estilos\.texto\}>\{p\.postar\.vazio\}<\/Text>\s*<Botao rotulo=\{p\.postar\.botao\}/);
-  assert.match(fonte, /\{!perfil\.visitante && \(\s*<View style=\{perfilEstilos\.secao\}>\s*\{\/\*[^*]*\*\/\}\s*<View style=\{perfilEstilos\.secaoCabeca\}>/, 'a seção (e o botão) só para quem não é visitante');
+  // Fita (Onda 2): a seção sobe em sequência (<Sobe>, apps/mobile/src/fita-contas.tsx), com o mesmo estilo de seção.
+  assert.match(fonte, /\{!perfil\.visitante && \(\s*<Sobe estilo=\{perfilEstilos\.secao\} indice=\{1\}>\s*\{\/\*[^*]*\*\/\}\s*<View style=\{perfilEstilos\.secaoCabeca\}>/, 'a seção (e o botão) só para quem não é visitante');
   assert.match(fonte, /\{postando && perfil && !perfil\.visitante && \(\s*<FolhaPostarNoPerfil/);
   assert.match(fonte, /editarPerfil=\{\(\) => \{ setPostando\(false\); abrirEditor\(false, true\); \}\}/);
 });

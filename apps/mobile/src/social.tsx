@@ -20,6 +20,7 @@ import { AvisoDoApp, Botao, BotaoIcone, Campo, RolagemDaTela, degrade, estilos a
 import { LinhaDasRegras, RecusaDoConteudo } from './seguranca';
 import { mensagemDoCodigo, mensagens } from './mensagens';
 import { cores, fontes } from './tema';
+import { estilosContas } from './fita-contas';
 import { Stu } from './mascote';
 import { tocaSons } from './sons';
 import type { NomeIcone } from './trilha';
@@ -1125,12 +1126,12 @@ export const socialEstilos = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarInicial: { color: '#FFFFFF', fontFamily: fontes.titulo, fontWeight: '900', textAlign: 'center' },
 
-  // .cabeca-perfil: borda de 2 em volta, cantos de 20, a faixa de 104 e o corpo com 18 nos lados.
-  cabeca: { overflow: 'hidden', borderWidth: 2, borderColor: cores.gelo, borderRadius: 20, backgroundColor: cores.fundo },
+  // .cabeca-perfil como bilhete (Fita): contorno de 2 e degrau de 5 na tinta, cantos de 22, a faixa de 104 e o corpo com 18 nos lados.
+  cabeca: { ...estilosContas.bilhete, overflow: 'hidden' },
   cabecaFaixa: { height: 104, overflow: 'hidden' },
   cabecaCorpo: { gap: 8, paddingHorizontal: 18, paddingBottom: 18 },
-  cabecaAvatar: { marginTop: -48, borderWidth: 4, borderColor: '#FFFFFF', shadowColor: cores.texto, shadowOpacity: 0.18, shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  // Fita: a foto fica com o anel de 2 na tinta por fora do branco, no lugar da sombra (.cabeca-perfil__topo .avatar).
+  cabecaAvatar: { marginTop: -48, borderWidth: 4, borderColor: '#FFFFFF', boxShadow: `0 0 0 2px ${cores.tinta}` },
   cabecaNome: { marginTop: 4, color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 26, lineHeight: 31.2, letterSpacing: -0.91 },
   cabecaResumo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 17, lineHeight: 25.5 },
   cabecaInteresses: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
@@ -1206,7 +1207,8 @@ export const socialEstilos = StyleSheet.create({
 
   // .folha: sobe de baixo; 480 no máximo, 20 de respiro, borda de 2 sem a de baixo, cantos de 24 em cima.
   folhaFundo: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)' },
-  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', paddingTop: 20, borderWidth: 2, borderBottomWidth: 0, borderColor: cores.gelo,
+  // Fita: o contorno de 2 da folha na tinta (.folha em compartilhar.css).
+  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', paddingTop: 20, borderWidth: 2, borderBottomWidth: 0, borderColor: cores.tinta,
     borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: cores.fundo, shadowColor: '#0F172A', shadowOpacity: 0.2, shadowRadius: 40,
     shadowOffset: { width: 0, height: -12 }, elevation: 16 },
   folhaConteudo: { gap: 14, paddingHorizontal: 20 },
@@ -1242,8 +1244,10 @@ export const socialEstilos = StyleSheet.create({
   visibilidade: {},
   niveis: { gap: 8 },
   niveisLegenda: { marginBottom: 6, color: cores.texto, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '900' },
-  nivel: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderColor: cores.gelo, borderRadius: 16 },
-  nivelMarcado: { borderColor: cores.acao, backgroundColor: '#F3F6FF' },
+  // Fita: cada nível é um bilhete pequeno (contorno de 2 e degrau de 3 na tinta); o marcado, ouro claro.
+  nivel: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderColor: cores.tinta, borderRadius: 16,
+    backgroundColor: cores.fundo, boxShadow: `0 3px 0 ${cores.tinta}` },
+  nivelMarcado: estilosContas.opcaoMarcada,
   nivelTextos: { flex: 1, gap: 2 },
   nivelTitulo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '900' },
   nivelTituloLinha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
@@ -1277,7 +1281,7 @@ export const socialEstilos = StyleSheet.create({
   porLinkAbrir: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', gap: 8, minHeight: 44,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
   porLinkAbrirTexto: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
-  porLink: { width: '100%', gap: 14, padding: 18, borderWidth: 2, borderColor: cores.gelo, borderRadius: 20, backgroundColor: cores.fundo },
+  porLink: { ...estilosContas.bilhete, width: '100%', gap: 14, padding: 18 },
   porLinkTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
   porLinkForm: { gap: 6 },
   porLinkLinha: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 4 },
@@ -1294,14 +1298,15 @@ export const socialEstilos = StyleSheet.create({
   trocarTemaTexto: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   // Página /t: o Stu com o balão e o cartão "Quem compartilhou".
   previaStu: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginBottom: 4 },
-  previaBalao: { flex: 1, marginBottom: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: cores.gelo, borderRadius: 18,
-    borderBottomLeftRadius: 6, backgroundColor: cores.ceu },
+  // Fita: o balão do Stu com contorno de 2 e degrau de 3 na tinta, fundo branco (.previa-trilha__balao em fita-contas.css).
+  previaBalao: { flex: 1, marginBottom: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: cores.tinta, borderRadius: 18,
+    borderBottomLeftRadius: 6, backgroundColor: cores.fundo, boxShadow: `0 3px 0 ${cores.tinta}` },
   previaBalaoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 22.4, fontWeight: '800' },
-  quem: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginTop: 4, padding: 16, borderWidth: 2, borderColor: cores.gelo, borderRadius: 18,
-    backgroundColor: cores.nevoa },
+  // Fita: "Quem compartilhou" como bilhete, com o rótulo no olho mono.
+  quem: { ...estilosContas.bilhete, flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginTop: 4, padding: 16 },
   quemAvatar: { borderWidth: 3, borderColor: '#FFFFFF' },
   quemTexto: { flex: 1, gap: 2, minWidth: 0 },
-  quemRotulo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 19.5, fontWeight: '900', letterSpacing: 0.52, textTransform: 'uppercase' },
+  quemRotulo: estilosContas.olhoSecao,
   quemNome: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 18, lineHeight: 27, fontWeight: '900' },
   quemResumo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23.2 },
   quemLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },

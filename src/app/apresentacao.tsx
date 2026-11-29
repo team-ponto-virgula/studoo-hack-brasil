@@ -8,6 +8,8 @@ import { FaixaDaPonte } from './ponte-reforco';
 import './apresentacao.css';
 import './aula.css';
 import './estudio.css';
+import { Marcado } from './fita-contas';
+import './fita-contas.css';
 
 const chave = 'studoo.apresentacao';
 
@@ -142,7 +144,7 @@ export function Apresentacao({
       )}
       <div className="apresentacao-textos" key={`textos-${passo}`} data-direcao={direcao}>
         <h1 id="apresentacao-titulo" tabIndex={-1} ref={titulo}>
-          <span className="somente-leitor">{posicao}: </span>{passos[passo].titulo}
+          <span className="somente-leitor">{posicao}: </span><Marcado texto={passos[passo].titulo} />
         </h1>
         <p className="introducao">{passos[passo].texto}</p>
       </div>

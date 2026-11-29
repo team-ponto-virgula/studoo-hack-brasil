@@ -72,6 +72,10 @@ import { medirAcaoFixa, medirIlha } from '../ui/rodape-movel';
 import './aula.css';
 import './trilha.css';
 import './clareza.css';
+import './fita-pedido.css';
+import './fita-trilha.css';
+import './fita-aula.css';
+import './fita-contas.css';
 import { ResumoDiagnostico } from './diagnostico';
 
 type Tela =
@@ -1162,7 +1166,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
             ))}
           </ul>}
           <Botao variante="texto" className="navegacao-item navegacao-novo" aria-current={abaNovaTrilha ? 'page' : undefined} onClick={() => irPara({ tipo: 'objetivo' })} disabled={ocupado}>
-            <Icone nome="lampada" />{mensagens.planos.novo}
+            <Icone nome="novo" />{mensagens.planos.novo}
           </Botao>
           {comunidade && (
             <Botao variante="texto" className="navegacao-item navegacao-explorar" onClick={() => irPara({ tipo: 'explorar' })} disabled={ocupado} aria-current={tela.tipo === 'explorar' ? 'page' : undefined}>
@@ -1231,8 +1235,9 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
               {/* Com uma criação em curso, o convite "Nenhuma trilha ainda" sairia contraditório: só o título e o aviso. */}
               {avisosDeCriacao.length === 0 && <div className="planos-vazio" data-testid="planos-vazio">
                 <div className="planos-vazio__halo" aria-hidden="true">
-                  <span key={puloVazio} data-pular={puloVazio > 0 || undefined}><Mascote expressao="stu-curioso" tamanho={96} /></span>
+                  <span key={puloVazio} data-pular={puloVazio > 0 || undefined}><Mascote expressao="stu-pilha" tamanho={96} animado="laco" /></span>
                 </div>
+                <hr className="picote" aria-hidden="true" />
                 <h2>{mensagens.planos.vazioTitulo}</h2>
                 <p>{mensagens.planos.vazioTexto}</p>
                 <Botao onClick={() => irPara({ tipo: 'objetivo', focarCampo: true })}>{mensagens.planos.vazioAcao}</Botao>
@@ -1248,13 +1253,14 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
               <section className="painel painel--planos">
                 <div className="planos-cabeca">
                   <h1 tabIndex={-1}>{mensagens.planos.titulo}</h1>
-                  <Botao variante="secundario" disabled={ocupado} onClick={() => irPara({ tipo: 'objetivo' })}>
-                    <span aria-hidden="true">+</span> {mensagens.planos.novo}
-                  </Botao>
                 </div>
                 <CriacoesEmCurso criacoes={avisosDeCriacao} agora={agora} online={online} aoAcionar={aoAcionarCriacao} />
                 {salvo && aviso ? <p className="trilha-aviso" role="status">{aviso.texto}</p>
                   : <p className="introducao">{mensagens.planos.subtitulo}</p>}
+                {/* Fita: a pilha. "Seu próximo passo" vem primeiro na leitura e fica na frente; as outras trilhas ficam atrás,
+                    inclinadas (a lista sobe com `order`), cada uma tocável e com o seu "•••". */}
+                <div className="fita-pilha" style={{ '--cartas': restantes.length } as CSSProperties}>
+                <span className="fita-pilha__stu" aria-hidden="true"><Mascote expressao="stu-pilha" tamanho={96} animado="laco" /></span>
                 {destaque && (
                   <CartaoDestaque plano={destaque} regiao={planos.findIndex((p) => p.id === destaque.id)}
                     ocupado={ocupado} abrir={() => void abrirPlano(destaque.id)} apagar={() => apagarPlano(destaque)}
@@ -1276,6 +1282,10 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
                     </ul>
                   </>
                 )}
+                </div>
+                <Botao variante="secundario" className="planos-nova" disabled={ocupado} onClick={() => irPara({ tipo: 'objetivo' })}>
+                  <span aria-hidden="true">+</span> {mensagens.planos.novo}
+                </Botao>
               </section>
             );
           })()}
@@ -1348,7 +1358,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial }: { abr
           <button type="button" disabled={ocupado} aria-current={!abaNovaTrilha && !['perfil', 'explorar'].includes(tela.tipo) ? 'page' : undefined}
             onClick={() => irPara({ tipo: 'planos' })}><Icone nome="livro" />{mensagens.planos.titulo}</button>
           <button type="button" disabled={ocupado} aria-current={abaNovaTrilha ? 'page' : undefined}
-            onClick={() => irPara({ tipo: 'objetivo' })}><Icone nome="lampada" />{mensagens.planos.novo}</button>
+            onClick={() => irPara({ tipo: 'objetivo' })}><Icone nome="novo" />{mensagens.planos.novo}</button>
           {comunidade && <button type="button" disabled={ocupado} aria-current={tela.tipo === 'explorar' ? 'page' : undefined}
             onClick={() => irPara({ tipo: 'explorar' })}><Icone nome="bussola" />{mensagens.comunidade.navegacao}</button>}
           <button type="button" disabled={ocupado} aria-current={tela.tipo === 'perfil' ? 'page' : undefined}
@@ -1466,7 +1476,6 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
           <span className="plano-cartao__colina" />
           <Desenho nome={enfeites[0]} />
           <Desenho nome={enfeites[2]} />
-          <Mascote expressao="stu-feliz" tamanho={64} sombra animado="uma-vez" className="stu" />
         </>}
       </div>
       <div className="plano-destaque__corpo">
@@ -1474,8 +1483,10 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
           <span className="plano-destaque__rotulo">{concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}</span>
         </div>
         <h2>{plano.titulo}</h2>
+        <span className="plano-destaque__placar" aria-hidden="true">{concluidas}<small>/{total}</small></span>
         <MarcaCompartilhar plano={plano} />
         <BarraProgresso progresso={plano.progresso} comPercentual />
+        {total > 0 && <SegmentosDaTrilha concluidas={concluidas} total={total} />}
       </div>
       <div className="plano-destaque__acoes">
         <Botao variante="primario" aria-label={`${acao}: ${plano.titulo}`} disabled={ocupado} onClick={abrir}>
@@ -1483,6 +1494,17 @@ function CartaoDestaque({ plano, regiao, ocupado, abrir, apagar, compartilhar, c
         </Botao>
       </div>
     </article>
+  );
+}
+
+/** Fita: o progresso do próximo passo em segmentos, um por lição (até 12; acima disso, cada um vale uma fração). */
+function SegmentosDaTrilha({ concluidas, total }: { concluidas: number; total: number }) {
+  const quantos = Math.min(total, 12);
+  const feitos = Math.round((concluidas / total) * quantos);
+  return (
+    <span className="plano-destaque__segmentos" aria-hidden="true" style={{ '--n': quantos } as CSSProperties}>
+      {Array.from({ length: quantos }, (_, indice) => <i key={indice} data-feito={indice < feitos || undefined} />)}
+    </span>
   );
 }
 
@@ -1576,6 +1598,7 @@ function CartaoPlano({ plano, regiao, ocupado, secundario = false, abrir, apagar
       <div className="plano-cartao__corpo">
         <div>
           <h2>{plano.titulo}</h2>
+          <span className="plano-cartao__contagem" aria-hidden="true">{mensagens.planos.contagemCurta(concluidas, total)}</span>
           <MarcaCompartilhar plano={plano} />
           <BarraProgresso progresso={plano.progresso} />
         </div>
@@ -1759,6 +1782,8 @@ function AnelProgresso({ progresso }: { progresso: Progresso }) {
     <div className="anel" role="progressbar" aria-label={texto} aria-valuemin={0} aria-valuemax={progresso.total}
       aria-valuenow={progresso.concluidas} style={{ '--valor': `${valor}%` } as CSSProperties}>
       <span className="anel__numero" aria-hidden="true">{progresso.concluidas}<small>/{progresso.total}</small></span>
+      {/* Fita: o placar "1/6 LIÇÕES" (o rótulo mono embaixo do número), sem pontos nem XP (D16). */}
+      <span className="anel__rotulo" aria-hidden="true">{mensagens.trilha.placar(progresso.total)}</span>
     </div>
   );
 }
@@ -1793,8 +1818,11 @@ function ProximoPasso({ titulo, detalhe, abrindo, ocupado, aoAbrir, andamento = 
   );
 }
 
-/** Número que conta de zero até o valor, uma vez; com movimento reduzido, já mostra o valor. */
-function Contador({ valor, formatar }: { valor: number; formatar: (valor: number) => string }) {
+/**
+ * Número que conta de zero até o valor, uma vez; com movimento reduzido, já mostra o valor. Fita (M8): rola em 600 ms,
+ * `atraso` depois de montar (o recibo sai da fenda primeiro).
+ */
+function Contador({ valor, formatar, atraso = 0 }: { valor: number; formatar: (valor: number) => string; atraso?: number }) {
   const [atual, setAtual] = useState(0);
 
   useEffect(() => {
@@ -1802,16 +1830,16 @@ function Contador({ valor, formatar }: { valor: number; formatar: (valor: number
       setAtual(valor);
       return;
     }
-    const comeco = performance.now();
+    const comeco = performance.now() + atraso;
     let quadro = 0;
     function passo(agora: number) {
-      const fracao = Math.min(1, (agora - comeco) / 900);
+      const fracao = Math.max(0, Math.min(1, (agora - comeco) / 600));
       setAtual(Math.round(valor * (1 - (1 - fracao) ** 3)));
       if (fracao < 1) quadro = window.requestAnimationFrame(passo);
     }
     quadro = window.requestAnimationFrame(passo);
     return () => window.cancelAnimationFrame(quadro);
-  }, [valor]);
+  }, [valor, atraso]);
 
   return <>{formatar(atual)}</>;
 }
@@ -1840,17 +1868,58 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
   const trilhaFeita = plano.progresso.total > 0 && plano.progresso.concluidas === plano.progresso.total;
   const paraRever = trilhaFeita ? plano.fluxos.flatMap(fluxo => fluxo.licoes).find(item => item.rever) : undefined;
   const comConquista = Boolean(resumo?.ponteConstruida || resumo?.ensinouStu);
+  const tituloDaProxima = proxima ? plano.fluxos.flatMap((fluxo) => fluxo.licoes).find((item) => item.id === proxima)?.titulo : undefined;
 
   return (
     <section className="painel painel--concluida">
-      <div className="conclusao-heroi">
-        <div className="conclusao-cena" aria-hidden="true" data-trilha={trilhaFeita || undefined}>
-          <Mascote expressao={trilhaFeita ? 'stu-celebrando' : resumo && (resumo.acertos < resumo.exercicios || resumo.pratica === 'ainda_nao') ? 'stu-encorajador' : 'stu-comemorando'}
-            tamanho={110} sombra prioridade animado="acontecimento" acontecimento={licao.id} ciclos={1} className="stu" />
-          <span className="conclusao-selo"><Icone nome="check" /></span>
+      {/* Fita (s6-b): o Stu acima do recibo; o recibo sai da fenda (M8) com o título, só as linhas que a lição teve (sem pontos
+          nem medalha, D16), o picote, a próxima lição e o código de barras de enfeite. */}
+      <div className="conclusao-cena" aria-hidden="true" data-trilha={trilhaFeita || undefined}>
+        <Mascote expressao={trilhaFeita ? 'stu-celebrando' : resumo && (resumo.acertos < resumo.exercicios || resumo.pratica === 'ainda_nao') ? 'stu-encorajador' : 'stu-comemorando'}
+          tamanho={110} sombra prioridade animado="acontecimento" acontecimento={licao.id} ciclos={1} className="stu" />
+        <span className="conclusao-selo"><Icone nome="check" /></span>
+      </div>
+      <div className="conclusao-recibo" data-trilha={trilhaFeita || undefined}>
+        <div className="conclusao-heroi">
+          <h1 tabIndex={-1}>{trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}</h1>
+          <p className="conclusao-licao">{licao.titulo}</p>
         </div>
-        <h1 tabIndex={-1}>{trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}</h1>
-        <p className="conclusao-licao">{licao.titulo}</p>
+        {resumo && trilhaFeita && <p className="conclusao-numeros__legenda">{textos.ultimaLicao}</p>}
+        {resumo && (
+          <ul className="conclusao-numeros" aria-label={trilhaFeita ? `${textos.titulo}: ${textos.ultimaLicao}` : textos.titulo}>
+            <li data-tipo="tempo">
+              <span className="conclusao-numeros__rotulo"><Icone nome="relogio" />{textos.tempo}</span>
+              <span className="conclusao-numeros__valor"><Contador valor={resumo.segundos} formatar={formatarTempo} atraso={360} /></span>
+            </li>
+            <li data-tipo="acerto" data-primeira={resumo.dePrimeira || undefined}>
+              <span className="conclusao-numeros__rotulo"><Icone nome="alvo" />{textos.acerto}</span>
+              <span className="conclusao-numeros__valor">
+                <Contador valor={resumo.acertosDePrimeira} formatar={(valor) => textos.acertos(valor, resumo.exercicios)} atraso={440} />
+              </span>
+            </li>
+            <li data-tipo="etapas">
+              <span className="conclusao-numeros__rotulo"><Icone nome="check" />{textos.etapas}</span>
+              <span className="conclusao-numeros__valor">{textos.etapasFeitas(resumo.etapas)}</span>
+            </li>
+            {resumo.pratica && (
+              <li data-tipo="pratica" data-valor={resumo.pratica}>
+                <span className="conclusao-numeros__rotulo"><Icone nome="relogio" />{textos.pratica}</span>
+                <span className="conclusao-numeros__valor">{mensagens.licao.pratica.opcoes[resumo.pratica]}</span>
+              </li>
+            )}
+            {resumo.ponteConstruida && (
+              <li data-tipo="ponte">
+                <span className="conclusao-numeros__rotulo"><Icone nome="check" />{textos.ponte}</span>
+                <span className="conclusao-numeros__valor">{textos.ponteAtravessada} ✓</span>
+              </li>
+            )}
+          </ul>
+        )}
+        <div className="picote" aria-hidden="true" />
+        {trilhaFeita
+          ? <p className="conclusao-trilha"><Icone nome="trofeu" />{mensagens.licao.trilhaResumo(plano.progresso.total, plano.fluxos.length, plano.estatisticas)}</p>
+          : tituloDaProxima && <p className="conclusao-proxima">{mensagens.trilha.proxima} → {tituloDaProxima}</p>}
+        <span className="conclusao-barras" aria-hidden="true" />
       </div>
       <div className="conclusao-nucleo">
         <div className="conclusao-progresso">
@@ -1892,30 +1961,6 @@ function LicaoConcluida({ plano, antes, licao, liberadas, resumo, ocupado, visit
       </div>
       {/* Com uma conquista à vista, a frase genérica de comemoração sai; a da trilha concluída fica. */}
       {(trilhaFeita || !comConquista) && <p className="conclusao-texto">{trilhaFeita ? mensagens.licao.trilhaConcluidaTexto(plano.titulo) : mensagens.licao.comemoracao}</p>}
-      {trilhaFeita && <p className="conclusao-trilha"><Icone nome="trofeu" />{mensagens.licao.trilhaResumo(plano.progresso.total, plano.fluxos.length, plano.estatisticas)}</p>}
-      {resumo && trilhaFeita && <p className="conclusao-numeros__legenda">{textos.ultimaLicao}</p>}
-      {resumo && (
-        <ul className="conclusao-numeros" aria-label={trilhaFeita ? `${textos.titulo}: ${textos.ultimaLicao}` : textos.titulo}>
-          <li data-tipo="tempo">
-            <span className="conclusao-numeros__rotulo"><Icone nome="relogio" />{textos.tempo}</span>
-            <span className="conclusao-numeros__valor"><Contador valor={resumo.segundos} formatar={formatarTempo} /></span>
-          </li>
-          <li data-tipo="acerto" data-primeira={resumo.dePrimeira || undefined}>
-            <span className="conclusao-numeros__rotulo"><Icone nome="alvo" />{textos.acerto}</span>
-            <span className="conclusao-numeros__valor">{textos.acertos(resumo.acertosDePrimeira, resumo.exercicios)}</span>
-          </li>
-          <li data-tipo="etapas">
-            <span className="conclusao-numeros__rotulo"><Icone nome="check" />{textos.etapas}</span>
-            <span className="conclusao-numeros__valor">{textos.etapasFeitas(resumo.etapas)}</span>
-          </li>
-          {resumo.pratica && (
-            <li data-tipo="pratica" data-valor={resumo.pratica}>
-              <span className="conclusao-numeros__rotulo"><Icone nome="relogio" />{textos.pratica}</span>
-              <span className="conclusao-numeros__valor">{mensagens.licao.pratica.opcoes[resumo.pratica]}</span>
-            </li>
-          )}
-        </ul>
-      )}
       {/* Lição de idioma: as frases que a pessoa aprendeu, logo depois do resumo (no fim, ficavam atrás dos botões fixos). */}
       {licao.falas && licao.falas.length > 0 && <FrasesDaLicao falas={licao.falas} />}
       {trilhaFeita && compartilhar && (

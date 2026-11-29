@@ -21,6 +21,7 @@ import { RecorteImagem, escolherImagem, type ImagemParaRecortar } from './recort
 import { Esqueleto, Ficha, codigoDoErro, socialEstilos, textoDoErro } from './social';
 import { tocaSons } from './sons';
 import { cores, fontes, raios } from './tema';
+import { Marcado, Sobe, estilosContas } from './fita-contas';
 import type { NomeIcone } from './trilha';
 
 /*
@@ -98,7 +99,7 @@ export function BotaoConfigurar({ titulo, acao, desativado = false }: { titulo: 
   return (
     <Pressable testID="plano-configurar" accessibilityRole="button" accessibilityLabel={k.entradaRotulo(titulo)}
       accessibilityState={{ disabled: desativado }} disabled={desativado} onPress={acao}
-      style={({ pressed }) => degrauFora(4, 16, cores.gelo, pressed)}>
+      style={({ pressed }) => degrauFora(4, 16, cores.tinta, pressed)}>
       <View style={[confEstilos.engrenagem, desativado && confEstilos.engrenagemApagada]}>
         <Icone nome="engrenagem" tamanho={24} cor={desativado ? cores.textoSecundario : cores.acao} traco={2} />
       </View>
@@ -162,12 +163,13 @@ function ErroDoCampo({ texto }: { texto: string }) {
   );
 }
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+/** Seção das configurações: bilhete da Fita com o rótulo no olho mono; sobe em sequência (`indice`, 80 ms entre elas). */
+function Secao({ titulo, indice = 0, children }: { titulo: string; indice?: number; children: ReactNode }) {
   return (
-    <View style={confEstilos.secao}>
-      <Text accessibilityRole="header" style={confEstilos.secaoTitulo}>{titulo}</Text>
+    <Sobe estilo={confEstilos.secao} indice={indice}>
+      <Text accessibilityRole="header" style={estilosContas.olhoSecao}>{titulo}</Text>
       {children}
-    </View>
+    </Sobe>
   );
 }
 
@@ -332,7 +334,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
       <View style={confEstilos.painel}>
         <View style={confEstilos.topo}>
           <Voltar acao={() => { Keyboard.dismiss(); voltar(); }} />
-          <Titulo testID="titulo-configuracoes" foco>{k.titulo}</Titulo>
+          <Titulo testID="titulo-configuracoes" foco><Marcado texto={k.titulo} /></Titulo>
         </View>
 
         {!conf ? (
@@ -344,7 +346,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
               <Text testID="configuracoes-recebida" style={confEstilos.recebida}>{recebidaTemNome({ nome: recebidaDe }) ? k.recebida(recebidaDe.trim()) : k.recebidaSemNome}</Text>
             ) : null}
 
-            <Secao titulo={k.capaENome}>
+            <Secao titulo={k.capaENome} indice={1}>
               {/* A capa na largura da seção; tocar em qualquer ponto dela abre a galeria, e "Trocar capa" mostra isso. */}
               <View>
                 <Pressable testID="configuracoes-capa" accessibilityRole="button" accessibilityLabel={k.trocarCapaRotulo(nomeDaCapa(conf.capa))}
@@ -403,7 +405,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
             </Secao>
 
             {compartilhar && recebidaDe == null && (
-              <Secao titulo={k.quemPodeVer}>
+              <Secao titulo={k.quemPodeVer} indice={2}>
                 <View style={confEstilos.linha}>
                   <Icone nome={iconeDoNivel} tamanho={20} cor={cores.acao} />
                   <Text testID="configuracoes-quem" style={confEstilos.linhaTexto}>
@@ -420,7 +422,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
               </Secao>
             )}
 
-            <Secao titulo={k.apagarTitulo}>
+            <Secao titulo={k.apagarTitulo} indice={3}>
               <Text style={confEstilos.dica}>{k.apagarDica}</Text>
               <Botao rotulo={k.apagar} iconeAntes="lixeira" variante="destrutivo" testID="configuracoes-apagar" desativado={desativado}
                 acao={() => { Keyboard.dismiss(); apagar(); }} estilo={confEstilos.botao} />
@@ -598,9 +600,8 @@ const confEstilos = StyleSheet.create({
     paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: cores.ceu,
     color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 23.2,
   },
-  // .configuracoes__secao: borda de 2, raio de 20 (o --raio-bloco da web), 18 de respiro e 14 entre os itens.
-  secao: { gap: 14, padding: 18, borderWidth: 2, borderColor: cores.gelo, borderRadius: 20, backgroundColor: cores.fundo },
-  secaoTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
+  // .configuracoes__secao: bilhete da Fita (contorno de 2 e degrau de 5 na tinta, raio 22), 18 de respiro e 14 entre os itens.
+  secao: { ...estilosContas.bilhete, gap: 14, padding: 18 },
   // A prévia da capa (revisão de 19/11, item 5): a largura da seção, em 2:1 e raio de 16.
   previa: { aspectRatio: 2, borderRadius: 16, overflow: 'hidden' },
   capa: { overflow: 'hidden' },
@@ -634,7 +635,7 @@ const confEstilos = StyleSheet.create({
   linhaTexto: { flexShrink: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   botao: { alignSelf: 'flex-start' },
   // A face do botão secundário (borda de 2 e raio de 16), num quadrado de 48.
-  engrenagem: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 16, borderColor: cores.gelo, backgroundColor: cores.fundo },
+  engrenagem: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 16, borderColor: cores.tinta, backgroundColor: cores.fundo },
   engrenagemApagada: { backgroundColor: cores.nevoa },
   // A folha da galeria (spec 11): sobe de baixo, com a alça de 40 × 5, raio de 24 no alto e até 92% da altura.
   folhaFundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 23, 42, 0.45)' },

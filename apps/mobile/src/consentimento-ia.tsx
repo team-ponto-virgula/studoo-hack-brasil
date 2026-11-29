@@ -7,6 +7,7 @@ import { CartaoConfirmacao } from './interface';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
 import { cores, fontes } from './tema';
+import { Sobe, estilosContas, giroDaPilha } from './fita-contas';
 
 /*
  * Consentimento do envio a IA de terceiros (Apple 5.1.2(i)). O servidor é quem garante (`@studoo/contratos/privacidade`):
@@ -172,7 +173,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
         <CartaoConfirmacao testID="consentimento-ia" mensagem={k.aceiteTitulo} texto={k.aceiteTexto}
           confirmarRotulo={ocupado ? k.permitindo : k.permitir} cancelarRotulo={k.agoraNao} ocupado={ocupado} erro={erro}
           aoConfirmar={() => void aoPermitir()} aoCancelar={() => encerrarPedidos(false)}
-          extra={<ItensDoPedido estado={estado} politica={politicaUrl} />} />
+          extra={<ItensDoPedido estado={estado} politica={politicaUrl} />} rodapePicotado />
       )}
     </Contexto.Provider>
   );
@@ -182,8 +183,9 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
 export function ListaProvedores({ estado, politica }: { estado: EstadoPrivacidade; politica: string | null }) {
   return (
     <View testID="privacidade-provedores" style={c.lista}>
-      {estado.consentimentoIa.provedores.map((provedor) => (
-        <View key={provedor.id} testID={`consentimento-${provedor.id}`} style={c.provedor}>
+      {/* Fita: cada provedor é um bilhete da pilha leve e entra em sequência, assentando a inclinação. */}
+      {estado.consentimentoIa.provedores.map((provedor, indice) => (
+        <Sobe key={provedor.id} indice={indice} giro={giroDaPilha(indice)} testID={`consentimento-${provedor.id}`} estilo={[estilosContas.pilha, c.provedor]}>
           <Text style={c.nome}>{provedor.nome}</Text>
           {provedor.usos.map((uso) => (
             <View key={uso} style={c.item}>
@@ -192,7 +194,7 @@ export function ListaProvedores({ estado, politica }: { estado: EstadoPrivacidad
             </View>
           ))}
           <Text accessibilityRole="link" onPress={() => abrirNoNavegador(provedor.politica)} style={c.link}>{k.politicaDe(provedor.nome)}</Text>
-        </View>
+        </Sobe>
       ))}
       {politica && (
         <Text testID="consentimento-politica" accessibilityRole="link" onPress={() => abrirNoNavegador(politica)} style={c.link}>{k.politica}</Text>
@@ -261,8 +263,9 @@ const c = StyleSheet.create({
   itens: { gap: 10 },
   subtitulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   lista: { gap: 12 },
-  // Cada provedor num quadro de borda gelo (.privacidade-provedores > ul > li da web).
-  provedor: { gap: 6, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 2, borderColor: cores.gelo, borderRadius: 16 },
+  // Cada provedor num bilhete da pilha leve (estilosContas.pilha: contorno de 2 e degrau de 3 na tinta), como
+  // .privacidade-provedores > ul > li da web na Fita.
+  provedor: { gap: 6, paddingVertical: 12, paddingHorizontal: 14 },
   nome: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   item: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
   marca: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23 },

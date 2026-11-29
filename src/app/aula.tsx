@@ -772,8 +772,10 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
 
   const ponteAberta = Boolean(avaliacao && !avaliacao.correta && pedidoPonte > 0);
   const compacto = Boolean((avaliacao && !avaliacao.correta && pedidoPonte > 0 && !ponteFeita));
-  // Acerto: feliz; de primeira: comemorando (com o pulo); depois da ponte: animado; erro: encorajador.
-  const expressaoDaReacao = !avaliacao?.correta ? 'stu-encorajador'
+  // Acerto: feliz; de primeira: comemorando (com o pulo); depois da ponte: animado; erro: encorajador. Fita: no erro que leva
+  // o carimbo (múltipla escolha, V/F e lacuna), o Stu do carimbo, parado, casando com o carimbo da opção.
+  const carimbado = Boolean(avaliacao && !avaliacao.correta && exercicio && ['multipla_escolha', 'verdadeiro_falso', 'lacuna'].includes(exercicio.tipo));
+  const expressaoDaReacao = carimbado ? 'stu-carimbo' : !avaliacao?.correta ? 'stu-encorajador'
     : pontesPorExercicio[indice] ? 'stu-animado' : primeiras[indice] === true ? 'stu-comemorando' : 'stu-feliz';
 
   return (
@@ -788,6 +790,15 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
               aria-valuenow={revisao ? total : passo + 1}>
               <span className="aula-barra__preenchimento"
                 style={{ '--progresso': revisao ? 1 : (avaliacao?.correta ? passo + 1 : passo + 0.5) / total } as CSSProperties} />
+              {/* Fita: o fio de contas (Thread Stepper), uma conta por etapa; feitas na tinta, a atual em ouro, as próximas vazias e ligadas por fio tracejado. */}
+              <span className="aula-fio" aria-hidden="true">
+                {etapas.map((_, numero) => (
+                  <Fragment key={numero}>
+                    {numero > 0 && <u data-feito={revisao || numero <= passo || undefined} />}
+                    <i data-estado={revisao || numero < passo ? 'feita' : numero === passo ? 'atual' : undefined} />
+                  </Fragment>
+                ))}
+              </span>
             </div>
             <span className="aula-posicao" aria-hidden="true">{andamento}</span>
           </div>
@@ -838,7 +849,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
             <TextoComFormulas como="p" className="introducao" texto={licao.objetivo} />
             <div className="aula-explicacao">
               {/* Parado: a aula só carrega as três animações da reação (spec 13, §E6). */}
-              <Stu expressao="stu-feliz" tamanho={76} />
+              <Stu expressao="stu-marca-texto" tamanho={76} />
               <section className="aula-balao" aria-labelledby="etapa-aula">
                 <h2 id="etapa-aula">{t.explicacaoDoStu}</h2>
                 <ExplicacaoComFalas texto={licao.conceito} idioma={licao.falas?.[0]?.idioma} />
@@ -1759,6 +1770,7 @@ export function EtapaExercicio({ exercicio, indice, total, resposta, inicial, mu
           <input id="resposta" name="resposta" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
             value={resposta} onChange={(evento) => mudar(evento.target.value)} required disabled={ocupado}
             readOnly={respondido} data-retorno={retorno} />
+          {retorno === 'errada' && <Carimbo />}
         </div>
       );
       break;
@@ -1771,6 +1783,7 @@ export function EtapaExercicio({ exercicio, indice, total, resposta, inicial, mu
               <input type="radio" name="resposta" value={opcao.id} required checked={resposta === opcao.id} onChange={() => { mudar(opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
               <span className="opcao-tecla" aria-hidden="true">{String.fromCharCode(65 + posicao)}</span>
               <TextoComFormulas texto={opcao.texto} />
+              {resposta === opcao.id && retorno === 'errada' && <Carimbo />}
             </label>
           ))}
           <p className="opcoes-atalho">{t.atalho(exercicio.opcoes.length)}</p>
@@ -1981,6 +1994,8 @@ function VerdadeiroFalso({ afirmacao, justificativas, valor, mudar, desativado, 
   const [escolha = '', justificativa = ''] = valor.split(':');
   const salvar = (novaEscolha: string, novaJustificativa: string) => mudar(`${novaEscolha}:${novaJustificativa}`);
   const corDaParte = (parte: 'valor' | 'justificativa') => (retorno ? (certos?.includes(parte) ? 'certa' : 'errada') : undefined);
+  // Fita: um carimbo só, na primeira parte errada (o valor; senão, a justificativa).
+  const carimbar = corDaParte('valor') === 'errada' ? 'valor' : corDaParte('justificativa') === 'errada' ? 'justificativa' : null;
   return (
     <div className="vf">
       <blockquote className="vf__afirmacao"><TextoComFormulas como="p" texto={afirmacao} /></blockquote>
@@ -1990,6 +2005,7 @@ function VerdadeiroFalso({ afirmacao, justificativas, valor, mudar, desativado, 
           <label key={opcao} data-valor={opcao} data-retorno={escolha === opcao ? corDaParte('valor') : undefined}>
             <input type="radio" name="vf-valor" value={opcao} checked={escolha === opcao} onChange={() => { salvar(opcao, justificativa); void tocaSons.tocarEfeito('toque_opcao'); }} />
             <span>{opcao === 'verdadeiro' ? t.verdadeiroFalso.verdadeiro : t.verdadeiroFalso.falso}</span>
+            {escolha === opcao && carimbar === 'valor' && <Carimbo />}
           </label>
         ))}
       </fieldset>
@@ -2001,11 +2017,17 @@ function VerdadeiroFalso({ afirmacao, justificativas, valor, mudar, desativado, 
               onChange={() => { salvar(escolha, opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
             <span className="opcao-tecla" aria-hidden="true">{String.fromCharCode(65 + posicao)}</span>
             <TextoComFormulas texto={opcao.texto} />
+            {justificativa === opcao.id && carimbar === 'justificativa' && <Carimbo />}
           </label>
         ))}
       </fieldset>
     </div>
   );
+}
+
+/** Fita: o carimbo gentil na resposta errada (M7). Enfeite: o leitor de tela já ouve "Resposta incorreta" no retorno. */
+function Carimbo() {
+  return <span className="aula-carimbo" aria-hidden="true">{t.erradaLonge}</span>;
 }
 
 /** Depois da resposta aberta: o que a correção procurou, se a resposta trouxe, e uma boa resposta de exemplo. */

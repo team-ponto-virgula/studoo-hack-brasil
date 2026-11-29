@@ -7,7 +7,7 @@ import type { MaterialEstudo, ProvedorIa } from '@studoo/contratos';
 import { ErroStudoo, LIMITES_GERACAO, origemDemonstracao, trilhaRepetida, mesmoDiagnostico, perfilComLink, type AutoAvaliacao, type NomeStu, type LicaoDetalhe, type LinkCompartilhado, type Perfil, type PassoDiagnostico, type PlanoDetalhe, type PlanoResumo, type Progresso, type PropostaPlano } from '@studoo/contratos';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, Easing, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import { estiloDeEntrada, useAparecer, useContagem, usePulinho } from './animacoes';
+import { estiloDeEntrada, useAparecer, usePulinho } from './animacoes';
 import { codigoDaFalha, sessaoInvalida, type ClienteNativo } from './api-nativa';
 import { Apresentacao } from './apresentacao';
 import { Diagnostico, PontoDePartida, passoValido } from './diagnostico';
@@ -15,7 +15,8 @@ import { Caminho, SkeletonTrilha, type Faixa } from './caminho';
 import { aplicarEvento, expiraEmDaProposta, nosDaPrevia, type TrilhaEmGeracao } from './geracao-ao-vivo';
 import { Icone } from './icone';
 import { guardarRascunho, tomarRascunho } from './rascunho';
-import { AvisoDoApp, Botao, Campo, DeslocamentoDaRolagem, DirecaoDaTrocaContexto, EstadoErro, RolagemDaTela, Pontinhos, SeloSincronia, Tela, Titulo, estilos, useBalanco, useMovimentoReduzido, type AcaoDoErro, type Sincronia, caixaAlta, CartaoConfirmacao, MenuDeAcoes, type AcaoDoMenu, degrauFora, degrade, quebraEquilibrada } from './interface';
+import { AvisoDoApp, Botao, Campo, DeslocamentoDaRolagem, DirecaoDaTrocaContexto, EstadoErro, RolagemDaTela, Pontinhos, SeloSincronia, BotaoIcone, textoSincronia, Tela, Titulo,
+ estilos, useBalanco, useMovimentoReduzido, type AcaoDoErro, type Sincronia, caixaAlta, CartaoConfirmacao, MenuDeAcoes, type AcaoDoMenu, degrauFora, degrade, quebraEquilibrada } from './interface';
 import { NavegacaoContexto } from './navegacao';
 import { FrasesDaLicao } from './aula-formatos';
 import { TextoComFormulas } from './texto-com-formulas';
@@ -24,9 +25,9 @@ import { mensagemDeErro, mensagemDoCodigo, mensagens, textoParaRever } from './m
 import { regiaoDoTrecho, type NomeDesenho } from './mundo-desenhos';
 import { Desenho, coresDaRegiao } from './mundo';
 import { guardarRetornoDaTrilha, guardarTinhaTrilhas, lerTinhaTrilhas, lerTrilhaGuardada, marcarApresentacaoVista } from './preferencias';
-import { iconeDoExemplo, iconesDosTemas, todosOsExemplos, type IdTema } from './temas';
+import { iconesDosTemas, todosOsExemplos, type IdTema } from './temas';
 import { cores, fontes } from './tema';
-import { falaDoStu, liberadasEntre, montarTrilha, proximaDoCaminho, repeteTitulo, type NoCaminho, type NomeIcone } from './trilha';
+import { falaDoStu, liberadasEntre, montarTrilha, proximaDoCaminho, repeteTitulo, type NoCaminho } from './trilha';
 import { focarSemRolar, focoVisivel } from './foco';
 import { RITMO_DA_GERACAO, atrasosDaLicao, deixouDeAcompanhar, intervaloDaFila, raioQueCobre, rolagemDaTrilhaPronta, rolagemDaVaga, vagaAVista } from './geracao-ritmo';
 import { PreCargaDoStu, Stu, TROFEU_DA_CRIACAO } from './mascote';
@@ -38,6 +39,11 @@ import { IrAoExplorar, ProvedorBloqueio, TelaExplorar, TelaPerfilPublico, TelaPr
 import { FolhaPostarNoPerfil, erroDePostar, estadoNoPerfil, ligadaNoPerfil, useAcoesDePostar } from './postar-perfil';
 import { tocaSons } from './sons';
 import { useCriacoesPendentes, type CriacaoAcompanhada } from './use-criacoes-pendentes';
+import { Bilhete, MarcaTexto, Olho, Picote } from './fita';
+import { FitasDeIdeias, type IdeiaNaFita } from './fita-pedido';
+import { ImpressoraDaCriacao } from './fita-criacao';
+import { ReciboDaConclusao } from './fita-aula';
+import { CartaDaFrente, CartaDeTras, NovaTrilhaTracejada, PilhaDeTrilhas, PlacarDaTrilha, SincroniaNaLinha, estilosTopo, menuDaPilha } from './fita-trilha';
 
 /*
  * Estudo no app, com os mesmos passos da web (src/app/estudo.tsx): a pessoa escreve o que quer aprender, a trilha é montada
@@ -1327,28 +1333,28 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
           // Como na web: um destaque só ("Seu próximo passo", com o único botão primário) e as outras trilhas embaixo.
           const destaque = guardada ?? planoInicial(planosSemRetomada);
           const restantes = planosSemRetomada.filter((plano) => plano.id !== destaque?.id);
+          // Fita (protótipo s4-b), como a web: a pilha. "Seu próximo passo" na frente (primeiro na leitura) e as outras trilhas
+          // atrás, inclinadas, cada uma tocável e com o seu "•••"; o Stu da pilha espia por trás e "Nova trilha" vem tracejada.
           return (
             <>
-              {destaque && (
-                <CartaoDestaque plano={destaque} indice={planosSemRetomada.indexOf(destaque)} sincronia={sincronia} ocupado={ocupado}
-                  abrir={() => void abrirPlano(destaque.id)} apagar={() => pedirParaApagar(destaque)}
-                  configurar={() => abrir({ tipo: 'configuracoes', planoId: destaque.id, volta: 'planos' })}
-                  compartilhar={abrirFolha && !destaque.recebida ? () => abrirFolha(destaque.id) : undefined} postar={postarDe(destaque)} />
-              )}
-              {restantes.length > 0 && (
-                <Text accessibilityRole="header" style={[estudoEstilos.secaoTitulo, caixaAlta]}>{mensagens.planos.outrasTrilhas}</Text>
-              )}
-              {/* .planos-ativos: 20 em cima (mais o vão de 12 da página) e 16 entre os cartões. */}
-              {restantes.length > 0 && <View style={estudoEstilos.outrasTrilhas}>
-              {restantes.map((plano) => (
-                <CartaoPlano key={plano.id} plano={plano} indice={planosSemRetomada.indexOf(plano)} ocupado={ocupado} secundario
-                  abrir={() => void abrirPlano(plano.id)} apagar={() => pedirParaApagar(plano)}
-                  configurar={() => abrir({ tipo: 'configuracoes', planoId: plano.id, volta: 'planos' })}
-                  compartilhar={abrirFolha && !plano.recebida ? () => abrirFolha(plano.id) : undefined} postar={postarDe(plano)} />
-              ))}
-              </View>}
+              <PilhaDeTrilhas
+                stu={<Stu nome="stu-pilha" tamanho={72} animado="laco" />}
+                frente={destaque && (
+                  <CartaoDestaque plano={destaque} indice={planosSemRetomada.indexOf(destaque)} sincronia={sincronia} ocupado={ocupado} atras={restantes.length}
+                    abrir={() => void abrirPlano(destaque.id)} apagar={() => pedirParaApagar(destaque)}
+                    configurar={() => abrir({ tipo: 'configuracoes', planoId: destaque.id, volta: 'planos' })}
+                    compartilhar={abrirFolha && !destaque.recebida ? () => abrirFolha(destaque.id) : undefined} postar={postarDe(destaque)} />
+                )}
+                atras={restantes.map((plano, ordem) => (
+                  <CartaoPlano key={plano.id} plano={plano} indice={planosSemRetomada.indexOf(plano)} ordem={ordem} atras={restantes.length} ocupado={ocupado} secundario
+                    abrir={() => void abrirPlano(plano.id)} apagar={() => pedirParaApagar(plano)}
+                    configurar={() => abrir({ tipo: 'configuracoes', planoId: plano.id, volta: 'planos' })}
+                    compartilhar={abrirFolha && !plano.recebida ? () => abrirFolha(plano.id) : undefined} postar={postarDe(plano)} />
+                ))} />
+              <NovaTrilhaTracejada desativado={ocupado} acao={() => abrir({ tipo: 'objetivo' })} />
             </>
           );
+
         })()}
       </Tela>
     );
@@ -1530,13 +1536,30 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
     aoRolar: antesDeEscolher ? setRolado : undefined,
     flutuante: verMaisMaterial,
   };
-  const ideias = <>
-    {tema.exemplos.map((exemplo, indice) => (
-      <Sugestao key={exemplo} texto={exemplo} icone={iconeDoExemplo(tema, exemplo)} testID={`sugestao-${indice}`} ordem={indice}
-        escolhida={texto === exemplo} desativada={ocupado} acao={() => sugerir(exemplo)} />
-    ))}
-    <Surpresa desativada={ocupado} acao={surpreender} />
-  </>;
+  const ideias: IdeiaNaFita[] = tema.exemplos.map((exemplo, indice) => ({ texto: exemplo, testID: `sugestao-${indice}`, escolhida: texto === exemplo, acao: () => sugerir(exemplo) }));
+  // "Surpreenda-me" fecha a fita azul (a das posições ímpares), como na web.
+  const surpresa: IdeiaNaFita = { texto: mensagens.pedido.surpresa, testID: 'surpreenda-me', acao: surpreender };
+  const tituloDoPedido: string = modo === 'material' ? mensagens.inicio.materialTitulo : mensagens.pedido.titulo;
+  // Um Stu só: em pé na fita amarela nas ideias, ou no alto com o material.
+  const stuDoPedido = (tamanho: number) => (
+    <Stu nome={expressaoDoPedido} tamanho={tamanho} halo={modo === 'material'} animado={animacaoDoPedido} acontecimento={expressaoDoPedido === 'stu-animado' ? texto : undefined} />
+  );
+  const alternar = (
+    <Pressable testID="alternar-modo" accessibilityRole="button" accessibilityState={{ disabled: ocupado }} disabled={ocupado}
+      onPress={() => setModo(modo === 'ideia' ? 'material' : 'ideia')}
+      style={({ pressed }) => [modo === 'material' && estudoEstilos.alternarFora, pressed && { opacity: 0.85 }]}>
+      <View style={[estudoEstilos.alternar, modo === 'material' && estudoEstilos.alternarBilhete]}>
+        <View style={estudoEstilos.alternarIcone} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Icone nome={modo === 'ideia' ? 'livro' : 'lampada'} tamanho={20} cor={cores.tinta} />
+        </View>
+        <View style={estudoEstilos.alternarTextos}>
+          <Text style={estudoEstilos.alternarTitulo}>{modo === 'ideia' ? mensagens.inicio.material : mensagens.inicio.voltarIdeia}</Text>
+          <Text style={estudoEstilos.alternarDica}>{modo === 'ideia' ? mensagens.inicio.materialDica : mensagens.inicio.ideiaDica}</Text>
+        </View>
+        <Icone nome="seta" tamanho={20} cor={cores.tinta} />
+      </View>
+    </Pressable>
+  );
 
   return (
     <Tela pagina="objetivo" acoes={acoes} estiloConteudo={[estudoEstilos.fimQuarenta, larga && estudoEstilos.pedidoLargo]} {...telaDoMaterial}>
@@ -1546,15 +1569,18 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
       <View style={[estudoEstilos.pedidoHeroi, compacto && estudoEstilos.pedidoHeroiBaixo]}>
         <View style={estudoEstilos.pedidoCabeca}>
           <View style={estudoEstilos.pedidoTituloLugar}>
-            <Titulo testID="titulo-objetivo" foco={focarTitulo} equilibrado estilo={[estudoEstilos.pedidoTitulo, compacto && estudoEstilos.pedidoTituloBaixo]}>
-              {modo === 'material' ? mensagens.inicio.materialTitulo : mensagens.pedido.titulo}
+            <Olho>{mensagens.planos.novo}</Olho>
+            {/* Fita: a última palavra do título leva a marca-texto, que acende na entrada (M3). */}
+            <Titulo testID="titulo-objetivo" foco={focarTitulo} estilo={[estudoEstilos.pedidoTitulo, compacto && estudoEstilos.pedidoTituloBaixo]}>
+              {tituloDoPedido.slice(0, tituloDoPedido.lastIndexOf(' ') + 1)}<MarcaTexto key={tituloDoPedido}>{tituloDoPedido.slice(tituloDoPedido.lastIndexOf(' ') + 1)}</MarcaTexto>
             </Titulo>
           </View>
-          <View testID="stu-pedido" style={{ width: tamanhoDoStu, height: tamanhoDoStu }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <Stu nome={expressaoDoPedido} tamanho={tamanhoDoStu} halo animado={animacaoDoPedido} acontecimento={expressaoDoPedido === 'stu-animado' ? texto : undefined} />
-          </View>
+          {modo === 'material' && <View testID="stu-pedido" style={{ width: tamanhoDoStu, height: tamanhoDoStu }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {stuDoPedido(tamanhoDoStu)}
+          </View>}
         </View>
-        {!baixa && !recusado && <Text accessibilityLiveRegion="polite" style={[estudoEstilos.pedidoFala, modo === 'material' && estudoEstilos.pedidoFalaMaterial]}>{modo === 'material' ? mensagens.inicio.materialTexto : fala}</Text>}
+        {/* Nas ideias, a fala só vai ao leitor de tela (o ingresso e a fita já dizem o que fazer), como na web. */}
+        {!baixa && !recusado && <Text accessibilityLiveRegion="polite" style={[estudoEstilos.pedidoFala, modo === 'material' ? estudoEstilos.pedidoFalaMaterial : estudoEstilos.pedidoFalaOculta]}>{modo === 'material' ? mensagens.inicio.materialTexto : fala}</Text>}
       </View>
       {aviso && <Text style={estudoEstilos.aviso}>{aviso}</Text>}
       {erro && <EstadoErro mensagem={erro} foco acao={acaoErro} />}
@@ -1568,43 +1594,29 @@ function Pedido({ cliente, onProposta, objetivo, modo, setModo, material, aoMuda
         material={material} aoMudarMaterial={aoMudarMaterial} ativo={modo === 'material'} editarTema={editarTema} pedidoRecusado={recusado}
         aoEsperar={setEsperaMaterial} definirAcaoPresa={setAcaoMaterial} ultimaOpcao={ultimaOpcao} /></View>
       <View style={modo !== 'ideia' && { display: 'none' }}>
-        <View style={estudoEstilos.campoPedido}>
-          <CampoObjetivo campoRef={campo} valor={objetivo} aoMudar={aoMudar} editavel={!ocupado} dica={dica} brilho={brilho} baixo={baixa} />
-          {mostrarCurto && (
-            <View style={estudoEstilos.campoErro}>
-              <Text importantForAccessibility="no" style={[estilos.sinal, { color: cores.erro, borderColor: cores.erro }]}>!</Text>
-              <Text style={estudoEstilos.campoErroTexto}>{mensagens.pedido.curto(minimo)}</Text>
-            </View>
-          )}
-          {mostrarContador && <Text style={[estilos.legenda, estudoEstilos.contador]}>{contador}</Text>}
-        </View>
-        {/* Como na web: o botão vem logo abaixo do campo, no fluxo da página, com a seta e face de 56 px. */}
+        {/* Fita: o campo é um ingresso, com o assunto em cima e, depois do picote, "Tenho um material" (como .pedido-ingresso na web). */}
+        <Bilhete estiloFora={estudoEstilos.ingresso}>
+          <View style={estudoEstilos.campoPedido}>
+            <Olho>{mensagens.pedido.seuAssunto}</Olho>
+            <CampoObjetivo campoRef={campo} valor={objetivo} aoMudar={aoMudar} editavel={!ocupado} dica={dica} brilho={brilho} baixo={baixa} />
+            {mostrarCurto && (
+              <View style={estudoEstilos.campoErro}>
+                <Text importantForAccessibility="no" style={[estilos.sinal, { color: cores.erro, borderColor: cores.erro }]}>!</Text>
+                <Text style={estudoEstilos.campoErroTexto}>{mensagens.pedido.curto(minimo)}</Text>
+              </View>
+            )}
+            {mostrarContador && <Text style={[estilos.legenda, estudoEstilos.contador]}>{contador}</Text>}
+          </View>
+          <Picote />
+          {alternar}
+        </Bilhete>
+        {/* As ideias como fitas adesivas que rolam e param no toque; o Stu em pé na amarela. */}
+        <FitasDeIdeias rotulo={mensagens.pedido.sugestoes} desativada={ocupado} stu={stuDoPedido}
+          amarela={ideias.filter((_, indice) => indice % 2 === 0)} azul={[...ideias.filter((_, indice) => indice % 2 === 1), surpresa]} />
         <Botao plano rotulo={mensagens.inicio.criar} testID="gerar-trilha" icone="seta" fonte={17} estilo={estudoEstilos.criar}
           desativado={ocupado || recusado || !texto} acao={tentar} />
       </View>
-      {/* Material continua acessível depois da ação principal, numa linha de 64 sem uma segunda camada de relevo. */}
-      <Pressable testID="alternar-modo" accessibilityRole="button" accessibilityState={{ disabled: ocupado }} disabled={ocupado}
-        onPress={() => setModo(modo === 'ideia' ? 'material' : 'ideia')}
-        style={({ pressed }) => [estudoEstilos.alternarFora, pressed && { opacity: 0.85 }]}>
-        <View style={estudoEstilos.alternar}>
-        <View style={estudoEstilos.alternarIcone} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <Icone nome={modo === 'ideia' ? 'livro' : 'lampada'} tamanho={20} cor={cores.acao} />
-        </View>
-        <View style={estudoEstilos.alternarTextos}>
-          <Text style={estudoEstilos.alternarTitulo}>{modo === 'ideia' ? mensagens.inicio.material : mensagens.inicio.voltarIdeia}</Text>
-          <Text style={estudoEstilos.alternarDica}>{modo === 'ideia' ? mensagens.inicio.materialDica : mensagens.inicio.ideiaDica}</Text>
-        </View>
-        <Icone nome="seta" tamanho={20} cor={cores.textoSecundario} />
-        </View>
-      </Pressable>
-      <View style={modo !== 'ideia' && { display: 'none' }}>
-        {larga ? <View testID="ideias-pedido" role="group" accessibilityLabel={mensagens.pedido.sugestoes} style={estudoEstilos.ideiasLargas}>
-          {ideias}
-        </View> : <ScrollView key={tema.id} testID="ideias-pedido" horizontal showsHorizontalScrollIndicator={false} role="group"
-          accessibilityLabel={mensagens.pedido.sugestoes} style={estudoEstilos.ideiasRolagem} contentContainerStyle={estudoEstilos.ideias}>
-          {ideias}
-        </ScrollView>}
-      </View>
+      {modo === 'material' && alternar}
       <View style={[estudoEstilos.saidasPedido, width <= 600 && estudoEstilos.saidasEstreitas, larga && estudoEstilos.saidasLargas]}>
         {porLink}
         <LinkComoFunciona desativado={ocupado} acao={comoFunciona} />
@@ -1709,22 +1721,6 @@ function LinkComoFunciona({ desativado, acao }: { desativado: boolean; acao: () 
   );
 }
 
-/** "Surpreenda-me": sorteia uma ideia de qualquer área. */
-function Surpresa({ desativada, acao }: { desativada: boolean; acao: () => void }) {
-  const [focado, setFocado] = useState(false);
-  return (
-    <Pressable testID="surpreenda-me" accessibilityRole="button" accessibilityState={{ disabled: desativada }} disabled={desativada}
-      onPress={acao} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
-      style={({ pressed }) => [pressed && { opacity: 0.8 }, focado && estilos.foco]}>
-      <View style={[estudoEstilos.surpresa, desativada && estudoEstilos.chipDesativada]}>
-        {/* .pedido-ideia .desenho: 24 px. */}
-        <Desenho nome="estrela" largura={24} />
-        <Text style={[estudoEstilos.surpresaTexto, desativada && { color: cores.textoSecundario }]}>{mensagens.pedido.surpresa}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 /** Área de interesse: mostra as ideias dela. A escolhida fica marcada, o ícone pula e o leitor de tela ouve que está selecionada. */
 function Area({ nome, icone, testID, escolhida, desativada, acao }: {
   nome: string;
@@ -1746,37 +1742,6 @@ function Area({ nome, icone, testID, escolhida, desativada, acao }: {
       </Animated.View>
       <Text style={[estudoEstilos.areaTexto, escolhida && { color: cores.acao }, desativada && { color: cores.textoSecundario }]}>{nome}</Text>
     </Pressable>
-  );
-}
-
-/** Ideia de objetivo: preenche o campo. Entra em sequência; a escolhida mostra o visto, que pula, e o leitor de tela ouve que está selecionada. */
-function Sugestao({ texto, icone, testID, ordem, escolhida, desativada, acao }: {
-  texto: string;
-  icone: NomeDesenho;
-  testID: string;
-  ordem: number;
-  escolhida: boolean;
-  desativada: boolean;
-  acao: () => void;
-}) {
-  const [focado, setFocado] = useState(false);
-  const entrada = useAparecer(ordem * 50, 360);
-  const pulo = usePulinho(escolhida, 1.35);
-
-  return (
-    <Animated.View style={estiloDeEntrada(entrada, 8, 1)}>
-      <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: escolhida, disabled: desativada }}
-        disabled={desativada} onPress={acao} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
-        // Como .pedido-ideia[aria-pressed='true']: a ideia escolhida fica com a borda, o texto e o fundo azuis.
-        style={({ pressed }) => [pressed && { opacity: 0.8 }, focado && estilos.foco]}>
-        <View style={[estudoEstilos.chip, escolhida && estudoEstilos.chipEscolhida, desativada && estudoEstilos.chipDesativada]}>
-          <Animated.View style={{ transform: [{ scale: pulo }] }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <Desenho nome={icone} largura={24} />
-          </Animated.View>
-          <Text numberOfLines={1} style={[estudoEstilos.chipTexto, escolhida && { color: cores.acao }, desativada && { color: cores.textoSecundario }]}>{texto}</Text>
-        </View>
-      </Pressable>
-    </Animated.View>
   );
 }
 
@@ -2354,11 +2319,14 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
           </View>
         </View>
       )}
+      {/* Fita: enquanto a trilha é montada, a impressora (como na web); com a proposta pronta, o mapa. O som e o anúncio de cada
+          lição seguem a fila da geração. */}
+      {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} />}
       {/* A prévia é rascunho, sem confete no troféu; no toque, o nó 1 e o Stu contam a criação (spec 04, "Criar a trilha"). */}
-      <Caminho claro nos={nos} extraChegada={44}
+      {pronta && <Caminho claro nos={nos} extraChegada={44}
         chegada={pronta} montando={!pronta} acompanhar={aoChegarAoFim} semFala respiroNoAlto={alturaPlaca + 20} aoMedirNo={aoMedirNo}
         stuNoNo1={pronta} festaPermitida={false} trofeuDoZero rascunho guardarNo1={guardarNo1}
-        criacao={criacao === null || criacao === 'guardando' ? null : criacao === 'criando' || criacao === 'criada' ? criacao : 'erro'} />
+        criacao={criacao === null || criacao === 'guardando' ? null : criacao === 'criando' || criacao === 'criada' ? criacao : 'erro'} />}
     </Tela>
   );
 }
@@ -2717,18 +2685,34 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
       fimSobABarra={!largo}
       // Como na web no celular (levantamento de paridade, M1): a barra da marca, com "Sair" e o selo de sincronia, rola e sai
       // de vista; o cabeçalho da trilha (rótulo, nome em até duas linhas e o anel) rola até o alto e fica parado lá.
-      abaixoDoLogo={largo ? undefined : <SeloSincronia sincronia={sincronia} />}
+      // Alvo B: no celular, o selo sai da barra da marca; atualizando ou sem rede, vira texto mono na linha do olho.
+      abaixoDoLogo={undefined}
       // No celular, a capa rola com a página e sai de vista antes do cabeçalho, que fica parado no alto. Como na web (medido
       // em 390 e 360): 28 da barra da marca até a capa (o vão de 20 do Tela e 8 aqui) e 16 da capa até a faixa.
       acimaDaFaixa={largo || !capa ? undefined : <View testID="capa-do-mapa" style={estudoEstilos.capaTrilhaFaixa}>{capa}</View>}
       faixaFixa={largo ? undefined : (
-        <View style={estudoEstilos.barraPlano}>
+        // Alvo B (Fita): só o olho "SUA TRILHA" (com "Compartilhar" e a engrenagem como ícones na ponta da linha), o título de
+        // 34/37 e o placar "1/6 lições" à direita. Como .painel--trilha .trilha-topo em fita-trilha.css.
+        <View style={[estudoEstilos.barraPlano, estilosTopo.barra]}>
           <View style={estudoEstilos.barraPlanoTexto}>
-            <Text style={[estudoEstilos.barraPlanoRotulo, caixaAlta]}>{mensagens.trilha.suaTrilha}</Text>
-            <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estudoEstilos.barraPlanoTitulo}>{plano.titulo}</Titulo>
-            {marcaDoTopo}
+            <View style={estilosTopo.linha}>
+              <Olho>{mensagens.trilha.suaTrilha}</Olho>
+              <SincroniaNaLinha texto={textoSincronia(sincronia, Date.now())} visivel={sincronia.estado !== 'atualizado'} />
+              <View style={{ flex: 1 }} />
+              {comCompartilhar && compartilhar && (
+                <BotaoIcone icone="compartilhar" testID="plano-compartilhar" rotulo={mensagens.compartilhar.entradaRotulo(plano.titulo)} tamanho={20}
+                  cor={cores.tinta} desativado={ocupado} acao={compartilhar} />
+              )}
+              {configurar && (
+                <BotaoIcone icone="engrenagem" testID="plano-configurar" rotulo={mensagens.configuracoes.entradaRotulo(plano.titulo)} tamanho={20}
+                  cor={cores.tinta} desativado={ocupado} acao={configurar} />
+              )}
+            </View>
+            <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estilosTopo.titulo}>{plano.titulo}</Titulo>
+            {plano.recebida && <TrilhaRecebida recebida={plano.recebida} />}
+            {etapa.aviso && <AvisoDaTrilha texto={etapa.aviso} />}
           </View>
-          <AnelProgresso progresso={plano.progresso} tamanho={44} />
+          <PlacarDaTrilha concluidas={plano.progresso.concluidas} total={plano.progresso.total} />
         </View>
       )}
       // No celular, o cartão da próxima lição flutua sobre o mapa, como na web; o conteúdo ganha folga para passar por baixo.
@@ -2776,7 +2760,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
         </View>
       )}
       {nos.length > 0 ? (
-        <Caminho nos={nos} stu={!proximo && plano.preparo ? textosPreparo[plano.preparo] : falaDoStu(nos)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
+        <Caminho nos={nos} stu={!proximo && plano.preparo ? textosPreparo[plano.preparo] : falaDoStu(nos)} stuAviso={!proximo && Boolean(plano.preparo)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
           rolarPara={rolarPara} aoRolar={rolar} aoAbrir={(no) => abrirLicao(no.id)} estilo={largo ? undefined : estudoEstilos.caminhoNaTrilha} extraChegada={120}
           aoMedirAtual={(topo, base) => {
             atualNaRolagem.current = { topo, base };
@@ -2917,7 +2901,7 @@ function BarraProgresso({ progresso, testID, naFaixa = false, comPercentual = fa
  * sincronia, o título, o progresso com a porcentagem e o único botão primário da tela. Com tudo concluído, o rótulo vira
  * "Você concluiu suas trilhas!" e a ação, rever. O "Apagar" continua discreto, como nos outros cartões.
  */
-function CartaoDestaque({ plano, indice, sincronia, ocupado, abrir, apagar, compartilhar, configurar, postar }: {
+function CartaoDestaque({ plano, ocupado, abrir, apagar, compartilhar, configurar, postar, atras = 0 }: {
   postar?: AtalhoPostar;
   plano: PlanoResumo;
   indice: number;
@@ -2929,52 +2913,25 @@ function CartaoDestaque({ plano, indice, sincronia, ocupado, abrir, apagar, comp
   configurar: () => void;
   /** "Compartilhar" no menu "•••", acima de "Apagar" (só na trilha da própria pessoa, com o compartilhar ligado). */
   compartilhar?: () => void;
+  /** Quantas trilhas ficam atrás na pilha: a carta da frente entra depois delas (M6). */
+  atras?: number;
 }) {
   const { concluidas, total } = plano.progresso;
   const concluido = total > 0 && concluidas === total;
   let acao: string = mensagens.planos.continuar;
   if (concluido) acao = mensagens.planos.rever;
   else if (concluidas === 0 && !temAndamentoNoPlano(plano.id)) acao = mensagens.planos.comecar;
-  const { chao, relevo } = coresDaRegiao(Math.max(0, indice));
-  const enfeites = regiaoDoTrecho(Math.max(0, indice)).enfeites;
-  const entrada = useAparecer(80, 420, true);
 
+  // Fita (s4-b), como .fita-pilha .plano-destaque da web: a carta azul da frente, com a capa escolhida no alto quando há uma,
+  // o placar "1/6", os segmentos e o botão branco; o "•••" no canto, com os pontos em branco. O Stu é o da pilha.
   return (
-    // .plano-destaque: borda de 2 que fecha em volta e o degrau de 4 por fora (box-shadow 0 4px 0 #c3cdf2). A face recorta a
-    // cena (overflow hidden), então o degrau é a camada de fora.
-    <Animated.View testID="plano-destaque" style={[degrauFora(4, 24, cores.destaqueBorda), estudoEstilos.destaqueFora, estiloDeEntrada(entrada)]}>
-    <View style={estudoEstilos.destaque}>
-      <View style={[estudoEstilos.destaqueCena, { backgroundColor: chao }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        {/* Como .plano-destaque__capa da web: com capa escolhida nas configurações, ela entra no lugar da ilustração. A foto
-            da própria trilha vai com a sessão (em revisão, só a dona a vê). */}
-        {plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : (
-          <>
-            <View style={[estudoEstilos.cartaoColina, estudoEstilos.cartaoColinaDestaque, { backgroundColor: relevo }]} />
-            <Desenho nome={enfeites[0]} largura={40} estilo={[estudoEstilos.cartaoEnfeite, { left: '9%' }]} />
-            <Desenho nome={enfeites[2]} largura={36} estilo={[estudoEstilos.cartaoEnfeite, { right: '9%' }]} />
-            {/* Spec 13: `stu-feliz` de 64, na sombra de contato, que se mexe uma vez ao abrir (emenda E1). */}
-            <View style={estudoEstilos.destaqueStu}>
-              <Stu nome="stu-feliz" tamanho={64} animado="uma-vez" sombra />
-            </View>
-          </>
-        )}
-      </View>
-      {/* Como .plano-cartao__menu da web: o "•••" dentro da arte, 8 do topo e da direita dela (24 do cartão), com o "Apagar"
-          num balão embaixo. */}
-      <MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar} testID="apagar-destaque" estilo={estudoEstilos.menuDestaque} />
-      <View style={estudoEstilos.destaqueCorpo}>
-        <View style={estudoEstilos.destaqueTopo}>
-          <Text style={[estudoEstilos.destaqueRotulo, caixaAlta]}>{(concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo)}</Text>
-        </View>
-        <Text accessibilityRole="header" style={[estilos.subtitulo, estudoEstilos.destaqueTitulo, estudoEstilos.destaqueTituloTamanho]}>{plano.titulo}</Text>
-        <MarcaCompartilhar marcas={plano} />
-        <BarraProgresso progresso={plano.progresso} comPercentual />
-        {/* 14 da linha do progresso (21) até o botão, como .plano-destaque na web (o corpo tem vão de 8). */}
-        <Botao rotulo={acao} testID="abrir-destaque" icone="seta" nomeAcessivel={`${acao}: ${plano.titulo}`} desativado={ocupado} acao={abrir}
-          estilo={{ marginTop: 6 }} />
-      </View>
-    </View>
-    </Animated.View>
+    <CartaDaFrente testID="plano-destaque" total={atras} rotulo={concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}
+      titulo={plano.titulo} concluidas={concluidas} totalLicoes={total}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      marca={<MarcaCompartilhar marcas={plano} />}
+      menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
+        testID="apagar-destaque" estiloBotao={menuDaPilha.frente} corDosPontos={cores.fundo} />}
+      acao={<Botao rotulo={acao} testID="abrir-destaque" icone="seta" variante="secundario" nomeAcessivel={`${acao}: ${plano.titulo}`} desativado={ocupado} acao={abrir} />} />
   );
 }
 
@@ -2982,7 +2939,7 @@ function CartaoDestaque({ plano, indice, sincronia, ocupado, abrir, apagar, comp
  * Cartão de um plano em Meus planos, como na web: uma faixa do mundo (cada plano numa região), o título, o progresso e a
  * ação que cabe: começar, continuar ou rever a trilha concluída.
  */
-function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, configurar, secundario = false, postar }: {
+function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, configurar, postar, ordem = 0, atras = 1 }: {
   postar?: AtalhoPostar;
   /** "Configurações" no menu "•••", antes de "Apagar". */
   configurar: () => void;
@@ -2992,6 +2949,9 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
   secundario?: boolean;
   plano: PlanoResumo;
   indice: number;
+  /** A vez da carta atrás da da frente (0 logo atrás) e quantas são: a cor, a inclinação e a entrada (M6). */
+  ordem?: number;
+  atras?: number;
   ocupado: boolean;
   abrir: () => void;
   apagar: () => void;
@@ -3001,45 +2961,15 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
   let acao: string = mensagens.planos.continuar;
   if (concluido) acao = mensagens.planos.rever;
   else if (concluidas === 0 && !temAndamentoNoPlano(plano.id)) acao = mensagens.planos.comecar;
-  const { chao, relevo } = coresDaRegiao(indice);
-  const enfeites = regiaoDoTrecho(indice).enfeites;
-  const entrada = useAparecer(120 + indice * 80, 420);
 
+  // Fita: uma carta de trás da pilha (ouro e lavanda, ±3°), inteira tocável, com a contagem mono e o "•••".
   return (
-    // .plano-cartao: borda de 2 em volta e o degrau de 4 por fora (box-shadow 0 4px 0 gelo); a face recorta a cena.
-    <Animated.View style={[degrauFora(4, 24, cores.gelo), estudoEstilos.cartaoFora, estiloDeEntrada(entrada)]}>
-    <View style={estudoEstilos.cartao}>
-      <View style={[estudoEstilos.cartaoCena, { backgroundColor: chao }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        {/* Como .plano-cartao__capa da web: a capa escolhida no lugar da ilustração; o selo de concluída fica por cima. A
-            foto da própria trilha vai com a sessão (em revisão, só a dona a vê). */}
-        {plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : (
-          <>
-            <View style={[estudoEstilos.cartaoColina, { backgroundColor: relevo }]} />
-            <Desenho nome={enfeites[0]} largura={46} estilo={[estudoEstilos.cartaoEnfeite, { left: '8%' }]} />
-            <Desenho nome={enfeites[1]} largura={26} estilo={[estudoEstilos.cartaoEnfeite, { left: '30%' }]} />
-            <Desenho nome={enfeites[3]} largura={34} estilo={[estudoEstilos.cartaoEnfeite, { right: '26%' }]} />
-            <Desenho nome={enfeites[2]} largura={44} estilo={[estudoEstilos.cartaoEnfeite, { right: '6%' }]} />
-          </>
-        )}
-        {concluido && (
-          <View style={estudoEstilos.cartaoSelo}>
-            <Icone nome="trofeu" tamanho={16} cor={cores.sucesso} />
-            <Text style={estudoEstilos.cartaoSeloTexto}>{mensagens.planos.concluido}</Text>
-          </View>
-        )}
-      </View>
-      <View style={estudoEstilos.cartaoCorpo}>
-        <Text accessibilityRole="header" style={[estilos.tituloBloco, estudoEstilos.cartaoTitulo]}>{plano.titulo}</Text>
-        <MarcaCompartilhar marcas={plano} />
-        <BarraProgresso progresso={plano.progresso} />
-        <View style={estudoEstilos.cartaoAcao}>
-          <Botao rotulo={acao} testID={`abrir-plano-${indice}`} icone="seta" variante={concluido || secundario ? 'secundario' : 'primario'}
-            nomeAcessivel={`${acao}: ${plano.titulo}`} desativado={ocupado} acao={abrir} />
-        </View>
-      </View>
-      <MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar} testID={`apagar-plano-${indice}`} />
-    </View>
-    </Animated.View>
+    <CartaDeTras testID={`abrir-plano-${indice}`} indice={ordem} total={atras} titulo={plano.titulo}
+      contagem={`${mensagens.planos.contagemCurta(concluidas, total)}${concluido ? ' ✓' : ''}`} marca={<MarcaCompartilhar marcas={plano} />}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      nomeAcessivel={`${acao}: ${plano.titulo}. ${mensagens.planos.contagem(concluidas, total)}`} desativado={ocupado} abrir={abrir}
+      menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
+        testID={`apagar-plano-${indice}`} estiloBotao={menuDaPilha.atras} />} />
   );
 }
 
@@ -3051,7 +2981,9 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
 /** O atalho "Postar no meu perfil" / "Tirar do meu perfil" do "•••" (spec 10): se a trilha já está no perfil e o que fazer. */
 type AtalhoPostar = { noPerfil: boolean; acao: () => void };
 
-function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, postar, testID, estilo }: { titulo: string; ocupado: boolean; apagar: () => void; compartilhar?: () => void; configurar: () => void; postar?: AtalhoPostar; testID: string; estilo?: StyleProp<ViewStyle> }) {
+function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, postar, testID, estilo, estiloBotao, corDosPontos }: { titulo: string; ocupado: boolean; apagar: () => void; compartilhar?: () => void; configurar: () => void; postar?: AtalhoPostar; testID: string; estilo?: StyleProp<ViewStyle>;
+  /** Fita: o botão "•••" sobre a carta (translúcido) e os pontos em branco na carta azul. */
+  estiloBotao?: StyleProp<ViewStyle>; corDosPontos?: string }) {
   const acoes: AcaoDoMenu[] = [
     ...(compartilhar ? [{ rotulo: mensagens.compartilhar.entrada, icone: 'compartilhar' as const, aoEscolher: compartilhar, testID: `${testID}-compartilhar`,
       nomeAcessivel: mensagens.compartilhar.entradaRotulo(titulo) }] : []),
@@ -3064,14 +2996,9 @@ function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, posta
   ];
   return (
     <View style={[estudoEstilos.menu, estilo]}>
-      <MenuDeAcoes rotulo={mensagens.planos.maisOpcoesRotulo(titulo)} acoes={acoes} testID={`${testID}-menu`} desativado={ocupado} estiloBotao={estudoEstilos.menuBotao} />
+      <MenuDeAcoes rotulo={mensagens.planos.maisOpcoesRotulo(titulo)} acoes={acoes} testID={`${testID}-menu`} desativado={ocupado} estiloBotao={[estudoEstilos.menuBotao, estiloBotao]} corDosPontos={corDosPontos} />
     </View>
   );
-}
-
-/** Tempo em minutos e segundos, como 1:05. */
-function formatarTempo(segundos: number) {
-  return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
 }
 
 /**
@@ -3095,19 +3022,25 @@ function TelaConcluida({ etapa, acoes, mensagem, rodape, ocupado, visitante, com
   const trilhaFeita = plano.progresso.total > 0 && plano.progresso.concluidas === plano.progresso.total;
   // Ficou exercício sem acerto ou a prática não saiu: a conclusão vira um lembrete gentil (sem confete nem raios).
   const comLembrete = Boolean(resumo && (resumo.acertos < resumo.exercicios || resumo.pratica === 'ainda_nao'));
+  const idDaProxima = trilhaFeita ? undefined : proximaDoCaminho(plano);
+  const tituloDaProxima = idDaProxima ? plano.fluxos.flatMap((fluxo) => fluxo.licoes).find((item) => item.id === idDaProxima)?.titulo : undefined;
 
   return (
     <Tela pagina="concluida" semCabecalho rodape={rodape} estiloConteudo={estudoEstilos.fimQuarenta}>
       {/* Sem chuva de confete quando ficou exercício sem acerto ou a prática não saiu: a conclusão vira um lembrete gentil. */}
-      <View style={estudoEstilos.conclusaoTopo}>
-        {/* Uma expressão do kit atual, em 110, sem ampliar o personagem provisório ou repetir celebrações. */}
-        <CenaConclusao nome={trilhaFeita ? 'stu-celebrando' : comLembrete ? 'stu-encorajador' : 'stu-comemorando'}
-          tamanho={110} />
-        <Titulo testID="titulo-conclusao" foco estilo={[estudoEstilos.textoCentro, estudoEstilos.conclusaoTitulo]}>
-          {trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}
-        </Titulo>
-        <Text style={[estudoEstilos.conclusaoLicao, estudoEstilos.textoCentro]}>{trilhaFeita ? plano.titulo : licao.titulo}</Text>
-      </View>
+      {/* Fita (s6-b), como a web: o Stu acima do recibo, que sai da fenda (M8) com o título, só as linhas que a lição teve
+          (sem pontos nem medalha, D16), o picote, a próxima lição (ou o resumo da trilha) e o código de barras. */}
+      <ReciboDaConclusao alturaDoStu={110}
+        stu={<Stu nome={trilhaFeita ? 'stu-celebrando' : comLembrete ? 'stu-encorajador' : 'stu-comemorando'} tamanho={110} animado="acontecimento" acontecimento="conclusao" ciclos={1} />}
+        cabeca={<View style={estudoEstilos.conclusaoTopo}>
+          <Titulo testID="titulo-conclusao" foco estilo={[estudoEstilos.textoCentro, estudoEstilos.conclusaoTitulo, estudoEstilos.reciboTitulo]}>
+            {trilhaFeita ? mensagens.licao.trilhaConcluida : mensagens.licao.concluida}
+          </Titulo>
+          <Text style={[estudoEstilos.conclusaoLicao, estudoEstilos.textoCentro, estudoEstilos.reciboLicao]}>{trilhaFeita ? plano.titulo : licao.titulo}</Text>
+        </View>}
+        resumo={resumo} legenda={resumo && trilhaFeita ? mensagens.licao.resumo.ultimaLicao : undefined}
+        proxima={tituloDaProxima}
+        resumoDaTrilha={trilhaFeita ? mensagens.licao.trilhaResumo(plano.progresso.total, plano.fluxos.length, plano.estatisticas) : undefined} />
       <View style={estudoEstilos.conclusaoNucleo}>
         <View style={[estudoEstilos.bloco, estudoEstilos.blocoProgresso]}>
           <Text accessibilityRole="header" style={[estilos.tituloBloco, estudoEstilos.tituloProgresso]}>{mensagens.licao.progresso}</Text>
@@ -3140,12 +3073,6 @@ function TelaConcluida({ etapa, acoes, mensagem, rodape, ocupado, visitante, com
       {(trilhaFeita || !comConquista) && <Text style={estudoEstilos.comemoracao}>
         {trilhaFeita ? mensagens.licao.trilhaConcluidaTexto(plano.titulo) : mensagens.licao.comemoracao}
       </Text>}
-      {trilhaFeita && <View testID="resumo-trilha" style={estudoEstilos.resumoTrilha}>
-        <Icone nome="trofeu" tamanho={18} cor={cores.textoSecundario} />
-        <Text style={estudoEstilos.resumoTrilhaTexto}>{mensagens.licao.trilhaResumo(plano.progresso.total, plano.fluxos.length, plano.estatisticas)}</Text>
-      </View>}
-      {resumo && trilhaFeita && <Text style={estudoEstilos.legendaNumeros}>{mensagens.licao.resumo.ultimaLicao}</Text>}
-      {resumo && <NumerosDaLicao resumo={resumo} />}
       {licao.falas && licao.falas.length > 0 && (
         <View style={[estudoEstilos.bloco, estudoEstilos.blocoConclusao]}><FrasesDaLicao falas={licao.falas} /></View>
       )}
@@ -3166,64 +3093,6 @@ function CartaoHistoria({ titulo, texto, tipo }: { titulo: string; texto: string
         <Text style={estudoEstilos.historiaDescricao}>{texto}</Text>
       </View>
     </View>
-  );
-}
-
-/** Uma única reação do Stu, sem raios, confete ou ciclos que disputem com a retomada. */
-function CenaConclusao({ nome, tamanho }: { nome: NomeStu; tamanho: number }) {
-  return (
-    <View style={estudoEstilos.cena} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <Stu nome={nome} tamanho={tamanho} animado="acontecimento" acontecimento="conclusao" ciclos={1} sombra />
-      <View style={estudoEstilos.seloAnel}>
-        <View style={estudoEstilos.seloConclusao}>
-          <Icone nome="check" tamanho={18} cor={cores.fundo} traco={3.2} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
-/** Métricas reais em duas colunas neutras; o nome acessível usa os valores finais, não a contagem animada. */
-function NumerosDaLicao({ resumo }: { resumo: ResumoLicao }) {
-  const textos = mensagens.licao.resumo;
-  const [largura, setLargura] = useState(0);
-  const segundos = useContagem(resumo.segundos, 900, 650);
-  const itens = [
-    { chave: 'tempo', icone: 'relogio' as const, rotulo: textos.tempo, valor: formatarTempo(segundos) },
-    { chave: 'acerto', icone: 'alvo' as const, rotulo: textos.acerto,
-      valor: textos.acertos(resumo.acertosDePrimeira, resumo.exercicios) },
-    { chave: 'etapas', icone: 'check' as const, rotulo: textos.etapas, valor: textos.etapasFeitas(resumo.etapas) },
-    ...(resumo.pratica ? [{ chave: 'pratica', icone: 'relogio' as const, rotulo: textos.pratica, valor: mensagens.licao.pratica.opcoes[resumo.pratica] }] : []),
-  ];
-  return (
-    <View style={estudoEstilos.numeros} onLayout={({ nativeEvent: { layout } }) => setLargura((atual) => atual === layout.width ? atual : layout.width)} accessible accessibilityLabel={`${textos.titulo}: ${itens.map((item) => `${item.rotulo} ${item.chave === 'tempo' ? formatarTempo(resumo.segundos) : item.valor}`).join(', ')}`}>
-      {/* Com a prática, quatro números: dois por linha. */}
-      {itens.map((item, indice) => <CartaoNumero key={item.chave} {...item} ordem={indice} base="46%" largura={largura > 0 ? (largura - 12) / 2 : undefined} />)}
-    </View>
-  );
-}
-
-function CartaoNumero({ icone, rotulo, valor, ordem, base, largura }: {
-  largura?: number;
-  icone: NomeIcone; rotulo: string; valor: string; ordem: number; base: `${number}%`;
-}) {
-  const entrada = useAparecer(600 + ordem * 120, 480, true);
-  return (
-    // A medida da coluna mantém o terceiro item com a mesma largura, como a grade web.
-    <Animated.View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      style={[{ flex: largura === undefined ? 1 : undefined, width: largura, minWidth: 0, flexBasis: largura === undefined ? base : undefined }, estiloDeEntrada(entrada, 8)]}>
-      <View style={estudoEstilos.numero}>
-      <View style={estudoEstilos.numeroRotulo}>
-        {/* O ícone do rótulo tem 16 px com traço de 1,83 px (2,75 na grade de 24), o que a web calcula em 390 e 360. */}
-        <Icone nome={icone} tamanho={16} cor={cores.textoSecundario} traco={2.25} />
-        {/* Uma linha só (em 360, "DE PRIMEIRA" quebrava em duas e desalinhava os três cartões). */}
-        <Text style={estudoEstilos.numeroRotuloTexto}>{rotulo}</Text>
-      </View>
-      <View style={estudoEstilos.numeroValor}>
-        <Text style={estudoEstilos.numeroValorTexto}>{valor}</Text>
-      </View>
-      </View>
-    </Animated.View>
   );
 }
 
@@ -3286,12 +3155,14 @@ const estudoEstilos = StyleSheet.create({
   pedidoHeroiBaixo: { gap: 8, paddingTop: 0 },
   // O cartão do material na web: o vão de 18 do painel mais os 24 de margem do cartão, em cima e embaixo (o cartão do app tem 12).
   materialNoPedido: { marginTop: 30, marginBottom: 12 },
-  // Como .pedido-heroi h1 da web no celular: 30 px (clamp de 1,875rem), entrelinha 1,08.
-  pedidoTitulo: { fontSize: 30, lineHeight: 36, textAlign: 'left', letterSpacing: -0.6 },
+  // Fita: o título gigante de .pedido-novo .pedido-heroi h1 (34/37, -1,4), 10 abaixo do olho.
+  pedidoTitulo: { marginTop: 10, fontSize: 34, lineHeight: 37, textAlign: 'left', letterSpacing: -1.4 },
   // Janela baixa (até 700 de altura): o título numa linha só, como o esboço da banca da noite em 390×667.
   pedidoTituloBaixo: { fontSize: 24, lineHeight: 30 },
   // Spec 16, item 35: o subtítulo do material em 15/22.
   pedidoFalaMaterial: { minHeight: 22, fontSize: 15, lineHeight: 22 },
+  // Nas ideias, a fala fica só para o leitor de tela (o .pedido-heroi__fala recortado da web).
+  pedidoFalaOculta: { position: 'absolute', width: 1, height: 1, minHeight: 0, overflow: 'hidden' },
   // A pílula "Ver mais abaixo" do material, como a da aula (.aula-mais-abaixo).
   maisAbaixo: { alignSelf: 'center', minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 4,
     borderRadius: 999, borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo, boxShadow: `0 2px 0 ${cores.gelo}` },
@@ -3300,12 +3171,13 @@ const estudoEstilos = StyleSheet.create({
   // .pedido-alternar (regra final de pedido.css): borda lisa de 2 em #C3CDF2, raio 22, degradê e degrau de 3 por fora.
   // O cartão compacto (banca da noite §3): 64 de altura, o ícone num quadro de 40, o título 16/24 e a dica 14/20.
   alternarFora: { marginTop: 16 },
-  alternar: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, paddingLeft: 12, paddingRight: 16,
-    borderRadius: 18, borderWidth: 1, borderColor: cores.gelo, backgroundColor: cores.fundo },
-  alternarDica: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 20 },
-  alternarIcone: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.superficieSutil },
+  // Fita: dentro do ingresso, a parte de baixo do bilhete (68, respiro 12/18, sem borda); com o material, um bilhete sozinho.
+  alternar: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 12, paddingHorizontal: 18 },
+  alternarBilhete: { borderRadius: 20, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
+  alternarDica: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '600', fontSize: 14, lineHeight: 21 },
+  alternarIcone: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.ceu },
   alternarTextos: { flex: 1 },
-  alternarTitulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
+  alternarTitulo: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   // Topo da trilha e anel de progresso
   topoTrilha: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 12, paddingTop: 4 },
   topoTrilhaTexto: { flex: 1, minWidth: 0 },
@@ -3435,6 +3307,9 @@ const estudoEstilos = StyleSheet.create({
   reverTexto: { flexShrink: 1, color: cores.alerta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'left' },
   textoCentro: { textAlign: 'center' },
   conclusaoTitulo: { fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
+  // Fita (s6-b): o título grande do recibo e o nome da lição na tinta suave, como .conclusao-recibo na web.
+  reciboTitulo: { color: cores.tinta, fontSize: 34, lineHeight: 37, letterSpacing: -1.4 },
+  reciboLicao: { color: cores.tintaSuave },
   cena: { width: 110, height: 110, alignItems: 'center', justifyContent: 'flex-end', marginBottom: 0 },
   // O anel branco de 4 (box-shadow 0 0 0 4px) fica por fora do círculo de 50 (right 6 e bottom 30 na web).
   seloAnel: { position: 'absolute', right: -5, bottom: 5, padding: 3, borderRadius: 18, backgroundColor: cores.fundo },
@@ -3481,12 +3356,14 @@ const estudoEstilos = StyleSheet.create({
     color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24 },
   // A confirmação na lista segue .trilha-aviso da web. O aviso de cancelamento continua usando o estilo neutro.
   avisoTrilhaSalva: { marginTop: 0, borderRadius: 14, backgroundColor: '#E3F6EA', color: '#14513B', fontWeight: '800' },
-  campoPedido: { marginTop: 20, marginBottom: 16, gap: 8 },
-  campoSemRelevo: { borderRadius: 18 },
-  entradaPedido: { minHeight: 112, paddingVertical: 18, paddingHorizontal: 16, borderWidth: 1.5, borderRadius: 18,
-    borderColor: '#7B8AAF', backgroundColor: cores.fundo, fontSize: 17, lineHeight: 26, fontWeight: '600' },
-  entradaPedidoBaixa: { minHeight: 88, paddingVertical: 14 },
-  entradaPedidoFocada: { borderColor: cores.acao, outlineWidth: 0 },
+  // Fita: o ingresso (.pedido-ingresso), 18 abaixo do título; o campo some dentro do bilhete, com a letra grande da web (24/30).
+  ingresso: { marginTop: 18 },
+  campoPedido: { gap: 6, paddingTop: 14, paddingBottom: 14, paddingHorizontal: 18 },
+  campoSemRelevo: { borderRadius: 0 },
+  entradaPedido: { minHeight: 60, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', boxShadow: 'none',
+    color: cores.tinta, fontFamily: fontes.titulo, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.5 },
+  entradaPedidoBaixa: { minHeight: 60 },
+  entradaPedidoFocada: { outlineWidth: 0 },
   entradaPedidoVazia: { fontWeight: '600' },
   // A face do "Montar minha trilha" tem 56 na web (o degrau de 4 vem por fora).
   criar: { minHeight: 52 },

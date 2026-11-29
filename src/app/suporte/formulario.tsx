@@ -5,6 +5,8 @@ import { MOTIVOS_DENUNCIA, type MotivoDenuncia } from '@studoo/contratos';
 import { mensagens } from '../../mensagens/pt-BR';
 import { Botao } from '../../ui';
 import { VoltarDaPagina } from '../comunidade';
+import { Marcado } from '../fita-contas';
+import '../fita-contas.css';
 
 export async function pedido<T>(url: string, corpo?: unknown): Promise<T> {
   const r = await fetch(url, corpo === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
@@ -44,7 +46,7 @@ export function FormularioSuporte({ tipo, alvo, nomeAlvo, inicial = '', logado =
     {tipo && alvo
       ? <Link className="voltar-pagina" href={`/${tipo === 'trilha' ? 't' : 'p'}/${alvo}`}>{mensagens.voltar}</Link>
       : <VoltarDaPagina destino={logado ? '/?tela=perfil' : '/login'} />}
-    <h1>{tipo ? mensagens.comunidade.denuncia[tipo === 'trilha' ? 'tituloTrilha' : 'tituloPerfil'] : 'Suporte do Studoo'}</h1>
+    <h1><Marcado texto={tipo ? mensagens.comunidade.denuncia[tipo === 'trilha' ? 'tituloTrilha' : 'tituloPerfil'] : 'Suporte do Studoo'} /></h1>
     {tipo && <><p className="denuncia__alvo">{nomeAlvo || <code>{alvo}</code>}</p>
       <p>{tipo === 'trilha' ? mensagens.comunidade.denuncia.texto : mensagens.comunidade.denuncia.textoPerfil}</p></>}
     {recibo ? <section aria-live="polite"><h2>{tipo ? 'Denúncia enviada' : 'Mensagem recebida'}</h2><p>Guarde seu protocolo para acompanhar a resposta da equipe.</p><code>{recibo}</code></section> :

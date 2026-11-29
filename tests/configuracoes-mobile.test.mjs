@@ -174,15 +174,14 @@ test('a capa escolhida aparece nos cartões de Minhas trilhas e no alto do mapa,
   // Nos dois cartões, a capa entra no lugar da ilustração, na área inteira da cena (.plano-destaque__capa e
   // .plano-cartao__capa da web); sem capa, a ilustração de sempre. A foto da própria trilha vai com a sessão (em revisão,
   // só a dona a vê); a recebida, sem o token.
+  // Direção Fita (pilha, s4-b): os cartões viraram cartas sem a ilustração da região; a capa escolhida continua, no alto da
+  // carta azul da frente e como miniatura nas de trás (fita-trilha.tsx). O "concluída" virou o ✓ junto da contagem mono.
   for (const nome of ['CartaoDestaque', 'CartaoPlano']) {
     const corpo = corpoDe(nome);
-    assert.match(corpo, /\{plano\.capa \? <CapaDaTrilha semente=\{plano\.id\} tema=\{plano\.tema \?\? null\} capa=\{plano\.capa\} estilo=\{StyleSheet\.absoluteFill\} daDona=\{!plano\.recebida\} \/> : \(/,
-      `${nome}: a capa no lugar da ilustração`);
-    assert.ok(corpo.indexOf('<CapaDaTrilha') < corpo.indexOf('cartaoColina'), `${nome}: a colina só sem capa`);
+    assert.match(corpo, /capa=\{plano\.capa \? <CapaDaTrilha semente=\{plano\.id\} tema=\{plano\.tema \?\? null\} capa=\{plano\.capa\} estilo=\{StyleSheet\.absoluteFill\} daDona=\{!plano\.recebida\} \/> : undefined\}/,
+      `${nome}: a capa escolhida na carta`);
   }
-  // O selo de concluída continua por cima da capa (fica fora do condicional).
-  const cartao = corpoDe('CartaoPlano');
-  assert.ok(cartao.indexOf('{concluido && (') > cartao.indexOf('</>\n        )}'), 'o selo de concluída vem depois do condicional da capa');
+  assert.match(corpoDe('CartaoPlano'), /concluido \? ' ✓' : ''/, 'a trilha concluída continua marcada');
   assert.match(web, /export function CapaDaTrilha/);
 
   // No mapa: .trilha-capa (4:1, até 140, cantos de 20), na imagem grande; no celular, acima da faixa parada.

@@ -6,6 +6,7 @@ import { AvisoDoApp, Botao, estilos } from './interface';
 import * as WebBrowser from 'expo-web-browser';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { cores, fontes } from './tema';
+import { Tracejado, estilosContas } from './fita-contas';
 
 /*
  * Segurança da comunidade no app (spec 14, regra 1.2 da Apple), a parte que não é o bloqueio nem a denúncia dos cartões
@@ -52,9 +53,12 @@ export function SecaoAjuda({ desativado = false }: { desativado?: boolean }) {
   ];
   return (
     <View testID="ajuda" style={seg.lista}>
-      {itens.map((item) => (
+      {itens.map((item, indice) => (
+        // Toque retrô (Fita): a linha afunda 2 e fica no papel enquanto pressionada, como :active da web.
         <Pressable key={item.testID} testID={item.testID} accessibilityRole="link" disabled={desativado} accessibilityState={{ disabled: desativado }}
-          onPress={() => abrirPaginaDoStudoo(item.caminho)} style={({ pressed }) => [seg.linha, pressed && { backgroundColor: cores.nevoa }]}>
+          onPress={() => abrirPaginaDoStudoo(item.caminho)}
+          style={({ pressed }) => [seg.linha, pressed && seg.linhaPressionada]}>
+          {indice > 0 && <Tracejado noTopo />}
           <Text style={seg.linhaTexto}>{item.rotulo}</Text>
           <Icone nome="seta" tamanho={18} cor={cores.textoSecundario} />
         </Pressable>
@@ -99,8 +103,9 @@ export function SecaoBloqueadas({ cliente, desativado = false, versao = 0 }: { c
   if (itens.length === 0) return <Text testID="bloqueadas-vazia" style={estilos.texto}>{s.bloqueadasVazia}</Text>;
   return (
     <View testID="bloqueadas" style={seg.lista}>
-      {itens.map((item) => (
+      {itens.map((item, indice) => (
         <View key={item.id} testID={`bloqueada-${item.id}`} style={seg.linha}>
+          {indice > 0 && <Tracejado noTopo />}
           <Text style={seg.linhaTexto} numberOfLines={2}>{item.nome}</Text>
           <Botao rotulo={s.desbloquear} nomeAcessivel={s.desbloquearRotulo(item.nome)} variante="secundario" compacto testID={`desbloquear-${item.id}`}
             desativado={desativado || ocupado !== null} carregando={ocupado === item.id} acao={() => void desbloquear(item.id)} />
@@ -160,9 +165,10 @@ export function RecusaDoConteudo({ testID = 'conteudo-recusado' }: { testID?: st
 const seg = StyleSheet.create({
   ajudaEntrada: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   ajudaEntradaTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
-  lista: { borderWidth: 2, borderColor: cores.gelo, borderRadius: 16, overflow: 'hidden' },
-  linha: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 8,
-    borderBottomWidth: 1, borderBottomColor: cores.gelo },
+  // Fita: a lista é um bilhete (contorno de 2 e degrau de 5 na tinta), com o tracejado claro entre as linhas (.seguranca-lista).
+  lista: { ...estilosContas.bilhete, overflow: 'hidden' },
+  linha: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 8 },
+  linhaPressionada: { backgroundColor: cores.papel, transform: [{ translateY: 2 }] },
   linhaTexto: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   carregando: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22 },
   erro: { color: cores.erro, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 15, lineHeight: 22 },

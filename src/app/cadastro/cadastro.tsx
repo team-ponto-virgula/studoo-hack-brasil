@@ -10,6 +10,8 @@ import { AcaoPrincipal, Botao, EstadoErro, Icone, Logo } from '../../ui';
 import { BotaoSom } from '../som';
 import { BotaoGoogle } from '../botao-google';
 import { emailDoCodigo, esquecerEmailDoCodigo, lembrarEmailDoCodigo, tomarCodigoDoLink } from '../codigo-do-link';
+import { Marcado } from '../fita-contas';
+import '../fita-contas.css';
 
 const m = mensagens.cadastro;
 
@@ -84,7 +86,7 @@ export function Cadastro({ googleDisponivel }: { googleDisponivel: boolean }) {
     <header className="recuperar-topo"><Logo /><div className="recuperar-acoes"><BotaoSom /><Link className="botao botao--texto" href="/login">{mensagens.voltar}</Link></div></header>
     <section className="recuperar-cartao">
       <div className="recuperar-simbolo" aria-hidden="true"><Icone nome="cadeado" /></div>
-      <h1 ref={titulo} tabIndex={-1}>{m.titulo}</h1>
+      <h1 ref={titulo} tabIndex={-1}><Marcado texto={m.titulo} /></h1>
       {etapa === 'email' && googleDisponivel && <div className="cadastro-google">
         <BotaoGoogle ocupado={ocupado} />
         <p className="acesso-divisor">{m.ou}</p>

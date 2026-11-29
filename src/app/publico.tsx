@@ -8,6 +8,7 @@ import { banco } from '@/servidor/banco/cliente';
 import { Logo } from '../ui';
 import './compartilhar.css';
 import './perfil.css';
+import './fita-contas.css';
 
 /** Moldura das páginas públicas (/t e /p): a marca no alto, que leva ao início, e uma coluna central. */
 export function PaginaPublica({ children }: { children: ReactNode }) {

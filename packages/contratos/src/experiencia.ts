@@ -936,9 +936,15 @@ export const mensagens = {
         apagada: (titulo: string) => `Trilha “${titulo}” apagada.`,
         manter: 'Manter',
         outrasTrilhas: 'Outras trilhas',
-        progresso: (concluidas: number, total: number) => `${concluidas} de ${total} ${total === 1 ? 'lição concluída' : 'lições concluídas'}`
+        progresso: (concluidas: number, total: number) => `${concluidas} de ${total} ${total === 1 ? 'lição concluída' : 'lições concluídas'}`,
+        /** Fita (pilha de Minhas trilhas): a contagem curta em mono, "2/7". */
+        contagemCurta: (concluidas: number, total: number) => `${concluidas}/${total}`
     },
     trilha: {
+        /** Fita (mapa): o olho mono de cada lição ("LIÇÃO 03"), o da etiqueta da atual ("AGORA · LIÇÃO 2") e o rótulo do placar ("1/6 LIÇÕES"). */
+        olhoLicao: (numero: number) => `Lição ${String(numero).padStart(2, '0')}`,
+        olhoAgora: (numero: number) => `Agora · lição ${numero}`,
+        placar: (total: number) => total === 1 ? 'lição' : 'lições',
         carregando: 'Carregando sua trilha',
         suaTrilha: 'Sua trilha',
         licoes: 'Lições da trilha',
@@ -1027,6 +1033,8 @@ export const mensagens = {
     pedido: {
       editarTema: 'Editar tema',
         titulo: 'O que você quer aprender?',
+        /** Fita: o olho mono do campo-ingresso (docs/ui/DIRECAO-FITA.md §3). */
+        seuAssunto: 'Seu assunto',
         seuPedido: 'Seu pedido',
         instrucoes: 'Pode ser qualquer assunto. Conte o tema e o que você já sabe: a IA do Studoo monta uma trilha de lições curtas, e você confere antes de começar.',
         objetivo: 'Seu objetivo de estudo',
@@ -1081,6 +1089,9 @@ export const mensagens = {
     geracao: {
         contexto: 'Nova trilha',
         montandoTitulo: 'Montando sua trilha',
+        /** Fita, a impressora da criação ao vivo: o olho da fenda e o rótulo do contador grande (docs/ui/DIRECAO-FITA.md §3). */
+        imprimindo: (licao: number) => `Imprimindo · lição ${licao}`,
+        licoesProntas: 'Lições prontas',
         aguardandoLicao: 'Ainda montando a próxima lição…',
         /**
          * A faixa da proposta (spec 19, que revê a mudança 2 da spec 17): "Sua proposta tem 10 lições em 3 partes". Com uma parte só, sem o "em M partes"; com uma lição só,
@@ -1303,7 +1314,10 @@ export const mensagens = {
             acertos: (certos: number, total: number) => `${certos} de ${total}`,
             ultimaLicao: 'Na última lição',
             etapasFeitas: (total: number) => `${total} de ${total}`,
-            pratica: 'Prática'
+            pratica: 'Prática',
+            // Fita (recibo da conclusão): a linha da ponte, só quando a lição teve ponte.
+            ponte: 'Ponte',
+            ponteAtravessada: 'Atravessada'
         },
         avancar: 'Ir para a próxima lição',
         progresso: 'Progresso na trilha',
@@ -1678,4 +1692,23 @@ export function textoDaFalta(falta: FaltaParaVerificar): string {
     default:
       return textos[falta.tipo];
   }
+}
+
+/**
+ * Fita (docs/ui/DIRECAO-FITA.md §2): a palavra-chave que leva a marca-texto em cada título da Vitrine (entrada, cadastro,
+ * recuperar, apresentação, perfil, explorar, configurações, ajuda). A web e o app partem o título pela mesma lista, então
+ * a palavra marcada é a mesma nas duas. O texto não muda: só ganha o fundo ouro atrás da palavra.
+ */
+export const palavrasMarcadas = [
+    'qualquer coisa', 'sua conta', 'acesso', 'Senha atualizada', 'lição', 'outro jeito', 'seu jeito', 'no mapa', 'interessa',
+    'Perfil', 'Explorar', 'Configurações', 'Suporte', 'privacidade',
+] as const;
+
+/** Parte o título em [antes, palavra marcada, depois], ou devolve null se nenhuma palavra da lista estiver nele. */
+export function partirMarca(texto: string): [string, string, string] | null {
+    for (const palavra of palavrasMarcadas) {
+        const i = texto.indexOf(palavra);
+        if (i >= 0) return [texto.slice(0, i), palavra, texto.slice(i + palavra.length)];
+    }
+    return null;
 }

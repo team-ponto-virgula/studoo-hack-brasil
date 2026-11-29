@@ -39,7 +39,8 @@ test('item 28: o tracejado só existe a partir de 768 px; até 767 px o seletor 
   assert.match(css, /\.estudio-arquivo input \{\s*position: absolute;\s*inset: 0;\s*opacity: 0;\s*width: 100%;\s*cursor: pointer;\s*\}/);
   assert.match(css, /\.estudio-arquivo:focus-within \{\s*outline: 3px solid var\(--acao\);/);
   // O botão secundário de verdade (borda sólida no gelo e relevo) é o de globals.css.
-  assert.match(ler('src/app/globals.css'), /\.botao--secundario \{ --labio: var\(--gelo\); border-color: var\(--gelo\); \}/);
+  // Fita (28/11): o secundário de sempre é o retrô, com contorno e lábio na tinta (docs/ui/DIRECAO-FITA.md §2).
+  assert.match(ler('src/app/globals.css'), /\.botao--secundario \{ --labio: var\(--tinta\); color: var\(--tinta\); border-color: var\(--tinta\); background: var\(--fundo\); \}/);
 });
 
 // Spec 16, item 35 (web): com o material lido (a prévia), "Criar trilha deste material" é a ação presa da tela. Até 767 px ela fica 12 px acima da cápsula, com as margens da ilha (16), até 480 px

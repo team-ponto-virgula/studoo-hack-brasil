@@ -39,7 +39,8 @@ test('todos os erros da API têm a mesma mensagem nas duas interfaces', () => {
 
 test('cores de ação, texto, campos e feedback seguem a mesma paleta', async () => {
   const css = await ler('src/app/globals.css');
-  const { cores } = await carregar('apps/mobile/src/tema.ts');
+  // Fita (28/11): tema.ts escolhe a mono do sistema com Platform.select; aqui basta um Platform que devolve o padrão.
+  const { cores } = await carregar('apps/mobile/src/tema.ts', { 'react-native': { Platform: { select: o => o.default } } });
   const nomes = { fundo: 'fundo', nevoa: 'nevoa', gelo: 'gelo', texto: 'texto', textoSecundario: 'texto2', acao: 'acao', acaoEscura: 'acao-escura', sucesso: 'sucesso', sucessoClaro: 'sucesso-claro', alerta: 'alerta', erro: 'erro', ouro: 'ouro', ouroEscuro: 'ouro-escuro', ceu: 'ceu', bordaCampo: 'borda-campo' };
   const normalizar = valor => valor.length === 4 ? '#' + [...valor.slice(1)].map(c => c + c).join('') : valor;
   for (const [app, web] of Object.entries(nomes)) {

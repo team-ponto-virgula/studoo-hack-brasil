@@ -28,6 +28,8 @@ import { Stu } from './mascote';
 import type { NomeStu } from '@studoo/contratos';
 import { RITMO_DA_GERACAO, atrasosDaLicao } from './geracao-ritmo';
 import { ouvirVoltar } from './voltar';
+import { AvisoDoStu, COLUNA_DA_FITA, EtiquetaDaFita, FitaDoMapa, LENTE_ATUAL_DA_FITA, LENTE_DA_FITA, LegendaDaFita, LenteDaFita, ParteDaFita,
+  espacoNaFita, inicioDasLegendas, posicaoNaFita } from './fita-trilha';
 
 /*
  * Caminho da trilha no app: a mesma lógica e o mesmo mundo da web (src/ui/caminho.tsx), com componentes nativos.
@@ -131,7 +133,12 @@ function coresDoCaminho(trecho: number, claro = false) {
 
 export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false, ocupado = false, abrindo = null, liberadas = [],
   rolarPara = null, recemConcluida = null, aoRolar, aoMedirAtual, acompanhar, aoAbrir, estilo, extraChegada = 0, semFala = false, respiroNoAlto = 0,
-  aoMedirNo, stuNoNo1 = false, festaPermitida = true, trofeuDoZero = false, rascunho = false, claro = false, criacao = null, guardarNo1 }: {
+  aoMedirNo, stuNoNo1 = false, festaPermitida = true, trofeuDoZero = false, rascunho = false, claro = false, criacao = null, guardarNo1, stuAviso = false }: {
+  /**
+   * A fala `stu` é de preparo ou aviso (não a padrão): na Fita, vira um bilhete pequeno ao lado do Stu, embaixo à direita.
+   * A padrão fica só para o leitor de tela.
+   */
+  stuAviso?: boolean;
   /**
    * A prévia é rascunho (spec 04, "Criar a trilha"): nós de face branca com contorno tracejado de 2 px `#9CB4F5`, sem o lábio,
    * e o caminho tracejado 8/8 na mesma cor. Quando a trilha passa a existir (`criacao` = 'criada'), viram os de sempre.
@@ -242,6 +249,22 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const comRecem = recemConcluida !== null && nos.some((no) => no.id === recemConcluida);
   const comEntrada = entrada && !comRecem;
   const resumoTrechos = resumoDosTrechos(nos);
+  // Direção Fita (fita-trilha.tsx, como a web): a trilha e a proposta viram a fita em zigue-zague com as legendas à direita.
+  // A geração que ainda monta lição a lição segue o mapa de antes.
+  const fita = !montando;
+  const indiceAtual = nos.findIndex((no) => no.estado === 'atual');
+  // O Stu fica embaixo à direita, abaixo da legenda de duas lições depois da atual (na proposta, da terceira).
+  let indiceStu = -1;
+  if (fita && guiaNoCaminho && indiceAtual >= 0) indiceStu = Math.min(indiceAtual + 2, total - 1);
+  else if (fita && (criacao !== null || stuNoNo1)) indiceStu = Math.min(2, total - 1);
+  else if (fita && stuAviso && !stuNaChegada) indiceStu = Math.min(2, total - 1);
+  const avisoVisivel = fita && stuAviso && indiceStu >= 0 && !!stu;
+  const [centros, setCentros] = useState<Record<string, number>>({});
+  const [alturaLista, setAlturaLista] = useState(0);
+  const [alturaInicio, setAlturaInicio] = useState(0);
+  const colunaPx = (largura * COLUNA_DA_FITA) / 100;
+  const legendas = inicioDasLegendas(largura);
+  const assunto = Array(3).fill(nos.map((no) => no.titulo.toLocaleUpperCase('pt-BR')).join('  ✦  ')).join('  ✦  ');
 
   useEffect(() => {
     if (!tituloLiberada) return;
@@ -390,39 +413,50 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   }
 
   return (
-    <View style={[caminhoEstilos.caminho, largo ? caminhoEstilos.caminhoLargo : caminhoEstilos.caminhoTela, estilo]} onLayout={(evento) => {
+    <View style={[caminhoEstilos.caminho, largo ? caminhoEstilos.caminhoLargo : caminhoEstilos.caminhoTela, estilo, fita && { marginTop: -16 }]} onLayout={(evento) => {
       posicoes.current.caminho = evento.nativeEvent.layout.y;
       tentarRolar();
       informarNos();
     }}>
-      <Inicio claro={claro} texto={semFala ? undefined : stu} trecho={primeiroTrecho} lente={medidas.lente} pensando={montando} placa={guiaNoCaminho || stuNaChegada} dicas={dicas}
+      <Inicio fita={fita} esquerdaParte={legendas} claro={claro} texto={semFala ? undefined : stu} trecho={primeiroTrecho} lente={medidas.lente} pensando={montando} placa={guiaNoCaminho || stuNaChegada} dicas={dicas}
         respiroNoAlto={semFala ? respiroNoAlto : 0}
         comecoAtual={nos[0]?.estado === 'atual'}
         aoMedir={(altura) => {
           posicoes.current.inicio = altura;
+          setAlturaInicio(altura);
           tentarRolar();
         }}
         aoMedirParte={(y) => {
           posicoes.current.parte = y;
           tentarRolar();
         }}
-        parte={total > 0 ? <Parte claro={claro} numero={1} trecho={primeiroTrecho} resumo={resumoTrechos.get(primeiroTrecho)} /> : null} />
+        parte={total > 0 ? <Parte fita={fita} claro={claro} numero={1} trecho={primeiroTrecho} resumo={resumoTrechos.get(primeiroTrecho)} /> : null} />
       {/* Acima da chegada (zIndex 1): o título embaixo do último nó passa por cima do morro do troféu, inteiro e com a sombra,
           como na web (no app ele era cortado pela chegada, desenhada depois). */}
       <View accessibilityRole="list" accessibilityLabel={mensagens.trilha.licoes} style={{ zIndex: 1 }}
         onLayout={(evento) => {
           posicoes.current.lista = evento.nativeEvent.layout.y;
+          setAlturaLista(evento.nativeEvent.layout.height);
           const medida = Math.round(evento.nativeEvent.layout.width);
           if (medida > 0) setLargura((anterior) => anterior === medida ? anterior : medida);
           tentarRolar();
           informarNos();
         }}>
+        {fita && total > 0 && alturaLista > 0 && nos.every((no) => centros[no.id] !== undefined) && (
+          <FitaDoMapa pontos={nos.map((no, indice) => ({ x: (largura * posicaoNaFita(indice)) / 100, y: centros[no.id] }))}
+            fim={comChegada ? { x: largura / 2, y: alturaLista + CHEGADA_FITA_TOPO + (LENTE_DA_FITA + 20) / 2 } : null}
+            largura={largura} altura={alturaLista + 160} acima={Math.max(0, alturaInicio - (semFala ? respiroNoAlto : 0))} assunto={assunto} entrada={comEntrada} />
+        )}
         {nos.map((no, indice) => {
           const seguinte = nos[indice + 1];
           const fimDoTrecho = seguinte !== undefined && seguinte.trecho !== no.trecho;
           const vaiAteChegada = seguinte === undefined && comChegada;
           const vaiAteVindo = seguinte === undefined && montando;
-          const x = posicaoX(indice);
+          const x = fita ? posicaoNaFita(indice) : posicaoX(indice);
+          const lenteDoNo = no.estado === 'atual' ? LENTE_ATUAL_DA_FITA : LENTE_DA_FITA;
+          const comStu = indice === indiceStu;
+          // Alvo B: a parte nova é o olho "PARTE 2" sobre a legenda (ou a etiqueta) da primeira lição dela.
+          const parteNova = indice > 0 && nos[indice - 1].trecho !== no.trecho ? mensagens.trilha.parte(trechos.indexOf(no.trecho) + 1) : undefined;
           const xSeguinte = seguinte !== undefined || vaiAteVindo ? posicaoX(indice + 1) : 50;
           // Como na web: só a prévia mostra o título ao lado; as outras mostram um título curto embaixo.
           // Como na web: prévia e trilha mostram o título do mesmo jeito, curto, embaixo do nó.
@@ -456,11 +490,13 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           // Cada selo embaixo do título ("Reforço feito", "Vale rever") ocupa uma linha; a ponte desenhada, mais uma.
           // Antes do nó atual, o balão "Começar" já reserva a folga: cada selo soma 12 (a web, 344 px de lente a lente com dois selos).
           if (discreto) depois += (seguinte?.estado === 'atual' ? 12 : 22) * selosDoNo(no).length;
-          const espaco = seguinte || vaiAteChegada || vaiAteVindo ? medidas.linhas + depois : 32;
+          let espaco = seguinte || vaiAteChegada || vaiAteVindo ? medidas.linhas + depois : 32;
+          if (fita) espaco = seguinte || vaiAteChegada ? espacoNaFita(no, seguinte, fimDoTrecho, comStu) : comStu ? 150 : 32;
           const surgir = montando && no.estado === 'previa';
           const recem = no.id === recemConcluida;
           const guia = guiaNoCaminho && no.estado === 'atual';
-          const atrasoEntrada = surgir ? 0 : 100 + indice * 70;
+          // Fita (M5): os nós entram em sequência, 120 ms entre eles, enquanto a fita se desenha.
+          const atrasoEntrada = surgir ? 0 : fita ? 140 + indice * 120 : 100 + indice * 70;
           // Geração (spec 04): a lição mais nova nasce em passos (linha aos 120, nó aos 320, nome aos 420, cenário aos 560 e a
           // espera aos 700); na primeira de um trecho novo, o marco vem antes e tudo chega 200 ms depois.
           const novo = montando && indice === total - 1;
@@ -471,33 +507,59 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
 
           // O espaço até o próximo nó fica dentro da linha (padding), para o chão da região não ter falhas e o marco anunciado caber nela.
           return (
-            <Linha key={no.id} espaco={espaco} chao={coresDoCaminho(no.trecho, claro).chao} elevada={aberto === no.id}
+            <Linha key={no.id} espaco={espaco} chao={fita ? 'transparent' : coresDoCaminho(no.trecho, claro).chao} elevada={aberto === no.id}
               aoMedir={(caixa) => {
                 posicoes.current.linhas.set(no.id, caixa);
+                if (fita) setCentros((anterior) => anterior[no.id] === caixa.y + lenteDoNo / 2 ? anterior : { ...anterior, [no.id]: caixa.y + lenteDoNo / 2 });
                 if (montando && indice === total - 1) setAlvoStu((anterior) => anterior?.x === x && anterior.topo === caixa.y ? anterior : { x, topo: caixa.y });
                 tentarRolar();
                 tentarAcompanhar();
                 informarNos();
               }}>
-              {indice === 0 && <View pointerEvents="none" style={[caminhoEstilos.estradaInicial, { backgroundColor: estradaSobre(coresDoCaminho(no.trecho, claro).chao), left: (largura * x) / 100 - 12,
+
+              {indice === 0 && !fita && <View pointerEvents="none" style={[caminhoEstilos.estradaInicial, { backgroundColor: estradaSobre(coresDoCaminho(no.trecho, claro).chao), left: (largura * x) / 100 - 12,
                 top: no.estado === 'atual' ? -70 : -22, height: (no.estado === 'atual' ? 70 : 22) + medidas.lente / 2 }]} />}
-              {!claro && <Terreno x={x} largura={largura} semEnfeites={comRotulo} trecho={no.trecho} indice={indice} medidas={medidas} brotar={surgir || comEntrada}
+              {!claro && !fita && <Terreno x={x} largura={largura} semEnfeites={comRotulo} trecho={no.trecho} indice={indice} medidas={medidas} brotar={surgir || comEntrada}
                 atraso={surgir ? (novo ? atrasos.cenario : 0) : atrasoEntrada + 160} guia={guia} atrasoGuia={comRecem ? 1350 : 300}
                 duracao={montando ? RITMO_DA_GERACAO.cenarioMs : 440} deZero={montando}
                 vento={indice % 2 ? ventoImpar : ventoPar} />}
-              {!claro && fimDoTrecho && <Fronteira trechoSeguinte={seguinte.trecho} topo={medidas.lente} />}
-              {(seguinte || vaiAteChegada || vaiAteVindo) && (
+              {!claro && !fita && fimDoTrecho && <Fronteira trechoSeguinte={seguinte.trecho} topo={medidas.lente} />}
+              {!fita && (seguinte || vaiAteChegada || vaiAteVindo) && (
                 <Ligacao de={x / 100} ate={xSeguinte / 100} feita={no.estado === 'concluida'} topo={medidas.lente / 2} chao={coresDoCaminho(no.trecho, claro).chao}
                   desenhar={recem && no.estado === 'concluida'} alem={vaiAteChegada ? medidas.lente / 2 : 0} surgir={linhaParaONovo ?? linhaParaAVaga}
                   rascunho={rascunho && no.estado === 'previa'} firmar={firmar} />
               )}
               <Entra ativo={surgir || comEntrada} atraso={novo ? atrasos.no : atrasoEntrada} reduzir={reduzir} queda={montando}>
-                <No no={no} posicao={posicaoDoNo(indice, total, montando)} x={x} largura={largura} comRotulo={comRotulo} medidas={medidas} reduzir={reduzir}
+                <No no={no} fita={fita} numero={indice + 1} posicao={posicaoDoNo(indice, total, montando)} x={x} largura={largura} comRotulo={comRotulo}
+                  medidas={fita ? { ...medidas, lente: lenteDoNo } : medidas} reduzir={reduzir}
                   ocupado={ocupado} abrindo={abrindo === no.id} liberada={liberadas.includes(no.id)} recem={recem}
                   atrasoLiberacao={comRecem ? 860 : 0} guardar={(alvo) => { guardarAlvo(no.id, alvo); if (indice === 0) guardarNo1?.(alvo); }} tocar={() => tocar(no)}
                   atrasoNome={novo ? atrasos.nome : undefined} rascunho={rascunho && no.estado === 'previa' && !firmar}
                   respira={indice === 0 && criacao === 'criando'} virouAtual={indice === 0 && firmar} />
               </Entra>
+              {fita && no.estado !== 'atual' && (
+                <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                  <Entra ativo={comEntrada} atraso={atrasoEntrada + 100} reduzir={reduzir}>
+                    <LegendaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={legendas} largura={largura - legendas - 16} centro={lenteDoNo / 2} />
+                  </Entra>
+                </View>
+              )}
+              {fita && no.estado === 'atual' && (
+                <EtiquetaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={colunaPx + 10} largura={largura - colunaPx - 24} centro={lenteDoNo / 2}
+                  cordao={colunaPx + 10 - ((largura * x) / 100 + lenteDoNo / 2)} atraso={comRecem ? 1500 : 320 + indice * 120}
+                  desativado={ocupado} tocar={() => tocar(no)} />
+              )}
+              {fita && comStu && (guiaNoCaminho || avisoVisivel) && (
+                <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+                  style={[caminhoEstilos.stuDaFita, { top: lenteDoNo / 2 + (no.estado === 'atual' ? 96 : 40) }]}>
+                  <Stu nome="stu-feliz" tamanho={76} animado="uma-vez" />
+                </View>
+              )}
+              {fita && comStu && avisoVisivel && (
+                <View pointerEvents="none" style={[caminhoEstilos.avisoDoStu, { top: lenteDoNo / 2 + (no.estado === 'atual' ? 114 : 60), maxWidth: Math.min(180, largura - 28 - 76 - 24) }]}>
+                  <AvisoDoStu texto={stu} />
+                </View>
+              )}
               {aberto === no.id && (
                 <BalaoDoNo titulo={no.titulo} texto={explicar(nos, indice)} estado={no.estado} x={x} largura={largura} reduzir={reduzir}
                   refazer={no.estado === 'concluida' && aoAbrir ? () => { fechar(false); aoAbrir(no); } : undefined}
@@ -505,8 +567,14 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                   fechar={() => fechar()} aoMedir={(altura) => enquadrarBalao(no.id, altura)} lente={medidas.lente} />
               )}
               {montando && <Nascimento x={x} largura={largura} lente={medidas.lente} atraso={atrasos.no} animar={novo} reduzir={reduzir} />}
-              {indice === 0 && (criacao !== null || stuNoNo1) && <StuDoNo1 x={x} largura={largura} lente={medidas.lente} tamanho={medidas.guia} criacao={criacao ?? 'pronta'} reduzir={reduzir} />}
-              {fimDoTrecho && (
+              {indice === (fita ? indiceStu : 0) && (criacao !== null || stuNoNo1) && (
+                <StuDoNo1 x={x} largura={largura} lente={medidas.lente} tamanho={fita ? 76 : medidas.guia} criacao={criacao ?? 'pronta'} reduzir={reduzir}
+                  lugar={fita ? { left: largura - 28 - 76, top: lenteDoNo / 2 + 50 } : undefined} />
+              )}
+              {fimDoTrecho && fita && (
+                <Parte fita claro={claro} numero={trechos.indexOf(no.trecho) + 2} trecho={seguinte.trecho} resumo={resumoTrechos.get(seguinte.trecho)} />
+              )}
+              {fimDoTrecho && !fita && (
                 <Marco topo={medidas.lente + (no.estado === 'atual' ? 37 : 36)} noAlto={seguinte?.estado === 'atual'}
                   queda={montando}>
                   <Parte claro={claro} numero={trechos.indexOf(no.trecho) + 2} trecho={seguinte.trecho} resumo={resumoTrechos.get(seguinte.trecho)} />
@@ -530,7 +598,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
         )}
       </View>
       {comChegada && (
-        <Chegada claro={claro} trecho={ultimoTrecho} lente={medidas.lente} feita={tudoFeito} total={montando ? 0 : total} extra={largo ? 0 : extraChegada + espacoDaBarra}
+        <Chegada fita={fita} claro={claro} trecho={ultimoTrecho}
+ lente={medidas.lente} feita={tudoFeito} total={montando ? 0 : total} extra={largo ? 0 : extraChegada + espacoDaBarra}
           rascunho={rascunho} firmar={firmar}
           faltam={nos.filter((no) => no.estado !== 'concluida').length} stu={stuNaChegada} festa={(festaNaChegada && festaPermitida) || (comRecem && tudoFeito)}
           doZero={trofeuDoZero}
@@ -552,8 +621,11 @@ function circulo(tamanho: number) {
  * senão, o Stu abre o mapa com a frase num balão. Enquanto a IA monta a trilha, o Stu "pensa" (sobe e desce devagar),
  * pontinhos digitam no balão e as dicas se revezam embaixo da frase.
  */
-function Inicio({ texto, trecho, lente, pensando, placa, dicas, parte, comecoAtual, aoMedir, aoMedirParte, respiroNoAlto = 0, claro = false }: {
+function Inicio({ texto, trecho, lente, pensando, placa, dicas, parte, comecoAtual, aoMedir, aoMedirParte, respiroNoAlto = 0, claro = false, fita = false, esquerdaParte = 0 }: {
   claro?: boolean;
+  /** Fita: sem céu nem colinas; a Parte 1 fica na coluna das legendas e a frase do Stu só para o leitor de tela (como a web). */
+  fita?: boolean;
+  esquerdaParte?: number;
   /** Na geração, a placa presa no alto cobre o começo do céu: o céu ganha esta altura em cima. */
   respiroNoAlto?: number;
   aoMedir?: (altura: number) => void;
@@ -573,6 +645,15 @@ function Inicio({ texto, trecho, lente, pensando, placa, dicas, parte, comecoAtu
   const { chao, relevo } = coresDoCaminho(trecho, claro);
   // Spec 13 (A2): o Stu do começo do mapa tem 92; montando, `stu-curioso` em laço (é espera); pronto, `stu-feliz` uma vez.
   const stu = 92;
+  if (fita) {
+    return (
+      <View style={{ paddingTop: respiroNoAlto, paddingBottom: comecoAtual ? 64 : 44 }} onLayout={(evento) => aoMedir?.(evento.nativeEvent.layout.height)}>
+        {texto && <Text testID="placa-stu" style={caminhoEstilos.soLeitor}>{texto}</Text>}
+        {parte && <View testID="faixa-parte-inicio" style={{ marginLeft: esquerdaParte, marginRight: 16 }}
+          onLayout={(evento) => aoMedirParte?.(evento.nativeEvent.layout.y)}>{parte}</View>}
+      </View>
+    );
+  }
 
   return (
     // Com o primeiro nó atual, o balão "Começar" (nome em até duas linhas) sobe até ~140 acima do nó: a faixa da Parte 1 fica
@@ -617,6 +698,9 @@ function Inicio({ texto, trecho, lente, pensando, placa, dicas, parte, comecoAtu
 // .caminho[data-comeco-atual] .caminho-inicio { padding-bottom: 242px } e a faixa da parte a 152 do pé.
 const INICIO_COM_BALAO = 242;
 const PARTE_COM_BALAO = 152;
+/** Fita: o troféu fica 48 abaixo do fim da lista, e a fita termina no centro dele. */
+const CHEGADA_FITA_TOPO = 48;
+
 /** O balão do nó atual ("Começar" e o título em até duas linhas) começa até 22 + 96 acima da lente: o topo do conjunto. */
 const BALAO_DO_ATUAL = 22 + 96;
 /** O balão do nó concluído ou bloqueado abre sempre embaixo, 20 abaixo da lente, com a seta para cima (como a web, 9709288). */
@@ -882,8 +966,10 @@ function Nascimento({ x, largura, lente, atraso, animar, reduzir }: {
  * encorajador; quando a trilha passa a existir, faz um ciclo de `stu-comemorando`. Com movimento reduzido, já está no
  * lugar e não anda. Decorativo.
  */
-function StuDoNo1({ x, largura, lente, tamanho, criacao, reduzir }: {
+function StuDoNo1({ x, largura, lente, tamanho, criacao, reduzir, lugar }: {
   x: number; largura: number; lente: number; tamanho: number; criacao: 'pronta' | 'criando' | 'erro' | 'criada'; reduzir: boolean | null;
+  /** Fita: embaixo à direita, abaixo da legenda, no lugar do lado do nó 1. */
+  lugar?: { left: number; top: number };
 }) {
   const centro = (largura * x) / 100;
   const direita = x < 50;
@@ -906,10 +992,10 @@ function StuDoNo1({ x, largura, lente, tamanho, criacao, reduzir }: {
       : criacao === 'pronta' ? { nome: 'stu-feliz' } : { nome: 'stu-encorajador' };
   return (
     <Animated.View testID="stu-no1" pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      style={[caminhoEstilos.stuQueAnda, { width: tamanho, left: esquerda, top: lente / 2 - tamanho * 0.9, opacity: chegada,
+      style={[caminhoEstilos.stuQueAnda, { width: tamanho, left: lugar?.left ?? esquerda, top: lugar?.top ?? lente / 2 - tamanho * 0.9, opacity: chegada,
         transform: [{ translateY: chegada.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) }] }]}>
       <View style={caminhoEstilos.guiaSombra} />
-      <Stu key={pose.nome} nome={pose.nome} tamanho={tamanho} animado={pose.animado} acontecimento={pose.acontecimento} espelhado={direita} />
+      <Stu key={pose.nome} nome={pose.nome} tamanho={tamanho} animado={pose.animado} acontecimento={pose.acontecimento} espelhado={!lugar && direita} />
     </Animated.View>
   );
 }
@@ -1007,7 +1093,10 @@ function Vindo({ x, largura, medidas, chao, aoMedir, aparecerEm = 0, folgaAbaixo
 }
 
 function No({ no, posicao, x, largura, comRotulo, medidas, reduzir, ocupado, abrindo, liberada, recem, atrasoLiberacao, guardar, tocar, atrasoNome,
-  rascunho = false, respira = false, virouAtual = false }: {
+  rascunho = false, respira = false, virouAtual = false, fita = false, numero = 0 }: {
+  /** Fita: o nó numerado (fita-trilha.tsx), sem o nome embaixo (a legenda e a etiqueta ficam na coluna da direita). */
+  fita?: boolean;
+  numero?: number;
   /** Geração: o nome entra do lado aos 420 ms (opacidade e 12 px, 220 ms); com movimento reduzido, 150 ms de opacidade. */
   atrasoNome?: number;
   /** Prévia em rascunho: face branca, contorno tracejado de 2 px e sem o lábio. */
@@ -1059,7 +1148,7 @@ function No({ no, posicao, x, largura, comRotulo, medidas, reduzir, ocupado, abr
     return () => animacao.stop();
   }, [atrasoDoNome, reduzir, nomeEntrando]);
 
-  const rotulo = comRotulo && (
+  const rotulo = !fita && comRotulo && (
     <View pointerEvents="none" style={[caminhoEstilos.rotulo, { height: lente }, direita
       ? { right: largura - centro + lente / 2 + 16, alignItems: 'flex-end', maxWidth: Math.max(96, centro - lente / 2 - 28) }
       : { left: centro + lente / 2 + 16, alignItems: 'flex-start', maxWidth: Math.max(96, largura - centro - lente / 2 - 28) }]}>
@@ -1081,7 +1170,7 @@ function No({ no, posicao, x, largura, comRotulo, medidas, reduzir, ocupado, abr
   // Como na web: o cartão do nome fica centrado no nó e estreita perto da borda (até 224, com 16 de folga de cada lado), em
   // vez de escorregar para dentro; assim o nome quebra nas mesmas linhas.
   const larguraRotulo = Math.max(120, Math.min(224, 2 * Math.min(centro, largura - centro) - 32));
-  const discreto = !comRotulo && (!atual || !!no.ponte) && (
+  const discreto = !fita && !comRotulo && (!atual || !!no.ponte) && (
     <Animated.View pointerEvents="none" style={[caminhoEstilos.discreto, { top: lente + (atual ? 20 : 12), width: larguraRotulo, left: centro - larguraRotulo / 2 },
       atrasoDoNome !== undefined && { opacity: nomeEntrando, transform: [{ translateX: reduzir ? 0 : nomeEntrando.interpolate({ inputRange: [0, 1], outputRange: [RITMO_DA_GERACAO.nomeDeslize, 0] }) }] }]}>
       {/* O fundo fica na caixa, não no texto: assim o corte em duas linhas não deixa vazar a terceira. */}
@@ -1103,7 +1192,10 @@ function No({ no, posicao, x, largura, comRotulo, medidas, reduzir, ocupado, abr
       </View>
     </Animated.View>
   );
-  const moeda = (pressionado: boolean) => (
+  const moeda = (pressionado: boolean) => fita ? (
+    <LenteDaFita no={no} numero={numero} pressionado={pressionado} firme={no.estado === 'previa' && !rascunho} recem={recem} liberada={liberada}
+      atraso={atrasoLiberacao} confete={recem && reduzir === false ? <Confete quantidade={14} /> : undefined} />
+  ) : (
     <View style={atual ? { transform: [{ scale: 1.14 }] } : null}>
       <Lente no={no} medidas={medidas} reduzir={reduzir} liberada={liberada} recem={recem} atrasoLiberacao={atrasoLiberacao}
         pressionado={pressionado} focado={focado} puxa={(50 - x) * 1.5} rascunho={rascunho} respira={respira} virouAtual={virouAtual} />
@@ -1533,7 +1625,7 @@ function Marco({ topo, noAlto = false, queda = false, children }: {
 }
 
 /** Faixa que abre cada parte da trilha: número, andamento e barra; dourada quando vencida. Sem nome de assunto. */
-function Parte({ numero, resumo, trecho, claro = false }: { numero: number; trecho: number; resumo?: ResumoTrecho; claro?: boolean }) {
+function Parte({ numero, resumo, trecho, claro = false, fita = false }: { numero: number; trecho: number; resumo?: ResumoTrecho; claro?: boolean; fita?: boolean }) {
   if (!resumo) return null;
   const vencida = !resumo.previa && resumo.feitas === resumo.total;
   // Na prévia (spec 04, "Criar a trilha"), só "Parte 2": sem contagem. No mapa salvo, o progresso de verdade.
@@ -1541,6 +1633,8 @@ function Parte({ numero, resumo, trecho, claro = false }: { numero: number; trec
   if (resumo.previa) texto = null;
   else if (vencida) texto = mensagens.trilha.parteVencida;
   const titulo = mensagens.trilha.parte(numero);
+  // Fita: a parte nova é um fio na tinta com o olho mono.
+  if (fita) return <View testID={`faixa-parte-${numero}`}><ParteDaFita titulo={titulo} texto={texto} /></View>;
   return (
     <View testID={`faixa-parte-${numero}`} style={[caminhoEstilos.parte, { backgroundColor: coresDoCaminho(trecho, claro).relevo, borderColor: coresDoCaminho(trecho, claro).relevo }, claro && { borderWidth: 0, borderBottomWidth: 0 }]}
       accessible accessibilityRole="header" accessibilityLabel={texto ? `${titulo}. ${texto}` : titulo}>
@@ -1558,8 +1652,10 @@ function Parte({ numero, resumo, trecho, claro = false }: { numero: number; trec
 }
 
 /** Chegada: o topo do caminho, com o troféu numa colina e bandeiras; fica dourada quando todas as lições estão concluídas. */
-function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, extra = 0, doZero = false, rascunho = false, firmar = false, claro = false }: {
+function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam, aoMedir, extra = 0, doZero = false, rascunho = false, firmar = false, claro = false, fita = false }: {
   claro?: boolean;
+  /** Fita: sem morro nem estrada (a fita chega até o troféu), o troféu num anel na tinta. */
+  fita?: boolean;
   /** Prévia em rascunho: a reta até o troféu também é tracejada; vira a estrada de sempre quando a trilha passa a existir. */
   rascunho?: boolean;
   firmar?: boolean;
@@ -1579,6 +1675,7 @@ function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, ext
   aoMedir: (caixa: Caixa) => void;
 }) {
   const { chao, relevo } = coresDoCaminho(trecho, claro);
+  const lente = fita ? LENTE_DA_FITA : lenteDoMapa;
   const { width: larguraTela } = useWindowDimensions();
   const larguraColina = Math.min(larguraTela * 0.94, 440);
   // .caminho-chegada__lente: lente-base + 20.
@@ -1631,9 +1728,9 @@ function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, ext
     return () => animacao.stop();
   }, [festa, reduzir, pop]);
   return (
-    <View style={[caminhoEstilos.chegada, { backgroundColor: chao, minHeight: 265 + extra, paddingBottom: 30 + extra }]}
+    <View style={[caminhoEstilos.chegada, { backgroundColor: chao, minHeight: 265 + extra, paddingBottom: 30 + extra }, fita && caminhoEstilos.chegadaFita]}
       onLayout={(evento) => aoMedir({ y: evento.nativeEvent.layout.y, altura: evento.nativeEvent.layout.height })}>
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={StyleSheet.absoluteFill}>
+      {!fita && <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={StyleSheet.absoluteFill}>
         {/* A reta começa onde a curva da última lição termina (metade da lente para dentro da chegada) e vai até 140, como a
             web; o pontilhado segue o da estrada, a cada 14 a partir do começo da reta. */}
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: firme }]}>
@@ -1665,7 +1762,7 @@ function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, ext
             <Desenho nome="estrela" largura={14} estilo={{ position: 'absolute', bottom: 118 + extra, right: '50%', marginRight: -98 }} />
           </>
         )}
-      </View>
+      </View>}
       {stu && (
         // Spec 13: `stu-comemorando` de 64 ao lado do troféu, na sombra de contato, parado (como a chegada da web). No fim da
         // proposta (spec 04, "Criar a trilha"), um ciclo de `stu-feliz`: a trilha ainda não existe, a festa fica para o aceite.
@@ -1692,7 +1789,8 @@ function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, ext
         {/* Spec 13 (B4, Designer 19/11): `acessorio-trofeu` (faixa M) no lugar do troféu desenhado, com 72% do lado da lente,
             numa lente de face branca, borda de 3 #E0A92E e lábio #C7922A nos dois estados. Antes da conquista, silhueta
             #8A93B0 a 40%; ao concluir, a cor cheia com o pop de hoje (o troféu não tem versão animada no kit). */}
-        <View style={[caminhoEstilos.camada, circulo(tamanho), { top: 8, backgroundColor: '#C7922A' }]} />
+        {!fita && <View style={[caminhoEstilos.camada, circulo(tamanho), { top: 8, backgroundColor: '#C7922A' }]} />}
+        {fita && <View style={[caminhoEstilos.camada, circulo(tamanho + 20), { left: -10, top: -10, borderWidth: 3, borderColor: cores.tinta, backgroundColor: cores.papel }]} />}
         <View style={[caminhoEstilos.camada, caminhoEstilos.face, circulo(tamanho), { backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: '#E0A92E' }]}>
           <Stu nome="acessorio-trofeu" tamanho={Math.round(tamanho * 0.72)} silhueta={feita ? undefined : '#8A93B0'} estilo={feita ? undefined : { opacity: 0.4 }} />
         </View>
@@ -1700,8 +1798,8 @@ function Chegada({ trecho, lente, feita, stu, festa, total, faltam, aoMedir, ext
         {bolha && feita && <Confete key={bolha + toques} quantidade={14} />}
       </Animated.View>
       </Pressable>
-      <View style={caminhoEstilos.chegadaPlaca}>
-        <Text style={[caminhoEstilos.chegadaTexto, { color: '#9A5B00' }]}>
+      <View style={[caminhoEstilos.chegadaPlaca, fita && { marginTop: 6, backgroundColor: 'transparent' }]}>
+        <Text style={[caminhoEstilos.chegadaTexto, { color: '#9A5B00' }, fita && caminhoEstilos.chegadaTextoFita]}>
           {feita ? mensagens.trilha.chegadaFeita : mensagens.trilha.chegada}
         </Text>
       </View>
@@ -1940,6 +2038,15 @@ const caminhoEstilos = StyleSheet.create({
   // Geração (spec 04): o anel azul da lição que nasce (.no--novo) e o Stu que anda.
   anelNovo: { position: 'absolute', zIndex: 2, borderWidth: 4, borderColor: '#9FB1F0', boxShadow: '0 0 0 8px rgba(37, 99, 255, 0.12)' },
   stuQueAnda: { position: 'absolute', left: 0, top: 0, zIndex: 3 },
+  // Fita: o Stu embaixo à direita, abaixo da legenda (como .caminho-stu-fita da web).
+  stuDaFita: { position: 'absolute', right: 28, zIndex: 2, width: 76 },
+  avisoDoStu: { position: 'absolute', right: 28 + 76 + 6, zIndex: 3 },
+
+  // A frase do Stu continua para o leitor de tela; à vista, o mapa começa direto na fita.
+  soLeitor: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
+  // A chegada na Fita: sem fundo; o troféu fica CHEGADA_FITA_TOPO abaixo do fim da lista, por cima do fim da fita.
+  chegadaFita: { backgroundColor: 'transparent', minHeight: 0, justifyContent: 'flex-start', paddingTop: CHEGADA_FITA_TOPO, overflow: 'visible', zIndex: 2 },
+  chegadaTextoFita: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase' },
   vindoPlaca: { width: 144, gap: 8 },
   vindoPlacaDireita: { alignItems: 'flex-end' },
   vindoTitulo: { width: '80%', height: 14, borderRadius: 8, backgroundColor: cores.gelo },

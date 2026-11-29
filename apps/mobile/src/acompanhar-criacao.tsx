@@ -96,5 +96,7 @@ export function AcompanharCriacao({ item, ocupado, mostrarTitulo, consultar, aoE
 }
 
 const s = StyleSheet.create({
-  cartao: { borderWidth: 1, borderColor: cores.gelo, borderRadius: 16, gap: 8, padding: 12 },
+  // Fita (Onda 2), como .criacao-aviso da web: bilhete branco com contorno de 2 e degrau de 4 na tinta, a faixa ouro à esquerda.
+  cartao: { borderWidth: 2, borderLeftWidth: 8, borderColor: cores.tinta, borderLeftColor: cores.ouro, borderRadius: 16, gap: 8, padding: 12,
+    backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
 });

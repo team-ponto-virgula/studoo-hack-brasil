@@ -37,7 +37,7 @@ function selosDoNo(no: NoCaminho): { icone: NomeIcone; texto: string }[] {
 
 export type NomeIcone = 'check' | 'livro' | 'revisao' | 'cadeado' | 'bandeira' | 'trofeu' | 'fechar' | 'olho' | 'olhoFechado' | 'seta'
   | 'lampada' | 'relogio' | 'alvo' | 'som' | 'pessoa' | 'compartilhar' | 'copiar' | 'camera' | 'imagem' | 'lapis' | 'grafico' | 'lixeira' | 'bussola' | 'valeu' | 'mais' | 'bandeirinha'
-  | 'elo' | 'telaCheia' | 'alerta' | 'setaVoltar' | 'pessoaMais' | 'engrenagem'
+  | 'elo' | 'telaCheia' | 'alerta' | 'setaVoltar' | 'pessoaMais' | 'engrenagem' | 'novo'
   | 'somUmaOnda' | 'somCortado' | 'ondas' | 'chuva' | 'fones' | 'livros' | 'folha' | 'info';
 
 const desenhos: Record<NomeIcone, ReactNode> = {
@@ -80,6 +80,8 @@ const desenhos: Record<NomeIcone, ReactNode> = {
   bussola: <><circle cx="12" cy="12" r="8.5" /><path className="icone__detalhe" d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
   // Valeu: coração com a curva de um sorriso (agradecer, não "curtir" uma pessoa).
   valeu: <path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z" />,
+  // Fita: o "+" de Nova trilha, na barra de baixo e na lateral (protótipo B).
+  novo: <path d="M12 5v14M5 12h14" />,
   mais: <><circle cx="6" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18" cy="12" r="1.3" fill="currentColor" /></>,
   bandeirinha: <><path d="M6 20.5V4" /><path d="M6 4.5h11l-2.5 4 2.5 4H6" /></>,
   // Elo de corrente: "Só com o link" (estado), diferente de "Copiar link" (ação).
@@ -187,6 +189,30 @@ function trechoVencido(nos: readonly NoCaminho[], trecho: number) {
   return nos.every((no) => no.trecho !== trecho || no.estado === 'concluida');
 }
 
+/** O número da lição com dois dígitos ("03"), no nó e no numeral vazado da Fita. */
+const doisDigitos = (numero: number) => String(numero).padStart(2, '0');
+
+/**
+ * A fita da direção Fita (docs/ui/DIRECAO-FITA.md §3, mapa): uma curva contínua pelo centro de cada nó, com tangentes
+ * verticais (o zigue-zague da serpentina atual), que sai um pouco acima do primeiro e, com chegada, termina no meio, no troféu.
+ */
+export function tracadoDaFita(pontos: readonly { x: number; y: number }[], fimX: number | null, fimY: number) {
+  const [primeiro] = pontos;
+  let d = `M${primeiro.x} 34L${primeiro.x} ${primeiro.y}`;
+  for (let i = 1; i < pontos.length; i += 1) {
+    const a = pontos[i - 1];
+    const b = pontos[i];
+    const meio = (b.y - a.y) / 2;
+    d += `C${a.x} ${a.y + meio} ${b.x} ${b.y - meio} ${b.x} ${b.y}`;
+  }
+  const ultimo = pontos[pontos.length - 1];
+  if (fimX !== null) {
+    const meio = (fimY - ultimo.y) / 2;
+    d += `C${ultimo.x} ${ultimo.y + meio} ${fimX} ${fimY - meio} ${fimX} ${fimY}`;
+  }
+  return d;
+}
+
 /**
  * Caminho único e contínuo de lições, na ordem de aprendizado, com nós que alternam de lado, sobre um mundo ilustrado:
  * cada trecho da trilha é uma região (campos, floresta, montanhas…), com enfeites nas bordas e uma fronteira ondulada.
@@ -228,8 +254,11 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const balao = useRef<HTMLDivElement>(null);
   const vindo = useRef<HTMLLIElement>(null);
   const fim = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLOListElement>(null);
+  const [fita, setFita] = useState<{ d: string; largura: number; altura: number } | null>(null);
   const estavaMontando = useRef(montando);
   const base = useId();
+  const idFita = `fita${base.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const primeiraLiberada = liberadas[0] ?? null;
   const total = nos.length;
   const comChegada = chegada && total > 0;
@@ -241,6 +270,35 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const stuNaChegada = !montando && tudoFeito;
   const comRecem = recemConcluida !== null && nos.some((no) => no.id === recemConcluida);
   const resumoTrechos = resumoDosTrechos(nos);
+  // Fita: o Stu fica embaixo à direita, abaixo da legenda de duas lições depois da atual (ou da última), como no protótipo.
+  const indiceAtual = nos.findIndex((no) => no.estado === 'atual');
+  const indiceStu = guiaNoCaminho && indiceAtual >= 0 ? Math.min(indiceAtual + 2, total - 1) : -1;
+  // O assunto impresso na fita: os títulos das lições em sequência (repetidos para a fita nunca ficar lisa no fim).
+  const assuntoDaFita = Array(3).fill(nos.map((no) => no.titulo.toLocaleUpperCase('pt-BR')).join('  ✦  ')).join('  ✦  ');
+
+  // A fita passa pelo centro de cada nó: mede as posições do layout (offset*, relativas ao .caminho, sem as transformações
+  // da entrada) e refaz quando a lista muda de tamanho (fontes, rótulos, nó novo).
+  useEffect(() => {
+    const ol = lista.current;
+    if (!ol) return;
+    const medir = () => {
+      const pontos = Array.from(ol.children).flatMap((li) => {
+        const alvo = li.querySelector<HTMLElement>(':scope > .caminho-no__alvo');
+        if (!(li instanceof HTMLElement) || !alvo) return [];
+        return [{ x: alvo.offsetLeft + alvo.offsetWidth / 2, y: li.offsetTop + alvo.offsetTop + alvo.offsetHeight / 2 }];
+      });
+      if (pontos.length === 0) { setFita(null); return; }
+      const largura = ol.offsetWidth;
+      const altura = ol.offsetTop + ol.offsetHeight + 48;
+      setFita({ d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(medir);
+    observador.observe(ol);
+    if (ol.parentElement) observador.observe(ol.parentElement);
+    return () => observador.disconnect();
+  }, [nos, montando, comChegada]);
 
   // Enquanto a IA monta a trilha, uma dica nova a cada poucos segundos.
   useEffect(() => {
@@ -405,7 +463,27 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
         )}
         {total > 0 && <FaixaParte numero={1} trecho={primeiroTrecho} resumo={resumoTrechos.get(primeiroTrecho)} />}
       </div>
-      <ol className="caminho-nos" role="list" aria-label={mensagens.trilha.licoes}>
+      {/* A fita: faixa azul larga na tinta, com o assunto impresso ao longo dela; uma máscara a desenha na entrada (M5). */}
+      {fita && (
+        <div className="caminho-fita" aria-hidden="true">
+          <svg width={fita.largura} height={fita.altura} focusable="false">
+            <defs>
+              <path id={`${idFita}-trilho`} d={fita.d} />
+              <mask id={`${idFita}-mascara`} maskUnits="userSpaceOnUse" x={-200} y={-200} width={fita.largura + 400} height={fita.altura + 400}>
+                <path className="caminho-fita__revela" d={fita.d} pathLength={1} />
+              </mask>
+            </defs>
+            <g mask={`url(#${idFita}-mascara)`}>
+              <use href={`#${idFita}-trilho`} className="caminho-fita__borda" />
+              <use href={`#${idFita}-trilho`} className="caminho-fita__faixa" />
+              <text className="caminho-fita__texto" dy="4.5">
+                <textPath href={`#${idFita}-trilho`} startOffset="96">{assuntoDaFita}</textPath>
+              </text>
+            </g>
+          </svg>
+        </div>
+      )}
+      <ol className="caminho-nos" role="list" aria-label={mensagens.trilha.licoes} ref={lista}>
         {nos.map((no, indice) => {
           const seguinte = nos[indice + 1];
           const fimDoTrecho = seguinte !== undefined && seguinte.trecho !== no.trecho;
@@ -439,6 +517,10 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           const lateral = enfeitesDaLinha(no.trecho, indice + 2);
           const marcoVencido = fimDoTrecho && trechoVencido(nos, no.trecho);
           const numeroMarco = trechos.indexOf(no.trecho) + 1;
+          // Fita: a parte nova vem como olho mono, com o fio na tinta em cima, sobre a legenda (ou a etiqueta) da primeira lição
+          // dela. O marco continua para o leitor de tela; este olho é só visual.
+          const olhoParte = indice > 0 && nos[indice - 1].trecho !== no.trecho
+            ? <span className="caminho-no__parte" aria-hidden="true">{mensagens.trilha.parte(numeroMarco)}{'​'}</span> : null;
           const recem = no.id === recemConcluida;
           const desenhar = recem && no.estado === 'concluida' && ligado;
 
@@ -447,14 +529,17 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
               <span className="caminho-no__lente" aria-hidden="true">
                 {atual && <span className="caminho-no__halo" />}
                 <Icone nome={iconeDoNo(no)} />
+                <span className="caminho-no__numero">{doisDigitos(indice + 1)}</span>
                 {liberada && <span className="caminho-no__cadeado"><Icone nome="cadeado" /></span>}
                 {recem && <Confete quantidade={12} />}
                 {/* Um balão só no nó atual: a ação e o nome da lição juntos (\u200B evita colar palavras no axe). */}
-                {atual && <span className="caminho-no__etiqueta"><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span></span>}
+                {atual && <span className="caminho-no__etiqueta">{olhoParte}<span className="caminho-no__etiqueta-olho">{mensagens.trilha.olhoAgora(indice + 1)}{'​'}</span><span className="caminho-no__etiqueta-acao">{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}{'\u200B'}</span><span className="caminho-no__etiqueta-titulo">{semQuebrarHifen(no.titulo)}</span></span>}
                 {no.estado === 'bloqueada' && <span className="caminho-no__selo"><Icone nome="cadeado" /></span>}
               </span>
               {/* O nome de cada lição fica à vista embaixo do nó (o atual já mostra o nome no balão "Começar"): dá para achar uma lição para rever sem tocar uma por uma. */}
               {(!atual || no.estado === 'previa') && <span className="caminho-no__texto" aria-hidden="true">
+                {!atual && olhoParte}
+                <span className="caminho-no__olho">{mensagens.trilha.olhoLicao(indice + 1)}{no.estado === 'concluida' ? ' ✓' : ''}{'​'}</span>
                 <span className="caminho-no__titulo">{semQuebrarHifen(no.titulo)}{selos.length > 0 ? '\u200B' : ''}</span>
                 {comRotulo && !atual && <span className="caminho-no__estado">{linha}</span>}
                 {/* O reforço e o "vale rever" são selos com ícone (a marca da ponte feita vem antes do "Vale rever"). */}
@@ -479,6 +564,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 const destino = evento.relatedTarget;
                 if (estaAberto && destino instanceof Node && !evento.currentTarget.contains(destino)) setAberto(null);
               }}>
+              {indice === indiceStu && <span className="caminho-stu-fita" data-na-atual={atual || undefined} aria-hidden="true"><Mascote expressao="stu-feliz" tamanho={76} animado="uma-vez" className="stu" /></span>}
               <span className="caminho-terreno" aria-hidden="true">
                 {atual && guiaNoCaminho
                   // De três quartos, olhando para o próximo nó: espelhado quando o caminho vira à esquerda.

@@ -17,7 +17,8 @@ test('Perfil: Som, Privacidade e dados, Pessoas bloqueadas, Ajuda e Conta, nessa
   const completo = fonte.slice(fonte.indexOf('export function TelaPerfil'), fonte.indexOf('function EditorPerfil'));
   const i = ordem(completo, ['{mensagens.som.titulo}', '{mensagens.privacidade.secaoTitulo}', '{mensagens.seguranca.bloqueadasTitulo}', '{mensagens.seguranca.ajudaTitulo}', '{p.conta}']);
   assert.deepEqual([...i].sort((a, b) => a - b), i);
-  assert.match(completo, /\{comunidade && \(\s*<View style=\{perfilEstilos\.secao\}>\s*<TituloSecao>\{mensagens\.seguranca\.bloqueadasTitulo\}/);
+  // Fita (Onda 2): as seções do Perfil sobem em sequência (<Sobe>, apps/mobile/src/fita-contas.tsx), com o mesmo estilo de seção.
+  assert.match(completo, /\{comunidade && \(\s*<Sobe estilo=\{perfilEstilos\.secao\} indice=\{6\}>\s*<TituloSecao>\{mensagens\.seguranca\.bloqueadasTitulo\}/);
   const semSocial = fonte.slice(fonte.indexOf('export function PerfilSemSocial'), fonte.indexOf('const perfilEstilos'));
   const j = ordem(semSocial, ['{mensagens.som.titulo}', '{mensagens.privacidade.secaoTitulo}', '{mensagens.seguranca.ajudaTitulo}', '{p.conta}']);
   assert.deepEqual([...j].sort((a, b) => a - b), j);

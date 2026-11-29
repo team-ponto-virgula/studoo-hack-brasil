@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 export const cores = {
   fundo: '#FFFFFF',
   nevoa: '#F1F4FD',
@@ -25,7 +27,12 @@ export const cores = {
   alertaBorda: '#F2CF96',
   erroFundo: '#FFF5F6',
   /** Borda e lábio do cartão de destaque ("Seu próximo passo"), como `.plano-destaque` na web. */
-  destaqueBorda: '#C3CDF2',
+  destaqueBorda: '#0B1B5C',
+  // Fita (docs/ui/DIRECAO-FITA.md), como --papel, --tinta e --tinta2 da web: o papel de fundo das telas, a tinta dos
+  // contornos e relevos e a tinta suave do olho mono. A marca-texto é o ouro.
+  papel: '#F6F4FF',
+  tinta: '#0B1B5C',
+  tintaSuave: '#3A4472',
 } as const;
 
 /** Lábio do relevo tátil por variante (DIRECAO-UI.md §2): a face desce até ele no toque. */
@@ -53,4 +60,6 @@ export const duracoes = { entrada: 360, micro: 180, raro: 560, escalonamento: 12
 export const fontes = {
   titulo: 'StudooTitulo',
   corpo: 'StudooCorpo',
+  /** O olho da Fita (rótulos curtos em caixa alta), como --mono da web: a mono do sistema. */
+  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
 } as const;

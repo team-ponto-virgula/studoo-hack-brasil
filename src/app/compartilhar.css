@@ -38,17 +38,18 @@
   max-height: 92svh;
   overflow: auto;
   padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
-  border: 2px solid var(--gelo);
+  /* Fita: a folha é um bilhete (contorno de 2 na tinta); no pé da tela, sem a borda de baixo. */
+  border: 2px solid var(--tinta);
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
   background: var(--fundo);
   box-shadow: 0 -12px 40px rgb(15 23 42 / 0.2);
   overscroll-behavior: contain;
 }
-.folha--confirmar { border-bottom: 2px solid var(--gelo); border-radius: 24px; padding-bottom: 20px; }
+.folha--confirmar { border-bottom: 2px solid var(--tinta); border-radius: 24px; padding-bottom: 20px; box-shadow: 0 6px 0 var(--tinta); }
 @media (min-width: 768px) {
   .folha-fundo { align-items: center; padding: 24px; }
-  .folha { border-bottom: 2px solid var(--gelo); border-radius: 24px; padding-bottom: 24px; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
+  .folha { border-bottom: 2px solid var(--tinta); border-radius: 24px; padding-bottom: 24px; box-shadow: 0 6px 0 var(--tinta); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .folha { animation: folha-subir 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }

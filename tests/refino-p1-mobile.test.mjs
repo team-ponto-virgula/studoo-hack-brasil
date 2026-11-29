@@ -23,8 +23,10 @@ test('spec 19 (L2 e L3), web: as conquistas vêm logo depois do progresso e as a
   const estudo = await readFile(new URL('../src/app/estudo.tsx', import.meta.url), 'utf8');
   const conclusao = estudo.slice(estudo.indexOf('function LicaoConcluida('), estudo.indexOf('function ConfirmacaoModal('));
   const posicao = (trecho) => { const i = conclusao.indexOf(trecho); assert.notEqual(i, -1, trecho); return i; };
-  const ordem = ['className="conclusao-progresso"', 'className="conclusao-historia"', 'className="conclusao-sincronia"', 'className="conclusao-liberada"',
-    'className="conclusao-aprendizado"', 'className="conclusao-rever"', 'className="conclusao-numeros"', 'className="acoes-tela"'].map(posicao);
+  // Fita (docs/ui/DIRECAO-FITA.md, s6-b): os números da sessão subiram para o recibo, logo depois do título e antes do
+  // progresso; o resto da ordem (progresso, conquistas, sincronia, aprendizado, ações) continua a mesma.
+  const ordem = ['className="conclusao-recibo"', 'className="conclusao-numeros"', 'className="conclusao-progresso"', 'className="conclusao-historia"',
+    'className="conclusao-sincronia"', 'className="conclusao-liberada"', 'className="conclusao-aprendizado"', 'className="conclusao-rever"', 'className="acoes-tela"'].map(posicao);
   assert.deepEqual(ordem, [...ordem].sort((a, b) => a - b));
   // A frase genérica sai quando há conquista; a da trilha concluída fica.
   assert.match(conclusao, /\(trilhaFeita \|\| !comConquista\) && <p className="conclusao-texto">/);
@@ -204,9 +206,11 @@ test('item 4: com folga (regra do contrato), o Exemplo ganha o stu-feliz de 72 a
   assert.match(licao, /<Stu nome="stu-feliz" tamanho=\{STU_DA_ETAPA\} \/>/);
 });
 
-test('item 10: na entrada do celular, o stu-acolhida de 72 acena à direita do título (parado com movimento reduzido)', async () => {
+// Fita (docs/ui/DIRECAO-FITA.md, Onda 2): o Stu do título da entrada passou a ser o stu-bilhete (a entrada é um ingresso),
+// como na web; tamanho, lado e laço continuam. A quebra aceita \r\n (checkout no Windows).
+test('item 10: na entrada do celular, o stu-bilhete de 72 acena à direita do título (parado com movimento reduzido)', async () => {
   const sessao = await ler('sessao.tsx');
-  assert.match(sessao, /<View testID="entrada-stu" style=\{entradaEstilos\.stuDoTitulo\} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>\n\s*<Stu nome="stu-acolhida" tamanho=\{STU_DO_TITULO\} animado="laco" pausado=\{recolher\} \/>/);
+  assert.match(sessao, /<View testID="entrada-stu" style=\{entradaEstilos\.stuDoTitulo\} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>\r?\n\s*<Stu nome="stu-bilhete" tamanho=\{STU_DO_TITULO\} animado="laco" pausado=\{recolher\} \/>/);
   assert.match(sessao, /const STU_DO_TITULO = 72;/);
   assert.match(sessao, /tituloComStu: \{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 \}/);
   // Com a paisagem (tela alta), o Stu já está nela: não aparece duas vezes.
@@ -236,7 +240,8 @@ test('item 25: os passos do "Explique" são uma linha de indicador não tocável
   assert.match(etapas, /accessibilityLabel=\{`\$\{passo\}: \$\{etapas\[ativa\]\}`\}/);
   assert.match(etapas, /\{`\$\{passo\} · \$\{etapas\[ativa\]\}`\}/);
   assert.doesNotMatch(etapas, /Pressable|onPress|borderWidth/);
-  assert.match(cenas, /etapaLinha: \{ color: '#5E6A85', fontFamily: fontes\.corpo, fontWeight: '800', fontSize: 14, lineHeight: 20 \}/);
+  // Fita (s5-b): a linha do indicador virou o olho mono na tinta suave (12/16, 700), como na web; continua sem toque.
+  assert.match(cenas, /etapaLinha: \{ color: cores\.tintaSuave, fontFamily: fontes\.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1\.2 \}/);
   assert.match(contrato, /ponteIndicador: \(n: number\) => `Passo \$\{n\} de 3`/);
 });
 

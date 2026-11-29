@@ -1,0 +1,177 @@
+/*
+ * Fita (docs/ui/DIRECAO-FITA.md): contas, a área da Vitrine (Onda 2). Carregado depois de clareza.css em estudo.tsx e
+ * importado também nas páginas que não passam por ele (entrada, cadastro, recuperar, /t, /p, suporte, privacidade).
+ * Como a ordem dos CSS entre páginas não é garantida, as regras levam `html` na frente para vencer a regra original
+ * sem depender da ordem. Só a gramática muda: fluxo, texto e ações continuam os mesmos.
+ */
+
+/* ── Movimento: os blocos sobem em sequência (360 ms, 80 ms entre eles) ──────────────────────────────────────────────
+   Só o estado inicial (`backwards`): no fim a animação some e não fica `transform` nos blocos (as folhas fixas lá dentro
+   continuam presas à tela). Com movimento reduzido, nada anima e tudo já está no lugar. */
+@keyframes fita-subir { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fita-assentar { from { opacity: 0; transform: translateY(18px) rotate(var(--fita-giro, -2deg)); } }
+@media (prefers-reduced-motion: no-preference) {
+  html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo,
+    .atendimento, .politica, .folha-aceite__corpo, .perfil-topo) > :not(.folha-fundo, [role='dialog'], [role='alertdialog'], script),
+  html .entrada-forma .formulario > * {
+    animation: fita-subir 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--fita-n, 0) * 80ms);
+  }
+  /* As listas (pilha leve) assentam a inclinação, alternando o lado, como a pilha de Minhas trilhas (M6). */
+  html :is(.perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul) > * {
+    animation: fita-assentar 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--fita-n, 0) * 80ms);
+  }
+  html :is(.perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul) > :nth-child(even) { --fita-giro: 2deg; }
+}
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(2) { --fita-n: 1; }
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(3) { --fita-n: 2; }
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(4) { --fita-n: 3; }
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(5) { --fita-n: 4; }
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(6) { --fita-n: 5; }
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(7) { --fita-n: 6; }
+/* Do oitavo em diante, todos juntos: a fila não passa de 0,6 s. */
+html :is(.painel--perfil, .painel--configuracoes, .painel--explorar, .entrada-forma, .recuperar-cartao, .pagina-publica__corpo, .atendimento,
+  .politica, .folha-aceite__corpo, .perfil-links, .novidades__lista, .grade-cartoes, .privacidade-provedores > ul, .perfil-topo,
+  .formulario) > :nth-child(n + 8) { --fita-n: 7; }
+
+/* ── Olho mono: os rótulos de seção ──────────────────────────────────────────────────────────────────────────────── */
+html :is(.perfil-secao__titulo, .explorar__secao, .perfil-publico__titulo, .apresentacao-posicao, .quem-compartilhou__rotulo,
+  .novidades__semana, .atendimento h2, .por-link__titulo) {
+  margin: 0;
+  color: var(--tinta2);
+  font: 700 0.75rem/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html .perfil-publico__titulo { margin: 28px 0 12px; }
+
+/* ── Bilhetes: os cartões ganham contorno de 2 e degrau de 5 na tinta ──────────────────────────────────────────────── */
+html :is(.perfil-cartao, .cabeca-perfil, .editor-perfil, .som-perfil, .seguranca-lista, .configuracoes__secao, .por-link,
+  .quem-compartilhou, .perfil-completar, .apresentacao-quadro, .cartao-trilha, .atendimento section, .atendimento > form) {
+  border: 2px solid var(--tinta);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--tinta);
+}
+html .quem-compartilhou { background: var(--fundo); }
+html .cabeca-perfil__topo .avatar { box-shadow: 0 0 0 2px var(--tinta); }
+html .explorar__vazio { border: 2.5px dashed var(--tinta); border-radius: 22px; background: var(--fundo); }
+
+/* Pilha leve: itens de lista como bilhetes menores, um sobre o outro (degrau de 3). */
+html :is(.perfil-link, .novidade, .privacidade-provedores > ul > li) {
+  border: 2px solid var(--tinta);
+  border-radius: 16px;
+  background: var(--fundo);
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* Divisórias de dentro do bilhete: tracejado claro, como as linhas da fita impressa. */
+html .som-perfil__linha + .som-perfil__linha { border-top: 1.5px dashed #c7cbe6; }
+html .seguranca-lista > :not(:last-child) { border-bottom: 1.5px dashed #c7cbe6; }
+html .postar-linha + .postar-linha { border-top: 1.5px dashed #c7cbe6; }
+html .postar-capa { border: 1.5px solid var(--tinta); }
+/* Campos de link (folha de compartilhar, "por link"): contorno de 2 na tinta, como o campo da Onda 0. */
+html :is(.folha-link input, .por-link__linha input):not(:focus):not([aria-invalid='true']) { border-color: var(--tinta); }
+
+/* Toque retrô nas linhas tocáveis dos bilhetes: a linha afunda 2 px e volta (110 ms, como o botão). */
+html :is(.seguranca-ajuda > a, button.som-perfil__linha) { transition: background-color 110ms ease-out, transform 110ms ease-out; }
+html :is(.seguranca-ajuda > a, button.som-perfil__linha):active { background: var(--papel); transform: translateY(2px); }
+@media (prefers-reduced-motion: reduce) {
+  html :is(.seguranca-ajuda > a, button.som-perfil__linha) { transition: none; }
+}
+
+/* Opções escolhíveis (quem pode ver, motivo da denúncia): bilhetes pequenos; a marcada fica com o fundo ouro claro. */
+html :is(.nivel, .denuncia__motivo) { border-color: var(--tinta); box-shadow: 0 3px 0 var(--tinta); background: var(--fundo); }
+html :is(.nivel, .denuncia__motivo):has(input:checked) { border-color: var(--tinta); background: #fff6db; }
+
+/* ── Explorar: abas na cápsula (aba atual em ouro, como a barra de abas) ─────────────────────────────────────────── */
+html .explorar__abas { padding: 4px; border: 2px solid var(--tinta); border-radius: 18px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
+html .explorar__aba { color: var(--tinta2); }
+html .explorar__aba[aria-pressed='true'] { color: var(--tinta); background: var(--marca); box-shadow: inset 0 0 0 2px var(--tinta); }
+@media (prefers-reduced-motion: no-preference) {
+  html .explorar__aba { transition: background-color 220ms cubic-bezier(0.2, 0.8, 0.3, 1), color 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+}
+html .cartao-trilha__capa { border-bottom: 2px solid var(--tinta); }
+html .cartao-trilha__tema { border: 1.5px solid var(--tinta); box-shadow: none; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ── Páginas públicas (/t, /p, /explorar sem sessão): fundo de papel ─────────────────────────────────────────────── */
+html .pagina-publica { background: var(--papel); }
+html .previa-trilha__balao { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); }
+
+/* ── Entrada, cadastro e recuperar como ingresso ─────────────────────────────────────────────────────────────────────
+   O formulário vira um bilhete; "ou entre com e-mail" fica entre dois tracejados e, depois da ação, o picote com os furos
+   separa o canhoto (esqueci a senha, ajuda, criar conta). */
+html .entrada-forma .formulario,
+html .recuperar-cartao {
+  margin-top: 24px;
+  padding: 20px;
+  border: 2px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--fundo);
+  box-shadow: 0 5px 0 var(--tinta);
+}
+html .recuperar-cartao .formulario { margin-top: 20px; }
+html .acesso-visitante { padding: 0; border: 0; background: none; }
+html .acesso-divisor { gap: 10px; color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+html .acesso-divisor::before, html .acesso-divisor::after { height: 2px; background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px); }
+html :is(.entrada-entrar, .recuperar-cartao .formulario .acao-principal) { position: relative; padding-bottom: 22px; }
+/* O picote de .picote (globals.css) na borda de baixo da ação: tracejado de 2 de uma borda à outra do bilhete (20 de respiro)… */
+html :is(.entrada-entrar, .recuperar-cartao .formulario .acao-principal)::after {
+  content: '';
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px);
+}
+/* …e as meias-luas: bolas de 26 com contorno de 2 na cor do papel, centradas no contorno e cortadas por fora. */
+html :is(.entrada-entrar, .recuperar-cartao .formulario .acao-principal)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: -34px;
+  right: -34px;
+  bottom: -12px;
+  height: 26px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 13px 13px, var(--papel) 0 11px, var(--tinta) 11px 13px, transparent 13.5px) left / 26px 26px no-repeat,
+    radial-gradient(circle at 13px 13px, var(--papel) 0 11px, var(--tinta) 11px 13px, transparent 13.5px) right / 26px 26px no-repeat;
+  clip-path: inset(0 13px);
+}
+html .recuperar-simbolo { border: 2px solid var(--tinta); color: var(--tinta); background: var(--lavanda, #e9e8ff); }
+html .recuperar-aviso { border: 1.5px dashed var(--tinta); background: var(--papel); }
+@media (max-width: 767px) {
+  html .recuperar-cartao { margin-top: 20px; padding: 20px; border: 2px solid var(--tinta); border-radius: 22px; }
+}
+
+/* ── Apresentação: cada passo é um bilhete; o andamento, contas na tinta ─────────────────────────────────────────── */
+html .apresentacao-quadro { rotate: -1deg; }
+html .apresentacao-pontos > span { width: 12px; height: 12px; border: 2px solid var(--tinta); background: var(--fundo); }
+html .apresentacao-pontos > span[data-feito] { background: var(--tinta2); }
+html .apresentacao-pontos > span[data-ativo] { width: 30px; background: var(--marca); }
+html .apresentacao-areas { border: 2px solid var(--tinta); border-radius: 22px; }
+html .apresentacao-area { border-color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); }
+html .apresentacao-area:active { box-shadow: 0 1px 0 var(--tinta); }
+html .apresentacao-area[aria-pressed='true'] { border-color: var(--tinta); color: var(--tinta); background: #fff6db; box-shadow: 0 4px 0 var(--tinta); }
+
+/* ── Aceite da IA: rodapé separado por tracejado ─────────────────────────────────────────────────────────────────── */
+html .folha-aceite__rodape { border-top: 2px dashed var(--tinta); }
+
+/* ── Suporte: seções como bilhetes, o protocolo como etiqueta mono ───────────────────────────────────────────────── */
+html :is(.atendimento section, .atendimento > form) { margin: 1.25rem 0; padding: 18px; background: var(--fundo); }
+html .atendimento code { padding: 2px 8px; border: 1.5px solid var(--tinta); border-radius: 8px; font-family: var(--mono); }
+html .atendimento input:not([type=radio]), html .atendimento textarea { border: 2px solid var(--tinta); border-radius: 14px; }

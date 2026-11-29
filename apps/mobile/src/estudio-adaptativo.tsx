@@ -59,8 +59,9 @@ function erroTexto(e: unknown) {
     ? mensagens.erros[codigo as keyof typeof mensagens.erros]
     : m.erro;
 }
-function Card({ children }: { children: ReactNode }) {
-  return <View style={s.card}>{children}</View>;
+/** `bilhete`: o cartão do material no pedido, na Fita (como .pedido-material .estudio-card da web): contorno e degrau na tinta. */
+function Card({ children, bilhete = false }: { children: ReactNode; bilhete?: boolean }) {
+  return <View style={[s.card, bilhete && s.cardBilhete]}>{children}</View>;
 }
 // .estudio-card p: entrelinha de 1,6.
 function T({ children }: { children: ReactNode }) {
@@ -249,7 +250,7 @@ export function MaterialParaTrilha({
   }, [material, ocupado, recusado, rotuloCriar]);
   useEffect(() => () => acaoPresa.current?.(null), []);
   return (
-    <Card>
+    <Card bilhete>
       {mostrarCabeca && <H>{mensagens.inicio.materialTitulo}</H>}
       {mostrarCabeca && <T>{mensagens.inicio.materialTexto}</T>}
       {/* <p class="estudio-legenda">: 13,6 na entrelinha de 1,6 e 12 de margem (dentro do respiro do cartão). */}
@@ -1155,6 +1156,7 @@ const s = StyleSheet.create({
     borderColor: cores.gelo,
     backgroundColor: cores.fundo,
   },
+  cardBilhete: { borderRadius: 22, borderBottomWidth: 2, borderColor: cores.tinta, boxShadow: `0 5px 0 ${cores.tinta}` },
   citacao: {
     borderLeftWidth: 4,
     borderColor: cores.acao,

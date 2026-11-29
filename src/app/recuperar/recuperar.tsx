@@ -7,6 +7,8 @@ import { clienteStudooWeb as cliente } from '../../contratos/cliente-web';
 import { mensagens } from '../../mensagens/pt-BR';
 import { AcaoPrincipal, Botao, EstadoErro, Icone, Logo } from '../../ui';
 import { emailDoCodigo, esquecerEmailDoCodigo, lembrarEmailDoCodigo, tomarCodigoDoLink } from '../codigo-do-link';
+import { Marcado } from '../fita-contas';
+import '../fita-contas.css';
 
 const m = mensagens.acesso;
 /** Pelo botão do e-mail (`/recuperar#codigo=…`), a tela já abre no passo da nova senha com o código e o e-mail lembrado. */
@@ -75,7 +77,7 @@ export function Recuperar() {
     <header className="recuperar-topo"><Logo /><div className="recuperar-acoes"><BotaoSom /><Link className="botao botao--texto" href="/login">{mensagens.voltar}</Link></div></header>
     <section className="recuperar-cartao">
       <div className="recuperar-simbolo" aria-hidden="true"><Icone nome={etapa === 'pronto' ? 'check' : 'cadeado'} /></div>
-      <h1 ref={titulo} tabIndex={-1}>{etapa === 'pronto' ? m.sucesso : m.recuperar}</h1>
+      <h1 ref={titulo} tabIndex={-1}><Marcado texto={etapa === 'pronto' ? m.sucesso : m.recuperar} /></h1>
       <p className="introducao">{etapa === 'pronto' ? m.sucessoTexto : etapa === 'email' ? m.instrucao : m.validade}</p>
       {etapa !== 'pronto' && <form className="formulario" noValidate aria-busy={ocupado}
         onSubmit={etapa === 'email' ? (e) => { e.preventDefault(); enviar(); } : salvar}>

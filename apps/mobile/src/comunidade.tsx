@@ -19,6 +19,7 @@ import {
 } from './social';
 import { cores, fontes } from './tema';
 import { Stu } from './mascote';
+import { Marcado, Sobe, estilosContas, giroDaPilha } from './fita-contas';
 import { tocaSons } from './sons';
 
 /*
@@ -206,7 +207,7 @@ export function CartaoDeTrilha({ cartao, acoes, posicao, testID, alturaCapa, dua
   const curtidasDaDona = sua && cartao.valeus > 0 ? c.valeus(cartao.valeus) : null;
   const por = c.por('');
   return (
-    <View testID={id} style={[degrauFora(4, 20, cores.gelo), comunidadeEstilos.cartaoFora]}>
+    <View testID={id} style={[degrauFora(5, 22, cores.tinta), comunidadeEstilos.cartaoFora]}>
       <View style={comunidadeEstilos.cartao}>
         <View style={[comunidadeEstilos.capa, alturaCapa !== undefined && { aspectRatio: undefined, height: alturaCapa }]}>
           <CapaTrilha codigo={cartao.codigo} tema={cartao.tema} capa={cartao.capa} />
@@ -673,11 +674,11 @@ function Grade({ cartoes, acoes, prefixo }: { cartoes: CartaoTrilha[]; acoes: Ac
   const lado = colunas > 1 ? (largura - 16 * (colunas - 1)) / colunas : undefined;
   return (
     <View accessibilityRole="list" onLayout={(evento) => setLargura(evento.nativeEvent.layout.width)} style={comunidadeEstilos.grade}>
-      {cartoes.map((cartao) => (
-        <View key={cartao.codigo} style={lado ? { width: lado } : comunidadeEstilos.gradeItem}>
+      {cartoes.map((cartao, indice) => (
+        <Sobe key={cartao.codigo} indice={indice} giro={giroDaPilha(indice)} estilo={lado ? { width: lado } : comunidadeEstilos.gradeItem}>
           <CartaoDeTrilha cartao={cartao} acoes={acoes} testID={`${prefixo}-${cartao.codigo}`} duasLinhas={colunas > 1}
             alturaCapa={larguraJanela <= 767 ? ALTURA_CAPA_GRADE : undefined} />
-        </View>
+        </Sobe>
       ))}
     </View>
   );
@@ -866,7 +867,7 @@ export function TelaExplorar({ cliente, visitante, entradaDaConta, acoesTela, ao
       }}>
       <View style={comunidadeEstilos.painel} accessibilityState={{ busy: carregando }}>
         <View style={comunidadeEstilos.topo}>
-          <Titulo testID="titulo-explorar" foco={!memoria?.foco}>{c.titulo}</Titulo>
+          <Titulo testID="titulo-explorar" foco={!memoria?.foco}><Marcado texto={c.titulo} /></Titulo>
           <Text style={comunidadeEstilos.subtitulo}>{c.subtitulo}</Text>
         </View>
 
@@ -885,8 +886,8 @@ export function TelaExplorar({ cliente, visitante, entradaDaConta, acoesTela, ao
           {(['todos', 'seguindo'] as const).map((opcao) => (
             <Pressable key={opcao} testID={`aba-${opcao}`} accessibilityRole="button" accessibilityState={{ selected: aba === opcao }} aria-pressed={aba === opcao}
               onPress={() => setAba(opcao)} style={[comunidadeEstilos.aba, aba === opcao && comunidadeEstilos.abaMarcada]}>
-              {opcao === 'seguindo' && <Icone nome="pessoa" tamanho={18} cor={aba === opcao ? cores.texto : cores.textoSecundario} />}
-              <Text style={[comunidadeEstilos.abaTexto, aba === opcao && { color: cores.texto }]}>{opcao === 'todos' ? c.abaTodos : c.abaSeguindo}</Text>
+              {opcao === 'seguindo' && <Icone nome="pessoa" tamanho={18} cor={aba === opcao ? cores.tinta : cores.tintaSuave} />}
+              <Text style={[comunidadeEstilos.abaTexto, aba === opcao && { color: cores.tinta }]}>{opcao === 'todos' ? c.abaTodos : c.abaSeguindo}</Text>
             </Pressable>
           ))}
         </View>
@@ -1060,7 +1061,7 @@ export function NovidadesDoPerfil({ cliente, abrirPlano }: { cliente: ClienteNat
           const fundo = n.tipo === 'valeus' ? '#FDE8EE' : n.tipo === 'seguidores' ? '#E3F6EA' : cores.ceu;
           const cor = n.tipo === 'valeus' ? '#A3204A' : n.tipo === 'seguidores' ? '#14513B' : cores.acaoEscura;
           return (
-            <View key={`${n.tipo}-${'planoId' in n ? n.planoId : 'seguidores'}-${i}`} style={comunidadeEstilos.novidade}>
+            <Sobe key={`${n.tipo}-${'planoId' in n ? n.planoId : 'seguidores'}-${i}`} indice={i} giro={giroDaPilha(i)} estilo={comunidadeEstilos.novidade}>
               <View style={[comunidadeEstilos.novidadeIcone, { backgroundColor: fundo }]}>
                 <Icone nome={n.tipo === 'adicoes' ? 'livro' : n.tipo === 'valeus' ? 'valeu' : 'pessoa'} tamanho={20} cor={cor} />
               </View>
@@ -1073,7 +1074,7 @@ export function NovidadesDoPerfil({ cliente, abrirPlano }: { cliente: ClienteNat
                 <Text style={comunidadeEstilos.novidadeQuando}>{c.quando(n.em)}</Text>
               </View>
               {n.tipo !== 'adicoes' && <Rostos pessoas={n.pessoas} />}
-            </View>
+            </Sobe>
           );
         })}
       </View>
@@ -1340,17 +1341,19 @@ const ALTURA_CAPA_EM_ALTA = 104;
 const comunidadeEstilos = StyleSheet.create({
   // .quem-compartilhou__seguir: 6 acima e a largura do próprio botão.
   seguirNaPrevia: { marginTop: 6, alignSelf: 'flex-start' },
-  // .cartao-trilha: borda de 2 em volta, cantos de 20 e o degrau de 4 por fora.
+  // .cartao-trilha como bilhete (Fita): contorno de 2 na tinta, cantos de 22 e o degrau de 5 na tinta por fora; a capa fecha
+  // com uma linha de 2 na tinta.
   cartaoFora: { flex: 1 },
-  cartao: { flex: 1, overflow: 'hidden', borderWidth: 2, borderColor: cores.gelo, borderRadius: 20, backgroundColor: cores.fundo },
-  capa: { aspectRatio: 2, overflow: 'hidden' },
+  cartao: { flex: 1, overflow: 'hidden', borderWidth: 2, borderColor: cores.tinta, borderRadius: 22, backgroundColor: cores.fundo },
+  capa: { aspectRatio: 2, overflow: 'hidden', borderBottomWidth: 2, borderBottomColor: cores.tinta },
   posicao: { position: 'absolute', top: 10, right: 10, height: 24, minWidth: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: '#FFFFFF',
     alignItems: 'center', justifyContent: 'center', zIndex: 1, boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)' },
   posicaoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800' },
   // .cartao-trilha__tema / __demo: pílulas brancas de 20 de linha com 3 × 10 de respiro; o tema inteiro no alto, à esquerda
   // (até a largura da capa menos 20, quebrando se precisar), e "Demonstração" embaixo, à esquerda.
+  // Fita: o selo do tema é uma etiqueta mono com contorno de 1,5 na tinta, sem sombra (.cartao-trilha__tema em fita-contas.css).
   selo: { position: 'absolute', left: 10, paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, backgroundColor: '#FFFFFF',
-    shadowColor: '#0F172A', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+    borderWidth: 1.5, borderColor: cores.tinta },
   seloTema: { top: 10, maxWidth: '94%' },
   // Com a pílula da posição à direita, o tema para antes dela (24 + 10 de margem + 8 de vão).
   seloTemaComPosicao: { maxWidth: '72%' },
@@ -1358,7 +1361,7 @@ const comunidadeEstilos = StyleSheet.create({
   // O selo neutro da spec 10: #F1F4FD com o texto #5E6A85 13 px 800.
   seloNeutro: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 1, backgroundColor: '#F1F4FD' },
   seloNeutroTexto: { color: '#5E6A85', fontFamily: fontes.corpo, fontWeight: '800', fontSize: 13, lineHeight: 18 },
-  seloTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '900' },
+  seloTexto: { color: cores.tinta, fontFamily: fontes.mono, fontSize: 11, lineHeight: 18, fontWeight: '700', letterSpacing: 0.88, textTransform: 'uppercase' },
   corpo: { flex: 1, gap: 6, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, minWidth: 0 },
   somenteLeitor: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   tituloToque: { minHeight: 44, paddingTop: 2, alignSelf: 'flex-start' },
@@ -1404,8 +1407,10 @@ const comunidadeEstilos = StyleSheet.create({
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#767676', alignItems: 'center', justifyContent: 'center' },
   radioMiolo: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.acao },
   motivos: { gap: 6 },
-  motivo: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, borderWidth: 2, borderColor: cores.gelo, borderRadius: 14 },
-  motivoMarcado: { borderColor: cores.acao, backgroundColor: '#F3F6FF' },
+  // Fita: o motivo é um bilhete pequeno (contorno de 2 e degrau de 3 na tinta); o marcado, ouro claro.
+  motivo: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, borderWidth: 2, borderColor: cores.tinta, borderRadius: 14,
+    backgroundColor: cores.fundo, boxShadow: `0 3px 0 ${cores.tinta}` },
+  motivoMarcado: estilosContas.opcaoMarcada,
   motivoTexto: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   dialogoAcoes: { gap: 10, marginTop: 4 },
   dialogoAcoesLado: { flexDirection: 'row-reverse', justifyContent: 'flex-start' },
@@ -1414,12 +1419,16 @@ const comunidadeEstilos = StyleSheet.create({
   painel: { gap: 20 },
   topo: { gap: 4 },
   subtitulo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 17, lineHeight: 25.5 },
-  secao: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
-  secaoPerfil: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
-  abas: { flexDirection: 'row', alignSelf: 'flex-start', gap: 4, padding: 4, borderRadius: 16, backgroundColor: cores.nevoa },
+  // Fita: os rótulos de seção no olho mono (.explorar__secao e .perfil-secao__titulo em fita-contas.css).
+  secao: estilosContas.olhoSecao,
+  secaoPerfil: estilosContas.olhoSecao,
+  // Fita: as abas na cápsula, como a barra de abas: branca, contorno de 2 e degrau de 4 na tinta; a atual em ouro com contorno
+  // de 2 na tinta por dentro e rótulo na tinta (as outras na tinta suave).
+  abas: { flexDirection: 'row', alignSelf: 'flex-start', gap: 4, padding: 4, borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo,
+    boxShadow: `0 4px 0 ${cores.tinta}` },
   aba: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 18, borderRadius: 12 },
-  abaMarcada: { backgroundColor: cores.fundo, shadowColor: cores.texto, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  abaTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '900' },
+  abaMarcada: { backgroundColor: cores.ouro, boxShadow: `inset 0 0 0 2px ${cores.tinta}` },
+  abaTexto: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '900' },
   // Fileiras até as bordas da tela no celular: a margem negativa do respiro da página (20) e o mesmo respiro dentro.
   fileira: { marginHorizontal: -20 },
   fileiraConteudo: { paddingHorizontal: 20 },
@@ -1431,8 +1440,9 @@ const comunidadeEstilos = StyleSheet.create({
   fichaTemaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
   esqueleto: { gap: 16 },
   esqueletoBloco: { height: 280, borderRadius: 20, backgroundColor: cores.nevoa },
-  vazio: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: cores.gelo,
-    borderRadius: 20, backgroundColor: cores.ceu },
+  // Fita: tracejado de 2,5 na tinta, fundo branco (.explorar__vazio em fita-contas.css).
+  vazio: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: 22, borderWidth: 2.5, borderStyle: 'dashed', borderColor: cores.tinta,
+    borderRadius: 22, backgroundColor: cores.fundo },
   vazioTexto: { flexGrow: 1, flexShrink: 1, flexBasis: 256, gap: 8, alignItems: 'flex-start' },
   emAlta: { gap: 10 },
   emAltaLista: { gap: 8, paddingTop: 6, paddingBottom: 14 },
@@ -1442,7 +1452,7 @@ const comunidadeEstilos = StyleSheet.create({
   verMais: { alignSelf: 'center', minWidth: 224 },
 
   perfilCartoes: { gap: 4 },
-  perfilCartoesTitulo: { marginTop: 28, marginBottom: 12, color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
+  perfilCartoesTitulo: { ...estilosContas.olhoSecao, marginTop: 28, marginBottom: 12 },
   perfilPublico: { gap: 0 },
   denunciarPerfil: { marginTop: 24, alignItems: 'flex-start', gap: 8 },
   menuPrevia: { alignSelf: 'flex-start', marginTop: 4 },
@@ -1455,10 +1465,9 @@ const comunidadeEstilos = StyleSheet.create({
 
   novidades: { gap: 10 },
   novidadesTopo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 4 },
-  novidadesSemana: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '800' },
+  novidadesSemana: estilosContas.olhoSecao,
   novidadesLista: { gap: 8 },
-  novidade: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderColor: cores.gelo, borderRadius: 16,
-    backgroundColor: cores.fundo },
+  novidade: { ...estilosContas.pilha, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   novidadeIcone: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   novidadeCorpo: { flex: 1, gap: 2, minWidth: 0 },
   novidadeLink: { minHeight: 44, justifyContent: 'center' },

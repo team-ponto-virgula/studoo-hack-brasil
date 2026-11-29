@@ -13,6 +13,9 @@ import { Botao, BotaoIcone, Campo, EstadoErro, Tela, Titulo, estilos } from './i
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
 import { cores, fontes } from './tema';
+import Svg, { Line } from 'react-native-svg';
+import { Olho, Picote } from './fita';
+import { Marcado, Sobe, estilosContas } from './fita-contas';
 import { ouvirVoltar } from './voltar';
 
 const m = mensagens.cadastro;
@@ -108,8 +111,9 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
   return <Tela pagina={`cadastro-${etapa}`} acoes={<Botao variante="texto" compacto rotulo={mensagens.voltar} desativado={ocupado} acao={voltar} />}
     rodape={<Botao rotulo={etapa === 'email' ? ocupado ? m.enviando : m.enviar : ocupado ? m.criando : m.criar}
       testID="cadastro-enviar" ocupado={ocupado} carregando={ocupado} acao={etapa === 'email' ? enviar : concluir} />}>
-    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome="cadeado" tamanho={28} cor={cores.acao} /></View>
-    <Titulo key={etapa} foco testID="titulo-cadastro">{m.titulo}</Titulo>
+    <Sobe estilo={[estilosContas.bilhete, visual.ingresso]}>
+    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome="cadeado" tamanho={28} cor={cores.tinta} /></View>
+    <Titulo key={etapa} foco testID="titulo-cadastro"><Marcado texto={m.titulo} /></Titulo>
     {/* Spec 06 (4e944df): com o Google, a instrução desce para logo acima do campo, depois do divisor. */}
     {!comProvedor && <Text testID="cadastro-instrucao" style={estilos.introducao}>{etapa === 'email' ? m.instrucao : m.validade}</Text>}
     <View style={{ gap: 20, marginTop: 24 }}>
@@ -126,7 +130,7 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
           acao={() => void executar(google)} />
       )}
       {comProvedor && (
-        <View style={visual.divisor}><View style={visual.linha} /><Text style={estilos.legenda}>{m.ou}</Text><View style={visual.linha} /></View>
+        <View style={visual.divisor}><Tracejado /><Olho>{m.ou}</Olho><Tracejado /></View>
       )}
       {comProvedor && <Text testID="cadastro-instrucao" style={[estilos.introducao, { marginTop: 0 }]}>{m.instrucao}</Text>}
       <Campo rotulo={m.email} testID="cadastro-email" value={email} onChangeText={(v) => { setEmail(v); setErro(undefined); }}
@@ -148,6 +152,8 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
           acao={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setErro(undefined); }} />
       </>}
       {erro && <EstadoErro mensagem={erro} foco />}
+      {/* Fita: o picote separa o canhoto (política e "Já tenho conta"); a ação principal fica no rodapé fixo do app. */}
+      <Picote recuo={20} />
       {politica && (
         <Pressable testID="cadastro-politica" accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={() => abrirNoNavegador(politica)}
           style={({ pressed }) => [visual.link, pressed && { opacity: 0.7 }]}>
@@ -159,15 +165,24 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
         <Text style={visual.linkTexto}>{mensagens.acesso.jaTenhoConta}</Text>
       </Pressable>
     </View>
+    </Sobe>
   </Tela>;
 }
 
+/** O tracejado de 2 na tinta ao lado do "ou", em SVG (o tracejado de um lado só não é confiável no iOS). */
+function Tracejado() {
+  return <View style={visual.linha}><Svg width="100%" height={2}><Line x1="0" y1="1" x2="100%" y2="1" stroke={cores.tinta} strokeWidth={2} strokeDasharray="6 5" /></Svg></View>;
+}
+
 const visual = StyleSheet.create({
-  divisor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  linha: { flex: 1, height: 1, backgroundColor: cores.gelo },
+  divisor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  linha: { flex: 1, height: 2 },
   apple: { width: '100%', height: 52 },
-  simbolo: { width: 56, height: 56, borderRadius: 18, backgroundColor: cores.nevoa, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  aviso: { padding: 14, borderRadius: 14, backgroundColor: cores.nevoa },
+  // Fita: o cartão é um ingresso (bilhete com respiro de 20); o símbolo, contorno de 2 na tinta sobre a lavanda (#E9E7FF,
+  // a --lavanda da web); o aviso, tracejado de 1,5 na tinta sobre o papel (.recuperar-simbolo e .recuperar-aviso da web).
+  ingresso: { padding: 20, marginTop: 8 },
+  simbolo: { width: 56, height: 56, borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: '#E9E7FF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  aviso: { padding: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: cores.tinta, backgroundColor: cores.papel },
   // Como .acesso-link da web: 44 de altura, texto no centro.
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   linkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },

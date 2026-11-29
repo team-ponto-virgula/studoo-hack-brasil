@@ -1,0 +1,224 @@
+/* Fita (docs/ui/DIRECAO-FITA.md): pedido. Carregado depois de clareza.css. */
+
+/*
+ * Nova trilha (protótipo B, s1): olho mono, título gigante com a marca-texto, o campo como ingresso (assunto em cima,
+ * picote com furos, "Tenho um material" embaixo), as ideias como fitas adesivas que rolam como letreiro e o Stu em pé na
+ * fita amarela. O prefixo repete o da Clareza para vencer as regras dela. Mesmas medidas do app (fita-pedido.tsx).
+ */
+.estudo[data-direcao='clareza'] .pedido-novo { gap: 18px; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-heroi { display: block; text-align: start; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-heroi h1 { margin-top: 10px; font-size: 34px; line-height: 37px; letter-spacing: -1.4px; text-wrap: wrap; }
+/* Com o material, o Stu fica no alto, à direita do título (nas ideias, ele está na fita). */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-heroi__stu { float: right; width: 72px; height: 72px; margin-left: 12px; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-heroi__fala { margin-top: 10px; }
+/* A fala do Stu continua para o leitor de tela; na tela das ideias, o ingresso e a fita já dizem o que fazer. */
+.estudo[data-direcao='clareza'] .pedido-novo[data-modo='ideia'] .pedido-heroi__fala {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* O ingresso: o bilhete da Onda 0 (.bilhete), com o assunto em cima e "Tenho um material" depois do picote. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-formulario { gap: 14px; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ingresso { display: grid; transition: border-color 140ms ease-out; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ingresso:has(textarea:focus) { border-color: var(--acao); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ingresso .pedido-campo { display: grid; gap: 6px; padding: 14px 18px 14px; }
+/* O campo some dentro do bilhete: sem borda nem fundo, letra grande; a cópia (a altura) repete letra, recuo e borda. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo textarea,
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo__caixa::after {
+  min-height: 0;
+  padding: 0;
+  border-width: 0;
+  font-family: Quicksand, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo textarea { border-radius: 0; color: var(--tinta); background: transparent; caret-color: var(--acao); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo textarea:focus { box-shadow: none; outline: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo__caixa[data-vazio]::after,
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-campo textarea::placeholder { font-weight: 600; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ingresso .pedido-alternar {
+  min-height: 68px; padding: 12px 18px; border: 0; border-radius: 0 0 20px 20px; background: transparent; box-shadow: none;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-alternar__icone { border: 2px solid var(--tinta); color: var(--tinta); background: var(--lavanda); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-alternar__texto strong { color: var(--tinta); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-alternar__texto small { color: var(--tinta2); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-alternar > .icone { color: var(--tinta); }
+/* Com o material, "Prefiro escrever o assunto" fica sozinho embaixo, também como bilhete. */
+.estudo[data-direcao='clareza'] .pedido-novo > .pedido-alternar { border: 2px solid var(--tinta); border-radius: 20px; box-shadow: 0 4px 0 var(--tinta); }
+
+/* As fitas adesivas: a azul a -6° embaixo e a amarela a +4° por cima, as duas maiores que a tela. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias {
+  position: relative;
+  display: block;
+  height: 168px;
+  margin: -4px calc(-1 * var(--espaco-pagina)) 0;
+  padding: 0;
+  /* Corta só nas laterais: a ponta da fita azul pode descer um pouco no vão de baixo. */
+  overflow: hidden;
+  overflow: clip visible;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  overflow: hidden;
+  border-block: 2px solid var(--tinta);
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='amarela'] { top: 78px; z-index: 2; color: var(--tinta); background: var(--marca); transform: rotate(4deg); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='azul'] { top: 104px; z-index: 1; color: var(--fundo); background: var(--acao); transform: rotate(-6deg); }
+/* Letreiro: duas voltas iguais andam meia largura e recomeçam sem emenda; a azul vai ao contrário. O toque, o mouse e o foco param a fita. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__trilho { display: flex; flex: none; width: max-content; animation: pedido-letreiro 40s linear infinite; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='azul'] .pedido-fita__trilho { animation-duration: 48s; animation-direction: reverse; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita:is(:hover, :focus-within, :active) .pedido-fita__trilho { animation-play-state: paused; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__volta { display: flex; flex: none; align-items: center; }
+@keyframes pedido-letreiro { to { transform: translateX(-50%); } }
+
+/* Cada ideia é um botão de 44 px impresso na fita, em mono, com a estrela entre uma e outra. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia {
+  min-height: 44px;
+  gap: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font: 700 13px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  scroll-snap-align: none;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia .mundo-desenho { display: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia::after { content: '✦' / ''; margin-left: 24px; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia[aria-pressed='true'] { color: var(--tinta); background: var(--fundo); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia:focus-visible { outline: 3px solid var(--tinta); outline-offset: -3px; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='azul'] .pedido-ideia:focus-visible { outline-color: var(--fundo); }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideia:disabled { opacity: 0.6; cursor: default; }
+
+/* O Stu em pé na fita amarela (nunca no azul), sem tapar o toque nas ideias. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fitas__stu { position: absolute; z-index: 3; top: 0; right: 13%; width: 88px; pointer-events: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fitas__stu .stu { display: block; width: 88px; height: auto; }
+
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-criar { width: 100%; min-height: 56px; }
+
+/* Tela baixa (360 × 800 e menos): a fita encolhe para "Montar minha trilha" seguir à vista sem rolar. */
+@media (max-width: 767px) and (max-height: 820px) {
+  .estudo[data-direcao='clareza'] .estudo-principal:has(.pedido-novo) { padding-top: 16px; }
+  .estudo[data-direcao='clareza'] .pedido-novo { gap: 14px; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias { height: 140px; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='amarela'] { top: 62px; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='azul'] { top: 86px; }
+  .estudo[data-direcao='clareza'] .pedido-novo :is(.pedido-fitas__stu, .pedido-fitas__stu .stu) { width: 72px; }
+}
+
+@media (min-width: 768px) {
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-heroi h1 { font-size: 48px; line-height: 50px; letter-spacing: -0.045em; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias { margin-inline: 0; }
+}
+
+/* Movimento reduzido: as fitas param e rolam com o dedo; a segunda volta, que só emendava o letreiro, sai. */
+@media (prefers-reduced-motion: reduce) {
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__trilho { animation: none; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita { overflow-x: auto; scrollbar-width: none; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita::-webkit-scrollbar { display: none; }
+  .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__volta[aria-hidden] { display: none; }
+}
+
+/*
+ * Criação ao vivo (protótipo B, s2): a impressora. Fenda na tinta com a luz verde e o olho "Imprimindo · lição N"; o papel
+ * branco sai dela e desce uma linha por lição (M4, mola 305/33 ≈ 420 ms sem quique), em mono, com o recorte em zigue-zague;
+ * a lição da vez se escreve com o fim decodificando (M9); embaixo, o contador grande e o Stu da impressora.
+ * As mesmas medidas do app (apps/mobile/src/fita-criacao.tsx).
+ */
+.estudo[data-direcao='clareza'] .painel--geracao,
+.estudo[data-direcao='clareza'] .painel--geracao .previa-cabecalho { background: var(--papel); }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-cabecalho { border-bottom: 0; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-cabecalho h1 { color: var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-voltar { border: 2px solid var(--tinta); color: var(--tinta); background: var(--fundo); }
+.estudo[data-direcao='clareza'] .painel--geracao[data-fase='montando'] .previa-palco { background: var(--papel); }
+/* Na montagem, a placa é o olho mono da tela ("Montando sua trilha"); com a proposta, um bilhete com contorno na tinta. */
+.estudo[data-direcao='clareza'] .painel--geracao[data-fase='montando'] .previa-placa {
+  width: auto; margin: 6px 0 0; padding: 0 18px; border: 0; border-radius: 0; background: transparent;
+  color: var(--tinta2); font: 700 11px/14px var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .painel--geracao:not([data-fase='montando']) .previa-placa { border: 2px solid var(--tinta); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
+
+.impressora { display: flex; min-height: 0; flex-direction: column; padding: 16px 18px 12px; overflow: auto; overscroll-behavior: contain; }
+.impressora__maquina { position: relative; }
+.impressora__fenda {
+  position: relative; z-index: 2; display: flex; height: 54px; align-items: flex-start; gap: 10px; padding: 13px 20px 0;
+  border-radius: 16px; background: var(--tinta); box-shadow: 0 6px 0 #050c2e;
+}
+.impressora__fenda::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 12px; height: 6px; border-radius: 6px; background: #050c2e; }
+.impressora__fenda .olho { color: #c9d2ff; }
+.impressora__luz { flex: none; width: 10px; height: 10px; margin-top: 2px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: impressora-luz 1200ms ease-in-out infinite alternate; }
+.impressora__papel {
+  position: relative; z-index: 1; margin: -16px 8px 16px; padding: 30px 18px 18px;
+  border-inline: 2px solid var(--tinta); background: var(--fundo); filter: drop-shadow(0 4px 0 rgb(11 27 92 / 0.15));
+}
+/* O recorte em zigue-zague embaixo do papel. */
+.impressora__papel::after {
+  content: ''; position: absolute; left: -2px; right: -2px; bottom: -14px; height: 16px;
+  background: linear-gradient(-45deg, transparent 8px, var(--fundo) 0) 0 0 / 16px 16px repeat-x, linear-gradient(45deg, transparent 8px, var(--fundo) 0) 0 0 / 16px 16px repeat-x;
+}
+.impressora__papel ol { margin: 0; padding: 0; list-style: none; color: var(--tinta); font: 600 15px/20px var(--mono); }
+/* A linha nova abre de cima para baixo; o corte é por clip-path, com folga nas laterais, para os furos do picote aparecerem. */
+.impressora__linha { animation: impressora-descer 420ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.impressora__linha { border-bottom: 1.5px dashed #c7cbe6; }
+.impressora__linha:last-child, .impressora__linha:has(+ .impressora__linha > .picote) { border-bottom: 0; }
+.impressora__item {
+  display: grid; width: 100%; grid-template-columns: 30px minmax(0, 1fr) 22px; gap: 0 8px; align-items: start; padding: 10px 0;
+  border: 0; color: inherit; background: none; font: inherit; text-align: start;
+}
+.impressora__parte { padding-top: 4px; margin-bottom: 4px; }
+/* Entre as partes, o picote com furos do bilhete, de borda a borda do papel. */
+.impressora__papel .picote { margin: 8px -20px 18px; }
+
+.impressora__titulo { overflow-wrap: anywhere; }
+.impressora__linha[data-escrevendo] .impressora__titulo { color: var(--acao); }
+.impressora__titulo em { font-style: normal; color: var(--tinta); background: var(--marca); }
+.impressora__cursor { display: inline-block; width: 8px; height: 16px; margin-left: 2px; vertical-align: -2px; background: var(--acao); animation: impressora-piscar 900ms steps(1) infinite; }
+.impressora__visto { color: var(--sucesso); font-weight: 800; text-align: center; animation: impressora-visto 360ms cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards; }
+.impressora__vazio { display: block; height: 12px; width: 80%; margin-top: 4px; border-radius: 3px; background: repeating-linear-gradient(90deg, #dadff3 0 10px, transparent 10px 14px); animation: impressora-luz 1200ms ease-in-out infinite alternate; }
+.impressora__contador { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; }
+.impressora__numero-grande { margin-top: 6px; color: var(--tinta); font: 700 64px/1 Quicksand, sans-serif; letter-spacing: -0.05em; animation: impressora-numero 360ms cubic-bezier(0.2, 0.8, 0.3, 1.3) backwards; }
+.impressora__stu { flex: none; width: 120px; }
+.impressora__stu :is(img, .stu) { display: block; width: 120px; height: auto; }
+
+@keyframes impressora-descer { from { max-height: 0; opacity: 0; clip-path: inset(0 -40px 100% -40px); } to { max-height: 160px; opacity: 1; clip-path: inset(0 -40px 0 -40px); } }
+@keyframes impressora-luz { from { opacity: 0.55; } }
+@keyframes impressora-piscar { 50% { opacity: 0; } }
+@keyframes impressora-visto { from { transform: scale(0.3); opacity: 0; } }
+@keyframes impressora-numero { from { transform: translateY(40%); opacity: 0; } }
+
+@media (max-width: 767px) and (max-height: 820px) {
+  .impressora__numero-grande { font-size: 52px; }
+  .impressora__stu, .impressora__stu :is(img, .stu) { width: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impressora :is(.impressora__luz, .impressora__linha, .impressora__cursor, .impressora__visto, .impressora__vazio, .impressora__numero-grande) { animation: none; }
+}
+
+/*
+ * Prévia / proposta (Onda 2): só o entorno do caminho, que é do Rumo. O olho mono e o resumo como bilhete ficam na placa
+ * (acima), o cabeçalho na tinta e o rodapé de ações retrô sobre o papel, com o picote no alto.
+ */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-rodape { border-top: 2px dashed var(--tinta); background: var(--papel); }
+
+/* Material (Onda 2): o cartão do material como bilhete na tinta (o mesmo do app, Card bilhete). Só no pedido (o .estudio-card da aula é do Lacre). */
+.estudo[data-direcao='clareza'] .pedido-material .estudio-card { border: 2px solid var(--tinta); border-radius: 22px; box-shadow: 0 5px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] .pedido-material .estudio-card summary { color: var(--tinta); }
+.estudo[data-direcao='clareza'] .pedido-material .estudio-pagina-card { border: 2px solid var(--tinta); border-radius: 16px; box-shadow: 0 3px 0 var(--tinta); }
+
+/* Criações em curso (Onda 2): cada aviso é um bilhete branco na tinta; o tom fica numa faixa à esquerda, como a fita. */
+.estudo .criacao-aviso { border: 2px solid var(--tinta); border-left-width: 8px; border-radius: 16px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
+.estudo .criacao-aviso { border-left-color: var(--marca); }
+.estudo .criacao-aviso[data-tom='erro'] { border-color: var(--tinta); border-left-color: #f0b5be; background: var(--fundo); }
+.estudo .criacao-aviso[data-tom='ok'] { border-color: var(--tinta); border-left-color: #34d399; background: var(--fundo); }
+.estudo .criacao-aviso__dica { color: var(--tinta2); }

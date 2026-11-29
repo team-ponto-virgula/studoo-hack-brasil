@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 import { Icone } from './icone';
 import { cores } from './tema';
+import { Picote } from './fita';
+import { Marcado, Sobe, estilosContas } from './fita-contas';
 import { criarClienteNativo } from './api-nativa';
 import { esquecerEmailDoCodigo, lembrarEmailDoCodigo } from './codigo-do-link';
 import { Botao, BotaoIcone, Campo, EstadoErro, Tela, Titulo, estilos } from './interface';
@@ -64,8 +66,9 @@ export function RecuperarAcesso({ emailInicial, codigoInicial, voltar }: { email
   return <Tela pagina={`recuperar-${etapa}`} acoes={<Botao variante="texto" compacto rotulo={mensagens.voltar} desativado={ocupado} acao={voltar} />}
     rodape={<Botao rotulo={etapa === 'pronto' ? m.entrar : etapa === 'email' ? ocupado ? m.enviando : m.enviar : ocupado ? m.salvando : m.salvar}
       testID="recuperar-enviar" ocupado={ocupado} carregando={ocupado} acao={etapa === 'pronto' ? voltar : etapa === 'email' ? enviar : salvar} />}>
-    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={etapa === 'pronto' ? 'check' : 'cadeado'} tamanho={28} cor={cores.acao} /></View>
-    <Titulo key={etapa} foco>{etapa === 'pronto' ? m.sucesso : m.recuperar}</Titulo>
+    <Sobe estilo={[estilosContas.bilhete, visual.ingresso]}>
+    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={etapa === 'pronto' ? 'check' : 'cadeado'} tamanho={28} cor={cores.tinta} /></View>
+    <Titulo key={etapa} foco><Marcado texto={etapa === 'pronto' ? m.sucesso : m.recuperar} /></Titulo>
     <Text style={estilos.introducao}>{etapa === 'pronto' ? m.sucessoTexto : etapa === 'email' ? m.instrucao : m.validade}</Text>
     {etapa !== 'pronto' && <View style={{ gap: 20, marginTop: 24 }}>
       <Campo rotulo={m.email} testID="recuperar-email" value={email} onChangeText={v => { setEmail(v); setEnviado(false); setErro(undefined); }}
@@ -83,16 +86,22 @@ export function RecuperarAcesso({ emailInicial, codigoInicial, voltar }: { email
         <Campo rotulo={m.confirmarSenha} testID="recuperar-confirmacao" value={confirmacao} onChangeText={setConfirmacao}
           secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" maxLength={256} editable={!ocupado} />
       </>}
+      {/* Fita: o picote separa o canhoto; a ação principal fica no rodapé fixo do app. */}
+      <Picote recuo={20} />
       {etapa === 'email' ? <Botao variante="texto" rotulo={m.tenhoCodigo} desativado={ocupado} acao={() => { setEtapa('codigo'); setErro(undefined); }} />
         : <Botao variante="texto" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />}
     </View>}
     {erro && <EstadoErro mensagem={erro} foco />}
     {/* Spec 14: o suporte também na recuperação de senha. */}
     <BotaoPrecisaDeAjuda desativado={ocupado} testID="recuperar-ajuda" />
+    </Sobe>
   </Tela>;
 }
 
 const visual = StyleSheet.create({
-  simbolo: { width: 56, height: 56, borderRadius: 18, backgroundColor: cores.nevoa, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  aviso: { padding: 14, borderRadius: 14, backgroundColor: cores.nevoa },
+  // Fita: o cartão é um ingresso (bilhete com respiro de 20); o símbolo, contorno de 2 na tinta sobre a lavanda (#E9E7FF,
+  // a --lavanda da web); o aviso, tracejado de 1,5 na tinta sobre o papel (.recuperar-simbolo e .recuperar-aviso da web).
+  ingresso: { padding: 20, marginTop: 8 },
+  simbolo: { width: 56, height: 56, borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: '#E9E7FF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  aviso: { padding: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: cores.tinta, backgroundColor: cores.papel },
 });

@@ -45,7 +45,9 @@ test('item 1: o Stu feliz fica ao lado do nó 1 na proposta pronta, não ao lado
   assert.doesNotMatch(estudo + caminho, /stuNoFim/);
   assert.match(estudo, /stuNoNo1=\{pronta\}/);
   assert.match(caminho, /const stuNaChegada = !montando && tudoFeito && criacao === null;/);
-  assert.match(caminho, /indice === 0 && \(criacao !== null \|\| stuNoNo1\) && <StuDoNo1 [^>]*criacao=\{criacao \?\? 'pronta'\}/);
+  // Fita (alvo B): o Stu da proposta sai do lado do nó 1 e fica embaixo à direita, na coluna das legendas (linha indiceStu);
+  // fora da Fita (geração montando), continua ao lado do nó 1. Nunca ao lado do troféu.
+  assert.match(caminho, /indice === \(fita \? indiceStu : 0\) && \(criacao !== null \|\| stuNoNo1\) && \(\s*<StuDoNo1 [^>]*criacao=\{criacao \?\? 'pronta'\}/);
   assert.match(caminho, /criacao === 'pronta' \? \{ nome: 'stu-feliz' \}/);
 });
 
@@ -55,7 +57,8 @@ test('item 3: o fundo da faixa presa fica no filho direto do ScrollView (o invó
   const faixa = interfaceApp.slice(interfaceApp.indexOf('if (faixaFixa) {\n    filhosDeCima.push('), interfaceApp.indexOf('return (\n    <SafeAreaView'));
   assert.match(faixa, /<View key="faixa" style=\{VIDRO \? estilos\.faixaFixaVidro : \[estilos\.faixaFixa, faixaPresa && estilos\.faixaFixaPresa\]\}/);
   assert.doesNotMatch(faixa, /<FundoDeBarra key="faixa"/);
-  assert.match(interfaceApp, /faixaFixa: \{ zIndex: 6, backgroundColor: 'rgba\(255, 255, 255, 0\.94\)' \}/);
+  // Fita: o papel (#F6F4FF) a 94%, no lugar do branco.
+  assert.match(interfaceApp, /faixaFixa: \{ zIndex: 6, backgroundColor: cores\.papel \}/);
   assert.match(interfaceApp, /faixaFixaPresa: \{ boxShadow: `0 1px 0 \$\{cores\.gelo\}` \}/);
   // A linha só entra depois que a faixa grudou (o mapa passa por baixo).
   assert.match(interfaceApp, /const presa = Boolean\(faixaFixa\) && !faixaColada && y > inicioDaFaixa \+ 0\.5;/);
