@@ -28,8 +28,8 @@ import { caminho, lerFonte, r } from "./fonte-truetype.mjs";
 /** O português do Brasil: á ã â à é ê í ó ô õ ú ü ç, em minúscula e maiúscula. */
 const LATINAS = "ÀÁÂÃÇÉÊÍÓÔÕÚÜàáâãçéêíóôõúü";
 const BASICOS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const SIMBOLOS_700 = " .,;:!?'’()[]/%+=<>-−×÷·°";
-const SIMBOLOS_800 = " .,()−?'=";
+const SIMBOLOS_700 = " .,;:!?'’()[]/%+=<>-−×÷·°$";
+const SIMBOLOS_800 = " .,()−?'=$";
 
 function tabela(caminhoDoArquivo, caracteres, unidadesAlvo = 0, reducao = 1, peso = null) {
   const fonte = lerFonte(caminhoDoArquivo, peso);
