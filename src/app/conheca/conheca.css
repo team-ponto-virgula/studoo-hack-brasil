@@ -65,6 +65,7 @@
 /* O convite do cabeçalho só entra quando os botões do alto já saíram da tela: antes disso, ele repetiria o botão que está logo abaixo. */
 .cn-cabecalho:not([data-passou-do-alto]) .cn-capsula__convite { display: none; }
 @media (scripting: none) { .cn-cabecalho:not([data-passou-do-alto]) .cn-capsula__convite { display: inline-flex; } }
+.cn-capsula__convite .rotulo-curto { display: none; }
 
 /* ---------- Botões da página: os do Studoo (face e degrau), um pouco maiores ---------- */
 .cn-acoes { display: grid; gap: 12px; width: 100%; margin-top: 28px; }
@@ -549,6 +550,10 @@
   .cn-vira svg { width: 46px; rotate: 62deg; }
   .cn-licao-exemplo { width: 100%; }
 }
+@media (max-width: 459px) {
+  /* Abaixo de 460 px nem "Experimentar" cabe ao lado de "Entrar" (#156): com o convite no cabeçalho, ele fica sozinho; "Entrar" volta no alto da página. */
+  .cn-cabecalho[data-passou-do-alto] .cn-cabecalho__acoes[data-convite='experimentar'] .cn-entrar:not(.cn-entrar--abrir) { display: none; }
+}
 @media (max-width: 739px) {
   .cn-pagina { --cn-cabecalho: 68px; --cn-no: 66px; }
   .cn-cabecalho { padding-top: 8px; }
@@ -561,6 +566,9 @@
   .cn-cabecalho:not([data-rolou]) .cn-trilha__barra { visibility: hidden; }
   .cn-cabecalho .cn-entrar:not(.cn-entrar--abrir) { padding-inline: 10px; }
   .cn-cabecalho .cn-entrar--abrir, .cn-cabecalho .cn-capsula__convite { min-height: 44px; padding-inline: 14px; }
+  /* "Experimentar sem conta" não cabe na cápsula do celular ao lado de "Entrar" (#156): vira "Experimentar". */
+  .cn-capsula__convite .rotulo-longo { display: none; }
+  .cn-capsula__convite .rotulo-curto { display: inline; }
   .cn-heroi__miolo { grid-template-columns: 1fr; gap: 14px; padding-bottom: 196px; }
   .cn-heroi__titulo { font-size: clamp(2.75rem, 11.4vw, 4rem); }
   .cn-heroi__subtitulo { max-width: 42ch; margin-top: 14px; }
