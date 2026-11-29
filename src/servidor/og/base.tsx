@@ -39,3 +39,27 @@ export function carregarStu() {
 
 /** Sem cache: o proxy põe `no-store` nas rotas de /t e /p, inclusive aqui (conferido no site pelo Lead). */
 export const resposta = async (conteudo: React.ReactElement) => new ImageResponse(conteudo, { ...TAMANHO_OG, fonts: await carregarFontes() });
+
+export async function rodape(texto: string) {
+  const marca = await carregarLogo();
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "auto" }}>
+      <span style={{ fontFamily: "Nunito", fontWeight: 700, fontSize: 26, color: "#5e6a85" }}>{texto}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {marca ? <img src={marca} width={213} height={70} alt="" /> : <span style={{ fontFamily: "Quicksand", fontSize: 48, color: "#0b1b5c" }}>studoo</span>}
+    </div>
+  );
+}
+
+/** A imagem genérica (link encerrado, perfil indisponível ou limite estourado): só a marca e o convite. */
+export async function imagemGenerica() {
+  const desenho = await carregarStu();
+  return resposta(
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: 64, background: "#e9e7ff", position: "relative" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {desenho && <img src={desenho} width={240} height={234} style={{ position: "absolute", right: 80, top: 80 }} alt="" />}
+      <span style={{ fontFamily: "Quicksand", fontSize: 72, color: "#0b1b5c", maxWidth: 760, lineHeight: 1.1 }}>Seu caderno vira lição.</span>
+      {await rodape("Studoo")}
+    </div>,
+  );
+}

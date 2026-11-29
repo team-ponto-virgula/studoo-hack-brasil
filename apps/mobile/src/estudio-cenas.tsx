@@ -22,8 +22,8 @@ const m = mensagens.estudio;
  * (na conversa ao vivo, sobe e desce de leve, como .ensino-stu[data-falando] da web) ou anotando o retorno. Na conversa ao
  * vivo, o balão diz o estado dela (`fala`), como a web.
  */
-export function StuAluno({ estado, fala: falaDaConversa }: { estado: 'aluno' | 'ouvindo' | 'falando' | 'anotou'; fala?: string }) {
-  const fala = falaDaConversa ?? (estado === 'ouvindo' ? m.ensinoStuOuvindo : estado === 'anotou' ? m.ensinoStuAnotou : m.ensinoStuAluno);
+export function StuAluno({ estado, fala: falaDaConversa, acertos }: { estado: 'aluno' | 'ouvindo' | 'falando' | 'anotou'; fala?: string; acertos: readonly string[] }) {
+  const fala = falaDaConversa ?? (estado === 'ouvindo' ? m.ensinoStuOuvindo : estado === 'anotou' ? m.ensinoStuAnotou(acertos) : m.ensinoStuAluno);
   // Spec 13: aluno curioso (parado); ouvindo concentrado e falando animado, em laço enquanto o estado dura (mostra que ele
   // ouve ou fala); anotou encorajador, um ciclo no acontecimento. A troca de expressão dá o pop da §B7.
   const nome = estado === 'ouvindo' ? 'stu-concentrado' : estado === 'falando' ? 'stu-animado' : estado === 'anotou' ? 'stu-encorajador' : 'stu-curioso';

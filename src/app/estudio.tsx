@@ -840,7 +840,7 @@ export function ApoioDaLicao({
               : gravando
                 ? m.ensinoStuOuvindo
                 : ensino
-                  ? m.ensinoStuAnotou
+                  ? m.ensinoStuAnotou(ensino.acertos)
                   : m.ensinoStuAluno}
           </p>
         </div>

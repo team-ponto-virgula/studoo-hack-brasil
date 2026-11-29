@@ -19,7 +19,6 @@ async function inicioDoSite() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  if ((await inicioDoSite()) !== 'apresentacao') return {};
   return metadadosDaApresentacao({ imagem: true, dominioProprio: ehHostDaApresentacao((await headers()).get('host')) });
 }
 

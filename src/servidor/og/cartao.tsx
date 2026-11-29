@@ -15,7 +15,7 @@ import { mensagens } from "@studoo/contratos/experiencia";
 import { enderecoRede } from "@/servidor/acesso/visitante";
 import { lerFoto } from "@/servidor/compartilhar/foto";
 import { limitarPublico } from "@/servidor/compartilhar/servico";
-import { TAMANHO_OG, carregarLogo, carregarStu, resposta } from "./base";
+import { TAMANHO_OG, rodape, resposta } from "./base";
 
 /*
  * Imagens de prévia do link (Open Graph, 1200×630) para /t e /p (spec 10, etapa C1). Desenhadas pelo `next/og` com as
@@ -23,6 +23,7 @@ import { TAMANHO_OG, carregarLogo, carregarStu, resposta } from "./base";
  */
 
 export { TAMANHO_OG };
+export { imagemGenerica } from "./base";
 
 const seloDemo = () => (
   <span style={{ display: "flex", alignSelf: "flex-start", marginTop: 14, padding: "6px 18px", borderRadius: 999, border: "2px dashed #c9a227", background: "#fffaea", color: "#6b4a00", fontFamily: "Nunito", fontWeight: 800, fontSize: 24 }}>
@@ -58,30 +59,6 @@ function Avatar({ nome, cor, foto, lado }: { nome: string; cor: CorPerfil; foto:
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={foto} width={lado} height={lado} style={{ borderRadius: lado, border: `${Math.round(lado / 16)}px solid #fff` }} alt="" />
     : <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: lado, height: lado, borderRadius: lado, background: FUNDO_DA_COR[cor], color: "#fff", fontFamily: "Quicksand", fontSize: lado * 0.45, border: `${Math.round(lado / 16)}px solid #fff` }}>{inicialDoNome(nome)}</div>;
-}
-
-async function rodape(texto: string) {
-  const marca = await carregarLogo();
-  return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "auto" }}>
-      <span style={{ fontFamily: "Nunito", fontWeight: 700, fontSize: 26, color: "#5e6a85" }}>{texto}</span>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {marca ? <img src={marca} width={213} height={70} alt="" /> : <span style={{ fontFamily: "Quicksand", fontSize: 48, color: "#0b1b5c" }}>studoo</span>}
-    </div>
-  );
-}
-
-/** A imagem genérica (link encerrado, perfil indisponível ou limite estourado): só a marca e o convite. */
-export async function imagemGenerica() {
-  const desenho = await carregarStu();
-  return resposta(
-    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: 64, background: "#e9e7ff", position: "relative" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {desenho && <img src={desenho} width={240} height={234} style={{ position: "absolute", right: 80, top: 80 }} alt="" />}
-      <span style={{ fontFamily: "Quicksand", fontSize: 72, color: "#0b1b5c", maxWidth: 760, lineHeight: 1.1 }}>Seu caderno vira lição.</span>
-      {await rodape("Studoo")}
-    </div>,
-  );
 }
 
 /** /t/<código>: capa do tema à esquerda; tema, título, quem fez e a contagem à direita; a marca embaixo. */

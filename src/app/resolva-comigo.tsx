@@ -122,7 +122,7 @@ export function SuaVez({ passo, estado, ocupado, escolher, grupo, retorno }: {
         disabled={travado} data-revelado={revelado || undefined}>
         {tentativa.opcoes.map((opcao, numero) => (
           <label key={numero} data-retorno={retornoDa(numero)}>
-            <input type="radio" name="sua-vez" value={numero} checked={estado.escolha === numero} onChange={() => escolher(numero)} />
+            <input type="radio" name="sua-vez" aria-label={falarTextoComFormulas(textoDaOpcao(opcao))} value={numero} checked={estado.escolha === numero} onChange={() => escolher(numero)} />
             <span className="opcao-tecla" aria-hidden="true">{LETRAS[numero]}</span>
             <TextoComFormulas texto={textoDaOpcao(opcao)} />
           </label>

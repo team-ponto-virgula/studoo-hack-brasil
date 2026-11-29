@@ -50,7 +50,7 @@ test('verdadeiro ou falso: a afirmação e as justificativas desenham a fórmula
   assert.match(tela, /Porque \(sen x\) ÷ x tende a 0\./);
   assert.match(html, /<blockquote class="vf__afirmacao"><p>/, 'a afirmação continua no mesmo bloco e no mesmo parágrafo');
   // As duas justificativas continuam rádios dentro do rótulo (foco, teclado e nome acessível do navegador).
-  assert.equal((html.match(/<input type="radio" name="vf-justificativa"/g) ?? []).length, 2);
+  assert.equal((html.match(/<input type="radio" aria-label="Porque [^"]+" name="vf-justificativa"/g) ?? []).length, 2);
   assert.equal((html.match(/<input type="radio" name="vf-valor"/g) ?? []).length, 2);
   // Depois da correção: as cores e o texto não mudam.
   const corrigido = etapa({

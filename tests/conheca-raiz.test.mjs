@@ -226,12 +226,10 @@ test('os metadados da raiz levam a imagem de compartilhar com endereço completo
   const semImagem = await comOrigem('https://studoo.exemplo.test', () => metadadosDaApresentacao());
   assert.equal('images' in semImagem.openGraph, false, 'em /conheca a imagem vem da convenção opengraph-image');
   assert.equal('images' in semImagem.twitter, false);
-  // Com sessão a raiz não traz metadados da apresentação (vale o do layout, o do app).
-  assert.deepEqual(await comEntrada('1', () => comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.generateMetadata())), {});
+  assert.equal((await comEntrada('1', () => comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.generateMetadata()))).openGraph.images[0].url, IMAGEM_DE_COMPARTILHAR);
   const sem = await comEntrada('1', () => comCookie({}, () => Pagina.generateMetadata()));
   assert.equal(sem.title, 'Studoo — Seu caderno vira lição.');
-  // Com a entrada desligada a raiz vai ao login: não anuncia a página de apresentação.
-  assert.deepEqual(await comEntrada(undefined, () => comCookie({}, () => Pagina.generateMetadata())), {});
+  assert.equal((await comEntrada(undefined, () => comCookie({}, () => Pagina.generateMetadata()))).openGraph.images[0].url, IMAGEM_DE_COMPARTILHAR);
 });
 
 const base = { aparelho: 'android', links: { apk: APK_PADRAO, testflight: null }, origem: null, comSessao: false, visitante: true };

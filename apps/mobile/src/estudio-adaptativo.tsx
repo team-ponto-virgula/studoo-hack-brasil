@@ -984,6 +984,7 @@ export function ApoioDaLicao({
             {/* O Stu como aluno (rodada 1.1): com dúvida, ouvindo enquanto grava, anotando quando o retorno chega. Na conversa
                 ao vivo, ouvindo ou falando, com o estado dela no balão (como a web). */}
             <StuAluno
+              acertos={ensino?.acertos ?? []}
               estado={etapaVoz === 'ativa' ? (estadoVoz.estado === 'stu_falando' ? 'falando' : estadoVoz.estado === 'ouvindo' ? 'ouvindo' : 'aluno')
                 : gravando ? 'ouvindo' : ensino ? 'anotou' : 'aluno'}
               fala={etapaVoz === 'ativa' ? m.vozAoVivo.estados[estadoVoz.estado] : undefined} />

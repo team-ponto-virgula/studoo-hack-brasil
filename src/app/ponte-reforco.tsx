@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { ApoioEstudo } from '@studoo/contratos';
+import { falarTextoComFormulas, type ApoioEstudo } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao, Icone, Stu } from '../ui';
 import { tocaSons } from './sons';
@@ -106,7 +106,7 @@ export function PonteReforco({ ponte, tentativa, feedbackOriginal, ocupado, erro
           <fieldset className="opcoes" disabled={ocupado || repetir}><legend>{ponte.exercicio.enunciado}</legend>
             {ponte.exercicio.tipo === 'multipla_escolha' && ponte.exercicio.opcoes.map((o, i) =>
               <label key={o.id} className="opcao" data-retorno={resultado && resposta === o.id ? (resultado.correta ? 'certa' : 'errada') : undefined}>
-                <input ref={i === 0 ? opcaoInicial : undefined} type="radio" name={id + '-resposta'} checked={resposta === o.id}
+                <input ref={i === 0 ? opcaoInicial : undefined} type="radio" aria-label={falarTextoComFormulas(o.texto)} name={id + '-resposta'} checked={resposta === o.id}
                   onChange={() => { setResposta(o.id); setResultado(undefined); }} />
                 <span className="opcao-tecla" aria-hidden="true">{String.fromCharCode(65 + i)}</span>{o.texto}
               </label>)}

@@ -56,7 +56,7 @@ export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apag
         style={({ pressed }) => [degrauFora(4, 16, corDegrau, pressed), focada && estilos.foco]}>
         {/* A face: borda de 2 que fecha em volta (o degrau de 4 é o pai, por fora, como a sombra da web). */}
         <View style={[opcaoEstilos.opcao, estado]}>
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+        <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
           style={[opcaoEstilos.letra, { width: lado, height: lado }, selecionada && opcaoEstilos.letraSelecionada, retorno === 'certa' && opcaoEstilos.letraCerta,
             retorno === 'errada' && opcaoEstilos.letraErrada]}>
           <Text style={[opcaoEstilos.letraTexto, (selecionada || retorno === 'certa') && !(retorno === 'errada') && { color: cores.fundo }]}>{letra}</Text>

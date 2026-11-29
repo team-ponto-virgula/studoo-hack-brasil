@@ -1807,7 +1807,7 @@ export function EtapaExercicio({ exercicio, indice, total, resposta, inicial, mu
           <legend>{t.resposta}</legend>
           {exercicio.opcoes.map((opcao, posicao) => (
             <label key={opcao.id} data-retorno={resposta === opcao.id ? retorno : undefined}>
-              <input type="radio" name="resposta" value={opcao.id} required checked={resposta === opcao.id} onChange={() => { mudar(opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
+              <input type="radio" name="resposta" aria-label={falarTextoComFormulas(opcao.texto)} value={opcao.id} required checked={resposta === opcao.id} onChange={() => { mudar(opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
               <span className="opcao-tecla" aria-hidden="true">{String.fromCharCode(65 + posicao)}</span>
               <TextoComFormulas texto={opcao.texto} />
               {resposta === opcao.id && retorno === 'errada' && <Carimbo />}
@@ -2040,7 +2040,7 @@ function VerdadeiroFalso({ afirmacao, justificativas, valor, mudar, desativado, 
         <legend>{t.verdadeiroFalso.porque}</legend>
         {justificativas.map((opcao, posicao) => (
           <label key={opcao.id} data-retorno={justificativa === opcao.id ? corDaParte('justificativa') : undefined}>
-            <input type="radio" name="vf-justificativa" value={opcao.id} checked={justificativa === opcao.id}
+            <input type="radio" name="vf-justificativa" aria-label={falarTextoComFormulas(opcao.texto)} value={opcao.id} checked={justificativa === opcao.id}
               onChange={() => { salvar(escolha, opcao.id); void tocaSons.tocarEfeito('toque_opcao'); }} />
             <span className="opcao-tecla" aria-hidden="true">{String.fromCharCode(65 + posicao)}</span>
             <TextoComFormulas texto={opcao.texto} />
