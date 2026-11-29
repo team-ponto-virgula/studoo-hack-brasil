@@ -34,10 +34,10 @@ FIM DO VÍDEO -->
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/celular-1-pedido.webp" alt="Studoo no celular: a tela O que você quer aprender, com o pedido Porcentagem para a prova de matemática, o botão Montar minha trilha e a opção Tenho um material, que aceita foto, PDF, DOCX ou CSV" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-2-licao-com-fonte.webp" alt="Studoo no celular: a lição O que significa porcentagem. O Stu explica, a lição indica Baseado no seu material, e o cartão Fonte do seu material mostra o trecho da página 1 do caderno enviado" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-3-ponte.webp" alt="Studoo no celular: o reforço Outro jeito de entender, que parte da resposta errada 100/12 e abre o passo 1 de 3, Outro caminho" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-4-ensine-ao-stu.webp" alt="Studoo no celular: o retorno da etapa Ensine ao Stu, com os cartões O que fez sentido, O que revisar e Leve a ideia adiante, e o botão Concluir lição" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-1-pedido.webp" alt="Studoo no celular: a tela O que você quer aprender, com o pedido Porcentagem para a prova de matemática escrito num bilhete, a opção Usar foto do caderno ou arquivo, que aceita foto, PDF, DOCX ou CSV, as fitas de ideias e o botão Montar minha trilha" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-2-licao-com-fonte.webp" alt="Studoo no celular: a lição O que é porcentagem, na etapa 1 de 4. O Stu explica, a lição indica Baseado no seu material, e o cartão Fonte do seu material mostra o trecho da página 1 do caderno enviado: Porcentagem é uma fração com denominador 100" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-3-ponte.webp" alt="Studoo no celular: o reforço Outro jeito de entender, que parte da resposta errada 0,04 e abre o passo 1 de 3, Outro caminho, numa ponte de três tábuas que leva de volta ao exercício" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-4-ensine-ao-stu.webp" alt="Studoo no celular: o retorno da etapa Ensine ao Stu, com os cartões O que fez sentido, O que revisar, Leve a ideia adiante e Próximo passo, e o botão Concluir lição" width="210"></td>
   </tr>
   <tr>
     <td align="center" valign="top"><b>1. Peça ou envie</b><br>Um assunto, uma foto do caderno, um PDF, DOCX ou CSV.</td>
@@ -47,7 +47,7 @@ FIM DO VÍDEO -->
   </tr>
 </table>
 
-<p align="center"><sub>Capturas de 28/11/2026 na <a href="https://app.hellostudoo.com.br">demo pública</a>, aberta no navegador em tela de celular (390 × 844), com a conta de visitante e a IA real. O material enviado é uma página de caderno de exemplo, sobre porcentagem, feita para esta demonstração.</sub></p>
+<p align="center"><sub>Capturas de 29/11/2026 na <a href="https://app.hellostudoo.com.br">demo pública</a>, aberta no navegador em tela de celular (390 × 844), com a conta de visitante e a IA real. O material enviado é uma página de caderno de exemplo, sobre porcentagem, feita para esta demonstração.</sub></p>
 
 <p align="center">
   <a href="#para-quem-avalia">Para quem avalia</a> ·
@@ -90,14 +90,14 @@ Por isso o Studoo funciona inteiro no celular, começa sem cadastro e lê a foto
 | **4. O progresso acompanha você** | O mapa marca o que foi concluído, onde houve ponte e o que vale rever. O progresso fica no servidor, e a mesma conta continua na web, no Android e no iPhone. |
 
 <p align="center">
-  <img src="docs/img/web-licao-com-fonte.webp" alt="Lição na web, em tela de computador: o Stu explica como calcular uma porcentagem de um valor, e o cartão Fonte do seu material mostra o trecho literal do caderno e a página de origem" width="720">
+  <img src="docs/img/web-licao-com-fonte.webp" alt="Lição na web, em tela de computador: o Stu explica como calcular a porcentagem de uma quantidade, e o cartão Fonte do seu material mostra o trecho literal do caderno, Para achar 25% de 80, multiplico: 0,25 × 80 = 20, e a página de origem" width="720">
 </p>
 <p align="center"><sub>Na web, o cartão <b>Fonte do seu material</b> mostra o trecho literal e a página de onde a lição saiu. Lição gerada pela IA real na demo pública, a partir da mesma página de caderno de exemplo.</sub></p>
 
 <table>
   <tr>
-    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Web, em tela de computador: o mapa da trilha Porcentagem no dia a dia, com uma de cinco lições concluídas, a marca Ponte construída e a próxima lição liberada"></td>
-    <td width="29%"><img src="docs/img/celular-5-mapa.webp" alt="Web, em tela de celular: o mapa da mesma trilha, com uma de cinco lições concluídas"></td>
+    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Web, em tela de computador: o mapa da trilha Porcentagem, uma fita azul com uma de cinco lições concluídas, as marcas Ponte construída e Vale rever, e o bilhete da lição 2 com o botão Começar"></td>
+    <td width="29%"><img src="docs/img/celular-5-mapa.webp" alt="Web, em tela de celular: o mapa da mesma trilha, com uma de cinco lições concluídas, o bilhete da lição 2 e a barra de abas"></td>
   </tr>
 </table>
 <p align="center"><sub>O mapa da mesma trilha na demo pública, em tela de computador e de celular. O progresso fica no servidor, então a conta continua de onde parou em qualquer aparelho.</sub></p>
@@ -126,7 +126,7 @@ Esses estudos sustentam o desenho do produto. Eles não medem o Studoo: quem med
 A demo pública roda com a IA real da OpenAI e não pede cadastro.
 
 1. Abra **[app.hellostudoo.com.br](https://app.hellostudoo.com.br)** e toque em **Experimentar sem conta**. A conta temporária dura 24 horas e não pede e-mail.
-2. Escreva o que quer aprender e toque em **Montar minha trilha**. Ou toque em **Tenho um material** e envie uma foto do caderno, um PDF, um DOCX ou um CSV. Na primeira vez, o Studoo pede a sua permissão para usar a IA.
+2. Escreva o que quer aprender e toque em **Montar minha trilha**. Ou toque em **Usar foto do caderno ou arquivo** e envie uma foto do caderno, um PDF, um DOCX ou um CSV. Na primeira vez, o Studoo pede a sua permissão para usar a IA.
 3. Se o Studoo perguntar **Por onde começamos?**, responda para ajustar o ponto de partida, ou pule.
 4. Confira a trilha e toque em **Começar a lição 1**.
 5. Erre um exercício de propósito e toque em **Ver outro jeito de entender**. O Stu monta a ponte e leva você de volta ao exercício.
