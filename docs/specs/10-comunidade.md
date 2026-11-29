@@ -1,5 +1,7 @@
 # 10 — Comunidade: perfil rico, Explorar e laços
 
+Em 28/11/2026, a Fita substituiu a cápsula pela barra encostada de ponta a ponta. No celular, a referência de baixo para o aviso e a ação de salvar o perfil passou a ser o topo da barra medida, já com a área segura. As regras abaixo que citam a cápsula registram a decisão anterior. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 ## Ideia
 O dono quer o perfil de ponta a ponta (foto, resumo) e o compartilhar com cara de rede social: "top trilhas da semana", publicar, agradecer. O ciclo é:
 

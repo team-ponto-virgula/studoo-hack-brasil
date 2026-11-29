@@ -1,5 +1,7 @@
 # Componentes do Studoo no lugar dos do sistema
 
+Em 28/11/2026, a Fita substituiu a cápsula flutuante pela barra encostada na borda inferior, com a área segura dentro. Para posicionar o menu e o aviso nas telas de topo, a referência é o topo da barra medida ou da ação presa acima dela. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 **Estado:** regra de design de 19/11, pedido 4 do Lead. Vale para web, Android e iPhone, com a mesma anatomia, medidas, textos, foco e movimento. Parte da regra do dono “nada de janela nativa” (spec 07, “Sem janelas do sistema”), que lista o pouco que continua do sistema. Esboço: `componentes-390.png`, na pasta de trabalho do Designer (`ux/04-componentes`).
 
 Hoje a web tem dois menus (o balão do Explorar, que abre em cima, e o `details` de Minhas trilhas) e duas confirmações (a folha com título, `DialogoConfirmar`, e o `.modal-cartao`, com a mensagem toda em negrito e sem título). Cada componente abaixo passa a ser um só, nas três plataformas.

@@ -1,5 +1,7 @@
 # Experiência ilustrada: entrada, apresentação, pedido e mundo da trilha
 
+Em 28/11/2026, a Fita substituiu a cápsula flutuante pela barra branca encostada na borda inferior, com a área segura dentro. Na nova trilha, o ícone é “+”. A referência à cápsula em “Barras de baixo” registra a decisão de 19/11. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 **Estado:** implementada na web e no app (13/11/2026), em três passadas: o mundo ilustrado; as animações e o retorno da aula; e, com a IA da OpenAI, a tela que escreve as lições. Complementa a [spec 03](03-trilha-ao-vivo.md) sem mudar API, contrato ou banco.
 
 ## Piloto A — Clareza que ensina (pedido do dono, 24/11/2026)
