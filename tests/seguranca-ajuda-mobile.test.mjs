@@ -86,7 +86,7 @@ test('Revisão: selo e texto no link e nas configurações, foto e capa em revis
   assert.match(conf, /<AvisoMidiaEmRevisao tipo="capa" moderacao=\{conf\.capaModeracao\} \/>/);
   assert.match(conf, /\{comp && <EstadoDaPublicacao moderacao=\{comp\.moderacao\}/);
   assert.match(conf, /novo\.capaModeracao === 'pendente' \? mensagens\.seguranca\.enviadaParaRevisao : k\.capaSalva/);
-  assert.equal(s.emRevisao, 'Em revisão pela equipe do Studoo. Por enquanto, só você vê.');
+  assert.equal(s.emRevisao, 'A equipe do Studoo está revisando. Até a aprovação, só você vê.');
 });
 
 test('Mídia da própria pessoa: o token só para o host da API e só nas imagens da dona; a trilha fora do ar com o título da spec', async () => {

@@ -1164,10 +1164,11 @@ export const socialEstilos = StyleSheet.create({
   link: { color: cores.tinta, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', textDecorationLine: 'underline' },
   trilhaAviso: { marginTop: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: '#E3F6EA', color: '#14513B',
     fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', overflow: 'hidden' },
-  seloNivel: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3,
-    borderRadius: 999, backgroundColor: cores.nevoa },
+  // maxWidth e flexShrink: com destino e tema longos ("No Explorar, depois da aprovação · Programação e tecnologia"), o texto quebra dentro do cartão em vez de vazar pela borda.
+  seloNivel: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 3,
+    borderRadius: 14, backgroundColor: cores.nevoa },
   seloNivelExplorar: { backgroundColor: '#E3F6EA' },
-  seloNivelTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 19.5, fontWeight: '900' },
+  seloNivelTexto: { flexShrink: 1, color: cores.texto, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 19.5, fontWeight: '900' },
 
   chave: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   chaveTrilho: { width: 46, height: 28, borderRadius: 999, backgroundColor: '#C5CDE6' },
