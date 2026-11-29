@@ -8,6 +8,8 @@ export const textos = {
   pular: 'Pular para o conteúdo',
   cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar' },
   visitante: 'Experimentar sem conta',
+  /** O mesmo convite no cabeçalho fixo do celular, onde "sem conta" não cabe ao lado de "Entrar" (#156). */
+  visitanteCurto: 'Experimentar',
   visitanteIndisponivel: 'Entrar',
   heroi: {
     titulo: linhasDoTitulo.join(' '),
