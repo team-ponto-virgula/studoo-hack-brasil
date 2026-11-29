@@ -30,6 +30,28 @@ name: 90-criacao-da-trilha
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: 90-criacao-pedido
+# Na Fita, "Montar minha trilha" vem depois das fitas de ideias, abaixo do teclado (execução 46218867413: "Element not
+# found: gerar-trilha" no Android). Um arrasto no título fecha o teclado (a rolagem tem keyboardDismissMode "on-drag") e a
+# busca desce até o botão.
+- swipe:
+    waitToSettleTimeoutMs: 1000
+    start: 50%, 30%
+    end: 50%, 20%
+    duration: 500
+- scrollUntilVisible:
+    element:
+      id: gerar-trilha
+    direction: DOWN
+    timeout: 60000
+    speed: 50
+    waitToSettleTimeoutMs: 500
+# Sem centerElement: no emulador do Android a centralização não se cumpre quando a página acaba antes (ver 61-bloquear).
+# A busca para com o botão ainda sob a barra de baixo; sobe mais um pouco, como em partes/abrir-licao.yaml.
+- swipe:
+    waitToSettleTimeoutMs: 1000
+    start: 50%, 55%
+    end: 50%, 40%
+    duration: 800
 - startRecording: criacao-transicao
 - tapOn:
     waitToSettleTimeoutMs: 1500
