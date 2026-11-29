@@ -1,6 +1,8 @@
 import type { EstudoNoPerfil, PassoDiagnostico, PerfilDiagnostico } from './diagnostico';
 import type { EstadoCriacao } from './pedido-criacao';
 export * from './diagnostico';
+export * from './assuntos-stu';
+import { assuntoValido, type AssuntoDoStu } from './assuntos-stu';
 import type { ArquivoEstudo, MaterialEstudo, ReferenciaMaterial, ApoioEstudo, FeedbackEnsino, SessaoVozAoVivo } from './estudio';
 import type { MotivoRever } from './licao';
 import type { LinkCompartilhado, MarcasCompartilhar, Perfil, PerfilPublico, PreviaCompartilhar, TrilhaAdicionada, TrilhaCompartilhada, CorPerfil, Tema } from './compartilhar';
@@ -61,8 +63,11 @@ export interface PropostaPlano {
   titulo: string;
   objetivo: string;
   origem: string;
-  /** `resumo`: o que a lição ensina, numa frase curta, para a prévia (opcional: trilhas antigas não têm). */
-  fluxos: { titulo: string; licoes: { titulo: string; resumo?: string }[] }[];
+  /**
+   * `resumo`: o que a lição ensina, numa frase curta, para a prévia (opcional: trilhas antigas não têm). `assunto`: a pose do Stu
+   * do catálogo por assunto (assuntos-stu.ts), escolhida pela IA; sem ela, a prévia tira das palavras (`assuntoDaLicao`).
+   */
+  fluxos: { titulo: string; licoes: { titulo: string; resumo?: string; assunto?: AssuntoDoStu }[] }[];
 }
 
 export interface PlanoResumo extends MarcasCompartilhar {
@@ -310,7 +315,7 @@ export const LIMITES_GERACAO = { objetivoMin: 3, objetivoMax: 500 } as const;
 export type EventoGeracao =
   | { tipo: "plano"; titulo: string; objetivo: string }
   | { tipo: "fluxo"; fluxo: number; titulo: string }
-  | { tipo: "licao"; fluxo: number; licao: number; titulo: string; resumo?: string }
+  | { tipo: "licao"; fluxo: number; licao: number; titulo: string; resumo?: string; assunto?: AssuntoDoStu }
   | { tipo: "pronto"; proposta: PropostaPlano }
   | { tipo: "erro"; codigo: CodigoErro; privacidade?: EstadoPrivacidade };
 
@@ -347,13 +352,18 @@ export function interpretarEventoGeracao(linha: string): EventoGeracao | null {
         ? {
           tipo: "licao", fluxo: dado.fluxo, licao: dado.licao, titulo: dado.titulo,
           ...(texto(dado.resumo) && dado.resumo.length <= 200 ? { resumo: dado.resumo } : {}),
+          ...(assuntoValido(dado.assunto) ? { assunto: dado.assunto } : {}),
         }
         : null;
     case "pronto": {
       const proposta = dado.proposta as PropostaPlano | undefined;
-      return proposta && texto(proposta.token) && Array.isArray(proposta.fluxos)
-        ? { tipo: "pronto", proposta }
-        : null;
+      // Cada trecho e cada lição precisam de título (lições nulas quebravam o .map dos clientes); o assunto fora do catálogo
+      // sai, como na linha da lição.
+      if (!proposta || !texto(proposta.token) || !Array.isArray(proposta.fluxos) || !proposta.fluxos.every((fluxo) =>
+        typeof fluxo === "object" && fluxo !== null && texto(fluxo.titulo) && Array.isArray(fluxo.licoes) &&
+        fluxo.licoes.every((licao) => typeof licao === "object" && licao !== null && texto(licao.titulo)))) return null;
+      for (const fluxo of proposta.fluxos) for (const licao of fluxo.licoes) if ("assunto" in licao && !assuntoValido(licao.assunto)) delete licao.assunto;
+      return { tipo: "pronto", proposta };
     }
     case "erro": {
       const codigo = codigosErro.find((valor) => valor === dado.codigo);

@@ -1,4 +1,4 @@
-import { perfilDiagnosticoValido, type PerfilDiagnostico } from '@studoo/contratos';
+import { assuntoValido, perfilDiagnosticoValido, type AssuntoDoStu, type PerfilDiagnostico } from '@studoo/contratos';
 import type { ExercicioPublico, Fala, Opcao, Pratica, Progresso, Recurso, ReferenciaMaterial, ResolucaoGuardada, Visual } from "@studoo/contratos";
 import { LIMITES_RESPOSTA, TIPOS_TRECHO, frasesDoConceito, inferirTipoTrecho, tamanhoDaResposta } from "@studoo/contratos";
 
@@ -840,7 +840,7 @@ export type EsqueletoPlano = {
   objetivo: string;
   origem: string;
   /** `resumo`: o que a lição ensina, para a prévia da trilha. */
-  fluxos: { titulo: string; licoes: { titulo: string; resumo?: string }[] }[];
+  fluxos: { titulo: string; licoes: { titulo: string; resumo?: string; assunto?: AssuntoDoStu }[] }[];
 };
 
 export const LIMITES_ESQUELETO = { fluxos: 8, licoesPorFluxo: 8, titulo: 200, objetivo: 1000 } as const;
@@ -861,7 +861,8 @@ export function esqueletoValido(valor: unknown): valor is EsqueletoPlano {
     objeto(fluxo) && textoAte(fluxo.titulo, LIMITES_ESQUELETO.titulo) && Array.isArray(fluxo.licoes) &&
     fluxo.licoes.length > 0 && fluxo.licoes.length <= LIMITES_ESQUELETO.licoesPorFluxo &&
     fluxo.licoes.every((licao) => objeto(licao) && textoAte(licao.titulo, LIMITES_ESQUELETO.titulo) &&
-      (valor.curriculoAdaptado ? textoAte(licao.resumo, 160) : opcional(licao.resumo, (resumo) => textoAte(resumo, 200)))));
+      (valor.curriculoAdaptado ? textoAte(licao.resumo, 160) : opcional(licao.resumo, (resumo) => textoAte(resumo, 200))) &&
+      opcional(licao.assunto, assuntoValido)));
 }
 
 /**

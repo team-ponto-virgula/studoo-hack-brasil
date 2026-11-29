@@ -54,7 +54,7 @@ function seguirEstrutura(esqueleto: { fluxos: EsqueletoPlano["fluxos"]; tem: boo
   }
   if (evento.tipo === "licao" && fluxos.length > 0 && evento.fluxo === fluxos.length - 1 &&
       evento.licao === fluxos[evento.fluxo].licoes.length) {
-    fluxos[evento.fluxo].licoes.push({ titulo: evento.titulo, ...(evento.resumo ? { resumo: evento.resumo } : {}) });
+    fluxos[evento.fluxo].licoes.push({ titulo: evento.titulo, ...(evento.resumo ? { resumo: evento.resumo } : {}), ...(evento.assunto ? { assunto: evento.assunto } : {}) });
     return;
   }
   throw new FalhaApi("falha");
@@ -107,7 +107,7 @@ async function* emitirEventos(
     }
     // Os resumos comuns podem sair se a trilha ficar grande demais. No currículo adaptado eles guiam a criação de cada lição.
     const esqueleto = !completo.curriculoAdaptado && Buffer.byteLength(JSON.stringify(completo)) > 3600
-      ? { ...completo, fluxos: completo.fluxos.map((fluxo) => ({ ...fluxo, licoes: fluxo.licoes.map(({ titulo }) => ({ titulo })) })) }
+      ? { ...completo, fluxos: completo.fluxos.map((fluxo) => ({ ...fluxo, licoes: fluxo.licoes.map(({ titulo, assunto }) => ({ titulo, ...(assunto ? { assunto } : {}) })) })) }
       : completo;
     // O id do comprovante é o do pedido (e o do plano): o cliente o usa para consultar o aceite se a resposta se perder (spec 04, Retomada da criação).
     const pedidoId = randomUUID();
@@ -134,7 +134,8 @@ async function* emitirEventos(
         titulo: esqueleto.titulo,
         objetivo: esqueleto.objetivo,
         origem: esqueleto.origem,
-        fluxos: esqueleto.fluxos,
+        // A compactação vale só para o comprovante assinado (que tem teto de tamanho): a prévia recebe os resumos completos.
+        fluxos: completo.fluxos,
         ...(diagnostico && { diagnostico }),
       },
     };
