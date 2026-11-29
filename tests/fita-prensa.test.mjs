@@ -149,3 +149,15 @@ test('o letreiro conserva o início e reserva espaço para os dois nós', () => 
   const trechos = trechosDoLetreiro(pontos, null, ['Porcentagem como partes de 100', 'Fração']);
   assert.deepEqual(trechos.map(t => t.titulo), ['PORCENTAG…', 'FRAÇÃO']);
 });
+
+test('o letreiro corta na última palavra inteira e some quando não cabem 6 letras', () => {
+  const oito = (titulo) => trechosDoLetreiro([{ x: 0, y: 0 }, { x: 180, y: 0 }], null, [titulo])[0].titulo;
+  assert.equal(oito('Sinal negativo'), 'SINAL…', 'sem o toco da palavra seguinte');
+  assert.equal(oito('Regra: de três'), 'REGRA…', 'sem a pontuação antes das reticências');
+  assert.equal(oito('A relação entre'), 'A RELAÇ…', 'palavra curta demais: corta na letra');
+  assert.equal(oito('Parênteses'), 'PARÊNTE…');
+  assert.equal(oito('Frações!'), 'FRAÇÕES!', 'cabe inteiro');
+  const cinco = (titulo) => trechosDoLetreiro([{ x: 0, y: 0 }, { x: 150, y: 0 }], null, [titulo])[0].titulo;
+  assert.equal(cinco('Soma'), 'SOMA');
+  assert.equal(cinco('Frações'), '');
+});

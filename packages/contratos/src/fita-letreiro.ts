@@ -12,8 +12,22 @@ export function trechosDoLetreiro(pontos: readonly Ponto[], fim: Ponto | null, t
     // em cada ponta (raio de 35, anel de 10 e folga) e 10 px por letra mono com espaçamento.
     const capacidade = Math.max(0, Math.floor((Math.hypot(b.x - a.x, b.y - a.y) - 100) / 10));
     const letras = Array.from((titulos[indice] ?? '').toLocaleUpperCase('pt-BR').normalize('NFC'));
-    const titulo = letras.length <= capacidade ? letras.join('')
-      : capacidade >= 2 ? letras.slice(0, capacidade - 1).join('').trimEnd() + '…' : '';
-    return { d, titulo };
+    return { d, titulo: encurtar(letras, capacidade) };
   });
+}
+
+/** Menos de 6 letras não dizem nada: o trecho fica sem letreiro (o título inteiro está ao lado do nó). */
+const CAPACIDADE_MINIMA = 6;
+
+/**
+ * Cabe inteiro, fica inteiro. Senão, corta na última palavra inteira ("SINAL N…" vira "SINAL…"),
+ * desde que ela guarde ao menos metade do espaço; se não guardar ("A RELAÇ…"), corta na letra.
+ */
+function encurtar(letras: readonly string[], capacidade: number) {
+  if (letras.length <= capacidade) return letras.join('');
+  if (capacidade < CAPACIDADE_MINIMA) return '';
+  const cabe = letras.slice(0, capacidade - 1);
+  const fimDaPalavra = letras[capacidade - 1] === ' ' ? cabe.length : cabe.lastIndexOf(' ');
+  const base = fimDaPalavra >= cabe.length / 2 ? cabe.slice(0, fimDaPalavra) : cabe;
+  return base.join('').replace(/[\s,;:.–—-]+$/u, '') + '…';
 }
