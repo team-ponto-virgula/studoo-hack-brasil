@@ -13,6 +13,8 @@ import { mensagens } from '../../mensagens/pt-BR';
 import { Botao, EstadoErro, Icone, Mascote, Paisagem, Skeleton, Stu } from '../../ui';
 import { Apresentacao } from '../apresentacao';
 import { tocaSons } from '../sons';
+import { Marcado } from '../fita-contas';
+import '../fita-contas.css';
 
 type ErrosCampo = { email?: string; senha?: string };
 
@@ -186,15 +188,15 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
           <header className="entrada-cabecalho">
             <div className="som-marca"><MarcaAcesso /><BotaoSom /></div>
             <Paisagem compacta className="entrada-banner">
-              <Mascote expressao="stu-acolhida" tamanho={76} sombra prioridade animado="laco" className="stu" />
+              <Mascote expressao="stu-bilhete" tamanho={76} sombra prioridade animado="laco" className="stu" />
             </Paisagem>
             {/* Refino 10 (spec 16): até 767 px o Stu da acolhida (72, acenando) fica à direita do título, alinhado ao topo dele; a faixa de paisagem de cima sai. Parado com movimento reduzido. */}
             <div className="entrada-titulo-faixa">
-              <h1>{mensagens.login.titulo}</h1>
-              <Mascote expressao="stu-acolhida" tamanho={72} prioridade animado="laco" className="entrada-stu-celular" />
+              <h1><Marcado texto={mensagens.login.titulo} /></h1>
+              <Mascote expressao="stu-bilhete" tamanho={72} prioridade animado="laco" className="entrada-stu-celular" />
             </div>
             <p className="introducao">{mensagens.login.instrucoes}</p>
-            <button ref={linkComoFunciona} type="button" className="acesso-link" onClick={() => setVendoApresentacao(true)}>
+            <button ref={linkComoFunciona} type="button" className="botao botao--texto entrada-como" onClick={() => setVendoApresentacao(true)}>
               {mensagens.acesso.verComoFunciona}
             </button>
           </header>
@@ -257,21 +259,27 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
                   ) : mensagens.login.entrar}
                 </Botao>
               </div>
-              {configuracaoCarregada && recuperacaoDisponivel && (
-                <Link className="acesso-link entrada-esqueci" href="/recuperar" onClick={() => {
-                  try { sessionStorage.setItem('studoo.recuperar.email', campoEmail.current?.value.trim() ?? ''); } catch { /* A recuperação também funciona sem armazenamento. */ }
-                }}>{mensagens.acesso.esqueci}</Link>
-              )}
-              <Link className="acesso-link entrada-esqueci" href="/suporte">{mensagens.seguranca.precisaDeAjuda}</Link>
-              {configuracaoCarregada && cadastroDisponivel && (
-                <p className="acesso-ajuda entrada-criar">{mensagens.acesso.semConta}{' '}
-                  <Link className="acesso-link" href="/cadastro">{mensagens.acesso.criarConta}</Link></p>
-              )}
+              {/* O canhoto, junto e compacto (pedido do Miguel, 28/11): "Esqueci minha senha" e o suporte numa linha que
+                  quebra, e "Ainda não tem conta? Criar conta" logo abaixo. Links com a aparência da ação de texto comum. */}
+              <div className="entrada-canhoto">
+                <div className="acoes-texto">
+                  {configuracaoCarregada && recuperacaoDisponivel && (
+                    <Link className="botao botao--texto" href="/recuperar" onClick={() => {
+                      try { sessionStorage.setItem('studoo.recuperar.email', campoEmail.current?.value.trim() ?? ''); } catch { /* A recuperação também funciona sem armazenamento. */ }
+                    }}>{mensagens.acesso.esqueci}</Link>
+                  )}
+                  <Link className="botao botao--texto" href="/suporte">{mensagens.seguranca.precisaDeAjuda}</Link>
+                </div>
+                {configuracaoCarregada && cadastroDisponivel && (
+                  <p className="entrada-criar">{mensagens.acesso.semConta}{' '}
+                    <Link className="botao botao--texto" href="/cadastro">{mensagens.acesso.criarConta}</Link></p>
+                )}
+              </div>
             </form>
           )}
           {contaExcluida && <p className="folha-status" role="status">{mensagens.privacidade.excluida}</p>}
           {/* Política pública (revisão Apple): ao alcance antes de criar conta ou entrar como visitante. */}
-          <a className="acesso-link entrada-privacidade" href="/privacidade" target="_blank" rel="noopener">{mensagens.privacidade.politica}</a>
+          <a className="botao botao--texto entrada-privacidade" href="/privacidade" target="_blank" rel="noopener">{mensagens.privacidade.politica}</a>
         </div>
       </main>
       <aside className="entrada-arte" aria-label={mensagens.login.arteTitulo}>

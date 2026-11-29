@@ -4,7 +4,8 @@ import { METAS_VISUAIS_ONBOARDING, VISUAL_ONBOARDING } from '@studoo/contratos/o
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Image, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Botao, Campo, Tela, TecladoAberto, Titulo } from './interface';
+import { Marcado, Sobe, estilosContas, giroDaPilha } from './fita-contas';
+import { Botao, Campo, Tela, TecladoAberto, Titulo, estilos } from './interface';
 import { mensagemDeErro } from './mensagens';
 import { cores, fontes, raios } from './tema';
 import { ouvirVoltar } from './voltar';
@@ -24,14 +25,12 @@ function CorpoPreparacao({ children }: { children: ReactNode }) {
 }
 
 /** A ação principal é o botão da Jornada Azul (face de 52, degrau de 4, seta colada ao rótulo); as outras são ações de texto com alvo de 44. */
-function Acao({ children, acao, testID, secundaria = false, discreta = false, desativada = false, seta = false }: {
-  children: string; acao: () => void; testID: string; secundaria?: boolean; discreta?: boolean; desativada?: boolean; seta?: boolean;
+function Acao({ children, acao, testID, secundaria = false, desativada = false, seta = false }: {
+  children: string; acao: () => void; testID: string; secundaria?: boolean; desativada?: boolean; seta?: boolean;
 }) {
   if (!secundaria) return <Botao rotulo={children} acao={acao} testID={testID} desativado={desativada} icone={seta ? 'seta' : undefined} />;
-  return <Pressable accessibilityRole="button" disabled={desativada} accessibilityState={{ disabled: desativada }}
-    testID={testID} onPress={acao} style={({ pressed }) => [s.acaoSecundaria, pressed && !desativada && s.pressionada, desativada && s.desativada]}>
-    <Text style={[s.acaoTextoSecundaria, discreta && s.acaoTextoDiscreta]}>{children}</Text>
-  </Pressable>;
+  // Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum (tinta sublinhada, alvo de 44).
+  return <Botao plano variante="texto" rotulo={children} acao={acao} testID={testID} desativado={desativada} />;
 }
 
 /** Duas escolhas úteis, salvas na conta antes de iniciar o pipeline real de estudo. */
@@ -90,41 +89,45 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
     <View style={s.passos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[s.passo, s.passoAtivo]} /><View style={[s.passo, passo === 'meta' && s.passoAtivo]} />
     </View>
-    <View style={s.introducao}>
+    <Sobe indice={0} estilo={s.introducao}>
       <Text style={s.contexto}>Seu primeiro estudo · {passo === 'objetivo' ? '1' : '2'} de 2</Text>
       <Titulo foco key={passo} testID={`titulo-onboarding-${passo}`} estilo={s.titulo}>
-        {passo === 'objetivo' ? 'O que você quer aprender?' : 'Um passo por dia.'}
+        <Marcado texto={passo === 'objetivo' ? 'O que você quer aprender?' : 'Um passo por dia.'} />
       </Titulo>
       <Text style={s.descricao}>{passo === 'objetivo'
         ? 'Conte seu objetivo. O Stu transforma esse começo em uma trilha.'
         : 'Escolha uma meta que caiba na sua rotina. Você pode mudar depois.'}</Text>
-    </View>
+    </Sobe>
 
-    {passo === 'objetivo' ? <View style={s.conteudo}>
+    {passo === 'objetivo' ? <Sobe key="objetivo" indice={1} estilo={s.conteudo}>
       <Campo campoRef={campo} rotulo="Seu objetivo" testID="onboarding-objetivo" value={objetivo}
-        onChangeText={(valor) => { setObjetivo(valor); setValidacao(null); }} placeholder="Quero aprender SQL para…"
+        onChangeText={(valor) => { setObjetivo(valor); setValidacao(null); }} placeholder="Quero aprender SQL para…" placeholderTextColor={cores.tintaSuave}
         multiline maxLength={LIMITES_GERACAO.objetivoMax} editable={!ocupado} style={s.campo} estiloRotulo={s.rotulo}
         erro={validacao ?? undefined} textAlignVertical="top" />
-    </View> : <View style={s.conteudo} accessibilityRole="radiogroup" accessibilityLabel="Meta diária de lições">
-      {METAS.map((item) => <Pressable key={item.valor} testID={`onboarding-meta-${item.valor}`} accessibilityRole="radio"
+    </Sobe> : <View style={s.conteudo} accessibilityRole="radiogroup" accessibilityLabel="Meta diária de lições">
+      {/* Fita: as metas assentam como a pilha leve (alternando a inclinação), como .jornada-metas > .jornada-meta na web. */}
+      {METAS.map((item, indice) => <Sobe key={item.valor} indice={indice + 1} giro={giroDaPilha(indice)}><Pressable testID={`onboarding-meta-${item.valor}`} accessibilityRole="radio"
         accessibilityLabel={`${item.titulo}, ${item.descricao}`} accessibilityState={{ checked: meta === item.valor, disabled: ocupado }} disabled={ocupado}
         onPress={() => setMeta(item.valor)} style={({ pressed }) => [s.opcao, meta === item.valor && s.opcaoSelecionada, pressed && s.pressionada]}>
         <View style={[s.numeroMeta, meta === item.valor && s.numeroMetaSelecionado]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[s.numeroMetaTexto, meta === item.valor && s.numeroMetaTextoSelecionado]}>{item.valor}</Text></View>
         <View style={s.opcaoTextos}><Text style={s.opcaoTitulo}>{item.titulo}</Text><Text style={s.opcaoTexto}>{item.descricao}</Text></View>
         <View style={[s.radio, meta === item.valor && s.radioSelecionado]}>{meta === item.valor && <View style={s.radioCentro} />}</View>
-      </Pressable>)}
+      </Pressable></Sobe>)}
     </View>}
     {erro && <Text accessibilityRole="alert" testID="onboarding-erro" style={s.erro}>{erro}</Text>}
-    <View style={s.acoes}>
+    <Sobe indice={2} estilo={s.acoes}>
       <Acao testID={passo === 'objetivo' ? 'onboarding-continuar' : 'onboarding-preparar'} desativada={ocupado} seta
         acao={passo === 'objetivo' ? () => continuar() : () => void concluir()}>
         {ocupado ? 'Salvando seu começo…' : passo === 'objetivo' ? 'Continuar' : 'Preparar meu estudo'}
       </Acao>
-      {passo === 'objetivo'
-        ? <Acao testID="onboarding-material" secundaria desativada={ocupado} acao={() => continuar(true)}>Tenho um material</Acao>
-        : <Acao testID="onboarding-voltar" secundaria desativada={ocupado} acao={() => setPasso('objetivo')}>Voltar</Acao>}
-      <Acao testID="onboarding-adiar" secundaria discreta desativada={ocupado} acao={() => void adiar()}>Mais tarde</Acao>
-    </View>
+      {/* As duas ações de texto numa linha centrada que quebra, na mesma ordem. */}
+      <View style={estilos.acoesTexto}>
+        {passo === 'objetivo'
+          ? <Acao testID="onboarding-material" secundaria desativada={ocupado} acao={() => continuar(true)}>Tenho um material</Acao>
+          : <Acao testID="onboarding-voltar" secundaria desativada={ocupado} acao={() => setPasso('objetivo')}>Voltar</Acao>}
+        <Acao testID="onboarding-adiar" secundaria desativada={ocupado} acao={() => void adiar()}>Mais tarde</Acao>
+      </View>
+    </Sobe>
     </CorpoPreparacao>
   </Tela>;
 }
@@ -153,9 +156,8 @@ export function MetaDoDiaMobile({ resumo, mudarMeta, compacto = false }: {
       <Text style={s.metaTitulo}>{resumo.metaAtingida
         ? `Meta atingida · ${resumo.licoesHoje} ${resumo.licoesHoje === 1 ? 'lição' : 'lições'} hoje`
         : `Hoje: ${resumo.licoesHoje} de ${resumo.metaLicoesDia} ${resumo.metaLicoesDia === 1 ? 'lição' : 'lições'}`}</Text>
-      {mudarMeta && !compacto && <Pressable testID="mudar-meta" accessibilityRole="button" onPress={() => { setEditando(!editando); setErro(null); }} disabled={ocupado} style={s.link}>
-        <Text style={s.metaLink}>{editando ? 'Cancelar' : 'Mudar meta'}</Text>
-      </Pressable>}
+      {mudarMeta && !compacto && <Botao plano variante="texto" testID="mudar-meta" rotulo={editando ? 'Cancelar' : 'Mudar meta'} desativado={ocupado}
+        acao={() => { setEditando(!editando); setErro(null); }} estilo={s.link} />}
     </View>
     <View accessibilityRole="progressbar" accessibilityLabel="Meta diária de estudo"
       accessibilityValue={{ min: 0, max: resumo.metaLicoesDia, now: Math.min(resumo.licoesHoje, resumo.metaLicoesDia) }} style={s.trilho}>
@@ -183,43 +185,41 @@ const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', minHeight: 47, marginBottom: 0 },
   logo: { width: 144, height: 47 },
   passos: { flexDirection: 'row', gap: 6, marginTop: 20 },
-  passo: { flex: 1, height: 8, borderRadius: 999, backgroundColor: VISUAL_ONBOARDING.cores.borda },
-  passoAtivo: { backgroundColor: VISUAL_ONBOARDING.cores.azul },
+  // Fita: os passos como os segmentos da carta da frente (contorno de 2 na tinta, feito em ouro), como a web.
+  passo: { flex: 1, height: 12, borderRadius: 4, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo },
+  passoAtivo: { backgroundColor: cores.ouro },
   introducao: { alignItems: 'flex-start', marginTop: 24 },
-  contexto: { fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800', color: cores.textoSecundario, marginTop: 0, marginBottom: 8 },
-  titulo: { fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra, color: cores.texto, marginTop: 0 },
-  descricao: { fontFamily: fontes.corpo, fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, color: cores.textoSecundario, marginTop: 8, marginBottom: 24 },
+  contexto: { ...estilosContas.olhoSecao, marginTop: 0, marginBottom: 8 },
+  titulo: { fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra, color: cores.tinta, marginTop: 0 },
+  descricao: { fontFamily: fontes.corpo, fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, color: cores.tintaSuave, marginTop: 8, marginBottom: 24 },
   conteudo: { gap: 12 },
   rotulo: { fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21, color: cores.texto },
-  campo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, minHeight: 120, borderWidth: 1.5, borderRadius: VISUAL_ONBOARDING.raio.campo, borderColor: cores.bordaCampo, color: cores.texto, backgroundColor: cores.fundo, paddingVertical: 12, paddingHorizontal: 16 },
+  campo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, minHeight: 120, borderWidth: 2, borderRadius: VISUAL_ONBOARDING.raio.campo, borderColor: cores.tinta, color: cores.texto, backgroundColor: cores.fundo, paddingVertical: 12, paddingHorizontal: 16 },
   acoes: { gap: 4, marginTop: 'auto', paddingTop: 24 },
   // As ações de texto ("Tenho um material", "Voltar", "Mais tarde"): alvo de 44, azul 800 como os links de ação da web.
-  acaoSecundaria: { minHeight: 44, borderRadius: raios.campo, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  acaoTextoSecundaria: { fontFamily: fontes.corpo, color: cores.acao, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
-  acaoTextoDiscreta: { color: cores.textoSecundario, fontWeight: '700' },
-  pressionada: { opacity: .78 }, desativada: { opacity: .55 },
+  pressionada: { opacity: .78 },
   erro: { color: cores.erro, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '700', marginTop: 8 },
-  // A escolha de meta é o cartão de opção da aula: borda de 2, degrau de 3 embaixo, selecionada em névoa.
-  opcao: { minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderBottomWidth: 5, borderColor: VISUAL_ONBOARDING.cores.borda, borderRadius: VISUAL_ONBOARDING.raio.campo, backgroundColor: cores.fundo, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  opcaoSelecionada: { borderColor: cores.acao, borderBottomColor: cores.destaqueBorda, backgroundColor: cores.nevoa },
-  numeroMeta: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: VISUAL_ONBOARDING.cores.azulSuave },
-  numeroMetaSelecionado: { backgroundColor: VISUAL_ONBOARDING.cores.azul },
-  numeroMetaTextoSelecionado: { color: cores.fundo },
-  numeroMetaTexto: { fontFamily: fontes.titulo, fontSize: 22, lineHeight: 28, fontWeight: '700', color: VISUAL_ONBOARDING.cores.azul },
+  // Fita: a meta é uma opção de bilhete (pilha leve: contorno de 2 e degrau de 3 na tinta), escolhida em ouro claro, com o
+  // número em ouro; como .jornada-meta na web.
+  opcao: { ...estilosContas.pilha, minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  opcaoSelecionada: estilosContas.opcaoMarcada,
+  numeroMeta: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: cores.tinta, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
+  numeroMetaSelecionado: { backgroundColor: cores.ouro },
+  numeroMetaTextoSelecionado: { color: cores.tinta },
+  numeroMetaTexto: { fontFamily: fontes.titulo, fontSize: 22, lineHeight: 28, fontWeight: '700', color: cores.tinta },
   opcaoTextos: { flex: 1, gap: 2 },
-  opcaoTitulo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', color: cores.texto },
-  opcaoTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '600', color: cores.textoSecundario },
-  radio: { width: 22, height: 22, borderWidth: 1.5, borderRadius: 11, borderColor: cores.bordaCampo, backgroundColor: cores.fundo, alignItems: 'center', justifyContent: 'center' },
-  radioSelecionado: { borderWidth: 2, borderColor: cores.acao }, radioCentro: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.acao },
-  link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
-  linkTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.acao, fontWeight: '800' },
+  opcaoTitulo: { fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800', color: cores.tinta },
+  opcaoTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '600', color: cores.tintaSuave },
+  radio: { width: 22, height: 22, borderWidth: 2, borderRadius: 11, borderColor: cores.tinta, backgroundColor: cores.fundo, alignItems: 'center', justifyContent: 'center' },
+  radioSelecionado: { borderColor: cores.tinta }, radioCentro: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.tinta },
+  link: { paddingHorizontal: 4 },
   meta: { gap: 4 }, metaCompacta: { paddingVertical: 4 },
   metaCabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 },
-  metaTitulo: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.texto, fontWeight: '800', flexShrink: 1 },
-  metaTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.textoSecundario },
-  metaLink: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.acao, fontWeight: '800' },
-  trilho: { height: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: cores.gelo },
-  preenchimento: { height: 8, borderRadius: 999, backgroundColor: cores.acao },
+  metaTitulo: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.tinta, fontWeight: '800', flexShrink: 1 },
+  metaTexto: { fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, color: cores.tintaSuave },
+  // Fita: a barra da meta como os segmentos (contorno de 2 na tinta, preenchida em ouro), como .meta-estudo progress na web.
+  trilho: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: cores.tinta, overflow: 'hidden', backgroundColor: cores.fundo },
+  preenchimento: { height: 8, backgroundColor: cores.ouro },
   editor: { gap: 12, marginVertical: 8 },
   opcoesCompactas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   opcaoCompacta: { flex: 1, minWidth: 78, minHeight: 68, borderWidth: 1.5, borderColor: cores.bordaCampo, borderRadius: raios.campo, paddingHorizontal: 8, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },

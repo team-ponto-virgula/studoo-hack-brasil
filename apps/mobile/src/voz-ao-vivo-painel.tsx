@@ -213,7 +213,8 @@ const v = StyleSheet.create({
   labioFora: { marginBottom: -4 },
   // .botao--texto: 48 de altura (sem lábio) e 12 de respiro nos lados, para "Prefiro escrever ou gravar" caber numa linha.
   botaoTexto: { minHeight: 48, paddingHorizontal: 12 },
-  painel: { gap: 12, padding: 16, borderWidth: 1, borderColor: borda, borderRadius: 14, backgroundColor: cores.fundo },
+  // Fita: o painel da conversa é um bilhete na tinta.
+  painel: { gap: 12, padding: 16, borderWidth: 2, borderColor: cores.tinta, borderRadius: 14, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
   // h3 dentro de .estudio-card: 1,1rem (17,6), entrelinha 1,3, -0,015em, 20 acima; o peso 600 vem de .voz-ao-vivo-titulo.
   titulo: { marginTop: 20, color: cores.texto, fontFamily: fontes.titulo, fontWeight: '600', fontSize: 17.6, lineHeight: 22.88, letterSpacing: -0.264 },
   texto: { marginVertical: 12, color: cores.texto, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 22.4 },
@@ -228,7 +229,8 @@ const v = StyleSheet.create({
   progressoTrecho: { height: '100%', borderRadius: 999, backgroundColor: cores.acao },
   // 36 de altura com o respiro de 4 dentro (box-sizing: border-box): as barras de 32 ficam centradas.
   ondas: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, height: 36 },
-  onda: { width: 6, height: 32, borderRadius: 3, backgroundColor: cores.acao },
+  // Fita: a onda na tinta, como a web.
+  onda: { width: 6, height: 32, borderRadius: 3, backgroundColor: cores.tinta },
   aviso: { marginVertical: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#FFF6DB', color: '#5A4300',
     fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20.8, overflow: 'hidden' },
   erro: { marginVertical: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#FDECEC', color: '#7C1D1D',

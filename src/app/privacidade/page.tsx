@@ -4,6 +4,7 @@ import { provedoresConfiguradosIa } from '@/servidor/privacidade/consentimento';
 import { VoltarDaPagina } from '../comunidade';
 import { PaginaPublica, usuarioDaPagina } from '../publico';
 import '../privacidade.css';
+import '../fita-contas.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export default async function PaginaPrivacidade() {
     <PaginaPublica>
       <div className="politica">
         <VoltarDaPagina destino={logado ? '/?tela=perfil' : '/login'} />
-        <h1>Política de privacidade do Studoo</h1>
+        <h1>Política de <span className="marca-texto">privacidade</span> do Studoo</h1>
       <p className="politica__data">Versão de {VERSAO_CONSENTIMENTO_IA}. Vale para o site e para o app.</p>
 
       <h2>Em resumo</h2>

@@ -196,12 +196,16 @@ export function comProgressaoDiagnostica(gerador: GeradorTrilha): GeradorTrilha 
           if (passo.done) {
             if (!passo.value || sinal.aborted) return;
             const revisado = await orientarCurriculo(objetivo, { diagnostico, amostrasDemonstradas }, candidato, sinal);
+            // A revisão devolve só título e resumo: a pose (assunto) da lição preservada volta pelo título; a nova fica para
+            // o cliente, que tira das palavras (assuntoDaLicao).
+            const assuntoPorTitulo = new Map(candidato.flatMap((f) => f.licoes).flatMap((l) => l.assunto ? [[l.titulo, l.assunto] as const] : []));
             for (const [fluxo, trecho] of revisado.entries()) {
               if (sinal.aborted) return;
               yield { tipo: 'fluxo', fluxo, titulo: trecho.titulo };
               for (const [licao, dados] of trecho.licoes.entries()) {
                 if (sinal.aborted) return;
-                yield { tipo: 'licao', fluxo, licao, ...dados };
+                const assunto = assuntoPorTitulo.get(dados.titulo);
+                yield { tipo: 'licao', fluxo, licao, ...dados, ...(assunto ? { assunto } : {}) };
               }
             }
             return { ...passo.value, curriculoAdaptado: true };
@@ -209,7 +213,7 @@ export function comProgressaoDiagnostica(gerador: GeradorTrilha): GeradorTrilha 
           const evento = passo.value;
           if (evento.tipo === 'plano') yield evento;
           if (evento.tipo === 'fluxo') candidato.push({ titulo: evento.titulo, licoes: [] });
-          if (evento.tipo === 'licao') candidato[evento.fluxo].licoes.push({ titulo: evento.titulo, resumo: evento.resumo });
+          if (evento.tipo === 'licao') candidato[evento.fluxo].licoes.push({ titulo: evento.titulo, resumo: evento.resumo, ...(evento.assunto ? { assunto: evento.assunto } : {}) });
         }
       } finally {
         await estrutura.return(undefined);

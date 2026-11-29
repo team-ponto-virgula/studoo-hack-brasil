@@ -57,7 +57,7 @@
 .cartao-trilha__menu { position: relative; }
 .cartao-trilha__opcoes {
   position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 10; display: grid; min-width: 11rem; padding: 6px;
-  border: 1px solid var(--gelo); border-radius: 12px; background: var(--fundo); box-shadow: 0 8px 20px rgb(15 23 42 / 0.14);
+  border: 2px solid var(--tinta); border-radius: 12px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta);
 }
 .cartao-trilha__opcoes button {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none;

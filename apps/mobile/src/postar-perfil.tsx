@@ -10,6 +10,7 @@ import { mensagemDeErro, mensagens } from './mensagens';
 import { LinhaDasRegras, abrirPaginaDoStudoo } from './seguranca';
 import { Chave, socialEstilos } from './social';
 import { cores, fontes } from './tema';
+import { Sobe, Tracejado, estilosContas } from './fita-contas';
 
 /*
  * Postar no perfil (spec 10, "Postar no perfil", 20/11; pedido do dono): a pessoa escolhe quais trilhas aparecem no perfil
@@ -191,8 +192,8 @@ export function FolhaPostarNoPerfil({ cliente, perfil, aoFechar, aoMudarLink, ed
               </View>
             ) : (
               <View testID="postar-lista" style={estilosPostar.lista}>
-                {linhas.map((linha) => (
-                  <LinhaDaTrilha key={linha.plano.id} linha={linha} salvando={salvando === linha.plano.id} erro={erroDe[linha.plano.id] ?? null}
+                {linhas.map((linha, indice) => (
+                  <LinhaDaTrilha key={linha.plano.id} indice={indice} linha={linha} salvando={salvando === linha.plano.id} erro={erroDe[linha.plano.id] ?? null}
                     ligadaOtimista={otimista[linha.plano.id]} desativada={salvando !== null} aoMudar={(ligada) => void alternar(linha, ligada)} />
                 ))}
               </View>
@@ -207,8 +208,8 @@ export function FolhaPostarNoPerfil({ cliente, perfil, aoFechar, aoMudarLink, ed
   );
 }
 
-function LinhaDaTrilha({ linha, salvando, erro, ligadaOtimista, desativada, aoMudar }: {
-  linha: Linha; salvando: boolean; erro: string | null; ligadaOtimista?: boolean; desativada: boolean; aoMudar: (ligada: boolean) => void;
+function LinhaDaTrilha({ indice, linha, salvando, erro, ligadaOtimista, desativada, aoMudar }: {
+  indice: number; linha: Linha; salvando: boolean; erro: string | null; ligadaOtimista?: boolean; desativada: boolean; aoMudar: (ligada: boolean) => void;
 }) {
   const estado = estadoNoPerfil(linha.link);
   const ligada = ligadaOtimista ?? ligadaNoPerfil(estado);
@@ -222,18 +223,23 @@ function LinhaDaTrilha({ linha, salvando, erro, ligadaOtimista, desativada, aoMu
   else if (estado === 'recusada') linhaDeEstado = (
     <View style={estilosPostar.recusada}>
       <View style={[estilosPostar.selo, estilosPostar.seloAlerta]}><Text style={[estilosPostar.seloTexto, { color: '#9A5B00' }]}>{seg.seloNaoPublicada}</Text></View>
-      <Text accessibilityRole="link" onPress={() => abrirPaginaDoStudoo(seg.rotas.suporte)} style={estilosPostar.link}>{seg.falarComSuporte}</Text>
+      {/* Garça (WCAG 2.5.8): o texto segue de 13 na linha do selo; o toque cresce por hitSlop até 44 de altura, sem crescer a linha. */}
+      <Pressable accessibilityRole="link" hitSlop={{ top: 13, bottom: 13, left: 4, right: 8 }} onPress={() => abrirPaginaDoStudoo(seg.rotas.suporte)}>
+        <Text style={estilosPostar.link}>{seg.falarComSuporte}</Text>
+      </Pressable>
     </View>
   );
   return (
-    <View testID={`postar-linha-${linha.plano.id}`} style={estilosPostar.linha}>
+    // Fita: as linhas sobem em sequência e, da segunda em diante, o tracejado claro em cima (.postar-linha + .postar-linha).
+    <Sobe testID={`postar-linha-${linha.plano.id}`} indice={indice} estilo={estilosPostar.linha}>
+      {indice > 0 && <Tracejado noTopo />}
       <View style={estilosPostar.capa}><CapaTrilha codigo={semente} tema={linha.plano.tema ?? null} capa={linha.plano.capa ?? null} /></View>
       <View style={estilosPostar.miolo}>
         <Text numberOfLines={1} style={estilosPostar.titulo}>{linha.plano.titulo}</Text>
         {linhaDeEstado}
       </View>
       <Chave rotulo={linha.plano.titulo} nomeAcessivel={`${t.titulo}: ${linha.plano.titulo}`} ligada={ligada} desativada={desativada} aoMudar={aoMudar} semTexto />
-    </View>
+    </Sobe>
   );
 }
 
@@ -244,9 +250,9 @@ const estilosPostar = StyleSheet.create({
   textoForte: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   erro: { color: cores.erro, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22, fontWeight: '700' },
   bloco: { gap: 12, paddingVertical: 4 },
-  lista: { borderWidth: 2, borderColor: cores.gelo, borderRadius: 16, overflow: 'hidden' },
-  linha: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: cores.gelo },
-  capa: { width: 56, height: 40, flexShrink: 0, borderRadius: 8, overflow: 'hidden', backgroundColor: cores.gelo },
+  lista: { borderWidth: 2, borderColor: cores.tinta, borderRadius: 16, overflow: 'hidden' },
+  linha: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 },
+  capa: { width: 56, height: 40, flexShrink: 0, borderRadius: 8, overflow: 'hidden', borderWidth: 1.5, borderColor: cores.tinta, backgroundColor: cores.gelo },
   miolo: { flex: 1, minWidth: 0, gap: 4 },
   titulo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 22, fontWeight: '800' },
   estado: { color: '#5E6A85', fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '700' },
@@ -254,5 +260,6 @@ const estilosPostar = StyleSheet.create({
   seloTexto: { color: '#5E6A85', fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800' },
   seloAlerta: { backgroundColor: '#FFF6EA' },
   recusada: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
-  link: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link ao lado do selo, na tinta sublinhada (como a ação de texto comum).
+  link: { color: cores.tinta, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 18, fontWeight: '800', textDecorationLine: 'underline' },
 });

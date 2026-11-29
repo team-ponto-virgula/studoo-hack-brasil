@@ -24,6 +24,8 @@ export function AcompanharCriacao({ item, ocupado, mostrarTitulo, consultar, aoE
   const [verificando, setVerificando] = useState(false);
   const { texto, acao, consultarEmMs } = apresentarRetomada(item);
   const aguardandoLimite = acao.tipo === 'tentar' && acao.desativada === true;
+  // O tom do aviso, como data-tom da web (src/app/criacao-textos.ts): pronta é ok, falha ou pedido perdido é erro, o resto segue neutro.
+  const tom = acao.tipo === 'abrir' ? 'ok' : acao.tipo === 'consultar' || acao.tipo === 'entrar' ? 'neutro' : 'erro';
 
   useEffect(() => {
     if (acao.tipo === 'entrar') aoExpirarSessao();
@@ -80,10 +82,10 @@ export function AcompanharCriacao({ item, ocupado, mostrarTitulo, consultar, aoE
   }, [anunciou, texto]);
 
   return (
-    <View style={s.cartao}>
+    <View testID={`criacao-aviso-${tom}`} style={[s.cartao, tom === 'erro' && s.cartaoErro, tom === 'ok' && s.cartaoOk]}>
       {mostrarTitulo && <Text accessibilityRole="header" style={estilos.tituloBloco}>{pedido.titulo}</Text>}
       <Text testID={estado?.estado === 'em_preparo' ? 'criacao-preparando' : 'criacao-status'}
-        accessibilityLiveRegion="polite" style={estilos.legenda}>{texto}</Text>
+        accessibilityLiveRegion="polite" style={[estilos.legenda, tom === 'erro' && s.textoErro, tom === 'ok' && s.textoOk]}>{texto}</Text>
       {estado?.estado === 'em_preparo' && estado.decorridoMs >= 10_000 && !mostrarTitulo &&
         <Text style={estilos.legenda}>Você pode sair. Quando estiver pronta, a trilha aparece em Minhas trilhas.</Text>}
       <Botao plano variante={estado?.estado === 'pronto' && pedido.intencao === 'comecar' ? 'primario' : 'secundario'}
@@ -96,5 +98,12 @@ export function AcompanharCriacao({ item, ocupado, mostrarTitulo, consultar, aoE
 }
 
 const s = StyleSheet.create({
-  cartao: { borderWidth: 1, borderColor: cores.gelo, borderRadius: 16, gap: 8, padding: 12 },
+  // Fita (Onda 2), como .criacao-aviso da web: bilhete branco com contorno de 2 e degrau de 4 na tinta, a faixa do estado à esquerda
+  // (ouro enquanto prepara ou confere, verde quando fica pronta, rosa na falha), com a cor do texto da web.
+  cartao: { borderWidth: 2, borderLeftWidth: 8, borderColor: cores.tinta, borderLeftColor: cores.ouro, borderRadius: 16, gap: 8, padding: 12,
+    backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
+  cartaoErro: { borderLeftColor: '#F0B5BE' },
+  cartaoOk: { borderLeftColor: '#34D399' },
+  textoErro: { color: '#C23B4E' },
+  textoOk: { color: '#14513B', fontWeight: '800' },
 });

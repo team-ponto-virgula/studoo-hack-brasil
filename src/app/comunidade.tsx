@@ -40,6 +40,7 @@ import { tocaSons } from './sons';
 import type { IdEfeitoSonoro } from '../../packages/contratos/src/catalogo-sons';
 import { MenuPublicacao, useAtualizacaoComunidade } from './seguranca-comunidade';
 import './comunidade.css';
+import { Marcado } from './fita-contas';
 
 const c = mensagens.comunidade;
 const temas = mensagens.temas;
@@ -587,7 +588,7 @@ export function Explorar({
       <p className="somente-leitor" role="status" aria-live="polite">{anuncio}</p>
       {topo}
       <header className="explorar__topo">
-        <h1 ref={titulo} tabIndex={-1}>{c.titulo}</h1>
+        <h1 ref={titulo} tabIndex={-1}><Marcado texto={c.titulo} /></h1>
         <p className="explorar__subtitulo">{c.subtitulo}</p>
       </header>
 

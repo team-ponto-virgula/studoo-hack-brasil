@@ -31,7 +31,7 @@ test('o Stu usa o onDisplay (desenhou) e não o onLoad (carregou) para trocar, e
   // Cada rodada nova remonta a animada: até ela desenhar de novo, a parada volta.
   assert.match(mascote, /useEffect\(\(\) => \{ setDesenhada\(false\); \}, \[rodada\]\);/);
   // O ciclo só conta depois de desenhar.
-  assert.match(mascote, /if \(desenhada\) \{\n\s*if \(animado === 'laco'\) return;\n\s*const fim = setTimeout\(\(\) => setQuer\(false\), duracao\);/);
+  assert.match(mascote, /if \(desenhada\) \{\r?\n\s*if \(animado === 'laco'\) return;\r?\n\s*const fim = setTimeout\(\(\) => setQuer\(false\), duracao\);/);
 });
 
 test('as camadas usam opacidade comum (sem valor animado nativo preso em 0) e o WebP passa pelo libwebp no iPhone', () => {

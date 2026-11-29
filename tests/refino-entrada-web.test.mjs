@@ -64,9 +64,11 @@ test('item 2: a entrada continua com o título e o texto na mensagem da ilustra�
   assert.match(css, /@media \(max-width: 1023px\) \{[^@]*\.entrada-arte \{ display: none; \}/);
 });
 
-test('item 10: até 767 px o stu-acolhida de 72, acenando, fica à direita do título, alinhado ao topo; a faixa de paisagem sai em qualquer altura', () => {
+// Fita (docs/ui/DIRECAO-FITA.md, Onda 2): na entrada do celular, o Stu do título passou a ser o stu-bilhete (a entrada é um
+// ingresso) e o título leva a marca-texto na palavra-chave (<Marcado>). O tamanho, o lado e o laço continuam os mesmos.
+test('item 10: até 767 px o stu-bilhete de 72, acenando, fica à direita do título, alinhado ao topo; a faixa de paisagem sai em qualquer altura', () => {
   const tela = ler('src/app/login/entrada.tsx');
-  assert.match(tela, /<div className="entrada-titulo-faixa">\s*<h1>\{mensagens\.login\.titulo\}<\/h1>\s*<Mascote expressao="stu-acolhida" tamanho=\{72\} prioridade animado="laco" className="entrada-stu-celular" \/>\s*<\/div>/);
+  assert.match(tela, /<div className="entrada-titulo-faixa">\s*<h1><Marcado texto=\{mensagens\.login\.titulo\} \/><\/h1>\s*<Mascote expressao="stu-bilhete" tamanho=\{72\} prioridade animado="laco" className="entrada-stu-celular" \/>\s*<\/div>/);
   // De 768 px em diante a faixa some e o Stu do celular também: o Stu da ilustração larga (≥1024) e o da faixa de 768 a 1023 seguem como eram.
   assert.match(css, /\.entrada-titulo-faixa \{ display: contents; \}\s*\.entrada-stu-celular \{ display: none; \}/);
   const celular = css.slice(css.indexOf('.entrada-titulo-faixa { display: contents; }'));

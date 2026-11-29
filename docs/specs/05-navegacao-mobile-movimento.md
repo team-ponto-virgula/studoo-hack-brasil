@@ -1,5 +1,7 @@
 # Navegação mobile e movimento
 
+**Decisão de 28/11/2026 — barra encostada do protótipo B.** A Fita substituiu a cápsula flutuante de 19/11 na web até 1023 px, no iOS e no Android. A barra branca vai de ponta a ponta, encosta embaixo e inclui a área segura. Tem fio superior de 2,5 na tinta e uma coluna igual por destino visível. Na aba atual, só o ícone ganha caixa ouro com contorno na tinta. “Nova trilha” usa “+”. A reserva do conteúdo usa a altura medida da barra. A seção “Barra de abas em cápsula” conserva o pedido e as medidas anteriores. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 ## Experiência
 
 Nas telas de topo, a web em celular e o app têm os destinos ao alcance do polegar: **Minhas trilhas** e **Nova trilha**, mais **Explorar** e **Perfil** quando o servidor liga a comunidade e o compartilhamento. A seleção tem fundo claro e uma animação curta no ícone. A barra passa a ser uma cápsula que flutua sobre o conteúdo, com a aba selecionada numa subcápsula; a regra está em "Barra de abas em cápsula", abaixo, e ainda está em implementação. A navegação fica fora da aula, da apresentação e da geração, que têm suas próprias ações. Em desktop, a web mantém a barra lateral.

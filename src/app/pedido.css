@@ -451,5 +451,8 @@
 @media (max-width: 767px) and (max-height: 700px) {
   .pedido-heroi__stu { width: 64px; height: 64px; }
   .pedido-heroi__stu .stu { width: 56px; }
-  .pedido-novo[data-modo='ideia'] .pedido-heroi__fala { display: none; }
+  /* Some só da vista: a região viva da fala segue montada para o leitor de tela (revisão da Garça, 28/11). */
+  .pedido-novo[data-modo='ideia'] .pedido-heroi__fala {
+    position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }

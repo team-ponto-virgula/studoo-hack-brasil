@@ -37,7 +37,10 @@ test('o bloco: Stu curioso com halo, título anunciado, texto, "Criar minha prim
   const fonte = await ler('apps/mobile/src/estudo.tsx');
   const bloco = fonte.slice(fonte.indexOf('function VazioDasTrilhas'));
   assert.match(bloco, /testID="planos-vazio"/);
-  assert.match(bloco, /<Stu nome="stu-curioso" tamanho=\{96\} halo animado="uma-vez" \/>/);
+  // Fita (paridade com a web, pedido do maestro): bilhete com o Stu da pilha em laço e o picote, como .planos-vazio.
+  assert.match(bloco, /<Bilhete estilo=\{estudoEstilos\.semTrilhasBilhete\}>/);
+  assert.match(bloco, /<Stu nome="stu-pilha" tamanho=\{96\} animado="laco" \/>/);
+  assert.match(bloco, /<Picote /);
   assert.match(bloco, /accessibilityLiveRegion="polite"[^>]*>\{t\.vazioTitulo\}/);
   assert.match(bloco, /AccessibilityInfo\.announceForAccessibility\(`\$\{t\.vazioTitulo\}\.`\)/);
   assert.match(bloco, /<Text style=\{estudoEstilos\.semTrilhasCorpo\}>\{t\.vazioTexto\}<\/Text>/);

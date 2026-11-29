@@ -2,7 +2,7 @@
   "versao": 3,
   "direcao": "Óculos em foco",
   "largura": 210,
-  "fundo": "#FFFFFF",
+  "fundo": "#F6F4FF",
   "corLente": "#2563FF",
   "sequenciaMs": 880,
   "sequenciaMinimaMs": 680,

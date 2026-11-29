@@ -311,9 +311,10 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
   const rodapeSobreposto = rodapeFicaSobreposto(VIDRO, Boolean(rodape), Boolean(estiloRodape), rodapePreso, teclado);
   // O rodapé solto (o cartão da próxima lição, que flutua sobre o mapa): a tela dele já guarda o lugar do cartão.
   const rodapeSolto = StyleSheet.flatten(estiloRodape)?.position === 'absolute';
-  // A cápsula flutua sobre o conteúdo em todas as plataformas: 8 acima da área segura de baixo e nunca menos de 16 da borda.
-  const baseDaCapsula = Math.max(CAPSULA.minimoDaBorda, fundoSeguro + CAPSULA.acimaDaAreaSegura);
-  const zonaDaBarra = comBarra ? (alturaBarra || CAPSULA.altura) + baseDaCapsula : 0;
+  // Fita (protótipo B, pedido do Miguel de 28/11): a barra encosta na borda de baixo, com a área segura dentro dela; a medida
+  // já inclui essa área.
+  // Antes da medida: 8 + 54 + 2,5 do fio + o respiro de baixo.
+  const zonaDaBarra = comBarra ? alturaBarra || 64.5 + Math.max(8, fundoSeguro) : 0;
   const zonaDoPreso = rodapePreso ? CAPSULA.acimaDaCapsula + alturaRodape : 0;
   // O que cobre o conteúdo no pé da tela: a cápsula, a ação presa (menos o cartão do mapa, que a tela já desconta) e o
   // rodapé de vidro.
@@ -566,7 +567,7 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
           </SuperficieFlutuante>
         </View>
       )}
-      {comBarra && <NavegacaoInferior base={baseDaCapsula} lados={lados} aoMedir={setAlturaBarra} />}
+      {comBarra && <NavegacaoInferior fundo={fundoSeguro} laterais={{ esquerda: insets.left, direita: insets.right }} aoMedir={setAlturaBarra} />}
       {flutuante && <View pointerEvents="box-none" style={[estilos.flutuante, { bottom: baixoDoAviso }]}>{flutuante}</View>}
       {aviso && !aviso.noAlto && <FaixaDoAviso key={aviso.vez} aviso={aviso} baixo={baixoDoAviso} />}
     </SafeAreaView>
@@ -679,7 +680,9 @@ export function Titulo({ children, testID, foco = false, estilo, linhas, equilib
  * (a altura total não muda, então nada pula na tela). O botão de texto não tem relevo.
  */
 export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAntes, desativado = false, ocupado = false, carregando = false, variante = 'primario',
-  compacto = false, esmaecido = false, fonte, estilo, nomeAcessivel, peso, giroIcone, referencia, afundado = false, giro = false, umaLinha = false, plano = false }: {
+  compacto = false, esmaecido = false, fonte, estilo, nomeAcessivel, peso, giroIcone, referencia, afundado = false, giro = false, umaLinha = false, plano = false, papel = 'button' }: {
+  /** O papel para o leitor de tela: `link` quando a ação leva a outra tela ou página (como <a> na web), com a mesma aparência. */
+  papel?: 'button' | 'link';
   /** Apresentação opt-in da direção Clareza: sem relevo, CTA 52 e alternativa 44. Não muda ações ou estados. */
   plano?: boolean;
   /** O rótulo numa linha só (o "Ajustar pedido" que volta ao lado do botão principal, sem quebrar enquanto ele encolhe). */
@@ -735,13 +738,14 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
     return () => pressao.stopAnimation();
   }, [bloqueado, reduzir, pressao]);
   const principal = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo';
-  let corTexto: string = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo' ? cores.fundo : variante === 'destrutivo' ? '#B3261E' : variante === 'destrutivoBaixo' ? cores.erro : cores.acao;
+  let corTexto: string = variante === 'primario' || variante === 'sucesso' || variante === 'alerta' || variante === 'perigo' ? cores.fundo : variante === 'destrutivo' ? '#B3261E' : variante === 'destrutivoBaixo' ? cores.erro : variante === 'texto' ? cores.tinta : cores.tinta;
   if (desativado || esmaecido) corTexto = cores.textoSecundario;
   // Como .botao da web: a face de 48 com borda de 2 que fecha em volta e o degrau de 4 por fora, na cor do lábio
   // (--labio); nos botões claros, a borda e o degrau somam a faixa de 6 da web. O botão de texto não tem degrau.
   const comDegrau = variante !== 'texto';
   const apagado = desativado || esmaecido;
-  const labio = apagado ? cores.gelo : variante === 'primario' ? cores.acaoEscura : variante === 'sucesso' ? '#145A42' : variante === 'alerta' ? '#6E4100' : variante === 'perigo' ? '#8F2A39' : cores.gelo;
+  // Fita: o degrau retrô na tinta (docs/ui/DIRECAO-FITA.md §2); o destrutivo segue com o dele.
+  const labio = apagado ? cores.gelo : variante === 'perigo' ? '#8F2A39' : variante === 'destrutivo' ? '#F3C4C0' : variante === 'destrutivoBaixo' ? cores.erro : cores.tinta;
   const { fora, face } = separarEstilo(estilo);
   const conteudo = (
     <Animated.View style={[estilos.botaoConteudo, { transform: [{ scale: pressao }] }]} pointerEvents="none">
@@ -755,7 +759,9 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
               style={{ width: imagemAntes.tamanho, height: imagemAntes.tamanho, marginRight: 4, opacity: apagado ? 0.38 : 1 }} />
           )}
           <Text numberOfLines={giro || umaLinha ? 1 : undefined} style={[estilos.botaoTexto, { color: corTexto }, compacto && estilos.botaoTextoCompacto, plano && { fontSize: principal ? 17 : 16, lineHeight: principal ? 24 : 22, fontWeight: principal ? '900' : '700' }, fonte !== undefined && { fontSize: fonte, lineHeight: Math.round(fonte * 1.5) },
-            peso !== undefined && { fontWeight: peso }]}>{rotulo}</Text>
+            peso !== undefined && { fontWeight: peso },
+            // Fita, como .botao--texto da web: a ação de texto é a tinta sublinhada.
+            variante === 'texto' && !apagado && estilos.botaoTextoSublinhado]}>{rotulo}</Text>
           {icone && <View style={giroIcone ? { transform: [{ rotate: giroIcone }] } : undefined}><Icone nome={icone} tamanho={20} cor={corTexto} sistema /></View>}
         </>
       )}
@@ -764,16 +770,16 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
 
   if (comDegrau) {
     return (
-      <Pressable ref={referencia} testID={testID} accessibilityRole="button" accessibilityLabel={nomeAcessivel ?? rotulo} accessibilityHint={dica}
+      <Pressable ref={referencia} testID={testID} accessibilityRole={papel} accessibilityLabel={nomeAcessivel ?? rotulo} accessibilityHint={dica}
         accessibilityState={{ disabled: bloqueado, busy: ocupado || carregando }} aria-busy={ocupado || carregando} disabled={bloqueado}
         onPressIn={() => pressionar(0.97)} onPressOut={() => pressionar(1)} onPress={acao}
         onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
         // A caixa ocupa os 48 da face, como na web; o degrau desce por fora, no vão de baixo (como a sombra de .botao).
-        style={({ pressed }) => [plano ? { borderRadius: 16, opacity: pressed ? 0.88 : 1 } : degrauFora(4, 16, labio, pressed || afundado), compacto && estilos.botaoDegrauCompacto, fora, focado && estilos.foco]}>
+        style={({ pressed }) => [degrauFora(4, 16, labio, pressed || afundado), compacto && estilos.botaoDegrauCompacto, fora, focado && estilos.foco]}>
         <View style={[estilos.botaoFace, variante === 'secundario' && estilos.botaoFaceSecundaria, variante === 'sucesso' && estilos.botaoFaceSucesso,
           variante === 'alerta' && estilos.botaoFaceAlerta, variante === 'destrutivo' && estilos.botaoFaceDestrutiva, variante === 'perigo' && estilos.botaoFacePerigo,
           variante === 'destrutivoBaixo' && estilos.botaoFaceDestrutivaBaixa,
-          compacto && estilos.botaoFaceCompacta, plano && { minHeight: principal ? 52 : 44, borderWidth: 0, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 10, ...(variante === 'secundario' ? { backgroundColor: 'transparent' } : {}) }, face, apagado && estilos.botaoFaceApagada]}>
+          compacto && estilos.botaoFaceCompacta, plano && { minHeight: principal ? 52 : 44, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 10 }, face, apagado && estilos.botaoFaceApagada]}>
           {conteudo}
         </View>
       </Pressable>
@@ -784,7 +790,7 @@ export function Botao({ rotulo, acao, testID, dica, icone, iconeAntes, imagemAnt
     <Pressable
       ref={referencia}
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={papel}
       accessibilityLabel={nomeAcessivel ?? rotulo}
       accessibilityHint={dica}
       accessibilityState={{ disabled: bloqueado, busy: ocupado || carregando }} aria-busy={ocupado || carregando}
@@ -916,7 +922,7 @@ export function Campo({ rotulo, campoRef, erro, erroComAlerta = false, acessorio
             !!erro && focado && estilos.entradaErroFocada, !!acessorio && estilos.entradaComAcessorio, props.style]}>
           {(estilo) => (
             <TextInput {...props} ref={referencia} accessibilityLabel={rotulo} accessibilityLabelledBy={rotuloOculto ? undefined : rotuloId} accessibilityHint={dica}
-              placeholderTextColor={props.placeholderTextColor ?? '#7A84A0'} style={estilo}
+              placeholderTextColor={props.placeholderTextColor ?? cores.tintaSuave} style={estilo}
               onFocus={(evento) => { setFocado(true); rolagem?.focar(caixa.current); props.onFocus?.(evento); }}
               onBlur={(evento) => { setFocado(false); rolagem?.focar(null); props.onBlur?.(evento); }} />
           )}
@@ -1112,6 +1118,8 @@ export const caixaAlta = { textTransform: 'uppercase' } as const;
  * ações. Entra com a opacidade e a escala de 0,96 a 1 (220 ms); com movimento reduzido, só a opacidade.
  */
 type PropsConfirmacao = {
+  /** Fita: picote tracejado na tinta acima das ações (o aceite da IA). */
+  rodapePicotado?: boolean;
   /** O título: a pergunta, curta. */
   mensagem: string;
   confirmarRotulo: string;
@@ -1162,7 +1170,7 @@ export function useAlturaDoTeclado() {
 }
 
 export function CartaoConfirmacao({ mensagem, confirmarRotulo, texto, aviso, extra, testID = 'confirmacao', cancelarRotulo = mensagens.geracao.cancelar, destrutivo = false,
-  confirmarDesativado = false, ocupado = false, erro, visivel = true, aoFechar, aoCancelar, aoConfirmar }: PropsConfirmacao) {
+  confirmarDesativado = false, ocupado = false, erro, visivel = true, aoFechar, aoCancelar, aoConfirmar, rodapePicotado = false }: PropsConfirmacao) {
   const { width, height } = useWindowDimensions();
   const margens = useSafeAreaInsets();
   // Spec 17, defeito B3 (e spec 11): o cartão nunca passa da tela. O título fica no alto, as ações presas embaixo e só o
@@ -1223,6 +1231,9 @@ export function CartaoConfirmacao({ mensagem, confirmarRotulo, texto, aviso, ext
               </ScrollView>
             )}
             {/* Lado a lado: "Cancelar" à esquerda e a ação à direita; uma por linha: a ação em cima. */}
+            {/* Fita: o picote de 2 na tinta antes das ações, como .folha-aceite__rodape da web. O iOS não tracejaria um
+                lado só, então a borda tracejada inteira fica numa faixa de 2 que só mostra a de cima. */}
+            {rodapePicotado && <View style={estilos.picoteRodape}><View style={estilos.picoteRodapeBorda} /></View>}
             <View style={[estilos.confirmacaoAcoes, empilhar && estilos.confirmacaoAcoesEmpilhadas]}>
               {empilhar ? <>{confirmar}{cancelar}</> : <>{cancelar}{confirmar}</>}
             </View>
@@ -1422,8 +1433,10 @@ type MaterialFlutuante = 'vidro' | 'opaca';
  */
 function useMaterialFlutuante(): MaterialFlutuante {
   const vidroPermitido = useVidroPermitido();
-  return VIDRO && vidroPermitido ? 'vidro' : 'opaca';
+  // Fita (docs/ui/DIRECAO-FITA.md §2): a cápsula e as ações presas são papel, como na web; o vidro fica desligado.
+  return FITA_SEM_VIDRO ? 'opaca' : VIDRO && vidroPermitido ? 'vidro' : 'opaca';
 }
+const FITA_SEM_VIDRO = true;
 
 /**
  * A superfície da cápsula da barra de abas e das ações presas (spec 05, P25 da spec 07): no iPhone com iOS 26 e sem "Reduzir
@@ -1509,7 +1522,8 @@ export function Skeleton({ texto = mensagens.carregando }: { texto?: string }) {
 }
 
 export const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo },
+  // Fita: o papel de fundo de todas as telas, como body { background: var(--papel) } na web.
+  tela: { flex: 1, backgroundColor: cores.papel },
   cabecalho: { borderBottomWidth: 2, borderColor: cores.nevoa },
   marcaConteudo: {
     width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 8,
@@ -1533,7 +1547,8 @@ export const estilos = StyleSheet.create({
   conteudo: { width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 24, paddingBottom: 24 },
   // Paridade (levantamento de 18/11, G2): o h1 da web no celular tem 32/40 e -1px (globals.css, até 767 px). As telas em
   // que a web usa outro tamanho (pedido 30, aula e proposta 24) passam o próprio estilo. h2/h3 seguem com -0,015em.
-  titulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 32, letterSpacing: -1, lineHeight: 40 },
+  // Fita: 34/37 e -1,4 (h1 da web até 767 px), o título gigante e apertado de revista.
+  titulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 34, letterSpacing: -1.4, lineHeight: 37 },
   subtitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, letterSpacing: -0.3, lineHeight: 26 },
   tituloBloco: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, letterSpacing: -0.27, lineHeight: 24 },
   texto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
@@ -1543,8 +1558,9 @@ export const estilos = StyleSheet.create({
   campo: { gap: 8 },
   rotulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   entrada: {
-    minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1.5, borderRadius: raios.campo,
-    borderColor: cores.bordaCampo, color: cores.texto, backgroundColor: cores.fundo,
+    // Fita: o campo com contorno de 2 na tinta, no raio da Jornada Azul (como .entrada da web).
+    minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 2, borderRadius: raios.campo,
+    borderColor: cores.tinta, color: cores.texto, backgroundColor: cores.fundo,
     fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24,
   },
   entradaMultilinha: { minHeight: 132, textAlignVertical: 'top' },
@@ -1569,7 +1585,9 @@ export const estilos = StyleSheet.create({
   // Como na web, o corpo pede pelo menos 220 de largura: em 360, ele desce para baixo do Stu (flex-wrap, vão de 14 entre as linhas).
   estadoErro: {
     marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 14, columnGap: 16, paddingVertical: 16, paddingHorizontal: 18,
-    borderWidth: 2, borderRadius: 20, borderColor: 'rgba(194, 59, 78, 0.4)', backgroundColor: cores.erroFundo,
+    // Fita, como .estado-erro da web: bilhete branco na tinta, com o tom de erro na faixa da esquerda e o degrau de 4.
+    borderWidth: 2, borderLeftWidth: 8, borderRadius: 18, borderColor: cores.tinta, borderLeftColor: '#F0B5BE', backgroundColor: cores.fundo,
+    boxShadow: `0 4px 0 ${cores.tinta}`,
   },
   estadoErroStu: { flexShrink: 0 },
   estadoErroCorpo: { flex: 1, minWidth: 220, gap: 10 },
@@ -1609,7 +1627,7 @@ export const estilos = StyleSheet.create({
   // .trilha-topo no celular: a linha de baixo é sombra por fora (box-shadow 0 2px 0 gelo), não borda.
   // Sem vidro (Android, iPhone antes do iOS 26 e prévia web): branco a 94% sempre, e a linha de 1 #E1E7FA embaixo só quando
   // o mapa rola sob a faixa (spec 16, item 3).
-  faixaFixa: { zIndex: 6, backgroundColor: 'rgba(255, 255, 255, 0.94)' },
+  faixaFixa: { zIndex: 6, backgroundColor: cores.papel },
   faixaFixaPresa: { boxShadow: `0 1px 0 ${cores.gelo}` },
   // iOS 26: a faixa vira vidro sobre o mapa que rola por baixo (sem o branco e sem a linha de baixo).
   faixaFixaVidro: { zIndex: 6 },
@@ -1618,12 +1636,14 @@ export const estilos = StyleSheet.create({
   flutuante: { position: 'absolute', left: 16, right: 16, zIndex: 7, alignItems: 'center' },
   // A superfície opaca da cápsula e das ações presas: branco, contorno de 1 rgba(11, 27, 92, 0,10) por fora e sombra leve,
   // a mesma lista da web (spec 05).
-  superficieOpaca: { backgroundColor: cores.fundo, boxShadow: '0 0 0 1px rgba(11, 27, 92, 0.10), 0 8px 24px rgba(11, 27, 92, 0.14)' },
+  // Fita: contorno de 2 e degrau de 4 na tinta, por sombra (a medida não muda), como --sombra-ilha da web.
+  superficieOpaca: { backgroundColor: cores.fundo, boxShadow: `0 0 0 2px ${cores.tinta}, 0 6px 0 0 ${cores.tinta}` },
   abaixoDoLogo: { width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 10, marginTop: -4 },
   modalFundo: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
   // Confirmação (spec 11): cartão de até 400 com respiro de 24, cantos de 24, borda de 2 e 12 entre os blocos.
-  confirmacaoCartao: { width: '100%', maxWidth: 400, gap: 12, padding: 24, borderWidth: 2, borderColor: cores.gelo, borderRadius: 24, backgroundColor: cores.fundo,
-    shadowColor: '#0F172A', shadowOpacity: 0.24, shadowRadius: 48, shadowOffset: { width: 0, height: 20 }, elevation: 12 },
+  confirmacaoCartao: { width: '100%', maxWidth: 400, gap: 12, padding: 24, borderWidth: 2, borderColor: cores.tinta, borderRadius: 24, backgroundColor: cores.fundo,
+    // Fita: o bilhete com degrau de 6 na tinta no lugar da sombra difusa.
+    boxShadow: `0 6px 0 ${cores.tinta}` },
   confirmacaoTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26 },
   // O miolo do cartão é o único que encolhe e rola quando falta altura (as ações ficam presas embaixo, o título no alto).
   confirmacaoMiolo: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
@@ -1639,13 +1659,17 @@ export const estilos = StyleSheet.create({
   menuBotaoAberto: { backgroundColor: cores.nevoa },
   menuPontos: { flexDirection: 'row', gap: 4 },
   menuPonto: { width: 4, height: 4, borderRadius: 2 },
-  menuBalao: { position: 'absolute', minWidth: 200, padding: RESPIRO_DO_MENU, borderWidth: 1, borderColor: cores.gelo, borderRadius: 16,
-    backgroundColor: cores.fundo, boxShadow: '0 12px 28px rgba(15, 23, 42, 0.18)' },
+  // Fita: o balão do menu como bilhete (contorno de 2 e degrau de 4 na tinta).
+  picoteRodape: { height: 2, marginTop: 4, overflow: 'hidden' },
+  picoteRodapeBorda: { height: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: cores.tinta },
+  menuBalao: { position: 'absolute', minWidth: 200, padding: RESPIRO_DO_MENU, borderWidth: 2, borderColor: cores.tinta, borderRadius: 16,
+    backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, height: ITEM_DO_MENU, paddingHorizontal: 12, borderRadius: 10 },
   menuItemTexto: { flexShrink: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 22 },
   menuLinha: { height: 1, marginVertical: 6, marginHorizontal: 4, backgroundColor: cores.gelo },
   folhaAcoesFundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 23, 42, 0.45)' },
-  folhaAcoes: { gap: 4, paddingTop: 10, paddingHorizontal: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: cores.fundo },
+  folhaAcoes: { gap: 4, paddingTop: 10, paddingHorizontal: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: cores.fundo,
+    borderWidth: 2, borderBottomWidth: 0, borderColor: cores.tinta },
   folhaAcoesAlca: { alignSelf: 'center', width: 40, height: 5, marginBottom: 8, borderRadius: 3, backgroundColor: cores.gelo },
   folhaAcoesTitulo: { marginTop: 4, marginHorizontal: 4, marginBottom: 8, color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 20, lineHeight: 26 },
   folhaAcoesOpcao: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 12, borderRadius: 14 },
@@ -1662,13 +1686,13 @@ export const estilos = StyleSheet.create({
   avisoTexto: { flex: 1, color: '#FFFFFF', fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22, fontWeight: '800' },
   avisoAcao: { minHeight: 44, marginVertical: -11, justifyContent: 'center', paddingLeft: 4 },
   avisoAcaoTexto: { color: '#AFC2FF', fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22, fontWeight: '800' },
-  modalCartao: { width: '100%', maxWidth: 440, padding: 24, borderWidth: 2, borderColor: cores.gelo, borderRadius: 24, backgroundColor: cores.fundo,
-    shadowColor: '#0F172A', shadowOpacity: 0.24, shadowRadius: 24, shadowOffset: { width: 0, height: 20 }, elevation: 12 },
+  modalCartao: { width: '100%', maxWidth: 440, padding: 24, borderWidth: 2, borderColor: cores.tinta, borderRadius: 24, backgroundColor: cores.fundo,
+    boxShadow: `0 6px 0 ${cores.tinta}` },
   modalMensagem: { marginBottom: 20, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16.8, lineHeight: 25 },
   modalAcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 },
   // .folha.folha--confirmar da web: 20 de respiro, vão de 14, cantos de 24 e borda de 2.
-  dialogoCartao: { width: '100%', maxWidth: 480, padding: 20, gap: 14, borderWidth: 2, borderColor: cores.gelo, borderRadius: 24, backgroundColor: cores.fundo,
-    shadowColor: '#0F172A', shadowOpacity: 0.24, shadowRadius: 24, shadowOffset: { width: 0, height: 20 }, elevation: 12 },
+  dialogoCartao: { width: '100%', maxWidth: 480, padding: 20, gap: 14, borderWidth: 2, borderColor: cores.tinta, borderRadius: 24, backgroundColor: cores.fundo,
+    boxShadow: `0 6px 0 ${cores.tinta}` },
   dialogoTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 22, lineHeight: 27.5 },
   dialogoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
   dialogoAcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
@@ -1677,8 +1701,8 @@ export const estilos = StyleSheet.create({
   // Botão com degrau: fora, o lábio (degrauFora, 4 por fora); dentro, a face de 48 com a borda de 2 que fecha em volta.
   botaoDegrauCompacto: { alignSelf: 'flex-start', flexShrink: 1 },
   botaoFace: { minHeight: 48, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 22, paddingVertical: 6,
-    borderWidth: 2, borderRadius: 16, borderColor: 'transparent', backgroundColor: cores.acao },
-  botaoFaceSecundaria: { borderColor: cores.gelo, backgroundColor: cores.fundo },
+    borderWidth: 2, borderRadius: 16, borderColor: cores.tinta, backgroundColor: cores.acao },
+  botaoFaceSecundaria: { borderColor: cores.tinta, backgroundColor: cores.fundo },
   botaoFaceSucesso: { backgroundColor: cores.sucesso },
   botaoFaceAlerta: { backgroundColor: cores.alerta },
   botaoFaceDestrutiva: { borderColor: '#F3C4C0', backgroundColor: cores.fundo },
@@ -1697,6 +1721,9 @@ export const estilos = StyleSheet.create({
   botaoTexto: { color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center', flexShrink: 1 },
   giro: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
   botaoTextoCompacto: { fontSize: 14, lineHeight: 20 },
+  botaoTextoSublinhado: { textDecorationLine: 'underline', textDecorationColor: cores.tinta },
+  // Duas ou mais ações de texto seguidas: numa linha centrada que quebra, como .acoes-texto da web (cada alvo segue com 44).
+  acoesTexto: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 },
   // .aula-fechar e .campo-senha__alternar da web: 44 × 44. O toque chega a 48 dp por fora (hitSlop de 2), sem mudar o
   // desenho (P8 da spec 07).
   botaoIcone: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
@@ -1704,11 +1731,12 @@ export const estilos = StyleSheet.create({
   selo: {
     // .selo-sincronia no celular (até 767 px): 3 × 8 de respiro e o texto de 12 na entrelinha normal (15): 23 × 159.
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: cores.gelo, borderRadius: 999, backgroundColor: cores.nevoa, maxWidth: '100%',
+    // Fita: etiqueta mono com contorno de 1,5 na tinta, como .selo-sincronia da web.
+    borderWidth: 1.5, borderColor: cores.tinta, borderRadius: 999, backgroundColor: cores.fundo, maxWidth: '100%',
   },
   seloOffline: { borderColor: cores.alertaBorda, backgroundColor: cores.alertaFundo },
   seloPonto: { width: 8, height: 8, borderRadius: 4 },
-  seloTexto: { flexShrink: 1, color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 12, lineHeight: 15 },
+  seloTexto: { flexShrink: 1, color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 15, letterSpacing: 0.66, textTransform: 'uppercase' },
   // summary::before da web: caixa de 8 (box-sizing: border-box, com as bordas de 2,5) girada, sem margem; o texto vem 8 depois.
   chevron: { width: 8, height: 8, borderRightWidth: 2.5, borderBottomWidth: 2.5 },
   linhaAbrir: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingVertical: 10, borderRadius: 8 },
@@ -1725,11 +1753,11 @@ export const estilos = StyleSheet.create({
  * aparece uma vez só. Cada aba tem a largura do rótulo mais a sobra dividida por igual (48 × 54 no mínimo, sem vão entre
  * elas) e o toque vai até a borda da cápsula, sem faixa morta; as margens deixam o toque passar para o conteúdo de trás.
  */
-function NavegacaoInferior({ base, lados, aoMedir }: {
-  /** A distância da cápsula até a borda de baixo: 8 acima da área segura, nunca menos de 16. */
-  base: number;
-  /** As margens laterais: 16, ou a área segura lateral + 8. */
-  lados: { left: number; right: number };
+function NavegacaoInferior({ fundo, laterais, aoMedir }: {
+  /** A área segura de baixo, que fica dentro da barra (o respiro de baixo é ela, nunca menos de 8). */
+  fundo: number;
+  /** As áreas seguras dos lados (deitado, o entalhe): o respiro lateral é ela, nunca menos de 10, como na web. */
+  laterais: { esquerda: number; direita: number };
   aoMedir: (altura: number) => void;
 }) {
   const nav = useContext(NavegacaoContexto);
@@ -1738,7 +1766,7 @@ function NavegacaoInferior({ base, lados, aoMedir }: {
   // As abas ficam dentro de uma lista de abas, como pede o papel "tab" (axe: aria-required-parent).
   const itens: { id: 'planos' | 'objetivo' | 'explorar' | 'perfil'; rotulo: string; icone: NomeIcone; acao: () => void }[] = [
     { id: 'planos', rotulo: mensagens.planos.titulo, icone: 'livro', acao: nav.planos },
-    { id: 'objetivo', rotulo: mensagens.planos.novo, icone: 'lampada', acao: nav.criar },
+    { id: 'objetivo', rotulo: mensagens.planos.novo, icone: 'novo', acao: nav.criar },
   ];
   if (nav.explorar) itens.push({ id: 'explorar', rotulo: mensagens.comunidade.navegacao, icone: 'bussola', acao: nav.explorar });
   if (nav.perfil) itens.push({ id: 'perfil', rotulo: mensagens.perfil.navegacao, icone: 'pessoa', acao: nav.perfil });
@@ -1746,15 +1774,15 @@ function NavegacaoInferior({ base, lados, aoMedir }: {
   // num View que não é elemento de acessibilidade (sem rótulo nem fala) e que não some no achatamento das views
   // (collapsable falso), no Android e no iPhone. "barra-de-baixo" e os testIDs das abas continuam onde estavam.
   return <View testID={material === 'vidro' ? 'barra-material-vidro' : 'barra-material-opaca'} collapsable={false} pointerEvents="box-none"
-    style={[navegacaoEstilos.lugar, lados, { bottom: base }]}>
-    <SuperficieFlutuante testID="barra-de-baixo" accessibilityRole="tablist" material={material} raio={CAPSULA.raio} estilo={navegacaoEstilos.capsula}
+    style={navegacaoEstilos.lugar}>
+    <View testID="barra-de-baixo" accessibilityRole="tablist" style={[navegacaoEstilos.capsula, { paddingBottom: Math.max(8, fundo), paddingLeft: Math.max(10, laterais.esquerda), paddingRight: Math.max(10, laterais.direita) }]}
       onLayout={(evento: LayoutChangeEvent) => aoMedir(evento.nativeEvent.layout.height)}>
-      {itens.map((item, posicao) => {
+      {itens.map((item) => {
         const selecionado = item.id === nav.atual || item.id === 'planos' && nav.atual === 'plano';
         // Os rótulos de uma palavra nunca quebram nem encolhem; os de duas quebram no espaço quando não cabem numa linha.
         const umaPalavra = !item.rotulo.includes(' ');
-        // O toque vai até a borda da cápsula: os 4 de respiro em cima, embaixo e nas pontas.
-        const toque = { top: 4, bottom: 4, left: posicao === 0 ? 4 : 0, right: posicao === itens.length - 1 ? 4 : 0 };
+        // O toque vai até a borda da barra pelos 8 de respiro de cima e de baixo, como o button::after da web.
+        const toque = { top: 8, bottom: 8, left: 0, right: 0 };
         return <Pressable key={item.id} testID={`nav-${item.id}`} accessibilityRole="tab" accessibilityState={{ selected: selecionado, disabled: nav.ocupado }}
           aria-selected={selecionado} aria-disabled={nav.ocupado}
           accessibilityLabel={item.rotulo} disabled={nav.ocupado} onPress={item.acao} hitSlop={toque}
@@ -1767,7 +1795,7 @@ function NavegacaoInferior({ base, lados, aoMedir }: {
           </>}
         </Pressable>;
       })}
-    </SuperficieFlutuante>
+    </View>
   </View>;
 }
 /**
@@ -1784,27 +1812,25 @@ function IndicadorNavegacao({ icone, selecionado, pressionado }: { icone: NomeIc
     animacao.start();
     return () => { animacao.stop(); escala.setValue(1); };
   }, [selecionado, reduzir, escala]);
-  return <View style={pressionado && reduzir === false ? navegacaoEstilos.iconePressionado : undefined}>
+  return <View style={[navegacaoEstilos.iconeCaixa, selecionado && navegacaoEstilos.iconeCaixaAtiva, pressionado && reduzir === false && navegacaoEstilos.iconePressionado]}>
     <Animated.View style={{ transform: [{ scale: escala }] }}>
-      <Icone nome={icone} tamanho={24} cor={selecionado ? cores.acaoEscura : cores.textoSecundario} sistema={selecionado ? 'cheio' : true} />
+      <Icone nome={icone} tamanho={22} cor={selecionado ? cores.tinta : cores.tintaSuave} sistema />
     </Animated.View>
   </View>;
 }
 const navegacaoEstilos = StyleSheet.create({
-  // O lugar da cápsula: só ela recebe o toque (as margens deixam passar para o conteúdo de trás); centrada, até 480.
-  lugar: { position: 'absolute', alignItems: 'center' },
-  // Respiro de 4 em volta das abas (62 = 4 + 54 + 4); as abas esticam até a altura da mais alta.
-  capsula: { width: '100%', maxWidth: CAPSULA.larguraMaxima, flexDirection: 'row', alignItems: 'stretch', padding: 4 },
-  // Cada aba: a largura do rótulo e a sobra dividida por igual (flex 1 1 auto), 48 × 54 no mínimo, respiro de 6, o ícone em
-  // cima e o rótulo 2 abaixo, alinhados no alto (com uma aba em duas linhas, as outras ficam com os ícones na mesma altura).
-  aba: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 48, minHeight: 54, padding: 6, gap: 2, alignItems: 'center',
-    borderRadius: CAPSULA.raioDaAba },
+  // Fita (protótipo B): a barra encostada embaixo, de ponta a ponta, branca com o fio de 2,5 na tinta em cima.
+  lugar: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  capsula: { flexDirection: 'row', alignItems: 'stretch', paddingTop: 8, backgroundColor: '#FFFFFF',
+    borderTopWidth: 2.5, borderTopColor: cores.tinta },
+  // Quatro colunas iguais (o grid do protótipo), 54 de altura no mínimo, o ícone em cima e o rótulo 3 abaixo.
+  aba: { flex: 1, minWidth: 48, minHeight: 54, gap: 3, alignItems: 'center', justifyContent: 'flex-start' },
   abaUmaPalavra: { flexShrink: 0 },
-  // A aba atual: a subcápsula opaca #E9E7FF (o "selecionado" da spec 13, §B5), também sobre o vidro, para o rótulo não
-  // depender do que passa por baixo.
-  ativa: { backgroundColor: cores.ceu },
-  rotulo: { fontFamily: fontes.corpo, fontSize: 12, lineHeight: 15, fontWeight: '800', color: cores.textoSecundario, textAlign: 'center' },
-  // #1D4ED8 na subcápsula: 5,53:1.
-  rotuloAtivo: { color: cores.acaoEscura },
+  ativa: {},
+  // O ícone numa caixa de 44 × 30 (raio 10, contorno de 2); na aba atual, ouro com contorno na tinta.
+  iconeCaixa: { width: 44, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 2, borderColor: 'transparent' },
+  iconeCaixaAtiva: { backgroundColor: cores.ouro, borderColor: cores.tinta },
+  rotulo: { fontFamily: fontes.corpo, fontSize: 11, lineHeight: 14, fontWeight: '700', color: cores.tintaSuave, textAlign: 'center' },
+  rotuloAtivo: { color: cores.tinta },
   iconePressionado: { transform: [{ scale: 0.9 }] },
 });

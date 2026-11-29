@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { jornadaAzul as j } from '../packages/contratos/src/jornada-azul.ts';
 
-const nomes = { textoSecundario: 'texto2', acaoEscura: 'acao-escura', sucessoClaro: 'sucesso-claro', bordaCampo: 'borda-campo' };
+const nomes = { textoSecundario: 'texto2', acaoEscura: 'acao-escura', sucessoClaro: 'sucesso-claro', bordaCampo: 'borda-campo', tintaSuave: 'tinta2' };
 const hifenizar = (nome) => nomes[nome] ?? nome.replace(/[A-Z]/g, (letra) => `-${letra.toLowerCase()}`);
 const cores = Object.entries(j.cores).map(([nome, cor]) => `  --${hifenizar(nome)}: ${cor};`);
 const medidas = [

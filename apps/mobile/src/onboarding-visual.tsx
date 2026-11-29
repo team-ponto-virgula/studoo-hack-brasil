@@ -3,6 +3,7 @@ import { VISUAL_ONBOARDING } from '@studoo/contratos/onboarding-visual';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Stu } from './mascote';
+import { cores } from './tema';
 
 /** Duas lentes do logo acolhem o Stu; o conteúdo do exemplo continua legível e realçado. */
 export function CenaStuOnboarding({ nome, compacto = false, children }: { nome: NomeStu; compacto?: boolean; children?: ReactNode }) {
@@ -26,5 +27,6 @@ const s = StyleSheet.create({
   cena: { width: '100%' },
   heroi: { alignItems: 'center', justifyContent: 'center' },
   base: { position: 'absolute', alignSelf: 'center' },
-  lente: { position: 'absolute', top: 0, backgroundColor: VISUAL_ONBOARDING.cores.azulSuave, borderColor: VISUAL_ONBOARDING.cores.azulLinha, borderWidth: 1, opacity: .75 },
+  // Fita: as lentes no contorno de 2 da tinta, sobre o branco (como .cena-onboarding__lentes na web).
+  lente: { position: 'absolute', top: 0, backgroundColor: cores.fundo, borderColor: cores.tinta, borderWidth: 2 },
 });

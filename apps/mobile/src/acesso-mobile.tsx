@@ -8,11 +8,13 @@ import { Botao, Tela } from './interface';
 import { useMovimentoReduzido } from './movimento';
 import { focarSemRolar } from './foco';
 import { CenaStuOnboarding } from './onboarding-visual';
+import { MarcaTexto } from './fita';
+import { Sobe, estilosContas } from './fita-contas';
 import { cores, fontes } from './tema';
 import { ouvirVoltar } from './voltar';
 
 /** Jornada Azul: o acesso usa os mesmos tokens, fontes e botão do restante do app (refino de 28/11/2026). */
-const cor = { texto: cores.texto, secundario: cores.textoSecundario, azul: cores.acao, borda: cores.gelo, erro: cores.erro };
+const cor = { texto: cores.tinta, secundario: cores.tintaSuave, azul: cores.acao, borda: cores.gelo, erro: cores.erro };
 const logo = require('../assets/marca/logo-com-sorriso.png');
 const oculos = require('../assets/marca/abertura-oculos-hd.png');
 
@@ -51,22 +53,6 @@ export function AcessoTela({ children, pagina, voltar, ocupado = false, aconteci
   </Tela>;
 }
 
-/** Uma troca curta de conteúdo, sem espera para tocar, digitar ou receber foco. */
-export function TransicaoAcesso({ children, chave, estilo }: { children: ReactNode; chave: string | number; estilo?: StyleProp<ViewStyle> }) {
-  const reduzir = useMovimentoReduzido();
-  const progresso = useRef(new Animated.Value(1)).current;
-  const ultimo = useRef<string | number | undefined>(undefined);
-  useEffect(() => {
-    if (reduzir === null) return;
-    if (reduzir || ultimo.current === chave) { ultimo.current = chave; progresso.stopAnimation(); progresso.setValue(1); return; }
-    ultimo.current = chave; progresso.setValue(0);
-    const animacao = Animated.timing(progresso, { toValue: 1, duration: 240, easing: Easing.bezier(.2, .7, .25, 1), useNativeDriver: true });
-    animacao.start();
-    return () => { animacao.stop(); progresso.setValue(1); };
-  }, [chave, reduzir, progresso]);
-  return <Animated.View style={[estilo, { opacity: progresso.interpolate({ inputRange: [0, 1], outputRange: [.35, 1] }), transform: [{ translateY: progresso.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}>{children}</Animated.View>;
-}
-
 export function TituloAcesso({ children, testID, centro = false, foco = false, estilo }: { children: ReactNode; testID?: string; centro?: boolean; foco?: boolean; estilo?: StyleProp<TextStyle> }) {
   const ref = useRef<ComponentRef<typeof Text>>(null);
   useEffect(() => { if (foco) { const timer = setTimeout(() => focarSemRolar(ref.current), 80); return () => clearTimeout(timer); } }, [foco, children]);
@@ -76,10 +62,6 @@ export function TituloAcesso({ children, testID, centro = false, foco = false, e
 /** O botão do acesso é o da Jornada Azul: face de 52, degrau de 4 e a seta colada ao rótulo; enquanto envia, fica apagado, como na web. */
 export function BotaoAcesso({ rotulo, acao, desativado = false, ocupado = false, testID, secundario = false, seta = false }: { rotulo: string; acao: () => void; desativado?: boolean; ocupado?: boolean; testID?: string; secundario?: boolean; seta?: boolean }) {
   return <Botao rotulo={rotulo} acao={acao} desativado={desativado || ocupado} ocupado={ocupado} testID={testID} variante={secundario ? 'secundario' : 'primario'} icone={seta ? 'seta' : undefined} />;
-}
-
-export function LinkAcesso({ rotulo, acao, testID, desativado = false, discreto = false }: { rotulo: string; acao: () => void; testID?: string; desativado?: boolean; discreto?: boolean }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: desativado }} disabled={desativado} testID={testID} onPress={acao} style={({ pressed }) => [s.link, pressed && { opacity: .65 }]}><Text style={[s.linkTexto, discreto && s.linkDiscreto]}>{rotulo}</Text></Pressable>;
 }
 
 const beneficios = BENEFICIOS_ONBOARDING;
@@ -102,29 +84,30 @@ export function BoasVindasMobile({ entrar, criarConta }: { entrar: () => void; c
     return () => assinatura.remove();
   }, [pagina, entrar]);
   return <AcessoTela pagina="boas-vindas">
-    <TransicaoAcesso chave={pagina} estilo={s.beneficio}>
-      <TituloAcesso testID="titulo-boas-vindas" foco estilo={s.tituloBeneficio}>
-        {primeiraLinha}{'\n'}<Text style={s.tituloBeneficioAzul}>{segundaLinha}</Text>
-      </TituloAcesso>
-      <Text style={[s.descricao, s.descricaoBeneficio]}>{atual.descricao}</Text>
-      <View style={s.cenaBeneficio}><CenaStuOnboarding nome={atual.stu}>
+    <View style={s.beneficio}>
+      <Sobe key={`titulo-${pagina}`} indice={0}><TituloAcesso testID="titulo-boas-vindas" foco estilo={s.tituloBeneficio}>
+        {primeiraLinha}{'\n'}<MarcaTexto>{segundaLinha}</MarcaTexto>
+      </TituloAcesso></Sobe>
+      <Sobe key={`descricao-${pagina}`} indice={1}><Text style={[s.descricao, s.descricaoBeneficio]}>{atual.descricao}</Text></Sobe>
+      <Sobe key={`cena-${pagina}`} indice={2} estilo={s.cenaBeneficio}><CenaStuOnboarding nome={atual.stu}>
       <View style={s.exemplo}>
         <Text style={s.seloExemplo}>Exemplo</Text>
         {pagina === 0 ? <><View style={s.linhaExemplo}><Icone nome="livro" tamanho={20} cor={cor.secundario} /><Text style={s.exemploTexto}>Quero aprender SQL</Text></View><View style={s.linhaExemplo}><View style={{ transform: [{ rotate: '90deg' }] }}><Icone nome="seta" tamanho={20} cor={cor.azul} /></View><Text style={s.exemploResultado}>Sua trilha <Text style={s.exemploDetalhe}>· 5 lições</Text></Text></View></> : pagina === 1 ? <><Text style={[s.exemploTexto, { color: cores.alerta }]}>↻  Ainda não foi dessa vez</Text><View style={s.linhaExemplo}><Text style={[s.exemploResultado, { flex: 1 }]}>Outro jeito de entender</Text><Icone nome="seta" tamanho={18} cor={cor.azul} /></View></> : <><View style={s.linhaExemplo}><Text style={[s.exemploTexto, { flex: 1 }]}>SQL para a prova</Text><Text style={s.exemploDetalhe}>1 de 5 lições</Text></View><View accessible accessibilityRole="progressbar" accessibilityLabel="Exemplo: 1 de 5 lições concluídas" accessibilityValue={{ min: 0, max: 5, now: 1 }} style={s.trilho}><View style={s.progresso} /></View><View style={s.linhaExemplo}><Text style={[s.exemploResultado, { flex: 1 }]}>Próximo: conectar tabelas</Text><Icone nome="seta" tamanho={18} cor={cor.azul} /></View></>}
       </View>
-      </CenaStuOnboarding></View>
-    </TransicaoAcesso>
+      </CenaStuOnboarding></Sobe>
+    </View>
     <View style={s.acoesBeneficio}>
       <View style={s.paginas}>{beneficios.map((b, i) => <Pressable key={b.titulo} accessibilityRole="button" accessibilityLabel={b.titulo.replace('\n', ' ')} accessibilityState={{ selected: i === pagina }} onPress={() => setPagina(i)} testID={`boas-vindas-pagina-${i + 1}`} style={s.pontoAlvo}><View style={[s.ponto, i === pagina && s.pontoAtual]} /></Pressable>)}</View>
       <BotaoAcesso rotulo={pagina < 2 ? 'Continuar' : podeCriar ? 'Criar minha conta' : 'Entrar no Studoo'} testID="boas-vindas-continuar" seta acao={() => pagina < 2 ? setPagina(p => p + 1) : podeCriar ? criarConta() : entrar()} />
-      <LinkAcesso rotulo="Já tenho conta" acao={entrar} testID="boas-vindas-entrar" />
+      {/* Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, com o papel de link (leva à entrada). */}
+      <Botao plano variante="texto" papel="link" rotulo="Já tenho conta" acao={entrar} testID="boas-vindas-entrar" estilo={{ alignSelf: 'center' }} />
     </View>
   </AcessoTela>;
 }
 
 
 const s = StyleSheet.create({
-  conteudo: { maxWidth: 430, paddingTop: 28, paddingBottom: 20, backgroundColor: cores.fundo },
+  conteudo: { maxWidth: 430, paddingTop: 28, paddingBottom: 20, backgroundColor: cores.papel },
   pagina: { width: '100%' },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   voltar: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
@@ -136,25 +119,22 @@ const s = StyleSheet.create({
   titulo: { color: cor.texto, fontFamily: fontes.titulo, fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra },
   centro: { textAlign: 'center' },
   descricao: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
-  link: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-  linkTexto: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  linkDiscreto: { color: cor.secundario, fontWeight: '700' },
   beneficio: { alignItems: 'stretch', marginTop: 24 },
   tituloBeneficio: { fontSize: VISUAL_ONBOARDING.titulo.tamanho, lineHeight: VISUAL_ONBOARDING.titulo.linha, fontWeight: VISUAL_ONBOARDING.titulo.peso, letterSpacing: VISUAL_ONBOARDING.titulo.entreletra },
-  tituloBeneficioAzul: { color: cor.azul },
   descricaoBeneficio: { fontSize: VISUAL_ONBOARDING.descricao.tamanho, lineHeight: VISUAL_ONBOARDING.descricao.linha, minHeight: 69, marginTop: 12, textAlign: 'left' },
   cenaBeneficio: { marginTop: 20 },
-  exemplo: { paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: 12, minHeight: 108, borderRadius: VISUAL_ONBOARDING.raio.cartao, backgroundColor: cores.fundo, borderWidth: 1.5, borderColor: VISUAL_ONBOARDING.cores.borda, gap: 9, marginTop: -8 },
-  seloExemplo: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '800' },
+  // Fita: o exemplo é um bilhete (contorno de 2, degrau de 5 na tinta, raio 22) e o "Exemplo" vai no olho mono, como a web.
+  exemplo: { ...estilosContas.bilhete, paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: 12, minHeight: 108, gap: 9, marginTop: -8 },
+  seloExemplo: estilosContas.olhoSecao,
   linhaExemplo: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   exemploTexto: { color: cor.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 21 },
   exemploResultado: { color: cor.azul, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   exemploDetalhe: { color: cor.secundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 20, fontWeight: '600' },
-  trilho: { height: 8, borderRadius: 999, backgroundColor: cores.gelo, overflow: 'hidden' },
-  progresso: { height: 8, width: '20%', borderRadius: 999, backgroundColor: cor.azul },
+  trilho: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, overflow: 'hidden' },
+  progresso: { height: 8, width: '20%', backgroundColor: cores.ouro },
   acoesBeneficio: { marginTop: 'auto', paddingTop: 5 },
   paginas: { flexDirection: 'row', justifyContent: 'center', minHeight: 44 },
   pontoAlvo: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-  ponto: { width: 8, height: 8, borderRadius: 4, backgroundColor: cores.bordaCampo },
-  pontoAtual: { width: 24, backgroundColor: cor.azul },
+  ponto: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo },
+  pontoAtual: { width: 26, backgroundColor: cores.ouro },
 });

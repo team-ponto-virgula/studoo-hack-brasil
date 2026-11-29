@@ -1,0 +1,1177 @@
+[
+  {
+    "chave": "violao",
+    "arquivo": "violao.png",
+    "objeto": "violão acústico no colo, tocando",
+    "palavras": [
+      "violão",
+      "guitarra acústica",
+      "cordas",
+      "acordes",
+      "dedilhado",
+      "ritmo",
+      "batida"
+    ]
+  },
+  {
+    "chave": "viagem-idiomas",
+    "arquivo": "viagem-idiomas.png",
+    "objeto": "mala de rodinhas e passaporte sem escrita",
+    "palavras": [
+      "viagem",
+      "turismo",
+      "aeroporto",
+      "hotel",
+      "imigração",
+      "passaporte",
+      "idioma para viajar"
+    ]
+  },
+  {
+    "chave": "culinaria",
+    "arquivo": "culinaria.png",
+    "objeto": "avental, colher de pau e panela",
+    "palavras": [
+      "culinária",
+      "cozinha",
+      "receita",
+      "gastronomia",
+      "cozinhar",
+      "preparo",
+      "alimentos"
+    ]
+  },
+  {
+    "chave": "fracoes",
+    "arquivo": "fracoes.png",
+    "objeto": "pizza redonda com uma fatia levantada",
+    "palavras": [
+      "frações",
+      "numerador",
+      "denominador",
+      "proporção",
+      "partes do todo",
+      "frações equivalentes"
+    ]
+  },
+  {
+    "chave": "contas",
+    "arquivo": "contas.png",
+    "objeto": "calculadora com teclas sem números",
+    "palavras": [
+      "aritmética",
+      "contas",
+      "adição",
+      "subtração",
+      "multiplicação",
+      "divisão",
+      "cálculo mental"
+    ]
+  },
+  {
+    "chave": "geometria",
+    "arquivo": "geometria.png",
+    "objeto": "esquadro triangular e compasso de desenho",
+    "palavras": [
+      "geometria",
+      "ângulos",
+      "triângulos",
+      "círculo",
+      "construção geométrica",
+      "polígonos"
+    ]
+  },
+  {
+    "chave": "graficos",
+    "arquivo": "graficos.png",
+    "objeto": "placa com gráfico de barras",
+    "palavras": [
+      "gráficos",
+      "diagrama de barras",
+      "visualização de dados",
+      "estatística descritiva",
+      "interpretação de dados",
+      "frequência"
+    ]
+  },
+  {
+    "chave": "quimica",
+    "arquivo": "quimica.png",
+    "objeto": "frasco de laboratório com líquido e bolhas",
+    "palavras": [
+      "química",
+      "misturas",
+      "reações",
+      "soluções",
+      "ácidos",
+      "bases",
+      "laboratório"
+    ]
+  },
+  {
+    "chave": "biologia",
+    "arquivo": "biologia.png",
+    "objeto": "microscópio óptico",
+    "palavras": [
+      "biologia",
+      "células",
+      "microscopia",
+      "tecidos",
+      "organismos",
+      "microbiologia"
+    ]
+  },
+  {
+    "chave": "fisica",
+    "arquivo": "fisica.png",
+    "objeto": "modelo de átomo flutuando",
+    "palavras": [
+      "física",
+      "átomo",
+      "energia",
+      "partículas",
+      "elétrons",
+      "física atômica"
+    ]
+  },
+  {
+    "chave": "astronomia",
+    "arquivo": "astronomia.png",
+    "objeto": "telescópio e duas estrelas",
+    "palavras": [
+      "astronomia",
+      "espaço",
+      "estrelas",
+      "planetas",
+      "cosmologia",
+      "observação do céu"
+    ]
+  },
+  {
+    "chave": "programacao",
+    "arquivo": "programacao.png",
+    "objeto": "notebook com símbolo de código",
+    "palavras": [
+      "programação",
+      "código",
+      "algoritmos",
+      "software",
+      "desenvolvimento",
+      "linguagens de programação"
+    ]
+  },
+  {
+    "chave": "historia",
+    "arquivo": "historia.png",
+    "objeto": "pergaminho e ampulheta",
+    "palavras": [
+      "história",
+      "antiguidade",
+      "idade média",
+      "cronologia",
+      "civilizações",
+      "fontes históricas"
+    ]
+  },
+  {
+    "chave": "geografia",
+    "arquivo": "geografia.png",
+    "objeto": "globo terrestre no suporte",
+    "palavras": [
+      "geografia",
+      "cartografia",
+      "continentes",
+      "território",
+      "latitude",
+      "longitude"
+    ]
+  },
+  {
+    "chave": "leitura",
+    "arquivo": "leitura.png",
+    "objeto": "livro aberto",
+    "palavras": [
+      "leitura",
+      "literatura",
+      "interpretação de texto",
+      "romance",
+      "conto",
+      "compreensão leitora"
+    ]
+  },
+  {
+    "chave": "redacao",
+    "arquivo": "redacao.png",
+    "objeto": "caderno e lápis",
+    "palavras": [
+      "redação",
+      "escrita",
+      "dissertação",
+      "argumentação",
+      "produção textual",
+      "ensaio"
+    ]
+  },
+  {
+    "chave": "conversa",
+    "arquivo": "conversa.png",
+    "objeto": "dois balões de fala",
+    "palavras": [
+      "conversação",
+      "diálogo",
+      "oralidade",
+      "comunicação",
+      "escuta ativa",
+      "fluência"
+    ]
+  },
+  {
+    "chave": "desenho",
+    "arquivo": "desenho.png",
+    "objeto": "paleta de tinta e pincel",
+    "palavras": [
+      "desenho",
+      "pintura",
+      "artes visuais",
+      "cores",
+      "ilustração",
+      "aquarela"
+    ]
+  },
+  {
+    "chave": "fotografia",
+    "arquivo": "fotografia.png",
+    "objeto": "câmera com lente",
+    "palavras": [
+      "fotografia",
+      "câmera",
+      "exposição",
+      "enquadramento",
+      "diafragma",
+      "retrato"
+    ]
+  },
+  {
+    "chave": "piano",
+    "arquivo": "piano.png",
+    "objeto": "teclado musical",
+    "palavras": [
+      "piano",
+      "teclado",
+      "teclas",
+      "harmonia",
+      "acompanhamento",
+      "acordes no piano"
+    ]
+  },
+  {
+    "chave": "canto",
+    "arquivo": "canto.png",
+    "objeto": "microfone de mão",
+    "palavras": [
+      "canto",
+      "voz",
+      "técnica vocal",
+      "afinação",
+      "respiração vocal",
+      "vocalização"
+    ]
+  },
+  {
+    "chave": "futebol",
+    "arquivo": "futebol.png",
+    "objeto": "bola de futebol",
+    "palavras": [
+      "futebol",
+      "chute",
+      "passe",
+      "drible",
+      "gol",
+      "controle de bola"
+    ]
+  },
+  {
+    "chave": "corrida",
+    "arquivo": "corrida.png",
+    "objeto": "tênis de corrida e cronômetro",
+    "palavras": [
+      "corrida",
+      "atletismo",
+      "resistência",
+      "velocidade",
+      "treino de corrida",
+      "passada"
+    ]
+  },
+  {
+    "chave": "meditacao",
+    "arquivo": "meditacao.png",
+    "objeto": "pose serena de pernas cruzadas",
+    "palavras": [
+      "meditação",
+      "atenção plena",
+      "mindfulness",
+      "respiração",
+      "relaxamento",
+      "concentração"
+    ]
+  },
+  {
+    "chave": "financas",
+    "arquivo": "financas.png",
+    "objeto": "cofrinho de porquinho e moedas",
+    "palavras": [
+      "finanças pessoais",
+      "poupança",
+      "orçamento",
+      "investimento",
+      "reserva financeira",
+      "juros"
+    ]
+  },
+  {
+    "chave": "negocios",
+    "arquivo": "negocios.png",
+    "objeto": "maleta e seta ascendente",
+    "palavras": [
+      "negócios",
+      "empreendedorismo",
+      "gestão",
+      "estratégia empresarial",
+      "administração",
+      "empresa"
+    ]
+  },
+  {
+    "chave": "marketing",
+    "arquivo": "marketing.png",
+    "objeto": "megafone",
+    "palavras": [
+      "marketing",
+      "publicidade",
+      "campanhas",
+      "divulgação",
+      "marca",
+      "público-alvo"
+    ]
+  },
+  {
+    "chave": "ideias",
+    "arquivo": "ideias.png",
+    "objeto": "lâmpada acesa",
+    "palavras": [
+      "ideias",
+      "criatividade",
+      "inovação",
+      "brainstorming",
+      "invenção",
+      "resolução de problemas"
+    ]
+  },
+  {
+    "chave": "justica",
+    "arquivo": "justica.png",
+    "objeto": "balança de dois pratos",
+    "palavras": [
+      "justiça",
+      "direito",
+      "leis",
+      "jurisprudência",
+      "ética jurídica",
+      "legislação"
+    ]
+  },
+  {
+    "chave": "saude",
+    "arquivo": "saude.png",
+    "objeto": "estetoscópio",
+    "palavras": [
+      "saúde",
+      "medicina",
+      "enfermagem",
+      "clínica",
+      "cuidados",
+      "exame físico"
+    ]
+  },
+  {
+    "chave": "jardinagem",
+    "arquivo": "jardinagem.png",
+    "objeto": "regador e vaso com broto",
+    "palavras": [
+      "jardinagem",
+      "plantio",
+      "horta",
+      "cultivo",
+      "irrigação",
+      "mudas"
+    ]
+  },
+  {
+    "chave": "robotica",
+    "arquivo": "robotica.png",
+    "objeto": "engrenagem e chave inglesa",
+    "palavras": [
+      "robótica",
+      "mecatrônica",
+      "automação",
+      "atuadores",
+      "mecanismos",
+      "engrenagens"
+    ]
+  },
+  {
+    "chave": "xadrez",
+    "arquivo": "xadrez.png",
+    "objeto": "peça de xadrez em forma de cavalo",
+    "palavras": [
+      "xadrez",
+      "tabuleiro",
+      "aberturas",
+      "xeque-mate",
+      "tática enxadrística",
+      "cavalo"
+    ]
+  },
+  {
+    "chave": "memoria",
+    "arquivo": "memoria.png",
+    "objeto": "cartões de estudo em leque",
+    "palavras": [
+      "memória",
+      "memorização",
+      "flashcards",
+      "revisão espaçada",
+      "recordação",
+      "retenção"
+    ]
+  },
+  {
+    "chave": "prova",
+    "arquivo": "prova.png",
+    "objeto": "folha de prova e despertador",
+    "palavras": [
+      "prova",
+      "exame",
+      "simulado",
+      "avaliação",
+      "vestibular",
+      "gestão do tempo"
+    ]
+  },
+  {
+    "chave": "direcao",
+    "arquivo": "direcao.png",
+    "objeto": "volante de carro",
+    "palavras": [
+      "direção",
+      "trânsito",
+      "habilitação",
+      "volante",
+      "condução",
+      "autoescola"
+    ]
+  },
+  {
+    "chave": "entrevista",
+    "arquivo": "entrevista.png",
+    "objeto": "gravata e pose confiante",
+    "palavras": [
+      "entrevista de emprego",
+      "seleção",
+      "recrutamento",
+      "carreira",
+      "entrevista comportamental",
+      "apresentação pessoal"
+    ]
+  },
+  {
+    "chave": "emocoes",
+    "arquivo": "emocoes.png",
+    "objeto": "coração nas mãos",
+    "palavras": [
+      "emoções",
+      "sentimentos",
+      "empatia",
+      "inteligência emocional",
+      "autoconhecimento",
+      "regulação emocional"
+    ]
+  },
+  {
+    "chave": "musica",
+    "arquivo": "musica.png",
+    "objeto": "fone e notas musicais",
+    "palavras": [
+      "música",
+      "teoria musical",
+      "ritmo",
+      "melodia",
+      "percepção musical",
+      "solfejo"
+    ]
+  },
+  {
+    "chave": "animais",
+    "arquivo": "animais.png",
+    "objeto": "gato e símbolo de patinha",
+    "palavras": [
+      "animais",
+      "zoologia",
+      "fauna",
+      "mamíferos",
+      "comportamento animal",
+      "animais domésticos"
+    ]
+  },
+  {
+    "chave": "idiomas",
+    "arquivo": "idiomas.png",
+    "objeto": "dicionário e balão com interrogação",
+    "palavras": [
+      "idiomas",
+      "línguas estrangeiras",
+      "vocabulário",
+      "tradução",
+      "gramática",
+      "léxico"
+    ]
+  },
+  {
+    "chave": "natureza",
+    "arquivo": "natureza.png",
+    "objeto": "folha e lupa",
+    "palavras": [
+      "natureza",
+      "botânica",
+      "ecologia",
+      "meio ambiente",
+      "folhas",
+      "biodiversidade"
+    ]
+  },
+  {
+    "chave": "danca",
+    "arquivo": "danca.png",
+    "objeto": "pose de dança com pé erguido",
+    "palavras": [
+      "dança",
+      "coreografia",
+      "balé",
+      "expressão corporal",
+      "passos",
+      "dança contemporânea"
+    ]
+  },
+  {
+    "chave": "economia",
+    "arquivo": "economia.png",
+    "objeto": "pilhas de moedas e gráfico de linha",
+    "palavras": [
+      "economia",
+      "inflação",
+      "mercados",
+      "oferta e demanda",
+      "macroeconomia",
+      "microeconomia"
+    ]
+  },
+  {
+    "chave": "artesanato",
+    "arquivo": "artesanato.png",
+    "objeto": "novelo de lã e agulhas",
+    "palavras": [
+      "artesanato",
+      "tricô",
+      "crochê",
+      "lã",
+      "artes manuais",
+      "tecelagem"
+    ]
+  },
+  {
+    "chave": "eletronica",
+    "arquivo": "eletronica.png",
+    "objeto": "placa de circuito e componente",
+    "palavras": [
+      "eletrônica",
+      "circuitos",
+      "componentes",
+      "semicondutores",
+      "resistores",
+      "corrente elétrica"
+    ]
+  },
+  {
+    "chave": "matematica-algebra",
+    "arquivo": "matematica-algebra.png",
+    "objeto": "balança com cubo e esferas",
+    "palavras": [
+      "álgebra",
+      "equações",
+      "incógnitas",
+      "igualdade",
+      "expressões algébricas",
+      "sistemas lineares"
+    ]
+  },
+  {
+    "chave": "probabilidade",
+    "arquivo": "probabilidade.png",
+    "objeto": "dois dados grandes",
+    "palavras": [
+      "probabilidade",
+      "aleatoriedade",
+      "chance",
+      "espaço amostral",
+      "eventos",
+      "combinatória"
+    ]
+  },
+  {
+    "chave": "arquitetura",
+    "arquivo": "arquitetura.png",
+    "objeto": "maquete de casa",
+    "palavras": [
+      "arquitetura",
+      "urbanismo",
+      "edificações",
+      "maquetes",
+      "projeto arquitetônico",
+      "plantas baixas"
+    ]
+  },
+  {
+    "chave": "geologia",
+    "arquivo": "geologia.png",
+    "objeto": "cristal e martelo de geólogo",
+    "palavras": [
+      "geologia",
+      "rochas",
+      "minerais",
+      "cristais",
+      "tectônica",
+      "estratigrafia"
+    ]
+  },
+  {
+    "chave": "costura",
+    "arquivo": "costura.png",
+    "objeto": "máquina de costura",
+    "palavras": [
+      "costura",
+      "moda",
+      "modelagem",
+      "tecido",
+      "alfaiataria",
+      "confecção"
+    ]
+  },
+  {
+    "chave": "natacao",
+    "arquivo": "natacao.png",
+    "objeto": "boia e óculos de natação",
+    "palavras": [
+      "natação",
+      "nado livre",
+      "piscina",
+      "esportes aquáticos",
+      "técnica de nado",
+      "flutuação"
+    ]
+  },
+  {
+    "chave": "ceramica",
+    "arquivo": "ceramica.png",
+    "objeto": "vaso de barro no torno",
+    "palavras": [
+      "cerâmica",
+      "argila",
+      "modelagem em barro",
+      "torno",
+      "olaria",
+      "escultura"
+    ]
+  },
+  {
+    "chave": "cinema",
+    "arquivo": "cinema.png",
+    "objeto": "claquete de cinema",
+    "palavras": [
+      "cinema",
+      "cinematografia",
+      "roteiro",
+      "montagem",
+      "direção de cena",
+      "audiovisual"
+    ]
+  },
+  {
+    "chave": "seguranca-digital",
+    "arquivo": "seguranca-digital.png",
+    "objeto": "cadeado e escudo",
+    "palavras": [
+      "segurança digital",
+      "privacidade",
+      "criptografia",
+      "autenticação",
+      "proteção de dados",
+      "senhas"
+    ]
+  },
+  {
+    "chave": "paleontologia",
+    "arquivo": "paleontologia.png",
+    "objeto": "fóssil de amonite",
+    "palavras": [
+      "paleontologia",
+      "fósseis",
+      "dinossauros",
+      "amonites",
+      "eras geológicas",
+      "fossilização"
+    ]
+  },
+  {
+    "chave": "meteorologia",
+    "arquivo": "meteorologia.png",
+    "objeto": "nuvem, sol e gota",
+    "palavras": [
+      "meteorologia",
+      "clima",
+      "tempo atmosférico",
+      "precipitação",
+      "nuvens",
+      "previsão do tempo"
+    ]
+  },
+  {
+    "chave": "anatomia",
+    "arquivo": "anatomia.png",
+    "objeto": "modelo do esqueleto da mão",
+    "palavras": [
+      "anatomia",
+      "ossos",
+      "esqueleto",
+      "articulações",
+      "sistema locomotor",
+      "anatomia humana"
+    ]
+  },
+  {
+    "chave": "filosofia",
+    "arquivo": "filosofia.png",
+    "objeto": "busto clássico",
+    "palavras": [
+      "filosofia",
+      "pensamento",
+      "filósofos",
+      "ética",
+      "epistemologia",
+      "metafísica"
+    ]
+  },
+  {
+    "chave": "marcenaria",
+    "arquivo": "marcenaria.png",
+    "objeto": "plaina manual e madeira",
+    "palavras": [
+      "marcenaria",
+      "madeira",
+      "carpintaria",
+      "móveis",
+      "entalhe",
+      "ferramentas manuais"
+    ]
+  },
+  {
+    "chave": "bateria",
+    "arquivo": "bateria.png",
+    "objeto": "tambor e baquetas",
+    "palavras": [
+      "bateria",
+      "percussão",
+      "batida",
+      "rudimentos",
+      "compasso",
+      "baquetas"
+    ]
+  },
+  {
+    "chave": "violino",
+    "arquivo": "violino.png",
+    "objeto": "violino e arco",
+    "palavras": [
+      "violino",
+      "arco",
+      "cordas friccionadas",
+      "orquestra",
+      "viola de arco",
+      "música de câmara"
+    ]
+  },
+  {
+    "chave": "teatro",
+    "arquivo": "teatro.png",
+    "objeto": "máscaras teatrais",
+    "palavras": [
+      "teatro",
+      "dramaturgia",
+      "atuação",
+      "interpretação cênica",
+      "improvisação",
+      "artes cênicas"
+    ]
+  },
+  {
+    "chave": "origami",
+    "arquivo": "origami.png",
+    "objeto": "tsuru de papel",
+    "palavras": [
+      "origami",
+      "dobradura",
+      "arte em papel",
+      "tsuru",
+      "vinco",
+      "papelaria"
+    ]
+  },
+  {
+    "chave": "design",
+    "arquivo": "design.png",
+    "objeto": "leque de amostras de cor",
+    "palavras": [
+      "design gráfico",
+      "teoria das cores",
+      "paleta de cores",
+      "composição visual",
+      "contraste",
+      "identidade visual"
+    ]
+  },
+  {
+    "chave": "edicao-video",
+    "arquivo": "edicao-video.png",
+    "objeto": "tira de filme e tesoura",
+    "palavras": [
+      "edição de vídeo",
+      "montagem de vídeo",
+      "pós-produção",
+      "cortes",
+      "timeline",
+      "transições"
+    ]
+  },
+  {
+    "chave": "podcast",
+    "arquivo": "podcast.png",
+    "objeto": "microfone de mesa com fone",
+    "palavras": [
+      "podcast",
+      "locução",
+      "produção de áudio",
+      "gravação",
+      "rádio",
+      "entrevista em áudio"
+    ]
+  },
+  {
+    "chave": "jornalismo",
+    "arquivo": "jornalismo.png",
+    "objeto": "microfone de reportagem e bloco",
+    "palavras": [
+      "jornalismo",
+      "notícia",
+      "reportagem",
+      "apuração",
+      "fontes jornalísticas",
+      "entrevista jornalística"
+    ]
+  },
+  {
+    "chave": "arqueologia",
+    "arquivo": "arqueologia.png",
+    "objeto": "pincel sobre fragmento de vaso",
+    "palavras": [
+      "arqueologia",
+      "escavação",
+      "sítio arqueológico",
+      "artefatos",
+      "patrimônio",
+      "cultura material"
+    ]
+  },
+  {
+    "chave": "oceanografia",
+    "arquivo": "oceanografia.png",
+    "objeto": "onda e boia oceanográfica",
+    "palavras": [
+      "oceanografia",
+      "oceano",
+      "correntes marinhas",
+      "marés",
+      "ambiente marinho",
+      "ondas"
+    ]
+  },
+  {
+    "chave": "energia-solar",
+    "arquivo": "energia-solar.png",
+    "objeto": "painel solar e sol",
+    "palavras": [
+      "energia solar",
+      "energia renovável",
+      "placas fotovoltaicas",
+      "radiação solar",
+      "geração elétrica",
+      "sustentabilidade energética"
+    ]
+  },
+  {
+    "chave": "reciclagem",
+    "arquivo": "reciclagem.png",
+    "objeto": "recipiente de reciclagem e garrafa",
+    "palavras": [
+      "reciclagem",
+      "resíduos",
+      "coleta seletiva",
+      "reutilização",
+      "economia circular",
+      "descarte"
+    ]
+  },
+  {
+    "chave": "matematica-tempo",
+    "arquivo": "matematica-tempo.png",
+    "objeto": "relógio didático analógico",
+    "palavras": [
+      "horas",
+      "minutos",
+      "segundos",
+      "medidas de tempo",
+      "leitura de relógio",
+      "duração"
+    ]
+  },
+  {
+    "chave": "medidas",
+    "arquivo": "medidas.png",
+    "objeto": "fita métrica desenrolada",
+    "palavras": [
+      "medidas",
+      "comprimento",
+      "unidades de medida",
+      "conversão de unidades",
+      "distância",
+      "metrologia"
+    ]
+  },
+  {
+    "chave": "gramatica",
+    "arquivo": "gramatica.png",
+    "objeto": "blocos de frase e peças de pontuação",
+    "palavras": [
+      "gramática",
+      "sintaxe",
+      "pontuação",
+      "classes de palavras",
+      "frases",
+      "análise sintática"
+    ]
+  },
+  {
+    "chave": "alfabetizacao",
+    "arquivo": "alfabetizacao.png",
+    "objeto": "blocos de encaixe com pictogramas",
+    "palavras": [
+      "alfabetização",
+      "consciência fonológica",
+      "letramento inicial",
+      "sílabas",
+      "fonemas",
+      "pré-leitura"
+    ]
+  },
+  {
+    "chave": "biblioteconomia",
+    "arquivo": "biblioteconomia.png",
+    "objeto": "livros em prateleira e ficha",
+    "palavras": [
+      "biblioteconomia",
+      "biblioteca",
+      "catalogação",
+      "acervo",
+      "classificação bibliográfica",
+      "pesquisa bibliográfica"
+    ]
+  },
+  {
+    "chave": "pesquisa",
+    "arquivo": "pesquisa.png",
+    "objeto": "lupa sobre ficha de observação",
+    "palavras": [
+      "pesquisa científica",
+      "metodologia",
+      "observação",
+      "hipóteses",
+      "investigação",
+      "revisão de literatura"
+    ]
+  },
+  {
+    "chave": "calendario",
+    "arquivo": "calendario.png",
+    "objeto": "calendário de mesa",
+    "palavras": [
+      "planejamento",
+      "agenda",
+      "calendário",
+      "rotina de estudos",
+      "cronograma",
+      "organização do tempo"
+    ]
+  },
+  {
+    "chave": "logistica",
+    "arquivo": "logistica.png",
+    "objeto": "caixas em carrinho de carga",
+    "palavras": [
+      "logística",
+      "estoque",
+      "transporte",
+      "distribuição",
+      "cadeia de suprimentos",
+      "armazenagem"
+    ]
+  },
+  {
+    "chave": "construcao",
+    "arquivo": "construcao.png",
+    "objeto": "capacete e colher de pedreiro",
+    "palavras": [
+      "construção civil",
+      "alvenaria",
+      "obras",
+      "edificação",
+      "materiais de construção",
+      "técnica construtiva"
+    ]
+  },
+  {
+    "chave": "hidraulica",
+    "arquivo": "hidraulica.png",
+    "objeto": "tubos e válvula",
+    "palavras": [
+      "hidráulica",
+      "encanamento",
+      "pressão",
+      "vazão",
+      "tubulações",
+      "instalações hidráulicas"
+    ]
+  },
+  {
+    "chave": "aviacao",
+    "arquivo": "aviacao.png",
+    "objeto": "avião em miniatura",
+    "palavras": [
+      "aviação",
+      "aeronáutica",
+      "aerodinâmica",
+      "voo",
+      "pilotagem",
+      "aeronaves"
+    ]
+  },
+  {
+    "chave": "navegacao",
+    "arquivo": "navegacao.png",
+    "objeto": "bússola de mão",
+    "palavras": [
+      "navegação",
+      "orientação",
+      "bússola",
+      "pontos cardeais",
+      "azimute",
+      "rumo"
+    ]
+  },
+  {
+    "chave": "ciclismo",
+    "arquivo": "ciclismo.png",
+    "objeto": "bicicleta",
+    "palavras": [
+      "ciclismo",
+      "bicicleta",
+      "pedal",
+      "cicloturismo",
+      "treinamento ciclístico",
+      "equilíbrio"
+    ]
+  },
+  {
+    "chave": "basquete",
+    "arquivo": "basquete.png",
+    "objeto": "bola de basquete",
+    "palavras": [
+      "basquete",
+      "arremesso",
+      "drible de basquete",
+      "rebote",
+      "quadra",
+      "basquetebol"
+    ]
+  },
+  {
+    "chave": "tenis",
+    "arquivo": "tenis.png",
+    "objeto": "raquete de tênis e bola",
+    "palavras": [
+      "tênis",
+      "raquete",
+      "saque",
+      "forehand",
+      "backhand",
+      "tênis de quadra"
+    ]
+  },
+  {
+    "chave": "ioga",
+    "arquivo": "ioga.png",
+    "objeto": "tapete enrolado e postura de equilíbrio",
+    "palavras": [
+      "ioga",
+      "yoga",
+      "ásanas",
+      "alongamento",
+      "equilíbrio corporal",
+      "postura"
+    ]
+  },
+  {
+    "chave": "nutricao",
+    "arquivo": "nutricao.png",
+    "objeto": "prato com alimentos",
+    "palavras": [
+      "nutrição",
+      "alimentação saudável",
+      "nutrientes",
+      "dieta",
+      "grupos alimentares",
+      "educação alimentar"
+    ]
+  },
+  {
+    "chave": "odontologia",
+    "arquivo": "odontologia.png",
+    "objeto": "modelo de dente e escova",
+    "palavras": [
+      "odontologia",
+      "dentes",
+      "saúde bucal",
+      "higiene oral",
+      "escovação",
+      "dentição"
+    ]
+  }
+]

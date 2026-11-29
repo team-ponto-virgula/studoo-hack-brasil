@@ -125,7 +125,12 @@ test('o "Sua vez" antes da escolha: selo âmbar, a pergunta, três opções num 
   assert.ok(html.includes(`resolva-feito-${suaVez}`), 'o passo anterior, em linha');
   assert.match(rodapeDe(estado), /data-testid="resolva-verificar" disabled=""[^>]*>Verificar</, '"Verificar" desligado até a escolha');
   assert.match(rodapeDe(escolher(estado, 1)), /data-testid="resolva-verificar"(?![^>]*disabled)[^>]*>Verificar</, 'ligado depois da escolha');
-  assert.match(html, /opcoes-atalho">Dica: use as teclas de A a C para escolher e Enter para verificar\./, 'a dica das teclas, como nos exercícios');
+  // Revisão da Garça (28/11): como na aula, a dica é só para o leitor de tela, ligada ao grupo (aria-describedby), e as
+  // teclas de um caractere só valem com o foco no grupo de alternativas (WCAG 2.1.4).
+  assert.match(html, /opcoes-atalho" id="([^"]+-atalho)">Dica: use as teclas de A a C para escolher e Enter para verificar\./, 'a dica das teclas, como nos exercícios');
+  const idDaDica = html.match(/opcoes-atalho" id="([^"]+)"/)[1];
+  assert.match(html, new RegExp(`<fieldset[^>]*aria-describedby="${idDaDica}"`), 'o grupo descrito pela dica');
+  assert.match(ler('src/app/resolva-comigo.tsx'), /if \(!alvo\?\.closest\('\.resolva-suavez \.opcoes'\)\) return;/, 'letras só com o foco no grupo');
   // A resposta não está na tela: nem a certa, nem o porquê dela.
   const todas = cliente.passos[suaVez].tentativa.opcoes.map((opcao) => textoDaOpcao(opcao));
   assert.equal(todas.length, 3);

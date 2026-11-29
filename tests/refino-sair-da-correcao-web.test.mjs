@@ -90,7 +90,8 @@ test('a lição: o X e o voltar usam a regra (livres na correção, travados na 
   assert.match(aula, /sairAgora\.current = \(peloVoltar = false\) => \{\s*if \(!podeSairDaLicao\(pendente, peloVoltar\)\) return false;\s*voltar\(\);\s*return true;\s*\};/);
   // "Verificar", o campo, as opções e o "Etapa anterior" continuam travados enquanto a correção corre (a pessoa só pode sair).
   assert.match(aula, /<Botao type="submit" form="resposta-licao" disabled=\{ocupado \|\| !respostaCompleta\(exercicio, resposta, iniciais\[indice\]\)\} aria-busy=\{pendente === 'avaliar' \|\| undefined\}>/);
-  assert.match(aula, /<button type="button" className="aula-voltar-etapa" disabled=\{ocupado\}/);
+  // Fita (revisão da Garça, 28/11): "Etapa anterior" virou a ação de texto comum (<Botao variante="texto">); a trava é a mesma.
+  assert.match(aula, /<Botao variante="texto" className="aula-voltar-etapa" disabled=\{ocupado\}/);
   // A resposta digitada já fica no andamento guardado a cada tecla (passo > 0), que é o que a volta usa para corrigir de novo.
   assert.match(aula, /if \(passo === 0 && tentativas === 0\) return;[\s\S]*?guardarAndamento\(licao\.id, \{\s*passo, versaoEtapas: VERSAO_ETAPAS_AULA, respostas, avaliacoes,/);
   // A resposta de uma correção abandonada, se chegar depois, não mexe na lição que saiu: o envio é abortado quando ela desmonta.

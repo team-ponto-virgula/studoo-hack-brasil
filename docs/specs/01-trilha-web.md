@@ -1,5 +1,7 @@
 # Trilha de estudo na web
 
+Em 28/11/2026, a Fita substituiu a cápsula flutuante pela barra encostada na borda inferior, com a área segura dentro. No mapa, a área livre para o nó e seu balão termina no topo dessa barra. A reserva usa a altura medida. As menções à cápsula abaixo registram a geometria anterior. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 O plano aceito mostra o progresso total e um caminho único de lições, na ordem de aprendizado, sem agrupar por assunto (ver a [spec 03](03-trilha-ao-vivo.md#ordem-da-trilha)). Cada caminho distingue a lição disponível, as concluídas e as seguintes. O botão da lição disponível inicia ou retoma a trilha e tem um nome acessível com o título da lição, a posição e o estado (por exemplo, "Lição 3 de 5, atual").
 
 A próxima lição vem de `proximaLicaoId` da API. A conclusão usa os registros do plano. Depois da primeira lição de SQL, a trilha marca a lição de `WHERE` como concluída, oferece a lição seguinte do caminho (`INNER JOIN`) e exibe uma de cinco lições concluídas.
@@ -67,3 +69,7 @@ Teste de cada dev: depois do toque, o topo do balão fica a 16 px ou mais do fim
 - **Sempre embaixo do nó**, com a seta para cima, como a web (`.caminho-balao` com `top: calc(var(--lente) + 20px)`). Isso vale para lição atual, concluída e bloqueada, e nunca vira para cima. O nó tocado fica à vista acima do balão, e o enquadramento acima rola até caber. Assim, o balão não cobre o nó de cima nem o "Começar" do nó atual, que o app cobria na trilha recebida (quadro n4). O app muda: hoje ele abre acima e só desce quando não cabe.
 - **Concluída**, como na web: borda `#FFE08A` e título `#9A5B00`, o âmbar do troféu, e não verde.
 - **Topo do balão:** só o título e o "fechar", como na web, sem o ícone redondo de estado (o visto ou o cadeado) à esquerda. O estado já aparece no nó e no texto.
+
+**Histórico de 28/11/2026.** Na primeira decisão, Miguel pediu que o mapa da web e do app voltasse a mostrar o selo de cadeado no nó bloqueado, a fala do Stu junto da lição atual, “Parte N” e o andamento desde a primeira parte. O topo mostraria o estado do compartilhamento em texto e, depois da sincronia, “Progresso salvo agora” ou “Progresso salvo há N min”.
+
+**Decisão vigente de Miguel em 28/11/2026.** O mapa segue o protótipo B com acessibilidade WCAG 2.2 AA. A confirmação de salvamento sai do cabeçalho e a região viva anuncia a mudança ao leitor de tela. A fala do Stu, “Parte 1” e o andamento de cada parte ficam disponíveis só para o leitor. O estado do compartilhamento faz parte do nome acessível do controle. O nó bloqueado informa o bloqueio pelo nome acessível e dispensa o selo de cadeado. O foco, o contraste, o tamanho do alvo e a ação visível continuam como critérios de aceite. [Direção Fita](../ui/DIRECAO-FITA.md)

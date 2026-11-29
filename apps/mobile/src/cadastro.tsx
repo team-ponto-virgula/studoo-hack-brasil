@@ -1,7 +1,7 @@
 import { codigoAceito, normalizarEmailEntrada, senhaAceita } from '@studoo/contratos/autenticacao';
 import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { criarClienteNativo, origemConfigurada } from './api-nativa';
 import { lembrarEmailDoCodigo } from './codigo-do-link';
@@ -12,7 +12,10 @@ import { Icone } from './icone';
 import { Botao, BotaoIcone, Campo, EstadoErro, Tela, Titulo, estilos } from './interface';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
-import { cores, fontes } from './tema';
+import { cores } from './tema';
+import Svg, { Line } from 'react-native-svg';
+import { Olho, Picote } from './fita';
+import { Marcado, Sobe, estilosContas } from './fita-contas';
 import { ouvirVoltar } from './voltar';
 
 const m = mensagens.cadastro;
@@ -108,8 +111,9 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
   return <Tela pagina={`cadastro-${etapa}`} acoes={<Botao variante="texto" compacto rotulo={mensagens.voltar} desativado={ocupado} acao={voltar} />}
     rodape={<Botao rotulo={etapa === 'email' ? ocupado ? m.enviando : m.enviar : ocupado ? m.criando : m.criar}
       testID="cadastro-enviar" ocupado={ocupado} carregando={ocupado} acao={etapa === 'email' ? enviar : concluir} />}>
-    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome="cadeado" tamanho={28} cor={cores.acao} /></View>
-    <Titulo key={etapa} foco testID="titulo-cadastro" estilo={visual.titulo}>{m.titulo}</Titulo>
+    <Sobe estilo={[estilosContas.bilhete, visual.ingresso]}>
+    <View style={visual.simbolo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome="cadeado" tamanho={28} cor={cores.tinta} /></View>
+    <Titulo key={etapa} foco testID="titulo-cadastro"><Marcado texto={m.titulo} /></Titulo>
     {/* Spec 06 (4e944df): com o Google, a instrução desce para logo acima do campo, depois do divisor. */}
     {!comProvedor && <Text testID="cadastro-instrucao" style={estilos.introducao}>{etapa === 'email' ? m.instrucao : m.validade}</Text>}
     <View style={{ gap: 20, marginTop: 24 }}>
@@ -126,7 +130,7 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
           acao={() => void executar(google)} />
       )}
       {comProvedor && (
-        <View style={visual.divisor}><View style={visual.linha} /><Text style={estilos.legenda}>{m.ou}</Text><View style={visual.linha} /></View>
+        <View style={visual.divisor}><Tracejado /><Olho>{m.ou}</Olho><Tracejado /></View>
       )}
       {comProvedor && <Text testID="cadastro-instrucao" style={[estilos.introducao, { marginTop: 0 }]}>{m.instrucao}</Text>}
       <Campo rotulo={m.email} testID="cadastro-email" value={email} onChangeText={(v) => { setEmail(v); setErro(undefined); }}
@@ -143,33 +147,39 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
         <Campo rotulo={m.confirmarSenha} testID="cadastro-confirmacao" value={confirmacao} onChangeText={(v) => { setConfirmacao(v); setErro(undefined); }}
           secureTextEntry={!mostrar} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" maxLength={256}
           editable={!ocupado} returnKeyType="go" onSubmitEditing={concluir} />
-        <Botao variante="texto" testID="cadastro-reenviar" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />
-        <Botao variante="texto" testID="cadastro-trocar-email" rotulo={m.trocarEmail} desativado={ocupado}
-          acao={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setErro(undefined); }} />
+        {/* Fita, ações de texto (pedido do Miguel, 28/11): as duas ações de texto numa linha centrada que quebra. */}
+        <View style={estilos.acoesTexto}>
+          <Botao plano variante="texto" testID="cadastro-reenviar" rotulo={espera ? m.aguarde(espera) : m.reenviar} desativado={ocupado || espera > 0} acao={enviar} />
+          <Botao plano variante="texto" testID="cadastro-trocar-email" rotulo={m.trocarEmail} desativado={ocupado}
+            acao={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setErro(undefined); }} />
+        </View>
       </>}
       {erro && <EstadoErro mensagem={erro} foco />}
-      {politica && (
-        <Pressable testID="cadastro-politica" accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={() => abrirNoNavegador(politica)}
-          style={({ pressed }) => [visual.link, pressed && { opacity: 0.7 }]}>
-          <Text style={visual.linkTexto}>{m.politica}</Text>
-        </Pressable>
-      )}
-      <Pressable testID="cadastro-ja-tenho-conta" accessibilityRole="link" disabled={ocupado} hitSlop={{ top: 2, bottom: 2 }} onPress={voltar}
-        style={({ pressed }) => [visual.link, pressed && { opacity: 0.7 }]}>
-        <Text style={visual.linkTexto}>{mensagens.acesso.jaTenhoConta}</Text>
-      </Pressable>
+      {/* Fita: o picote separa o canhoto (política e "Já tenho conta"); a ação principal fica no rodapé fixo do app. */}
+      <Picote recuo={20} />
+      {/* O canhoto junto e compacto (pedido do Miguel, 28/11): a política e "Já tenho conta" numa linha que quebra, como
+          ações de texto comuns com o papel de link. */}
+      <View style={estilos.acoesTexto}>
+        {politica && <Botao plano variante="texto" papel="link" testID="cadastro-politica" rotulo={m.politica} acao={() => abrirNoNavegador(politica)} />}
+        <Botao plano variante="texto" papel="link" testID="cadastro-ja-tenho-conta" rotulo={mensagens.acesso.jaTenhoConta} desativado={ocupado} acao={voltar} />
+      </View>
     </View>
+    </Sobe>
   </Tela>;
 }
 
+/** O tracejado de 2 na tinta ao lado do "ou", em SVG (o tracejado de um lado só não é confiável no iOS). */
+function Tracejado() {
+  return <View style={visual.linha}><Svg width="100%" height={2}><Line x1="0" y1="1" x2="100%" y2="1" stroke={cores.tinta} strokeWidth={2} strokeDasharray="6 5" /></Svg></View>;
+}
+
 const visual = StyleSheet.create({
-  titulo: { fontSize: 30, lineHeight: 38 },
-  divisor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  linha: { flex: 1, height: 1, backgroundColor: cores.gelo },
+  divisor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  linha: { flex: 1, height: 2 },
   apple: { width: '100%', height: 52 },
-  simbolo: { width: 56, height: 56, borderRadius: 18, backgroundColor: cores.nevoa, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  aviso: { padding: 14, borderRadius: 14, backgroundColor: cores.nevoa },
-  // Como .acesso-link da web: 44 de altura, texto no centro.
-  link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-  linkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  // Fita: o cartão é um ingresso (bilhete com respiro de 20); o símbolo, contorno de 2 na tinta sobre a lavanda (#E9E7FF,
+  // a --lavanda da web); o aviso, tracejado de 1,5 na tinta sobre o papel (.recuperar-simbolo e .recuperar-aviso da web).
+  ingresso: { padding: 20, marginTop: 8 },
+  simbolo: { width: 56, height: 56, borderRadius: 18, borderWidth: 2, borderColor: cores.tinta, backgroundColor: '#E9E7FF', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  aviso: { padding: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: cores.tinta, backgroundColor: cores.papel },
 });

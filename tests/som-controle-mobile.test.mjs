@@ -115,7 +115,9 @@ test('ligado nas telas: o botão no alto da aula, à direita do andamento, e a s
   assert.ok(secaoSom > 0 && secaoSom < conta, 'a seção Som vem antes de Conta');
   assert.ok(perfil.indexOf('<SomNoPerfil />', secaoSom) < conta);
   // O bloco do Perfil: as mesmas duas chaves da folha (sem seta nem folha), borda de 2 e raio 24.
-  assert.match(som, /perfil: \{ borderWidth: 2, borderColor: cores\.gelo, borderRadius: 24, overflow: 'hidden' \}/);
+  // Fita (Onda 2): o bloco "Som" do Perfil virou bilhete (contorno de 2 e degrau de 5 na tinta, raio 22, estilosContas.bilhete),
+  // como .som-perfil na web (src/app/fita-contas.css).
+  assert.match(som, /perfil: \{ \.\.\.estilosContas\.bilhete, overflow: 'hidden' \}/);
   assert.match(corpoDe(som, 'SomNoPerfil'), /<ChavesDoSom estado=\{estado\} noPerfil \/>/);
   assert.match(corpoDe(som, 'ChavesDoSom'), /noPerfil \? t\.efeitosDicaPerfil : t\.efeitosDica/);
 });

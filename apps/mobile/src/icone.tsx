@@ -5,6 +5,8 @@ import type { NomeIcone } from './trilha';
 
 /** Ícones do perfil e do compartilhar: os mesmos elementos SVG da web (src/ui/caminho.tsx), na grade de 24, traço redondo. */
 const DESENHOS_SVG = {
+  // Fita: o "+" de Nova trilha (protótipo B), como o da web.
+  novo: <Path d="M12 5v14M5 12h14" />,
   pessoa: <><Circle cx="12" cy="8.5" r="3.8" /><Path d="M4.8 20c.9-3.8 3.7-5.8 7.2-5.8s6.3 2 7.2 5.8" /></>,
   compartilhar: <><Circle cx="17.5" cy="5.5" r="2.5" /><Circle cx="6.5" cy="12" r="2.5" /><Circle cx="17.5" cy="18.5" r="2.5" /><Path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4" /></>,
   copiar: <><Rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><Path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></>,
@@ -188,6 +190,7 @@ function escalar({ traco: barra, recorte, filho, ...peca }: Peca, escala: number
 const SIMBOLOS: Partial<Record<NomeIcone, { nome: SFSymbol; cheio?: SFSymbol }>> = {
   livro: { nome: 'book', cheio: 'book.fill' },
   lampada: { nome: 'lightbulb', cheio: 'lightbulb.fill' },
+  novo: { nome: 'plus' },
   fechar: { nome: 'xmark' },
   olho: { nome: 'eye' },
   olhoFechado: { nome: 'eye.slash' },

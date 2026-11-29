@@ -17,6 +17,7 @@ import { Stu } from './mascote';
 import { mensagens } from './mensagens';
 import { tocaSons } from './sons';
 import { cores, fontes } from './tema';
+import { Tracejado, estilosContas } from './fita-contas';
 import type { NomeIcone } from './trilha';
 
 const t = mensagens.som;
@@ -168,8 +169,8 @@ function ChavesDoSom({ estado, noPerfil = false }: { estado: EstadoSomSnapshot; 
         <ChaveStudoo testID={`${prefixo}-musica`} ligada={ligada} rotulo={t.musicaTitulo} dica={t.musicaEmLaco}
           aoMudar={(valor) => void tocaSons.definirMusicaLigada(valor)} />
       </View>
-      <View style={noPerfil ? [somEstilos.perfilLinha, somEstilos.perfilLinhaChave] : null}>
-        {!noPerfil && <View style={somEstilos.linha} />}
+      <View style={noPerfil ? somEstilos.perfilLinha : null}>
+        {noPerfil ? <Tracejado noTopo /> : <Tracejado />}
         {/* No Perfil, esta linha fica dentro da faixa com borda (outra linha em fila): ocupa a largura toda, para a chave ficar
             na borda direita como a da música. */}
         <View style={[somEstilos.linhaChave, noPerfil ? somEstilos.linhaInteira : somEstilos.linhaEfeitos]}>
@@ -301,7 +302,7 @@ export function SomNoPerfil() {
 const somEstilos = StyleSheet.create({
   // .folha-fundo e .folha da web (spec 11): o véu, a folha de até 480 com borda de 2 (sem a de baixo), cantos de 24 em cima.
   fundo: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)' },
-  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', borderWidth: 2, borderBottomWidth: 0, borderColor: cores.gelo, borderTopLeftRadius: 24,
+  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', borderWidth: 2, borderBottomWidth: 0, borderColor: cores.tinta, borderTopLeftRadius: 24,
     borderTopRightRadius: 24, backgroundColor: cores.fundo, boxShadow: '0 -12px 40px rgba(15, 23, 42, 0.2)' },
   // A rolagem fica do tamanho do conteúdo e só rola quando ele passa dos 92% da altura.
   rolagem: { flexGrow: 0 },
@@ -317,7 +318,6 @@ const somEstilos = StyleSheet.create({
   barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 12 },
   barra: { width: 3, borderRadius: 2 },
   giro: { width: 14, height: 14, borderWidth: 2, borderRadius: 7 },
-  linha: { height: 1, backgroundColor: cores.gelo },
   topoTitulo: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   // As linhas das duas chaves: o texto (título 800 de 16/22 e a linha 400 de 14/20) e a chave à direita.
   linhaChave: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
@@ -339,8 +339,8 @@ const somEstilos = StyleSheet.create({
     boxShadow: '0 2px 4px rgba(11, 27, 92, 0.25)' },
   // .aula-som: 44 × 44, raio 12, sem o ponto de aviso.
   botao: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  // .som-perfil: um bloco com borda de 2 e raio 24, com duas linhas de 64 (respiro de 10 × 16) e a linha de 1 entre elas.
-  perfil: { borderWidth: 2, borderColor: cores.gelo, borderRadius: 24, overflow: 'hidden' },
+  // .som-perfil: um bilhete da Fita (contorno de 2 e degrau de 5 na tinta, raio 22), com duas linhas de 64 (respiro de 10 × 16)
+  // e o tracejado claro entre elas.
+  perfil: { ...estilosContas.bilhete, overflow: 'hidden' },
   perfilLinha: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: cores.fundo },
-  perfilLinhaChave: { borderTopWidth: 1, borderTopColor: cores.gelo },
 });

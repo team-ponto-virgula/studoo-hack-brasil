@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-// Barra de abas em cápsula no app (spec 05, "Barra de abas em cápsula", pedido do dono de 20/11): a geometria, o material, o
-// texto ampliado, o fim da rolagem e as ações presas.
+// Barra de abas do app (spec 05; na Fita, protótipo B, 28/11: barra encostada): a geometria, o material, o texto ampliado, o
+// fim da rolagem e as ações presas.
 const ler = (arquivo) => readFile(new URL(`../apps/mobile/src/${arquivo}`, import.meta.url), 'utf8');
 const [tela, transparencia, caminho, estudo, comunidade] = await Promise.all(['interface.tsx', 'transparencia.ts', 'caminho.tsx', 'estudo.tsx', 'comunidade.tsx'].map(ler));
 const corpoDe = (fonte, inicio) => {
@@ -15,107 +15,90 @@ const navegacao = corpoDe(tela, 'function NavegacaoInferior');
 const estilosDaNavegacao = tela.slice(tela.indexOf('const navegacaoEstilos = StyleSheet.create({'));
 const numero = (fonte, expressao) => Number(fonte.match(expressao)?.[1]);
 
-// A largura de cada aba como no CSS da web (flex: 1 1 auto, mínimo de 48, os rótulos de uma palavra sem encolher), com as
-// larguras dos rótulos medidas na Nunito 800 do projeto (Chromium): 12 px e 1,3× (15,6 px).
+// Fita, protótipo B, 28/11: barra encostada. A cápsula flutuante (16 dos lados, 8 acima da área segura, raio 31, largura pelo
+// rótulo) saiu: a barra encosta embaixo, de ponta a ponta, branca com o fio de 2,5 na tinta em cima, a área segura dentro e
+// quatro colunas iguais, como `[data-d=b] .abas` do protótipo e `.navegacao-mobile` da web.
+// As larguras dos rótulos medidas na Nunito 800 do projeto (Chromium) a 12 px e 15,6 px; o rótulo agora é 11 px em 700, então
+// a conta abaixo, feita na proporção (11/12), fica do lado seguro (o 800 é mais largo que o 700).
 const ROTULOS = {
   12: { 'Minhas trilhas': 81, 'Nova trilha': 63, Explorar: 49, Perfil: 32, palavras: { Minhas: 41, trilhas: 37, Nova: 29, trilha: 31 } },
   15.6: { 'Minhas trilhas': 104, 'Nova trilha': 81, Explorar: 63, Perfil: 40, palavras: { Minhas: 53, trilhas: 47, Nova: 38, trilha: 39 } },
 };
-const respiroDaCapsula = numero(estilosDaNavegacao, /capsula: \{[^}]*padding: (\d+) \}/);
-const respiroDaAba = numero(estilosDaNavegacao, /aba: \{[^}]*padding: (\d+),/);
-const minimoDaAba = numero(estilosDaNavegacao, /aba: \{[^}]*minWidth: (\d+),/);
-const CAPSULA = Object.fromEntries([...tela.match(/export const CAPSULA = \{([^}]*)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(([, chave, valor]) => [chave, Number(valor)]));
-
-function larguras(janela, nomes, px) {
-  const capsula = Math.min(janela - 2 * CAPSULA.lateral, CAPSULA.larguraMaxima);
-  const util = capsula - 2 * respiroDaCapsula;
-  const abas = nomes.map((nome) => ({ nome, base: ROTULOS[px][nome] + 2 * respiroDaAba, encolhe: nome.includes(' ') ? 1 : 0, congelada: false, largura: 0 }));
-  // Distribui a sobra (ou a falta) entre as abas soltas; quem passa do mínimo de 48 fica nele e a conta recomeça.
-  for (;;) {
-    const soltas = abas.filter((aba) => !aba.congelada);
-    const livre = util - abas.reduce((soma, aba) => soma + (aba.congelada ? aba.largura : aba.base), 0);
-    if (livre >= 0) soltas.forEach((aba) => { aba.largura = aba.base + livre / soltas.length; });
-    else {
-      const peso = soltas.reduce((soma, aba) => soma + aba.base * aba.encolhe, 0);
-      soltas.forEach((aba) => { aba.largura = aba.base + (peso ? (livre * aba.base * aba.encolhe) / peso : 0); });
-    }
-    const abaixo = soltas.filter((aba) => aba.largura < minimoDaAba);
-    if (!abaixo.length) break;
-    abaixo.forEach((aba) => { aba.largura = minimoDaAba; aba.congelada = true; });
-  }
-  return { capsula, abas };
-}
+const respiroLateral = numero(navegacao, /paddingLeft: Math\.max\((\d+), laterais\.esquerda\)/);
+/** A coluna de cada aba: a largura da janela menos os respiros laterais, em quatro partes iguais. */
+const coluna = (janela) => (janela - 2 * respiroLateral) / 4;
+/** A maior largura que o rótulo pede: a palavra mais larga nos de duas palavras (quebram no espaço), o rótulo inteiro nos de uma. */
+const pedido = (nome, px) => {
+  const tabela = ROTULOS[px];
+  const largura = nome.includes(' ') ? Math.max(...nome.split(' ').map((palavra) => tabela.palavras[palavra])) : tabela[nome];
+  return largura * (11 / 12);
+};
 const QUATRO = ['Minhas trilhas', 'Nova trilha', 'Explorar', 'Perfil'];
 
-test('geometria: 16 dos lados (ou a área segura + 8), 8 acima da área segura e nunca menos de 16, até 480, 62 com raio 31', () => {
-  assert.deepEqual(CAPSULA, { lateral: 16, acimaDaAreaSegura: 8, minimoDaBorda: 16, larguraMaxima: 480, altura: 62, raio: 31, raioDaAba: 27, acimaDaCapsula: 12, raioDoBloco: 24, folgaDoFim: 16 });
-  assert.match(tela, /left: Math\.max\(CAPSULA\.lateral, insets\.left \+ 8\), right: Math\.max\(CAPSULA\.lateral, insets\.right \+ 8\)/);
-  assert.match(tela, /const baseDaCapsula = Math\.max\(CAPSULA\.minimoDaBorda, fundoSeguro \+ CAPSULA\.acimaDaAreaSegura\);/);
-  // iPhone com barra de início (34): a base fica a 42 da borda; sem área segura (Android com botões, navegador): 16.
-  const base = (seguro) => Math.max(CAPSULA.minimoDaBorda, seguro + CAPSULA.acimaDaAreaSegura);
-  assert.equal(base(34), 42);
-  assert.equal(base(0), 16);
-  assert.equal(base(24), 32);
-  // 62 = respiro de 4 + aba de 54 + respiro de 4; a subcápsula de 27 fica concêntrica com o 31.
-  assert.equal(respiroDaCapsula * 2 + numero(estilosDaNavegacao, /minHeight: (\d+), padding/), CAPSULA.altura);
-  assert.equal(CAPSULA.raio - respiroDaCapsula, CAPSULA.raioDaAba);
-  assert.match(navegacao, /<SuperficieFlutuante testID="barra-de-baixo" accessibilityRole="tablist" material=\{material\} raio=\{CAPSULA\.raio\} estilo=\{navegacaoEstilos\.capsula\}/);
-  assert.match(estilosDaNavegacao, /capsula: \{ width: '100%', maxWidth: CAPSULA\.larguraMaxima, flexDirection: 'row', alignItems: 'stretch', padding: 4 \}/);
-  // Só a cápsula recebe o toque: as margens deixam passar para o conteúdo de trás.
-  assert.match(navegacao, /collapsable=\{false\} pointerEvents="box-none"\n\s*style=\{\[navegacaoEstilos\.lugar, lados, \{ bottom: base \}\]\}>/);
+test('geometria: encostada embaixo, de ponta a ponta, branca com o fio de 2,5 na tinta em cima e a área segura dentro', () => {
+  assert.match(estilosDaNavegacao, /lugar: \{ position: 'absolute', left: 0, right: 0, bottom: 0 \}/);
+  assert.match(estilosDaNavegacao, /capsula: \{ flexDirection: 'row', alignItems: 'stretch', paddingTop: 8, backgroundColor: '#FFFFFF',\s*borderTopWidth: 2\.5, borderTopColor: cores\.tinta \}/);
+  // O respiro de baixo é a área segura, nunca menos de 8 (iPhone com barra de início: 34; Android com botões: 8).
+  assert.match(navegacao, /<View testID="barra-de-baixo" accessibilityRole="tablist" style=\{\[navegacaoEstilos\.capsula, \{ paddingBottom: Math\.max\(8, fundo\), paddingLeft: Math\.max\(10, laterais\.esquerda\), paddingRight: Math\.max\(10, laterais\.direita\) \}\]\}/);
+  assert.match(tela, /\{comBarra && <NavegacaoInferior fundo=\{fundoSeguro\} laterais=\{\{ esquerda: insets\.left, direita: insets\.right \}\} aoMedir=\{setAlturaBarra\} \/>\}/);
+  // Só a barra recebe o toque: o lugar deixa passar para o conteúdo de trás.
+  assert.match(navegacao, /collapsable=\{false\} pointerEvents="box-none"\n\s*style=\{navegacaoEstilos\.lugar\}>/);
+  assert.doesNotMatch(tela, /baseDaCapsula/, 'a base da cápsula flutuante saiu');
 });
 
-test('abas: largura pelo rótulo, 48 × 54 no mínimo, sem vão, e as quatro numa linha de 320 a 390 (a tabela da spec 05)', () => {
-  assert.match(estilosDaNavegacao, /aba: \{ flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 48, minHeight: 54, padding: 6, gap: 2,/);
+// Fita, protótipo B, 28/11: barra encostada. Como a web (padding max(10px, env(safe-area-inset-left/right))), deitado as abas
+// das pontas não ficam sob o entalhe; o toque vai pelos 8 de cima e de baixo, como o button::after da web.
+test('área segura lateral: os respiros dos lados são max(10, área segura), como a web', () => {
+  assert.match(tela, /<NavegacaoInferior fundo=\{fundoSeguro\} laterais=\{\{ esquerda: insets\.left, direita: insets\.right \}\}/);
+  assert.match(navegacao, /paddingLeft: Math\.max\(10, laterais\.esquerda\), paddingRight: Math\.max\(10, laterais\.direita\)/);
+  assert.match(navegacao, /const toque = \{ top: 8, bottom: 8, left: 0, right: 0 \};/);
+});
+
+test('abas: quatro colunas iguais de 54 de altura no mínimo, sem vão, e os rótulos cabem de 320 a 390', () => {
+  assert.match(estilosDaNavegacao, /aba: \{ flex: 1, minWidth: 48, minHeight: 54, gap: 3, alignItems: 'center', justifyContent: 'flex-start' \}/);
   assert.match(estilosDaNavegacao, /abaUmaPalavra: \{ flexShrink: 0 \}/);
   assert.doesNotMatch(estilosDaNavegacao.slice(0, estilosDaNavegacao.indexOf('aba:')), /gap:/, 'sem vão entre as abas');
-  const arredondar = (resultado) => resultado.abas.map((aba) => Math.round(aba.largura));
-  assert.deepEqual(arredondar(larguras(320, QUATRO, 12)), [94, 76, 62, 48]);
-  assert.deepEqual(arredondar(larguras(390, QUATRO, 12)), [112, 94, 80, 63]);
-  assert.deepEqual(arredondar(larguras(390, ['Minhas trilhas', 'Nova trilha'], 12)), [184, 166]);
+  assert.deepEqual([320, 360, 390].map((janela) => coluna(janela)), [75, 85, 92.5]);
   for (const janela of [320, 360, 390]) {
-    for (const aba of larguras(janela, QUATRO, 12).abas) {
-      assert.ok(ROTULOS[12][aba.nome] + 2 * respiroDaAba <= aba.largura + 0.5, `${aba.nome} cabe numa linha a ${janela}`);
-    }
+    for (const nome of QUATRO) assert.ok(pedido(nome, 12) <= coluna(janela), `${nome} cabe a ${janela}`);
   }
-  // O toque vai até a borda da cápsula: os 4 de respiro em cima, embaixo e nas pontas.
-  assert.match(navegacao, /const toque = \{ top: 4, bottom: 4, left: posicao === 0 \? 4 : 0, right: posicao === itens\.length - 1 \? 4 : 0 \};/);
 });
 
-test('texto ampliado: até 1,3×, as de duas palavras em duas linhas e as de uma inteiras (360 e 320 da spec 05)', () => {
+test('texto ampliado: até 1,3×, as de duas palavras em até duas linhas e as de uma inteiras (360 e 320 da spec 05)', () => {
   assert.match(navegacao, /<Text numberOfLines=\{umaPalavra \? 1 : 2\} maxFontSizeMultiplier=\{1\.3\}/);
   assert.doesNotMatch(navegacao, /adjustsFontSizeToFit/, 'nenhum rótulo encolhe');
-  assert.deepEqual(larguras(360, QUATRO, 15.6).abas.map((aba) => Math.round(aba.largura)), [107, 86, 75, 52]);
-  assert.deepEqual(larguras(320, QUATRO, 15.6).abas.map((aba) => Math.round(aba.largura)), [85, 68, 75, 52]);
   for (const janela of [320, 360]) {
-    for (const aba of larguras(janela, QUATRO, 15.6).abas) {
-      const maior = aba.nome.includes(' ') ? Math.max(...aba.nome.split(' ').map((palavra) => ROTULOS[15.6].palavras[palavra])) : ROTULOS[15.6][aba.nome];
-      assert.ok(maior + 2 * respiroDaAba <= aba.largura + 0.5, `${aba.nome} cabe (em até duas linhas) a ${janela} com 1,3×`);
-    }
+    for (const nome of QUATRO) assert.ok(pedido(nome, 15.6) <= coluna(janela), `${nome} cabe (em até duas linhas) a ${janela} com 1,3×`);
   }
-  // O ícone fica em 24 e o rótulo em Nunito 800 12/15; a altura vem da medida (a cápsula cresce com duas linhas).
-  assert.match(tela, /<Icone nome=\{icone\} tamanho=\{24\}/);
-  assert.match(estilosDaNavegacao, /rotulo: \{ fontFamily: fontes\.corpo, fontSize: 12, lineHeight: 15, fontWeight: '800', color: cores\.textoSecundario, textAlign: 'center' \}/);
-  assert.match(tela, /const zonaDaBarra = comBarra \? \(alturaBarra \|\| CAPSULA\.altura\) \+ baseDaCapsula : 0;/);
+  // O ícone de 22 numa caixa de 44 × 30 e o rótulo 11/14 em 700 na tinta suave; a altura vem da medida (a barra cresce).
+  assert.match(tela, /<Icone nome=\{icone\} tamanho=\{22\}/);
+  assert.match(estilosDaNavegacao, /rotulo: \{ fontFamily: fontes\.corpo, fontSize: 11, lineHeight: 14, fontWeight: '700', color: cores\.tintaSuave, textAlign: 'center' \}/);
+  assert.match(tela, /const zonaDaBarra = comBarra \? alturaBarra \|\| 64\.5 \+ Math\.max\(8, fundoSeguro\) : 0;/);
   assert.match(navegacao, /onLayout=\{\(evento: LayoutChangeEvent\) => aoMedir\(evento\.nativeEvent\.layout\.height\)\}/);
 });
 
-test('aba atual: subcápsula opaca #E9E7FF, ícone cheio e rótulo #1D4ED8; ao pressionar, o ícone a 0,9 (sem opacidade)', () => {
-  assert.match(estilosDaNavegacao, /ativa: \{ backgroundColor: cores\.ceu \}/);
-  assert.match(estilosDaNavegacao, /rotuloAtivo: \{ color: cores\.acaoEscura \}/);
-  assert.match(tela, /cor=\{selecionado \? cores\.acaoEscura : cores\.textoSecundario\} sistema=\{selecionado \? 'cheio' : true\}/);
+test('aba atual: a caixa do ícone em ouro com contorno na tinta, ícone em contorno (não cheio) e rótulo na tinta; ao pressionar, 0,9', () => {
+  const indicador = corpoDe(tela, 'function IndicadorNavegacao');
+  assert.match(estilosDaNavegacao, /iconeCaixa: \{ width: 44, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 2, borderColor: 'transparent' \}/);
+  assert.match(estilosDaNavegacao, /iconeCaixaAtiva: \{ backgroundColor: cores\.ouro, borderColor: cores\.tinta \}/);
+  assert.match(estilosDaNavegacao, /rotuloAtivo: \{ color: cores\.tinta \}/);
+  assert.match(indicador, /cor=\{selecionado \? cores\.tinta : cores\.tintaSuave\} sistema \/>/);
+  assert.doesNotMatch(indicador, /'cheio'/, 'o ícone da aba atual segue em contorno, sobre o ouro');
   assert.match(estilosDaNavegacao, /iconePressionado: \{ transform: \[\{ scale: 0\.9 \}\] \}/);
-  assert.match(tela, /pressionado && reduzir === false \? navegacaoEstilos\.iconePressionado : undefined/);
+  assert.match(indicador, /pressionado && reduzir === false && navegacaoEstilos\.iconePressionado/);
   assert.doesNotMatch(navegacao, /opacity: 0\.7/);
 });
 
-test('material: vidro do iOS 26 sem "Reduzir transparência"; senão, branco opaco com contorno de 1 por fora e sombra leve', () => {
+// Fita (docs/ui/DIRECAO-FITA.md §2): a cápsula é papel, como na web. O vidro fica desligado pela chave FITA_SEM_VIDRO, e o
+// caminho do vidro continua no código para voltar se a direção mudar.
+test('material: na Fita, papel opaco com contorno de 2 e degrau de 4 na tinta; o vidro do iOS 26 fica atrás de FITA_SEM_VIDRO', () => {
   // Uma condição só escolhe o material, para a cápsula, para o bloco preso e para o testID que a automação lê.
-  assert.match(corpoDe(tela, 'function useMaterialFlutuante'), /return VIDRO && vidroPermitido \? 'vidro' : 'opaca';/);
+  assert.match(corpoDe(tela, 'function useMaterialFlutuante'), /return FITA_SEM_VIDRO \? 'opaca' : VIDRO && vidroPermitido \? 'vidro' : 'opaca';/);
+  assert.match(tela, /const FITA_SEM_VIDRO = true;/);
   const superficie = corpoDe(tela, 'function SuperficieFlutuante');
   assert.match(superficie, /if \(material === 'vidro'\) \{\n\s*return <GlassView glassEffectStyle="regular" colorScheme="light"/);
   assert.match(superficie, /<View style=\{\[estilo, estilos\.superficieOpaca, \{ borderRadius: raio \}\]\}/);
-  assert.match(tela, /superficieOpaca: \{ backgroundColor: cores\.fundo, boxShadow: '0 0 0 1px rgba\(11, 27, 92, 0\.10\), 0 8px 24px rgba\(11, 27, 92, 0\.14\)' \}/);
+  assert.match(tela, /superficieOpaca: \{ backgroundColor: cores\.fundo, boxShadow: `0 0 0 2px \$\{cores\.tinta\}, 0 6px 0 0 \$\{cores\.tinta\}` \}/);
   // A preferência vem do sistema e acompanha a troca na hora; o vidro só com ela confirmada desligada (o comportamento,
   // com a consulta atrasada, a que falha e o evento, fica em tests/transparencia-mobile.test.mjs).
   assert.match(transparencia, /AccessibilityInfo\.addEventListener\('reduceTransparencyChanged'/);
@@ -128,7 +111,7 @@ test('fim da rolagem: a cápsula, a distância até a borda e mais 16; a ação 
   assert.match(tela, /scrollIndicatorInsets=\{comBarra \? \{ bottom: sobreposicao \} : undefined\}/);
   // O conteúdo rola por baixo da cápsula em todas as plataformas (não só no vidro): a cápsula nunca fica no fluxo.
   assert.doesNotMatch(tela, /barraSobreposta/);
-  assert.match(tela, /\{comBarra && <NavegacaoInferior base=\{baseDaCapsula\} lados=\{lados\} aoMedir=\{setAlturaBarra\} \/>\}/);
+  assert.match(tela, /\{comBarra && <NavegacaoInferior fundo=\{fundoSeguro\} laterais=\{\{ esquerda: insets\.left, direita: insets\.right \}\} aoMedir=\{setAlturaBarra\} \/>\}/);
   // A reserva vem da Tela: o fim das telas da comunidade e do perfil volta ao respiro de sempre (era 120 com a barra no fluxo).
   assert.match(comunidade, /export const FIM_COM_BARRA = \{ paddingBottom: 24 \} as const;/);
   // O mapa: o morro do troféu continua por baixo da cápsula (com o espaço dela a mais), sem faixa vazia no fim.
@@ -162,7 +145,8 @@ test('automação: o material escolhido fica num testID da árvore nativa, sem r
   assert.match(navegacao, /const material = useMaterialFlutuante\(\);\n\s*if \(!nav\) return null;/);
   // barra-material-vidro ou barra-material-opaca pela mesma condição do GlassView, num View que não achata (collapsable).
   assert.match(navegacao, /<View testID=\{material === 'vidro' \? 'barra-material-vidro' : 'barra-material-opaca'\} collapsable=\{false\} pointerEvents="box-none"/);
-  const marcador = navegacao.slice(navegacao.indexOf("<View testID={material === 'vidro'"), navegacao.indexOf('<SuperficieFlutuante testID="barra-de-baixo"'));
+  // Fita, protótipo B, 28/11: barra encostada. A barra é um View branco (não mais a SuperficieFlutuante); o marcador vai até ela.
+  const marcador = navegacao.slice(navegacao.indexOf("<View testID={material === 'vidro'"), navegacao.indexOf('<View testID="barra-de-baixo"'));
   assert.doesNotMatch(marcador, /accessible|accessibilityLabel|accessibilityRole|aria-/, 'o marcador não é elemento de acessibilidade');
   // A cápsula e as abas mantêm os testIDs e a semântica.
   assert.match(navegacao, /testID="barra-de-baixo" accessibilityRole="tablist"/);

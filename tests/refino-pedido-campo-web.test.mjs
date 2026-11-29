@@ -58,7 +58,8 @@ test('spec 19 (M2): a partir de 768 px as ideias não rolam para o lado e as sa�
   assert.match(largo, /\.painel--pedido\.pedido-novo > \.por-link__abrir \+ \.por-link__abrir \{ grid-column: 3; \}/);
   assert.match(largo, /\.painel--pedido\.pedido-novo > \.pedido-como \{ grid-column: 4; margin-top: 0; \}/);
   // As saídas continuam filhas diretas da tela, depois das ideias: é disso que a fileira depende.
-  assert.match(pedido, /\{porLink\}\s*<button type="button" className="pedido-como" onClick=\{comoFunciona\}>/);
+  // 28/11 (Fita): "Ver como funciona" virou o botão de texto comum (Botao variante="texto"), com a mesma classe e o mesmo lugar.
+  assert.match(pedido, /\{porLink\}\s*\{\/\*[^*]*\*\/\}\s*<Botao variante="texto" className="pedido-como" onClick=\{comoFunciona\}>/);
   // No celular a fileira de ideias continua rolando para o lado.
   assert.match(css, /\.pedido-ideias \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/);
 });

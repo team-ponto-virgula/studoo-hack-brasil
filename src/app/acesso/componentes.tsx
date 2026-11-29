@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SemMusica } from '../conheca/ilhas/sem-musica';
 import './acesso.css';
+import '../fita-contas.css';
 
 /** A mesma arte da abertura, com saudação finita que não impede o uso do formulário. */
 export function MarcaAcesso({ gesto = 0 }: { gesto?: number }) {

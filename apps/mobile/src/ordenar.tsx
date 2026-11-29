@@ -385,7 +385,8 @@ function CartaoDaOrdem({ id, texto, posicao, total, estado, travado, escondido, 
   const falado = falarTextoComFormulas(texto);
   const rotulo = travado ? t.travadoRotulo(falado, posicao) : t.cartaoRotulo(posicao, total, falado);
   const degrau = estado === 'escolhido' ? 6 : 4;
-  const corDegrau = estado === 'escolhido' ? cores.acaoEscura : estado === 'certo' ? COR.certoDegrau : estado === 'errado' ? COR.erradoDegrau : COR.borda;
+  // Fita: o cartão é um bilhete, com o degrau sempre na tinta (como a web); o estado muda a face.
+  const corDegrau = cores.tinta;
   const tocavel = podeArrastar;
   return (
     <Animated.View testID={`ordenar-item-${id}`} onLayout={(evento) => aoMedir(evento.nativeEvent.layout)}
@@ -415,7 +416,7 @@ function CartaoDaOrdem({ id, texto, posicao, total, estado, travado, escondido, 
 
 /** Um cartão parado da camada da prévia (o mesmo tamanho do de verdade): o vão é o lugar onde o arrastado vai cair. */
 function CartaoParado({ texto, posicao, estado, vao }: { texto: string; posicao: number; estado: Estado; vao: boolean }) {
-  const corDegrau = estado === 'certo' ? COR.certoDegrau : estado === 'errado' ? COR.erradoDegrau : COR.borda;
+  const corDegrau = cores.tinta;
   return (
     <View style={[estilosOrdenar.fora, { backgroundColor: corDegrau, paddingBottom: 4 }, vao && estilosOrdenar.vao]}>
       <Face texto={texto} posicao={posicao} estado={estado} />
@@ -449,9 +450,10 @@ function Face({ texto, posicao, estado, brilho = 0, reduzir = false, arrastando 
 
   const face = estado === 'escolhido' ? estilosOrdenar.faceEscolhida : estado === 'certo' ? estilosOrdenar.faceCerta
     : estado === 'errado' ? estilosOrdenar.faceErrada : null;
-  const numero = estado === 'escolhido' ? { backgroundColor: cores.acao } : estado === 'certo' ? { backgroundColor: COR.certo }
-    : estado === 'errado' ? { backgroundColor: COR.errado } : null;
-  const numeroBranco = estado !== 'normal';
+  // Fita, como a web: o número na ação (escolhido), no verde (certo) ou no ouro com a tinta (errado).
+  const numero = estado === 'escolhido' ? { backgroundColor: cores.acao } : estado === 'certo' ? { backgroundColor: cores.sucesso }
+    : estado === 'errado' ? { backgroundColor: cores.ouro } : null;
+  const numeroBranco = estado === 'escolhido' || estado === 'certo';
   return (
     <View style={[estilosOrdenar.face, face, arrastando && estilosOrdenar.sombra]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, estilosOrdenar.luz, { opacity: luz }]} />
@@ -488,15 +490,16 @@ const estilosOrdenar = StyleSheet.create({
   lista: { gap: VAO },
   fora: { borderRadius: 16 },
   raizDosGestos: { alignSelf: 'stretch' },
-  face: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, paddingLeft: 12, borderRadius: 16, borderWidth: 2,
-    borderColor: COR.borda, backgroundColor: cores.fundo, overflow: 'hidden' },
-  faceEscolhida: { borderColor: cores.acao, backgroundColor: COR.claro },
-  faceCerta: { borderColor: COR.certo, backgroundColor: COR.certoFundo },
-  faceErrada: { borderColor: COR.errado, backgroundColor: COR.erradoFundo },
+  // Fita: contorno de 2,5 na tinta; marcada no azul-claro, certa no verde claro e errada no âmbar claro (como a web).
+  face: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, paddingLeft: 12, borderRadius: 16, borderWidth: 2.5,
+    borderColor: cores.tinta, backgroundColor: cores.fundo, overflow: 'hidden' },
+  faceEscolhida: { borderColor: cores.tinta, backgroundColor: '#DFE8FF' },
+  faceCerta: { borderColor: cores.tinta, backgroundColor: '#E3F6EA' },
+  faceErrada: { borderColor: cores.tinta, backgroundColor: COR.erradoFundo },
   luz: { backgroundColor: COR.claro },
   sombra: { boxShadow: '0 12px 24px rgba(11, 27, 92, 0.18)' },
-  numero: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: COR.claro },
-  numeroTexto: { color: cores.acaoEscura, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 15, lineHeight: 18 },
+  numero: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: cores.tinta, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.ceu },
+  numeroTexto: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 15, lineHeight: 18 },
   // Sem flex fixo: encolhe e quebra em até três linhas, sem cortar.
   texto: { flexGrow: 1, flexShrink: 1, flexBasis: 0, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 22 },
   alca: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

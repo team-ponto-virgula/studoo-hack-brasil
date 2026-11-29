@@ -19,6 +19,7 @@ import { AvisoMidiaEmRevisao, EstadoDaPublicacao, SecaoAjuda, SecaoBloqueadas } 
 import { FolhaPostarNoPerfil } from './postar-perfil';
 import { SomNoPerfil } from './som';
 import { cores, fontes } from './tema';
+import { Marcado, Sobe, estilosContas, giroDaPilha } from './fita-contas';
 
 /*
  * Perfil rico (spec 10, etapa A) no app, espelhando src/app/perfil.tsx da web em a4c70cf: a tela Perfil (cabeçalho, trilhas
@@ -51,9 +52,9 @@ function BotaoCompartilharPerfil({ perfilId, nome, aoStatus, estilo }: { perfilI
     acao={() => void compartilhar()} estilo={estilo} />;
 }
 
-/** Título de seção do Perfil (`.perfil-secao__titulo`, 18 px). */
+/** Título de seção do Perfil (`.perfil-secao__titulo`): o olho mono da Fita (12/16, caixa alta, na tinta suave). */
 function TituloSecao({ children }: { children: ReactNode }) {
-  return <Text accessibilityRole="header" style={perfilEstilos.secaoTitulo}>{children}</Text>;
+  return <Text accessibilityRole="header" style={estilosContas.olhoSecao}>{children}</Text>;
 }
 
 function PainelDeEstudo({ estudo, continuarEstudo }: {
@@ -66,7 +67,7 @@ function PainelDeEstudo({ estudo, continuarEstudo }: {
     [p.estudo.diasSeguidos, estudo.diasSeguidos],
     [p.estudo.diasDeEstudo, estudo.diasDeEstudo],
   ] as const;
-  return <View style={perfilEstilos.cartao} testID="perfil-estudo">
+  return <Sobe estilo={perfilEstilos.cartao} testID="perfil-estudo" indice={3}>
     <TituloSecao>{p.estudo.titulo}</TituloSecao>
     <View style={perfilEstilos.indicadoresDeEstudo}>
       {indicadores.map(([rotulo, quantidade]) => Number.isInteger(quantidade) && quantidade >= 0 &&
@@ -77,7 +78,7 @@ function PainelDeEstudo({ estudo, continuarEstudo }: {
     </View>
     {continuarEstudo && <Botao testID="perfil-continuar-estudo" rotulo={p.estudo.continuar} variante="secundario"
       acao={continuarEstudo} estilo={perfilEstilos.continuarEstudo} />}
-  </View>;
+  </Sobe>;
 }
 
 function ContaTemporaria({ entrar, desativado }: { entrar: () => void; desativado: boolean }) {
@@ -239,7 +240,7 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
       rodape={comEditor && rodapeDoEditor ? rodapeDoEditor : undefined} estiloRodapeConteudo={comEditor ? perfilEstilos.barraConteudo : undefined}
       estiloRodape={comEditor ? perfilEstilos.barraFundo : undefined}>
       <View style={perfilEstilos.painel}>
-        <Titulo testID="titulo-perfil" foco>{p.titulo}</Titulo>
+        <Titulo testID="titulo-perfil" foco><Marcado texto={p.titulo} /></Titulo>
         {erro && <Text accessibilityRole="alert" style={socialEstilos.erro}>{textoDoErro(erro)}</Text>}
         {!perfil && !erro && (
           <View style={socialEstilos.cabeca} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -289,7 +290,7 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
             )}
 
             {!perfil.visitante && (
-              <View style={perfilEstilos.secao}>
+              <Sobe estilo={perfilEstilos.secao} indice={1}>
                 {/* Spec 10, "Postar no perfil": o botão secundário de 44 ao lado do título (com trilhas) ou embaixo do estado vazio. */}
                 <View style={perfilEstilos.secaoCabeca}>
                   <TituloSecao>{perfil.links.length > 0 ? p.compartilhadasTotal(perfil.links.length) : p.compartilhadas}</TituloSecao>
@@ -313,8 +314,8 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
                   </Text>
                 ) : (
                   <View style={perfilEstilos.links}>
-                    {perfil.links.map((link) => (
-                      <View key={link.codigo} testID={`perfil-link-${link.codigo}`} style={perfilEstilos.link}>
+                    {perfil.links.map((link, indice) => (
+                      <Sobe key={link.codigo} testID={`perfil-link-${link.codigo}`} indice={indice} giro={giroDaPilha(indice)} estilo={perfilEstilos.link}>
                         <Pressable accessibilityRole="button" onPress={() => abrirPlano(link.planoId)} disabled={desativado} style={perfilEstilos.linkTitulo}>
                           <Text style={perfilEstilos.linkTituloTexto}>{link.titulo}</Text>
                         </Pressable>
@@ -344,12 +345,12 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
                           )}
                           <BotaoParar rotulo={m.parar} nomeAcessivel={`${m.parar}: ${link.titulo}`} desativado={ocupado} acao={() => setParando(link)} />
                         </View>
-                      </View>
+                      </Sobe>
                     ))}
                   </View>
                 )}
                 <Status texto={copiado} />
-              </View>
+              </Sobe>
             )}
 
             {cartoes && cartoes.length > 0 && (
@@ -358,44 +359,44 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
             )}
 
             {!perfil.visitante && perfil.nome && (
-              <View style={perfilEstilos.secao}>
+              <Sobe estilo={perfilEstilos.secao} indice={2}>
                 <TituloSecao>{p.publicoTitulo}</TituloSecao>
                 <Text style={estilos.texto}>{perfil.publico ? p.publico(linksPublicosNoPerfil(perfil).length) : `${p.privado} ${comunidade ? p.perfilPrivadoDica : p.perfilPrivadoDicaSemComunidade}`}</Text>
                 {perfil.publico && perfil.perfilId && (
                   <Botao rotulo={p.verComoOutros} variante="secundario" testID="perfil-ver-publico" acao={() => abrirNoNavegador(urlDoPerfil(perfil.perfilId!))}
                     estilo={{ alignSelf: 'flex-start' }} />
                 )}
-              </View>
+              </Sobe>
             )}
 
             {!perfil.visitante && <PainelDeEstudo estudo={perfil.estudo} continuarEstudo={continuarEstudo} />}
 
             {/* Som, logo antes de Conta, para quem tem conta e para visitante (spec 12). */}
-            <View style={perfilEstilos.secao}>
+            <Sobe estilo={perfilEstilos.secao} indice={4}>
               <TituloSecao>{mensagens.som.titulo}</TituloSecao>
               <SomNoPerfil />
-            </View>
+            </Sobe>
 
             {/* Privacidade e dados, entre Som e Conta, como na web: o uso de IA, a política e "Excluir conta" (Apple 5.1.2(i) e 5.1.1(v)). */}
-            <View style={perfilEstilos.secao}>
+            <Sobe estilo={perfilEstilos.secao} indice={5}>
               <TituloSecao>{mensagens.privacidade.secaoTitulo}</TituloSecao>
               <SecaoPrivacidade desativado={desativado} />
-            </View>
+            </Sobe>
 
             {/* Spec 14: "Pessoas bloqueadas" (com a comunidade; vale também para visitante) e "Ajuda", antes de Conta. */}
             {comunidade && (
-              <View style={perfilEstilos.secao}>
+              <Sobe estilo={perfilEstilos.secao} indice={6}>
                 <TituloSecao>{mensagens.seguranca.bloqueadasTitulo}</TituloSecao>
                 <SecaoBloqueadas cliente={cliente} desativado={desativado} />
-              </View>
+              </Sobe>
             )}
 
-            <View style={perfilEstilos.secao}>
+            <Sobe estilo={perfilEstilos.secao} indice={6}>
               <TituloSecao>{mensagens.seguranca.ajudaTitulo}</TituloSecao>
               <SecaoAjuda desativado={desativado} />
-            </View>
+            </Sobe>
 
-            <View style={perfilEstilos.secao}>
+            <Sobe estilo={perfilEstilos.secao} indice={7}>
               <TituloSecao>{p.conta}</TituloSecao>
               {!perfil.visitante && (
                 <View style={perfilEstilos.email}>
@@ -408,7 +409,7 @@ export function TelaPerfil({ continuarEstudo, cliente, perfil: inicial, comunida
               )}
               <Botao rotulo={mensagens.sair} testID="sair" variante="secundario" desativado={desativado} acao={sair} estilo={{ alignSelf: 'flex-start' }} />
               <BotaoExcluirConta desativado={desativado} visitante={perfil.visitante} />
-            </View>
+            </Sobe>
           </>
         )}
       </View>
@@ -704,10 +705,9 @@ function EditorPerfil({ cliente, perfil, aoMudarPerfil, registrarGuarda, definir
           </View>
         </Pressable>
         <View style={perfilEstilos.fotoTexto}>
-          <Pressable testID="foto-link" accessibilityRole="button" disabled={salvando} onPress={tocarNaFoto} hitSlop={6}
-            style={({ pressed }) => [perfilEstilos.fotoLink, pressed && { opacity: 0.7 }]}>
-            <Text style={perfilEstilos.fotoLinkTexto}>{salvo.foto ? p.fotoTrocar : p.fotoAdicionar}</Text>
-          </Pressable>
+          {/* Fita, ações de texto (pedido do Miguel, 28/11): a ação de texto comum, rente ao texto, com alvo de 44. */}
+          <Botao variante="texto" testID="foto-link" desativado={salvando} rotulo={salvo.foto ? p.fotoTrocar : p.fotoAdicionar}
+            acao={tocarNaFoto} estilo={perfilEstilos.fotoLink} />
           <Text style={perfilEstilos.dica}>{p.fotoDica}</Text>
           <AvisoMidiaEmRevisao tipo="foto" moderacao={salvo.fotoModeracao} />
           {erroFoto && <Text accessibilityRole="alert" style={socialEstilos.erro}>{erroFoto}</Text>}
@@ -799,26 +799,26 @@ export function PerfilSemSocial({ cliente, acoes, desativado, visitante: visitan
   return (
     <Tela pagina="perfil" avisoNoFluxo acoes={acoes} estiloConteudo={FIM_COM_BARRA}>
       <View style={perfilEstilos.painel}>
-        <Titulo testID="titulo-perfil" foco>{p.titulo}</Titulo>
+        <Titulo testID="titulo-perfil" foco><Marcado texto={p.titulo} /></Titulo>
         {visitante && <ContaTemporaria entrar={entrar} desativado={desativado} />}
         {!visitante && <PainelDeEstudo estudo={estudo} continuarEstudo={continuarEstudo} />}
-        <View style={perfilEstilos.secao}>
+        <Sobe estilo={perfilEstilos.secao} indice={4}>
           <TituloSecao>{mensagens.som.titulo}</TituloSecao>
           <SomNoPerfil />
-        </View>
-        <View style={perfilEstilos.secao}>
+        </Sobe>
+        <Sobe estilo={perfilEstilos.secao} indice={5}>
           <TituloSecao>{mensagens.privacidade.secaoTitulo}</TituloSecao>
           <SecaoPrivacidade desativado={desativado} />
-        </View>
-        <View style={perfilEstilos.secao}>
+        </Sobe>
+        <Sobe estilo={perfilEstilos.secao} indice={6}>
           <TituloSecao>{mensagens.seguranca.ajudaTitulo}</TituloSecao>
           <SecaoAjuda desativado={desativado} />
-        </View>
-        <View style={perfilEstilos.secao}>
+        </Sobe>
+        <Sobe estilo={perfilEstilos.secao} indice={7}>
           <TituloSecao>{p.conta}</TituloSecao>
           <Botao rotulo={mensagens.sair} testID="sair" variante="secundario" desativado={desativado} acao={sair} estilo={{ alignSelf: 'flex-start' }} />
           <BotaoExcluirConta desativado={desativado} visitante={visitante} />
-        </View>
+        </Sobe>
       </View>
     </Tela>
   );
@@ -837,16 +837,18 @@ const perfilEstilos = StyleSheet.create({
   continuarEstudo: { alignSelf: 'flex-start' },
   secaoCabeca: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 8 },
   postarVazio: { gap: 12, alignItems: 'flex-start' },
-  secaoTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 18, lineHeight: 23.4, letterSpacing: -0.27 },
-  cartao: { gap: 12, padding: 18, borderWidth: 2, borderColor: cores.gelo, borderRadius: 20, backgroundColor: cores.fundo },
+  // Fita: o cartão é um bilhete (contorno de 2 e degrau de 5 na tinta, raio 22), como .perfil-cartao na web.
+  cartao: { ...estilosContas.bilhete, gap: 12, padding: 18 },
   links: { gap: 12 },
-  link: { gap: 6, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 2, borderColor: cores.gelo, borderRadius: 16 },
+  // Fita: cada trilha compartilhada é um bilhete menor da pilha leve (contorno de 2, degrau de 3), como .perfil-link.
+  link: { ...estilosContas.pilha, gap: 6, paddingHorizontal: 16, paddingVertical: 14 },
   linkTitulo: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
   linkTituloTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 17, lineHeight: 25.5, fontWeight: '900', textDecorationLine: 'underline' },
   linkMeta: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '700' },
   linkAcoes: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8 },
   // .link-texto: "Abra uma trilha" no meio da frase, sublinhado na cor da ação.
-  linkTexto: { color: cores.acao, fontWeight: '800', textDecorationLine: 'underline' },
+  // O link dentro da frase, na tinta sublinhada (como a ação de texto comum).
+  linkTexto: { color: cores.tinta, fontWeight: '800', textDecorationLine: 'underline' },
   email: { gap: 2 },
   emailLinha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   emailRotulo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 21, fontWeight: '800' },
@@ -855,7 +857,7 @@ const perfilEstilos = StyleSheet.create({
   soVoceTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 12, lineHeight: 18, fontWeight: '800' },
 
   // Editor (esboço do Designer, .editor): bloco com borda de 2 e cantos de 24, respiro de 18 e 18 entre os campos.
-  editor: { gap: 18, padding: 18, borderWidth: 2, borderColor: cores.gelo, borderRadius: 24, backgroundColor: cores.fundo },
+  editor: { ...estilosContas.bilhete, gap: 18, padding: 18 },
   // .privacidade: o cadeado de 16 e a frase em Nunito 700 de 14/20, cinza.
   privacidade: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   privacidadeIcone: { marginTop: 2 },
@@ -869,8 +871,7 @@ const perfilEstilos = StyleSheet.create({
     borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: cores.acao,
     shadowColor: cores.texto, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
   fotoTexto: { flex: 1, gap: 2, minWidth: 0 },
-  fotoLink: { alignSelf: 'flex-start' },
-  fotoLinkTexto: { color: cores.acao, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
+  fotoLink: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
   // .campo: rótulo, caixa e dica com 6 entre eles; .dica em Nunito 400 de 14/20.
   campo: { gap: 6 },
   rotulo: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 20, fontWeight: '800' },
