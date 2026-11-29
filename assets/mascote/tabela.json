@@ -1032,6 +1032,366 @@
         "P"
       ],
       "alt": "Stu com caixas em carrinho de carga"
+    },
+    {
+      "nome": "assunto-construcao",
+      "origem": "assuntos/construcao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com capacete e colher de pedreiro"
+    },
+    {
+      "nome": "assunto-hidraulica",
+      "origem": "assuntos/hidraulica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tubos e válvula"
+    },
+    {
+      "nome": "assunto-aviacao",
+      "origem": "assuntos/aviacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com avião em miniatura"
+    },
+    {
+      "nome": "assunto-navegacao",
+      "origem": "assuntos/navegacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com bússola de mão"
+    },
+    {
+      "nome": "assunto-ciclismo",
+      "origem": "assuntos/ciclismo.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com bicicleta"
+    },
+    {
+      "nome": "assunto-basquete",
+      "origem": "assuntos/basquete.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com bola de basquete"
+    },
+    {
+      "nome": "assunto-tenis",
+      "origem": "assuntos/tenis.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com raquete de tênis e bola"
+    },
+    {
+      "nome": "assunto-ioga",
+      "origem": "assuntos/ioga.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tapete enrolado e postura de equilíbrio"
+    },
+    {
+      "nome": "assunto-nutricao",
+      "origem": "assuntos/nutricao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com prato com alimentos"
+    },
+    {
+      "nome": "assunto-odontologia",
+      "origem": "assuntos/odontologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com modelo de dente e escova"
+    },
+    {
+      "nome": "assunto-genetica",
+      "origem": "assuntos/genetica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com modelo de dupla hélice"
+    },
+    {
+      "nome": "assunto-magnetismo",
+      "origem": "assuntos/magnetismo.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com ímã em ferradura"
+    },
+    {
+      "nome": "assunto-optica",
+      "origem": "assuntos/optica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com prisma e feixe de cores"
+    },
+    {
+      "nome": "assunto-mecanica",
+      "origem": "assuntos/mecanica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com roldana e peso"
+    },
+    {
+      "nome": "assunto-sociologia",
+      "origem": "assuntos/sociologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com rede de figuras humanas conectadas"
+    },
+    {
+      "nome": "assunto-banco-de-dados",
+      "origem": "assuntos/banco-de-dados.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com discos de banco de dados"
+    },
+    {
+      "nome": "assunto-redes",
+      "origem": "assuntos/redes.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com roteador com duas antenas"
+    },
+    {
+      "nome": "assunto-computacao",
+      "origem": "assuntos/computacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com processador de computador"
+    },
+    {
+      "nome": "assunto-conjuntos",
+      "origem": "assuntos/conjuntos.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com diagrama de dois conjuntos sobrepostos"
+    },
+    {
+      "nome": "assunto-vulcoes",
+      "origem": "assuntos/vulcoes.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com maquete de vulcão"
+    },
+    {
+      "nome": "assunto-planilhas",
+      "origem": "assuntos/planilhas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com planilha com uma célula destacada"
+    },
+    {
+      "nome": "assunto-apresentacoes",
+      "origem": "assuntos/apresentacoes.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com projetor e tela"
+    },
+    {
+      "nome": "assunto-inteligencia-artificial",
+      "origem": "assuntos/inteligencia-artificial.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com rosto de robô e nós conectados"
+    },
+    {
+      "nome": "assunto-psicologia",
+      "origem": "assuntos/psicologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com modelo de cérebro"
+    },
+    {
+      "nome": "assunto-eletricidade",
+      "origem": "assuntos/eletricidade.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pilha e lâmpada em circuito"
+    },
+    {
+      "nome": "assunto-trigonometria",
+      "origem": "assuntos/trigonometria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com círculo com triângulo inscrito"
+    },
+    {
+      "nome": "assunto-logica",
+      "origem": "assuntos/logica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com peças de quebra-cabeça encaixando"
+    },
+    {
+      "nome": "assunto-panificacao",
+      "origem": "assuntos/panificacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pão, massa e rolo"
+    },
+    {
+      "nome": "assunto-primeiros-socorros",
+      "origem": "assuntos/primeiros-socorros.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com maleta de atendimento e curativo"
+    },
+    {
+      "nome": "assunto-musculacao",
+      "origem": "assuntos/musculacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com halter de exercício"
+    },
+    {
+      "nome": "assunto-voleibol",
+      "origem": "assuntos/voleibol.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com bola de vôlei sobre os braços"
+    },
+    {
+      "nome": "assunto-escalada",
+      "origem": "assuntos/escalada.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com agarras e corda enrolada"
+    },
+    {
+      "nome": "assunto-astronautica",
+      "origem": "assuntos/astronautica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com foguete em miniatura"
+    },
+    {
+      "nome": "assunto-cartografia",
+      "origem": "assuntos/cartografia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com mapa dobrado e marcador"
+    },
+    {
+      "nome": "assunto-agricultura",
+      "origem": "assuntos/agricultura.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com espiga de milho e cesto"
+    },
+    {
+      "nome": "assunto-tutoria",
+      "origem": "assuntos/tutoria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com quadro de aula e giz"
+    },
+    {
+      "nome": "assunto-libras",
+      "origem": "assuntos/libras.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com duas mãos didáticas em gesto"
+    },
+    {
+      "nome": "assunto-poesia",
+      "origem": "assuntos/poesia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pena e tinteiro"
+    },
+    {
+      "nome": "assunto-pintura-digital",
+      "origem": "assuntos/pintura-digital.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com mesa digitalizadora e caneta"
+    },
+    {
+      "nome": "assunto-tangram",
+      "origem": "assuntos/tangram.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com peças de tangram montadas"
     }
   ],
   "extras": [

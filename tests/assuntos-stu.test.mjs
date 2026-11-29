@@ -16,6 +16,9 @@ test('a chave da IA vale só se estiver no catálogo; sem ela, as palavras decid
   assert.equal(assuntoValido('inventada'), false);
   assert.equal(assuntoPorPalavras('Montar o acorde Lá menor no violão'), 'violao');
   assert.equal(assuntoPorPalavras('Somar frações com o mesmo denominador'), 'fracoes');
+  // "leis" e "saque" são genéricas: Newton é física (não justiça) e o saque do vôlei não empata com o tênis.
+  assert.equal(assuntoPorPalavras('Leis de Newton'), 'fisica');
+  assert.equal(assuntoPorPalavras('Saque no vôlei'), 'voleibol');
   assert.equal(assuntoPorPalavras('Algo sem assunto nenhum'), undefined);
   assert.equal(assuntoDaLicao({ titulo: 'Qualquer', assunto: 'quimica' }), 'quimica');
   assert.equal(assuntoDaLicao({ titulo: 'Ritmo: batida para baixo', assunto: 'inventada' }), 'violao');
