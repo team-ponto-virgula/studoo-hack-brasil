@@ -156,6 +156,30 @@ name: 98-ponte-e-ensine
 - tapOn:
     waitToSettleTimeoutMs: 1500
     id: continuar-licao
+# O "Ensine ao Stu" vem depois do último exercício (etapasDaLicao, em packages/contratos/src/licao.ts), e a primeira lição
+# da demonstração de frações tem um segundo, uma lacuna ("2/___", os `extras` em src/servidor/ia/demos.ts). Na execução
+# 46254458290 (Android), o fluxo esperou o "Ensine" logo depois do primeiro e parou no segundo. A resposta vem de
+# servidor/resposta-da-prova.mjs (RESPOSTA_EXTRA); o "enviar" do teclado corrige, sem procurar o botão sob o teclado.
+- extendedWaitUntil:
+    visible:
+      id: titulo-ensino|resposta-licao
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: resposta-licao
+    commands:
+      - tapOn:
+          id: resposta-licao
+      - inputText: ${RESPOSTA_EXTRA}
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible:
+            id: continuar-licao
+          timeout: 30000
+      - tapOn:
+          waitToSettleTimeoutMs: 1500
+          id: continuar-licao
 - extendedWaitUntil:
     visible:
       id: titulo-ensino

@@ -434,7 +434,8 @@ trilhas_da_criacao() {
 }
 
 # A resposta certa e uma errada do primeiro exercício da trilha temporária (servidor/resposta-da-prova.mjs): duas linhas,
-# RESPOSTA_CERTA=<id> e RESPOSTA_ERRADA=<id>; o motivo de não escolher vai para resposta-da-prova.log.
+# RESPOSTA_CERTA=<id> e RESPOSTA_ERRADA=<id>, mais RESPOSTA_EXTRA=<texto> quando o segundo exercício é uma lacuna (para
+# o fluxo 98 chegar ao "Ensine ao Stu"); o motivo de não escolher vai para resposta-da-prova.log.
 resposta_da_prova() {
   (cd "$RAIZ" && NODE_EXTRA_CA_CERTS="$TLS/ca.crt" node --env-file=.env --import tsx "$AQUI/servidor/resposta-da-prova.mjs" \
     --api "$API" --antes "$REGISTROS/trilhas-antes-da-criacao.json" --saida "$REGISTROS/resposta-da-prova.json") 2>> "$REGISTROS/resposta-da-prova.log"
@@ -458,7 +459,7 @@ resumir_fundo() {
 }
 
 fluxo_criacao() {
-  local plataforma=iphone comandos90 comandos95 fluxo=falhou resposta codigo=0 linha parametros certa errada
+  local plataforma=iphone comandos90 comandos95 fluxo=falhou resposta codigo=0 linha parametros certa errada extra
   case "$TITULO_DA_CONFERENCIA" in *Android*) plataforma=android ;; esac
   rm -f "$SAIDA/criacao-falhou.txt"
   trilhas_da_criacao antes --dados "$DADOS/dados-da-conferencia.json" --saida "$REGISTROS/trilhas-antes-da-criacao.json" > /dev/null || true
@@ -471,6 +472,7 @@ fluxo_criacao() {
   elif parametros="$(resposta_da_prova)"; then
     certa="$(printf '%s\n' "$parametros" | sed -n 's/^RESPOSTA_CERTA=//p')"
     errada="$(printf '%s\n' "$parametros" | sed -n 's/^RESPOSTA_ERRADA=//p')"
+    extra="$(printf '%s\n' "$parametros" | sed -n 's/^RESPOSTA_EXTRA=//p')"
     if rodar_maestro resposta "$PASTA_DOS_FLUXOS/criacao/95-resposta-certa-e-errada.yaml" -e "RESPOSTA_CERTA=$certa" -e "RESPOSTA_ERRADA=$errada"; then
       resposta=passou
     else
@@ -486,7 +488,8 @@ fluxo_criacao() {
   if [ "$resposta" = passou ]; then
     if [ "$plataforma" = android ] && [ "${REVIVIDOS:-0}" -ne 0 ]; then
       ponte="não rodou: o emulador foi religado nesta execução (o fluxo 98 só roda com REVIVIDOS=0)"
-    elif rodar_maestro ponte "$PASTA_DOS_FLUXOS/criacao/98-ponte-e-ensine.yaml" -e "RESPOSTA_CERTA=$certa" -e "RESPOSTA_ERRADA=$errada"; then
+    elif rodar_maestro ponte "$PASTA_DOS_FLUXOS/criacao/98-ponte-e-ensine.yaml" -e "RESPOSTA_CERTA=$certa" -e "RESPOSTA_ERRADA=$errada" \
+      -e "RESPOSTA_EXTRA=$extra"; then
       ponte=passou
     else
       ponte="falhou (maestro-ponte.log e tela-no-fim-de-ponte.png, nos registros)"
