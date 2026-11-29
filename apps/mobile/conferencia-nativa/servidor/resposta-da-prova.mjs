@@ -5,7 +5,8 @@
 // A trilha é a única nova desde a fotografia de antes da fase (trilhas-antes-da-criacao.json); com zero ou duas ou mais,
 // nada é escolhido.
 //
-// Saída: RESPOSTA_CERTA=<id> e RESPOSTA_ERRADA=<id>, uma por linha, e o que foi visto em --saida (JSON). Código 3 se não
+// Saída: RESPOSTA_CERTA=<id> e RESPOSTA_ERRADA=<id>, uma por linha (mais RESPOSTA_EXTRA=<texto>, a do segundo exercício,
+// quando ele é uma lacuna), e o que foi visto em --saida (JSON). Código 3 se não
 // der para escolher sem dúvida (o motivo vai para a saída de erro), 1 se a API não responder.
 // Só roda contra a API do próprio computador, com IA simulada e conta `.test`, como preparar-dados.mjs.
 // Uso: NODE_EXTRA_CA_CERTS=<ca.crt> node --env-file=.env --import tsx resposta-da-prova.mjs \
@@ -96,6 +97,12 @@ try {
   }
   console.log(`RESPOSTA_CERTA=${certa}`);
   console.log(`RESPOSTA_ERRADA=${errada}`);
+  // O fluxo 98 chega ao "Ensine ao Stu", que vem depois do último exercício: com um segundo exercício de lacuna (os `extras`
+  // da demonstração), a resposta dele também. Outro formato, ou mais de um extra, fica sem: o 98 para no exercício e diz.
+  const extras = Array.isArray(daDemo?.extras) ? daDemo.extras : [];
+  if (extras.length === 1 && extras[0].tipo === 'lacuna' && licao.exercicios?.[1]?.tipo === 'lacuna' && extras[0].gabarito?.[0]) {
+    console.log(`RESPOSTA_EXTRA=${extras[0].gabarito[0]}`);
+  }
 } catch (erro) {
   terminar(1, `A API não respondeu ao detalhe da trilha ou da lição: ${erro?.codigo ?? erro?.message ?? erro}.`);
 }

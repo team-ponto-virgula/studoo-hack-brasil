@@ -2,67 +2,73 @@
 # começo de exercicio.yaml.
 appId: host.exp.Exponent
 ---
-- runFlow: reabrir.yaml
-- tapOn:
-    waitToSettleTimeoutMs: 1500
-    id: nav-planos
-    retryTapIfNoChange: true
-- extendedWaitUntil:
-    visible:
-      id: titulo-planos
-    timeout: 30000
-# O cartão tem o nome acessível "<ação>: <título da trilha>"; nas cartas de trás da pilha da Fita, seguido da contagem
-# (". 2 de 6 lições concluídas"), daí o ".*" no fim: o Maestro compara a expressão com o nome inteiro. O limite cobre o emulador de Android, onde cada
-# passo da rolagem leva de 20 a 28 s (ver exercicio.yaml).
-- scrollUntilVisible:
-    element:
-      text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
-    direction: DOWN
-    timeout: 240000
-    speed: 50
-    waitToSettleTimeoutMs: 500
-# No iOS 26 a barra de baixo fica por cima do conteúdo: o botão pode ter parado atrás dela. Sobe mais um pouco.
-- swipe:
-    waitToSettleTimeoutMs: 1000
-    start: 50%, 55%
-    end: 50%, 40%
-    duration: 800
-- tapOn:
-    waitToSettleTimeoutMs: 1500
-    text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
-# O "Continuar" da carta da frente leva direto à lição quando ela é a próxima da meta do dia (Jornada Azul, #153:
-# CartaoDestaque, em estudo.tsx); os outros cartões abrem o mapa. Na execução 46247838384, a trilha da lacuna estava na
-# frente, e o fluxo esperou o mapa com a lição já aberta. Espera um dos dois: o mapa ou o fio de contas da lição.
-- extendedWaitUntil:
-    visible:
-      id: "titulo-plano|fio-de-contas"
-    timeout: 45000
-- evalScript: ${output.abriuPeloCartao = false}
-# No mapa, ele rola sozinho até a lição atual. Com ela à vista, a ação é o próprio nó; fora da vista, o cartão "Próxima
-# lição".
-- runFlow:
-    when:
-      visible:
-        id: titulo-plano
+# Na máquina carregada do CI, o servidor às vezes passa dos 15 s do app (api-nativa.ts) ao abrir a lição: na execução
+# 46254458290 (fluxo 70, iPhone), o GET da lição levou 15 s, e o mapa ficou no aviso "Confira a conexão" no lugar da
+# etapa 1. Uma tentativa a mais, do zero: reabrir.yaml fecha e abre o app.
+- retry:
+    maxRetries: 1
     commands:
-      - waitForAnimationToEnd:
-          timeout: 2000
+      - runFlow: reabrir.yaml
+      - tapOn:
+          waitToSettleTimeoutMs: 1500
+          id: nav-planos
+          retryTapIfNoChange: true
+      - extendedWaitUntil:
+          visible:
+            id: titulo-planos
+          timeout: 30000
+      # O cartão tem o nome acessível "<ação>: <título da trilha>"; nas cartas de trás da pilha da Fita, seguido da contagem
+      # (". 2 de 6 lições concluídas"), daí o ".*" no fim: o Maestro compara a expressão com o nome inteiro. O limite cobre o emulador de Android, onde cada
+      # passo da rolagem leva de 20 a 28 s (ver exercicio.yaml).
+      - scrollUntilVisible:
+          element:
+            text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
+          direction: DOWN
+          timeout: 240000
+          speed: 50
+          waitToSettleTimeoutMs: 500
+      # No iOS 26 a barra de baixo fica por cima do conteúdo: o botão pode ter parado atrás dela. Sobe mais um pouco.
+      - swipe:
+          waitToSettleTimeoutMs: 1000
+          start: 50%, 55%
+          end: 50%, 40%
+          duration: 800
+      - tapOn:
+          waitToSettleTimeoutMs: 1500
+          text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
+      # O "Continuar" da carta da frente leva direto à lição quando ela é a próxima da meta do dia (Jornada Azul, #153:
+      # CartaoDestaque, em estudo.tsx); os outros cartões abrem o mapa. Na execução 46247838384, a trilha da lacuna estava na
+      # frente, e o fluxo esperou o mapa com a lição já aberta. Espera um dos dois: o mapa ou o fio de contas da lição.
+      - extendedWaitUntil:
+          visible:
+            id: "titulo-plano|fio-de-contas"
+          timeout: 45000
+      - evalScript: ${output.abriuPeloCartao = false}
+      # No mapa, ele rola sozinho até a lição atual. Com ela à vista, a ação é o próprio nó; fora da vista, o cartão "Próxima
+      # lição".
       - runFlow:
           when:
             visible:
-              id: comecar-licao
+              id: titulo-plano
           commands:
-            - tapOn:
-                waitToSettleTimeoutMs: 1500
-                id: comecar-licao
-            - evalScript: ${output.abriuPeloCartao = true}
-      - runFlow:
-          when:
-            true: ${output.abriuPeloCartao == false}
-          commands:
-            - tapOn:
-                waitToSettleTimeoutMs: 1500
-                text: "(Começar|Continuar): .*"
-- extendedWaitUntil:
-    visible: 'Etapa 1 de \d+'
-    timeout: 30000
+            - waitForAnimationToEnd:
+                timeout: 2000
+            - runFlow:
+                when:
+                  visible:
+                    id: comecar-licao
+                commands:
+                  - tapOn:
+                      waitToSettleTimeoutMs: 1500
+                      id: comecar-licao
+                  - evalScript: ${output.abriuPeloCartao = true}
+            - runFlow:
+                when:
+                  true: ${output.abriuPeloCartao == false}
+                commands:
+                  - tapOn:
+                      waitToSettleTimeoutMs: 1500
+                      text: "(Começar|Continuar): .*"
+      - extendedWaitUntil:
+          visible: 'Etapa 1 de \d+'
+          timeout: 30000

@@ -11,8 +11,23 @@ appId: host.exp.Exponent
 # "Pixel Launcher isn't responding" cobriu a entrada já desenhada, com a máquina carregada, e nenhum id do app aparecia.
 - extendedWaitUntil:
     visible:
-      id: titulo-entrada|nav-planos|xmark|android:id/aerr_wait
+      id: titulo-entrada|nav-planos|xmark|android:id/aerr_wait|tentar-sessao
     timeout: ${ESPERA}
+# A conferência da sessão passou dos 15 s do app (api-nativa.ts) com a máquina do CI carregada: na execução 46254458290
+# (fluxo 90, iPhone), GET /api/sessao levou 19,9 s no servidor, e o app ficou na falha, com "Tentar novamente"
+# (tentar-sessao, em sessao.tsx). Um toque, uma vez; se a falha continuar, a espera seguinte derruba o fluxo, como antes.
+- runFlow:
+    when:
+      visible:
+        id: tentar-sessao
+    commands:
+      - tapOn:
+          waitToSettleTimeoutMs: 1500
+          id: tentar-sessao
+      - extendedWaitUntil:
+          visible:
+            id: titulo-entrada|nav-planos|xmark
+          timeout: 60000
 # A janela do sistema (só Android; o preparo do emulador já desliga essas janelas, isto é a segunda linha): "Wait" deixa o
 # processo que travou seguir, sem fechar nada, e o app que estava por baixo volta a aparecer.
 - runFlow:
