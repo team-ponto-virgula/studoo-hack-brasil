@@ -28,10 +28,13 @@ const assinar = (pasta, nomes) => {
 };
 
 // Spec 13 (A1, revisão de 19/11): 20 imagens no pacote; `poses/organizando` e `expressoes/meio-de-boa` ficam no kit, sem
-// arquivo gerado, até terem uso.
-test('a tabela e o catálogo têm as 20 imagens do pacote da spec, com texto alternativo que diz Stu', () => {
+// arquivo gerado, até terem uso. Direção Fita (28/11): somam-se as poses por assunto (`assunto-<chave>`), uma por chave do
+// catálogo fixo (assets/mascote/originais/assuntos/catalogo.json), que substitui gerar uma pose por lição.
+test('a tabela e o catálogo têm as 20 imagens do pacote da spec, mais as poses por assunto, com texto alternativo que diz Stu', () => {
   assert.deepEqual(itens.map((item) => item.nome).sort(), tabela.itens.map((item) => item.nome).sort());
-  assert.equal(itens.length, 20);
+  const assuntos = itens.filter((item) => item.nome.startsWith('assunto-'));
+  assert.equal(itens.length - assuntos.length, 20);
+  for (const item of assuntos) assert.match(item.alt, /^Stu com /, `${item.nome}: o alt diz Stu e o objeto`);
   for (const item of itens) {
     assert.ok(item.alt.trim().length > 0, `${item.nome} tem texto alternativo`);
     if (item.nome.startsWith('stu-')) assert.match(item.alt, /\bStu\b/, `${item.nome}: o alt diz Stu`);
@@ -86,7 +89,8 @@ test('o recorte segue a regra: quadro comum de 908 para o personagem, justo para
 test('nenhum original é servido', () => {
   assert.ok(relative(join(raiz, 'public'), originais).startsWith('..'), 'os originais ficam fora de public/');
   const deOriginais = new Set(listar(originais).map(hash));
-  assert.equal(deOriginais.size, 36, 'os 36 originais do pacote estão na fonte');
+  // Os 36 do pacote, mais as poses por assunto e o catalogo.json delas (28/11).
+  assert.equal(deOriginais.size, 36 + listar(join(originais, 'assuntos')).length, 'os 36 originais do pacote e os do catálogo por assunto estão na fonte');
   for (const arquivo of [...listar(join(raiz, 'public')), ...listar(join(raiz, 'apps/mobile/assets'))]) {
     assert.ok(!deOriginais.has(hash(arquivo)), `${relative(raiz, arquivo)} é um original`);
   }
