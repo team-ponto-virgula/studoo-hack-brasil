@@ -12,6 +12,10 @@ import {
   tirarCifraoSolto,
 } from "@studoo/contratos";
 import { comFormulasMarcadas, comFormulasParaOCliente, comTextoLinear, conteudoEhDeMatematica } from "../src/servidor/aprendizado/visuais.ts";
+import { caixaDaFormulaEmLinha } from "../packages/contratos/src/motor-formula.ts";
+import { temGlifo } from "../packages/contratos/src/texto-vetorial.ts";
+import { itensDaFrase as itensWeb } from "../src/app/formula-em-linha.ts";
+import { itensDaFrase as itensApp } from "../apps/mobile/src/formula-em-linha.ts";
 
 /*
  * Marco 11: cifrão cru na tela. A IA abriu a fórmula, deixou a lacuna de fora e pôs o espaço dentro (`$h = $ ___`): o cifrão que fecha vinha
@@ -233,4 +237,58 @@ test("o servidor tira o `$` solto no que entrega, só na lição de matemática 
   const shell = { objetivo: "Variáveis de ambiente", conceito: "Use $HOME e $PATH.", exemplo: "echo $HOME", exercicio: { tipo: "aberta", enunciado: "Mostre $HOME.", minimo: 5, gabarito: [], termos: [] } };
   assert.equal(conteudoEhDeMatematica(shell), false);
   assert.deepEqual(comFormulasParaOCliente(shell, shell, { visuais: 0, resolucao: 0 }), shell);
+});
+
+test("a moeda escapada chega à web e ao app como texto reto dentro do desenho", () => {
+  const casos = [
+    [String.raw`Total: $20 + 8 = R\$ 28$`, "20 + 8 = R$ 28", "20 mais 8 é igual a R$ 28"],
+    [String.raw`Total: $R\$ 20 + R\$ 8 = R\$ 28$`, "R$ 20 + R$ 8 = R$ 28", "R$ 20 mais R$ 8 é igual a R$ 28"],
+    [String.raw`Total: $\text{R\$ } 20 + \text{R\$ } 8 = \text{R\$ } 28$`, "R$ 20 + R$ 8 = R$ 28", "R$ 20 mais R$ 8 é igual a R$ 28"],
+    [String.raw`Total: $\text{R\$} 28$`, "R$ 28", "R$ 28"],
+    [String.raw`Total: $\text{R}\$ 28$`, "R$ 28", "R$ 28"],
+    [String.raw`Total: $\$ 28$`, "$ 28", "$ 28"],
+    [String.raw`Total: $\text{R\$ 28}$`, "R$ 28", "R$ 28"],
+    [String.raw`Total: $$\text{\$} 28$$`, "$ 28", "$ 28"],
+  ];
+  for (const peso of [400, 700, 800]) assert.ok(temGlifo("$", peso));
+  for (const [fonte, linear, fala] of casos) {
+    const guardada = normalizarTextoComFormulas(fonte);
+    assert.equal(normalizarTextoComFormulas(guardada), guardada);
+    const conteudo = { titulo: "Matemática", exemplo: fonte };
+    const entregar = (visuais) => comFormulasParaOCliente({ feedback: guardada }, conteudo, { visuais, resolucao: 0 }).feedback;
+    assert.equal(entregar(0), "Total: " + linear);
+    for (const texto of [fonte, entregar(1)]) {
+      const partes = partirTextoComFormulas(texto);
+      assert.equal(textoSemFormulas(texto), "Total: " + linear);
+      assert.equal(falarTextoComFormulas(texto), "Total: " + fala);
+      assert.deepEqual(partes.map(p => p.tipo), ["texto", "formula"]);
+      const moedas = caixaDaFormulaEmLinha(partes[1].arvore, 16).marcas.filter(m => m.m === "texto" && m.texto.includes("$"));
+      assert.ok(moedas.every(m => !m.italico));
+      assert.deepEqual(moedas.flatMap(m => m.texto.match(/R?\$/g)), linear.match(/R?\$/g));
+      for (const peso of [400, 700]) {
+        const itens = itensWeb(partes, 16, 1, 360, peso);
+        assert.deepEqual(itensApp(partes, 16, 1, 360, peso), itens);
+        assert.equal(itens[1].tipo, "desenho");
+        assert.ok(itens[1].desenho.primitivas.length > 0);
+      }
+    }
+  }
+});
+
+test("o marcador a mais antes de um preço sai só quando o contexto distingue moeda de variável", () => {
+  for (const [fonte, esperado] of [
+    ["De R$ 20 para $R$ 28", "De R$ 20 para R$ 28"],
+    ["Valor: $V = R$ 28", "Valor: V = R$ 28"],
+    ["R$ 20 + R$ 8 = R$ 28", "R$ 20 + R$ 8 = R$ 28"],
+  ]) {
+    for (const s of [fonte, marcarFormulasSoltas(fonte), tirarCifraoSolto(fonte)]) {
+      assert.deepEqual(partirTextoComFormulas(s), [{ tipo: "texto", texto: esperado }]);
+      assert.equal(falarTextoComFormulas(s), esperado);
+      assert.equal(marcarFormulasSoltas(s), esperado);
+    }
+  }
+  for (const fonte of ["Repita $R$ 28 vezes.", "Calcule $V = R$ 28 vezes."]) {
+    assert.equal(partirTextoComFormulas(fonte)[1].tipo, "formula");
+    assert.equal(textoSemFormulas(fonte), fonte.replaceAll("$", ""));
+  }
 });

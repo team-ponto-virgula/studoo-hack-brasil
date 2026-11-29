@@ -168,6 +168,8 @@ const TAMANHO_MAXIMO_DA_MARCA = 320;
 interface Marca {
   conteudo: string;
   fim: number;
+  /** A abertura indevida antes de um preço; o último cifrão faz parte de R$. */
+  preco?: true;
 }
 
 /** O que a fórmula `h = ` deixa sem fechar: termina num sinal que pede mais (`=`, `+`, `−`, `×`, `<`, `(`…, ou o comando dele: `\\times`). */
@@ -192,15 +194,26 @@ function lerMarca(texto: string, inicio: number): Marca | null {
   const limite = Math.min(texto.length, inicio + comprimento + TAMANHO_MAXIMO_DA_MARCA);
   // Um cifrão no meio que não fechou (`custa $5 e a conta $x \\times 2$`): ele é o começo de outra marca, não parte desta; o primeiro era dinheiro.
   let passouPorOutroCifrao = false;
-  for (let j = inicio + comprimento + 1; j < limite; j += 1) {
+  for (let j = inicio + comprimento; j < limite; j += 1) {
     if (texto[j] === "\n") return null;
+    if (texto[j] === "\\" && (texto[j + 1] === "$" || texto[j + 1] === "\\")) {
+      j += 1;
+      continue;
+    }
     if (texto[j] !== "$" || (comprimento === 2 && texto[j + 1] !== "$")) continue;
     const conteudo = texto.slice(inicio + comprimento, j);
     if (ehDePalavra(texto[j + comprimento]) || (ehEspaco(texto[j - 1]) && !fechaDepoisDeEspaco(conteudo))) {
       passouPorOutroCifrao = true;
       continue;
     }
-    return passouPorOutroCifrao ? null : { conteudo, fim: j + comprimento };
+    if (passouPorOutroCifrao) return null;
+    // "De R$ 20 para $R$ 28" e "Valor: $V = R$ 28". Sem contexto de preço, R pode ser uma variável.
+    if (comprimento === 1 && /^(?:[A-Za-z] *= *)?R$/.test(conteudo) &&
+        /^[ \t]+\d/.test(texto.slice(j + 1)) &&
+        /(?:\b(?:valor|preço|total) *:|\bR\$ *[\d.,]+ +para) *$/iu.test(texto.slice(Math.max(0, inicio - 64), inicio))) {
+      return { conteudo: conteudo + "$", fim: j + 1, preco: true };
+    }
+    return { conteudo, fim: j + comprimento };
   }
   return null;
 }
@@ -324,6 +337,7 @@ function partirPeloQueSePareceFormula(texto: string): Parte[] {
   let cursor = 0;
   for (const achado of texto.matchAll(CONTA_CURTA)) {
     const inicio = achado.index ?? 0;
+    if (achado[0].endsWith("R") && texto[inicio + achado[0].length] === "$") continue;
     const conta = lerContaCurta(achado[0]);
     if (!conta) continue;
     saida.push(...partirPelosTokens(texto.slice(cursor, inicio)));
@@ -653,7 +667,7 @@ function partirEmPartes(texto: string, heuristica: boolean): Parte[] {
       const marca = lerMarca(texto, i);
       if (marca) {
         fecharTexto();
-        partes.push(marcaDe(marca.conteudo));
+        partes.push(marca.preco ? { tipo: "texto", texto: marca.conteudo } : marcaDe(marca.conteudo));
         i = marca.fim;
         continue;
       }
@@ -701,7 +715,7 @@ export function tirarCifraoSolto(texto: string): string {
     if (texto[i] === "$") {
       const marca = lerMarca(texto, i);
       if (marca) {
-        saida += texto.slice(i, marca.fim);
+        saida += marca.preco ? marca.conteudo : texto.slice(i, marca.fim);
         i = marca.fim;
         continue;
       }

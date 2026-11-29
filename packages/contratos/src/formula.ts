@@ -196,7 +196,7 @@ const ehDigito = (c: string | undefined): c is string => c !== undefined && c >=
 const ehLetra = (c: string | undefined): c is string => c !== undefined && /^[A-Za-z]$/.test(c);
 
 /** Só estas coisas entram dentro de `\text{…}`: letras (com os acentos do português), números, espaço e pontuação simples; todas têm glifo em `glifos.ts`. */
-const TEXTO_PERMITIDO = /^[A-Za-zÀÁÂÃÇÉÊÍÓÔÕÚÜàáâãçéêíóôõúü0-9 .,;:!?()'’/%+=<>-]*$/u;
+const TEXTO_PERMITIDO = /^[A-Za-zÀÁÂÃÇÉÊÍÓÔÕÚÜàáâãçéêíóôõúü0-9 .,;:!?()'’/$%+=<>-]*$/u;
 
 function podeTerScript(no: NoFormula): boolean {
   return no.tipo === "numero" || no.tipo === "variavel" || no.tipo === "simbolo" || no.tipo === "funcao" || no.tipo === "parenteses" || no.tipo === "sequencia" ||
@@ -355,6 +355,10 @@ class Analisador {
 
   private atomo(profundidade: number): NoFormula | null {
     const c = this.s[this.i];
+    if (this.s.startsWith("R\\$", this.i)) {
+      this.i += 3;
+      return { tipo: "texto", valor: "R$" };
+    }
     if (ehDigito(c)) return this.numero();
     if (ehLetra(c)) return this.letra();
     if (ehSimboloGrego(c)) {
@@ -436,6 +440,8 @@ class Analisador {
     if (Object.hasOwn(FUNCAO_PELO_NOME, nome)) return { tipo: "funcao", nome: FUNCAO_PELO_NOME[nome] };
     if (Object.hasOwn(SIMBOLO_PELO_COMANDO, nome)) return { tipo: "simbolo", valor: SIMBOLO_PELO_COMANDO[nome] };
     switch (nome) {
+      case "$":
+        return { tipo: "texto", valor: "$" };
       case "%":
         return { tipo: "porcento" };
       case "circ":
@@ -501,9 +507,13 @@ class Analisador {
     const inicio = this.i + 1;
     const fim = this.s.indexOf("}", inicio);
     if (fim < 0) falhar("\\text sem fechar", this.i);
-    const valor = this.s.slice(inicio, fim);
+    const valor = this.s.slice(inicio, fim).replaceAll("\\$", "$");
     if (!valor.trim() || valor.length > LIMITES_FORMULA.texto || !TEXTO_PERMITIDO.test(valor)) falhar("texto não permitido em \\text", inicio);
     this.i = fim + 1;
+    if (valor === "R" && this.s.startsWith("\\$", this.i)) {
+      this.i += 2;
+      return { tipo: "texto", valor: "R$" };
+    }
     return {
       tipo: "texto",
       valor: valor.replace(/\s+/g, " ").trim(),
@@ -826,7 +836,7 @@ export function formulaCanonica(no: NoFormula): string {
     case "espaco":
       return COMANDO_LATEX_DO_ESPACO[no.comando];
     case "texto":
-      return `\\text{${no.espacoAntes ? " " : ""}${no.valor}${no.espacoDepois ? " " : ""}}`;
+      return `\\text{${no.espacoAntes ? " " : ""}${no.valor.replaceAll("$", "\\$")}${no.espacoDepois ? " " : ""}}`;
     case "porcento":
       return "\\%";
     case "fracao":
