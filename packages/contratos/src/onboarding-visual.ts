@@ -22,8 +22,8 @@ export const PRIMEIRA_VITORIA_VISUAL = {
 } as const;
 
 export const BENEFICIOS_ONBOARDING = [
-  { titulo: 'Seu assunto vira\numa trilha.', rotulo: 'Seu assunto vira uma trilha',
-    descricao: 'Conte o que quer aprender ou traga um material. O Studoo organiza o caminho para você.', stu: 'stu-acolhida' },
+  { titulo: 'Seu caderno\nvira lição.', rotulo: 'Seu caderno vira lição.',
+    descricao: 'Fotografe a página que você está estudando. O Studoo monta lições curtas e mostra o trecho que deu origem a cada ideia.', stu: 'stu-acolhida' },
   { titulo: 'Um erro abre\noutro caminho.', rotulo: 'Um erro abre outro caminho',
     descricao: 'Errou uma resposta? Veja outra explicação e tente de novo.', stu: 'stu-feliz' },
   { titulo: 'Continue de\nonde parou.', rotulo: 'Continue de onde parou',
