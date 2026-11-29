@@ -61,7 +61,7 @@ export function PonteViva({ stu, fala, enfeites }: {
           ))}
         </div>
         <div className="cn-retorno" role="status" aria-atomic="true" data-resultado={resultado}>
-          {escolhida && <Mascote key={resultado} expressao={acertou ? 'stu-comemorando' : 'stu-encorajador'} tamanho={48} className="cn-retorno__stu" />}
+          {escolhida && <Mascote key={resultado} expressao={acertou ? 'stu-comemorando' : 'stu-encorajador'} tamanho={48} animado="uma-vez" className="cn-retorno__stu" />}
           <p>
             {escolhida
               ? <><strong>{acertou ? t.acerto : t.pista}</strong>{escolhida.pista}{!acertou && <span className="somente-leitor"> {t.vejaAPonte}</span>}{acertou && !ponte && <> {t.dePrimeira}</>}</>

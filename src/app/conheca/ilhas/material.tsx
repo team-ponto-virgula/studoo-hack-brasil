@@ -35,7 +35,7 @@ export function MaterialVivo() {
         <p className="cn-selo">{t.licao.selo}</p>
         <h3 id="cn-licao-exemplo-titulo">{t.licao.titulo}</h3>
         <div className="cn-explica">
-          <Mascote expressao="stu-feliz" tamanho={56} className="cn-explica__stu" />
+          <Mascote expressao="stu-feliz" tamanho={56} animado="uma-vez" className="cn-explica__stu" />
           <div className="cn-explica__balao">
             <p className="cn-explica__quem">{t.licao.quem}</p>
             <p>{t.licao.texto}</p>
