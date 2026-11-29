@@ -697,6 +697,16 @@ export function partirTextoComFormulas(texto: string, opcoes: OpcoesDoTexto = {}
   return juntarVizinhos(segmentos);
 }
 
+/**
+ * "R$ 50,00" nunca quebra entre o símbolo e o valor: o espaço comum que a IA põe depois de "R$" (e de "US$") vira espaço inseparável
+ * (U+00A0) no texto que vai para a tela. Quem chama é quem desenha (`texto-com-formulas` na web e no app), na hora de pôr o texto na tela:
+ * as partes (`partirTextoComFormulas`) e o texto falado continuam com o espaço comum. Sem isto, "Calcule 18% de R$ / 50,00." quebrava em
+ * 390 px (#183).
+ */
+export function dinheiroSemQuebra(texto: string): string {
+  return texto.replace(/(?<![\p{L}\p{N}])(R|US)\$ (?=\d)/gu, (_, moeda: string) => `${moeda}$\u00A0`);
+}
+
 /** O texto para quem não desenha fórmula (cliente antigo): cada fórmula marcada em texto linear, sem cifrão nem LaTeX cru. */
 export function textoSemFormulas(texto: string): string {
   return partirEmPartes(texto, false).map((parte) => (parte.tipo === "texto" ? parte.texto : parte.linear)).join("");

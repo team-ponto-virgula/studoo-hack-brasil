@@ -165,7 +165,7 @@ test('texto com fórmula: sem medir (servidor ou primeira pintura) vai em texto 
   assert.doesNotMatch(saida, /\$|\\/);
   // Sem fórmula: o elemento de sempre.
   assert.equal(html(createElement(TextoComFormulas, { como: 'h1', id: 'etapa-aula', tabIndex: -1, className: 'aula-pergunta', texto: 'Qual é o ponto?' })), '<h1 id="etapa-aula" tabindex="-1" class="aula-pergunta">Qual é o ponto?</h1>');
-  assert.equal(html(createElement(TextoComFormulas, { texto: 'R$ 5,00 e mais $3$' })), '<span>R$ 5,00 e mais 3</span>', 'dinheiro não é fórmula');
+  assert.equal(html(createElement(TextoComFormulas, { texto: 'R$ 5,00 e mais $3$' })), '<span>R$\u00A05,00 e mais 3</span>', 'dinheiro não é fórmula, e "R$" não se separa do valor (#183)');
   // Uma marca que não lê (comando fora da lista) cai em texto, e nunca derruba o texto.
   assert.doesNotMatch(html(createElement(TextoComFormulas, { como: 'p', texto: String.raw`Veja $\input{x}$ aqui.` })), /\\input/);
 });
