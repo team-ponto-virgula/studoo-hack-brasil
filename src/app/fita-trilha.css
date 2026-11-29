@@ -1,0 +1,668 @@
+/* Fita (docs/ui/DIRECAO-FITA.md): trilha. Carregado depois de clareza.css. */
+
+/*
+ * MAPA DA TRILHA (protótipo s3-b). O motor do caminho (posições, rolagem, balão, estados, ponte, rever) é o mesmo de
+ * src/ui/caminho.tsx; aqui só a pele muda:
+ * - a coluna dos nós encolhe para a metade esquerda (--coluna) e a serpentina de sempre vira o zigue-zague da fita;
+ * - a fita é um SVG medido sobre os nós (.caminho-fita), azul larga na tinta, com o assunto impresso (textPath);
+ * - as legendas (olho "LIÇÃO 0X" e título) vão para a coluna da direita; a lição atual vira a etiqueta-bilhete
+ *   inclinada 2°, presa por um cordão na tinta; a parte nova é um fio na tinta com o olho mono;
+ * - o mundo ilustrado (céu, chão, enfeites, fronteiras, estrada) sai.
+ * As medidas usam cqw (o .caminho é o contêiner) porque a etiqueta mora dentro do nó e precisa da largura do mapa.
+ */
+.estudo .caminho {
+  --lente-base: 60px;
+  --lateral: 0px;
+  --coluna: 54cqw;
+  container-type: inline-size;
+  background: none;
+}
+
+@media (min-width: 1024px) {
+  .estudo .caminho {
+    --lente-base: 64px;
+    --lateral: calc((100cqw - min(100cqw, 36rem)) / 2);
+    --coluna: calc(min(100cqw, 36rem) * 0.54);
+  }
+}
+
+/* O mundo sai: chão, enfeites, fronteiras, a estrada antiga e o Stu do lado do nó (ele fica junto da frase, no alto). */
+.estudo .caminho :is(.caminho-terreno, .mundo-fronteira, .caminho-ligacao, .caminho-inicio__ceu, .caminho-inicio__colinas, .caminho-chegada__cenario) { display: none; }
+.estudo .caminho .caminho-nos > .caminho-no { background: none; }
+.estudo .caminho .caminho-nos > .caminho-no::before, .estudo .caminho .caminho-chegada::before { display: none; }
+
+/* A fita. */
+.estudo .caminho .caminho-fita { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+.estudo .caminho .caminho-fita svg { display: block; overflow: visible; }
+.estudo .caminho .caminho-fita use { fill: none; stroke-linecap: round; }
+.estudo .caminho .caminho-fita__borda { stroke: var(--tinta); stroke-width: 64px; }
+.estudo .caminho .caminho-fita__faixa { stroke: var(--acao); stroke-width: 56px; }
+.estudo .caminho .caminho-fita__texto { fill: #fff; font: 700 12px var(--mono); letter-spacing: 2.2px; }
+.estudo .caminho .caminho-fita__revela { fill: none; stroke: #fff; stroke-width: 100px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/*
+ * Ritmo das linhas: as legendas ficam ao lado do nó (não embaixo), então cada linha precisa de menos espaço; antes da
+ * etiqueta da atual e no fim de uma parte, mais. O !important vence as folgas acumuladas de caminho.css (algumas com
+ * dois :has()), que valiam para o título embaixo do nó.
+ */
+/* Alvo B: o passo de nó a nó fica perto de 140 (o Stu depois da lição 04 cabe acima da barra na primeira tela). */
+.estudo .caminho .caminho-nos > .caminho-no { padding-bottom: 64px !important; }
+.estudo .caminho .caminho-nos > .caminho-no:has(+ .caminho-no[data-estado='atual']) { padding-bottom: 80px !important; }
+.estudo .caminho .caminho-nos > .caminho-no[data-estado='atual'] { --lente: 70px; padding-bottom: 76px !important; }
+.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho] { padding-bottom: 84px !important; }
+.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho]:has(+ .caminho-no[data-estado='atual']) { padding-bottom: 100px !important; }
+.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho][data-estado='atual'] { padding-bottom: 84px !important; }
+/* Zigue-zague da fita: os nós alternam entre as duas bordas da coluna (a serpentina suave de posicaoX fica para o resto). */
+.estudo .caminho .caminho-nos > .caminho-no:nth-child(odd) { --x: 24 !important; }
+.estudo .caminho .caminho-nos > .caminho-no:nth-child(even) { --x: 76 !important; }
+.estudo .caminho .caminho-nos > .caminho-no:has(.caminho-ponte) { margin-bottom: 24px; }
+
+/* O nó: círculo branco com contorno de 3 na tinta e o número da lição; feita em ouro com o visto; à frente, tracejada. */
+.estudo .caminho .caminho-no[data-estado] .caminho-no__lente {
+  border-radius: 50%;
+  /* caminho.css usa --tinta como cor local do ícone (branca no nó atual); aqui volta a ser a tinta da direção. */
+  --tinta: inherit;
+  border: 3px solid var(--tinta);
+  color: var(--tinta);
+  background: var(--fundo);
+  box-shadow: none;
+  scale: none;
+  transition: transform 110ms ease-out;
+}
+.estudo .caminho .caminho-no[data-estado] .caminho-no__lente > .icone { display: none; }
+.estudo .caminho .caminho-no__numero { font: 700 1.25rem/1 var(--mono); letter-spacing: -0.02em; }
+.estudo .caminho .caminho-no[data-estado='concluida'] .caminho-no__lente { background: var(--marca); }
+.estudo .caminho .caminho-no[data-estado='concluida'] .caminho-no__lente > .icone { display: block; width: 46%; height: 46%; }
+.estudo .caminho .caminho-no[data-estado='concluida'] .caminho-no__numero { display: none; }
+.estudo .caminho .caminho-no[data-estado='concluida'] .caminho-no__lente::after { display: none; }
+.estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__lente { box-shadow: 0 0 0 7px var(--papel), 0 0 0 10px var(--tinta); }
+.estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__numero { font-size: 1.625rem; }
+/* À frente (e na proposta): o mesmo círculo branco cheio, contorno na tinta e número mono, sem tracejado (alvo B). */
+.estudo .caminho .caminho-no:is([data-estado='bloqueada'], [data-estado='previa']) .caminho-no__lente { border-style: solid; color: var(--tinta); }
+.estudo .caminho :is(.caminho-no__halo, .caminho-no__selo) { display: none; }
+.estudo .caminho .caminho-no__cadeado { border-radius: inherit; color: var(--tinta2); background: var(--fundo); }
+.estudo .caminho .caminho-no__alvo:active:not(:disabled) .caminho-no__lente { box-shadow: none; transform: scale(0.94); }
+.estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__alvo:active:not(:disabled) .caminho-no__lente { box-shadow: 0 0 0 7px var(--papel), 0 0 0 10px var(--tinta); }
+
+/* Legendas à direita: o olho "LIÇÃO 0X" e o título. */
+.estudo .caminho .caminho-no[data-estado] .caminho-no__texto {
+  top: calc(var(--lente) / 2);
+  right: calc(var(--lateral) + 12px);
+  left: calc(var(--lateral) + var(--coluna) + 14px);
+  width: auto;
+  max-width: none;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+  translate: 0 -50%;
+}
+.estudo .caminho .caminho-no__olho { font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinta2); }
+.estudo .caminho .caminho-no[data-estado] .caminho-no__titulo { max-width: 100%; color: #2b3563; font-size: 0.8125rem; font-weight: 700; line-height: 1.38; }
+.estudo .caminho .caminho-no[data-estado='concluida'] .caminho-no__titulo { color: #2b3563; }
+.estudo .caminho .caminho-no__texto .caminho-ponte { margin-top: 2px; color: var(--tinta); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.estudo .caminho .caminho-no__texto .caminho-ponte[data-rever] { color: #9a5b00; }
+
+/* A etiqueta-bilhete da lição atual: na coluna da direita, inclinada 2°, presa ao nó por um cordão na tinta. */
+.estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__etiqueta {
+  top: 50%;
+  bottom: auto;
+  left: calc(var(--coluna) + 10px - var(--coluna) * var(--x) / 100 + var(--lente) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: min(15rem, calc(100cqw - 2 * var(--lateral) - var(--coluna) - 22px));
+  max-width: none;
+  padding: 12px 14px 16px;
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  color: var(--tinta);
+  background: var(--fundo);
+  box-shadow: 0 5px 0 var(--tinta);
+  text-align: start;
+  white-space: normal;
+  translate: 0 -50%;
+  rotate: 2deg;
+  transform-origin: 0 50%;
+  animation: fita-etiqueta 520ms cubic-bezier(0.2, 0.8, 0.3, 1.15) 120ms backwards;
+}
+.estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__etiqueta::after {
+  top: 50%;
+  right: 100%;
+  left: auto;
+  width: calc(var(--coluna) + 12px - var(--coluna) * var(--x) / 100 - var(--lente) / 2);
+  height: 2.5px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--tinta);
+  translate: 0 -50%;
+  rotate: none;
+}
+.estudo .caminho .caminho-no__etiqueta-olho { order: 0; font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinta2); }
+.estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-titulo { order: 1; margin: 6px 0 12px; color: var(--tinta); font: 700 1.0625rem/1.15 Quicksand, sans-serif; letter-spacing: -0.02em; }
+.estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-acao {
+  order: 2;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  color: var(--fundo);
+  background: var(--acao);
+  box-shadow: 0 4px 0 var(--tinta);
+  font: 800 0.9375rem/1 Nunito, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-acao::after { content: '→'; font-weight: 800; }
+
+/*
+ * A parte nova (alvo B): o olho "PARTE 2" com o fio na tinta em cima, sobre a legenda (ou a etiqueta) da primeira lição
+ * dela (.caminho-no__parte). O marco e a Parte 1 do começo ficam só para o leitor de tela.
+ */
+.estudo .caminho :is(.caminho-nos > .caminho-no > .caminho-marco, .caminho-inicio > .caminho-parte) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.estudo .caminho .caminho-no__parte {
+  display: block;
+  margin-bottom: 8px;
+  padding-top: 6px;
+  border-top: 2.5px solid var(--tinta);
+  color: var(--tinta);
+  font: 700 0.6875rem/1.3 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.estudo .caminho .caminho-parte {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 2.5px solid var(--tinta);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  white-space: normal;
+}
+.estudo .caminho .caminho-parte__selo { display: none; }
+.estudo .caminho .caminho-parte__texto { display: grid; gap: 2px; }
+.estudo .caminho .caminho-parte__numero { color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.estudo .caminho .caminho-parte__andamento { color: var(--tinta2); font-size: 0.75rem; font-weight: 700; white-space: normal; }
+.estudo .caminho .caminho-parte[data-vencida] .caminho-parte__andamento { color: var(--tinta); }
+
+/* Começo do mapa: a frase do Stu num bilhete e a Parte 1 no alto da coluna das legendas. */
+.estudo .caminho .caminho-inicio {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 0 calc(var(--lateral) + 16px) 44px;
+  overflow: visible;
+  background: none;
+}
+.estudo .caminho[data-comeco-atual] .caminho-inicio { padding-bottom: 64px; }
+.estudo .caminho .caminho-inicio__conteudo--placa { align-items: center; margin: 0; }
+.estudo .caminho .caminho-placa {
+  max-width: none;
+  padding: 10px 14px;
+  border: 2px solid var(--tinta);
+  border-radius: 16px;
+  color: var(--tinta);
+  background: var(--fundo);
+  box-shadow: 0 4px 0 var(--tinta);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: start;
+  rotate: -1deg;
+}
+.estudo .caminho .caminho-placa::before, .estudo .caminho .caminho-placa::after { display: none; }
+/* A frase do Stu continua para o leitor de tela; à vista, o mapa começa direto na fita, como o protótipo. */
+.estudo .caminho .caminho-inicio__conteudo--placa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* O Stu embaixo à direita, abaixo da legenda (a linha ganha o espaço dele). */
+.estudo .caminho .caminho-stu-fita { position: absolute; top: calc(var(--lente) / 2 + 40px); right: calc(var(--lateral) + 28px); z-index: 2; width: 76px; pointer-events: none; }
+.estudo .caminho .caminho-stu-fita[data-na-atual] { top: calc(var(--lente) / 2 + 96px); }
+.estudo .caminho .caminho-stu-fita .stu { display: block; width: 100%; height: auto; }
+.estudo .caminho .caminho-nos > .caminho-no:has(> .caminho-stu-fita) { padding-bottom: 150px !important; }
+.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho]:has(> .caminho-stu-fita) { padding-bottom: 176px !important; }
+.estudo .caminho .caminho-inicio__fala { border: 2px solid var(--tinta); box-shadow: 0 4px 0 var(--tinta); }
+.estudo .caminho .caminho-inicio__fala::after { border-top: 2px solid var(--tinta); border-right: 2px solid var(--tinta); }
+.estudo .caminho .caminho-guia { display: none; }
+
+/* Chegada: o troféu do kit num círculo na tinta, onde a fita termina; o texto em olho mono. */
+.estudo .caminho .caminho-chegada { min-height: 0; padding: 20px calc(var(--lateral) + 16px) calc(40px + var(--extra, 0px)); overflow: visible; background: none; }
+.estudo .caminho .caminho-chegada .caminho-chegada__lente { background: var(--fundo); box-shadow: 0 0 0 3px var(--tinta), 0 6px 0 3px var(--tinta); }
+.estudo .caminho .caminho-chegada[data-feita] .caminho-chegada__lente { background: var(--marca); }
+.estudo .caminho .caminho-chegada__texto { padding: 0; color: var(--tinta2); background: none; font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.estudo .caminho .caminho-chegada__meta { color: var(--tinta2); }
+.estudo .caminho .caminho-chegada__stu { bottom: calc(110px + var(--extra, 0px)); }
+
+/* Balão do nó: bilhete branco com contorno na tinta, na largura do mapa (a coluna dos nós ficou estreita). */
+.estudo .caminho .caminho-no .caminho-balao {
+  width: min(calc(100cqw - 2 * var(--lateral) - 24px), 22rem);
+  border: 2px solid var(--tinta);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--tinta);
+}
+.estudo .caminho .caminho-no .caminho-balao[data-estado='concluida'] { border-color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); }
+.estudo .caminho .caminho-balao[data-estado='concluida'] .caminho-balao__titulo { color: var(--tinta); }
+.estudo .caminho .caminho-balao__seta { border-color: var(--tinta); }
+
+/* M5: a fita se desenha (1,3 s, sem quique) e os nós, as legendas e a etiqueta entram em sequência, 120 ms entre um e outro. */
+.estudo .caminho[data-entrada] .caminho-fita__revela { animation: fita-desenhar 1300ms cubic-bezier(0.45, 0, 0.2, 1) 80ms backwards; }
+.estudo .caminho[data-entrada] .caminho-no .caminho-no__lente { animation: fita-no 360ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(140ms + var(--ordem) * 120ms) backwards; }
+.estudo .caminho[data-entrada] .caminho-no .caminho-no__texto { animation: fita-legenda 380ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(240ms + var(--ordem) * 120ms) backwards; }
+.estudo .caminho[data-entrada] .caminho-no[data-estado='atual'] .caminho-no__etiqueta { animation-delay: calc(320ms + var(--ordem) * 120ms); }
+.estudo .caminho[data-entrada] .caminho-parte { animation: caminho-aparecer 380ms ease-out calc(260ms + var(--ordem, 0) * 120ms) backwards; }
+.estudo .caminho[data-recem] .caminho-no[data-liberada] .caminho-no__etiqueta { animation-delay: 1500ms; }
+
+@keyframes fita-desenhar { from { stroke-dashoffset: 1; } }
+@keyframes fita-no { from { opacity: 0; scale: 0.6; } }
+@keyframes fita-legenda { from { opacity: 0; translate: 14px -50%; } }
+@keyframes fita-etiqueta { from { opacity: 0; translate: 18px -50%; rotate: 10deg; } }
+
+/* Topo da trilha: olho mono, título apertado e o placar "1/6 LIÇÕES" (sem anel, sem pontos). */
+.estudo .painel--trilha .trilha-topo { align-items: flex-end; }
+.estudo .painel--trilha .trilha-topo__rotulo { color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; }
+.estudo .painel--trilha .trilha-topo h1 { font-size: 2.125rem; line-height: 2.3125rem; letter-spacing: -0.04em; }
+/* Alvo B: a engrenagem é só o ícone (20 num alvo de 44), na ponta direita da linha do olho; sem caixa nem degrau. */
+.estudo .painel--trilha .trilha-topo__texto { position: relative; }
+.estudo .painel--trilha .trilha-topo__linha { min-height: 44px; padding-right: 48px; }
+.estudo .painel--trilha .trilha-topo__acoes { display: contents; }
+/* "Compartilhar" também vira só o ícone, ao lado da engrenagem (o nome e o estado ficam no aria-label e no title). */
+.estudo .painel--trilha .trilha-topo__linha:has(~ .trilha-topo__acoes .trilha-compartilhar) { padding-right: 92px; }
+.estudo .painel--trilha .trilha-compartilhar {
+  position: absolute; top: 7px; right: 44px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
+  display: grid; place-items: center; margin: 0; line-height: 0;
+  border: 0; color: var(--tinta); background: none; box-shadow: none; translate: none; font-size: 0; gap: 0;
+}
+/* A fita começa logo abaixo do título (alvo B): o mapa sobe até encostar no cabeçalho. */
+.estudo .painel--trilha > .caminho { margin-top: -24px; }
+.estudo .painel--trilha .trilha-compartilhar .icone { width: 20px; height: 20px; }
+.estudo .painel--trilha :is(.trilha-configurar, .trilha-compartilhar):active { opacity: 0.6; }
+.estudo .painel--trilha .trilha-configurar {
+  position: absolute; top: 0; right: 0;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+  border: 0; color: var(--tinta); background: none; box-shadow: none; translate: none;
+}
+.estudo .painel--trilha .trilha-configurar .icone { width: 20px; height: 20px; }
+/* O selo de sincronia some quando está salvo; atualizando ou sem rede, vira texto mono na linha do olho. */
+/* Salvo, o selo sai da vista mas continua como região viva (role=status): o leitor de tela ouve "Progresso salvo agora". */
+.estudo .painel--trilha .trilha-topo__selo:has(.selo-sincronia[data-estado='atualizado']) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.estudo .painel--trilha .trilha-topo__selo .selo-sincronia {
+  min-height: 0; padding: 0; border: 0; color: var(--tinta2); background: none; box-shadow: none;
+  font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.estudo .painel--trilha .trilha-topo__selo .selo-sincronia__ponto { display: none; }
+.estudo .painel--trilha .trilha-topo .anel { width: auto; height: auto; justify-items: end; align-self: flex-start; border-radius: 0; background: none; box-shadow: none; }
+.estudo .painel--trilha .trilha-topo .anel::before { display: none; }
+.estudo .painel--trilha .trilha-topo .anel__numero { color: var(--tinta); font: 700 3.25rem/0.9 Quicksand, sans-serif; letter-spacing: -0.05em; }
+.estudo .painel--trilha .trilha-topo .anel__numero small { color: #9aa0c2; font-size: inherit; }
+.estudo .painel--trilha .trilha-topo .anel__rotulo { margin-top: 4px; color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: none; }
+@media (max-width: 767px) {
+  /* O cabeçalho preso, opaco (papel a 100%): com a rolagem, nada aparece por trás dele. */
+  .estudo .painel--trilha .trilha-topo { background: var(--papel); }
+  .estudo .painel--trilha .trilha-topo[data-preso] { box-shadow: 0 2px 0 var(--tinta); }
+  .estudo .painel--trilha .trilha-topo h1 { font-size: 2.125rem; }
+  .estudo .painel--trilha .trilha-topo .anel { width: auto; height: auto; }
+}
+
+/* Retomada no mapa ("Próxima lição", o cartão fixo): bilhete na tinta com o olho mono. */
+.estudo[data-direcao='clareza'] .painel--trilha .trilha-proximo { border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 5px 0 var(--tinta); }
+.estudo[data-direcao='clareza'][data-navegacao] .painel--trilha .trilha-proximo { border: 0; box-shadow: var(--sombra-ilha); }
+.estudo .painel--trilha .trilha-proximo__rotulo { color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; }
+.estudo .painel--trilha .trilha-proximo__titulo { color: var(--tinta); }
+
+/*
+ * MINHAS TRILHAS (protótipo s4-b): a pilha. O próximo passo é o cartão azul na frente; as outras trilhas ficam atrás,
+ * inclinadas ±3°, em lavanda e ouro, tocáveis (o botão da trilha cobre a faixa) e com o "•••". "Nova trilha" tracejada.
+ */
+.estudo[data-direcao='clareza'] .painel--planos .planos-cabeca h1 { font-size: clamp(2.5rem, 12vw, 3.375rem); line-height: 0.96; letter-spacing: -0.05em; }
+.estudo .painel--planos .fita-pilha { position: relative; display: flex; width: min(100%, 40rem); flex-direction: column; margin-top: 52px; }
+.estudo .painel--planos .fita-pilha__stu { position: absolute; top: -50px; right: 10px; z-index: 0; width: 72px; }
+.estudo .painel--planos .fita-pilha__stu img { display: block; width: 100%; height: auto; }
+.estudo .painel--planos .fita-pilha > .planos-secao-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha > .planos-ativos { order: -1; display: flex; flex-direction: column; margin: 0; padding: 0 4px; }
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha .planos-ativos > li { position: relative; margin-bottom: -28px; animation: none; }
+.estudo .painel--planos .fita-pilha .planos-ativos > li:has(details[open]) { z-index: 5; }
+
+/* As trilhas de trás: uma faixa com o título e a contagem mono; o resto do cartão fica escondido pela da frente. */
+.estudo .painel--planos .fita-pilha .plano-cartao {
+  --incl: 3deg;
+  --incl-de: 6deg;
+  position: relative;
+  display: block;
+  min-height: 88px;
+  padding: 16px 20px 34px;
+  overflow: visible;
+  border: 2px solid var(--tinta);
+  border-radius: 24px;
+  color: var(--tinta);
+  background: var(--lavanda);
+  box-shadow: 0 5px 0 var(--tinta);
+  rotate: var(--incl);
+  transition: translate 110ms ease-out;
+}
+.estudo .painel--planos .fita-pilha .planos-ativos > li:nth-child(even) .plano-cartao { --incl: -3deg; --incl-de: -6deg; background: var(--ouro); }
+.estudo .painel--planos .fita-pilha .plano-cartao:has(.plano-cartao__corpo > .botao:active) { translate: 0 3px; }
+.estudo .painel--planos .fita-pilha .plano-cartao__cena { display: none; }
+/* A capa escolhida continua nas trilhas de trás, como miniatura de 48 à esquerda do título. */
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__capa) {
+  position: absolute; top: 14px; left: 16px; display: block; width: 48px; height: 48px; overflow: hidden;
+  border: 2px solid var(--tinta); border-radius: 12px;
+}
+.estudo .painel--planos .fita-pilha .plano-cartao__cena .plano-cartao__capa { width: 100%; height: 100%; }
+.estudo .painel--planos .fita-pilha .plano-cartao:has(.plano-cartao__capa) { padding-left: 76px; }
+.estudo .painel--planos .fita-pilha .plano-cartao__corpo { position: static; display: block; padding: 0; }
+.estudo .painel--planos .fita-pilha .plano-cartao__corpo > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-right: 48px; }
+.estudo .painel--planos .fita-pilha .plano-cartao__corpo h2 { flex: 1 1 0; min-width: 0; font: 800 1rem/1.25 Nunito, sans-serif; overflow-wrap: anywhere; }
+.estudo .painel--planos .fita-pilha .plano-cartao__contagem { font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.08em; }
+.estudo .painel--planos .fita-pilha :is(.plano-cartao, .plano-destaque) .progresso .barra,
+.estudo .painel--planos .fita-pilha .plano-cartao .progresso,
+.estudo .painel--planos .fita-pilha .progresso__percentual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.estudo .painel--planos .fita-pilha .plano-cartao :is(.marca-recebida, .selo-compartilhada) { flex-basis: 100%; }
+/* O botão da trilha cobre a faixa inteira (continua com o nome "Continuar: …" para o leitor de tela). */
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha .plano-cartao__corpo > .botao {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0;
+  transform: none;
+}
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha .plano-cartao__corpo > .botao:focus-visible { outline: 3px solid var(--acao); outline-offset: 4px; }
+.estudo .painel--planos .fita-pilha .plano-cartao > .plano-cartao__menu { top: 8px; right: 10px; z-index: 2; }
+.estudo .painel--planos .fita-pilha .plano-cartao__menu > summary { color: var(--tinta); background: rgb(255 255 255 / 0.6); backdrop-filter: none; }
+
+/* O próximo passo: o cartão azul na frente, título grande em branco, "1/6" gigante, segmentos e o retrô branco. */
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha > .plano-destaque {
+  --incl: 0deg;
+  --incl-de: 0deg;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 20px 22px 22px;
+  border: 2px solid var(--tinta);
+  border-radius: 26px;
+  color: var(--fundo);
+  background: var(--acao);
+  box-shadow: 0 6px 0 var(--tinta);
+}
+.estudo .painel--planos .fita-pilha .plano-destaque__cena { display: none; }
+.estudo .painel--planos .fita-pilha .plano-destaque__cena:has(.plano-destaque__capa) { display: block; height: 96px; margin-bottom: 14px; overflow: hidden; border: 2px solid var(--tinta); border-radius: 16px; }
+.estudo .painel--planos .fita-pilha .plano-destaque__corpo { position: static; gap: 0; }
+.estudo .painel--planos .fita-pilha .plano-destaque__rotulo { color: rgb(255 255 255 / 0.94); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; }
+.estudo .painel--planos .fita-pilha .plano-destaque__corpo h2 { max-width: calc(100% - 96px); margin-top: 10px; color: var(--fundo); font: 700 2rem/1 Quicksand, sans-serif; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.estudo .painel--planos .fita-pilha .plano-destaque__placar { position: absolute; top: 60px; right: 20px; font: 700 4rem/1 Quicksand, sans-serif; letter-spacing: -0.05em; }
+.estudo .painel--planos .fita-pilha .plano-destaque__placar small { color: #bfd0ff; font-size: 1.75rem; }
+.estudo .painel--planos .fita-pilha .plano-destaque .progresso { margin-top: 10px; }
+/* Texto pequeno sobre o azul: branco a 94% (cerca de 4,7:1 sobre #2563ff; a 85% ficaria abaixo de 4,5:1). */
+.estudo .painel--planos .fita-pilha .plano-destaque .progresso__legenda,
+.estudo .painel--planos .fita-pilha .plano-destaque .progresso__legenda > span { color: rgb(255 255 255 / 0.94); font-size: 0.9375rem; font-weight: 600; }
+.estudo .painel--planos .fita-pilha .plano-destaque :is(.marca-recebida, .selo-compartilhada) { margin-top: 8px; color: var(--fundo); }
+.estudo .painel--planos .plano-destaque__segmentos { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 16px 0 18px; }
+.estudo .painel--planos .plano-destaque__segmentos > i { height: 12px; border: 2px solid var(--tinta); border-radius: 4px; background: rgb(255 255 255 / 0.9); }
+.estudo .painel--planos .plano-destaque__segmentos > i[data-feito] { background: var(--marca); }
+.estudo .painel--planos .fita-pilha .plano-destaque__acoes { justify-items: stretch; }
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha .plano-destaque__acoes > .botao { width: 100%; min-height: 56px; color: var(--tinta); background: var(--fundo); }
+.estudo .painel--planos .fita-pilha .plano-destaque > .plano-cartao__menu { top: 12px; right: 12px; }
+.estudo .painel--planos .fita-pilha .plano-destaque .plano-cartao__menu > summary { color: var(--fundo); background: rgb(255 255 255 / 0.16); backdrop-filter: none; }
+
+/* "Nova trilha" tracejada, embaixo da pilha. */
+.estudo[data-direcao='clareza'] .painel--planos > .botao.planos-nova {
+  width: min(100%, 40rem);
+  min-height: 52px;
+  margin-top: 10px;
+  border: 2.5px dashed var(--tinta);
+  border-radius: 18px;
+  color: var(--tinta);
+  background: transparent;
+  box-shadow: none;
+}
+.estudo[data-direcao='clareza'] .painel--planos > .botao.planos-nova:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+
+/* Sem trilhas: o convite num bilhete picotado, com o Stu da pilha. */
+/* O vazio de Minhas trilhas no papel do bilhete (o mesmo de .bilhete). */
+.estudo .painel .planos-vazio { position: relative; border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 6px 0 var(--tinta); }
+.estudo .planos-vazio .planos-vazio__halo { width: auto; height: auto; justify-items: start; background: none; border-radius: 0; }
+.estudo .planos-vazio > .picote { margin: 4px -24px; }
+
+/* M6: as cartas sobem em sequência (360 ms, 80 ms entre elas) e assentam a inclinação, de ±6° a ±3°. */
+@media (prefers-reduced-motion: no-preference) {
+  .estudo .painel--planos .fita-pilha .plano-cartao { animation: fita-carta 360ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--ordem, 0) * 80ms) backwards; }
+  .estudo[data-direcao='clareza'] .painel--planos .fita-pilha > .plano-destaque { animation: fita-carta 360ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--cartas, 0) * 80ms) backwards; }
+  .estudo .painel--planos .fita-pilha__stu { animation: fita-carta-stu 360ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--cartas, 0) * 80ms + 200ms) backwards; }
+}
+@keyframes fita-carta { from { opacity: 0; translate: 0 28px; rotate: var(--incl-de); } }
+@keyframes fita-carta-stu { from { opacity: 0; translate: 0 24px; } }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * A proposta (src/app/previa-trilha.tsx), igual ao mapa da trilha (alvo B): a fita azul em zigue-zague na metade esquerda
+ * com o assunto impresso, os nós brancos cheios com o número mono SOBRE a fita, as legendas na coluna da direita (olho
+ * "LIÇÃO 0X" e título; "PARTE N" com o fio na tinta na primeira lição de uma parte) e o Stu embaixo à direita. O entorno
+ * (cabeçalho, placa, rodapé) é de fita-pedido.css.
+ */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-mapa { --passo: 128px; --centro: 44px; position: relative; background: var(--papel); }
+.estudo[data-direcao='clareza'] .painel--geracao :is(.previa-no, .previa-no:first-child, .previa-chegada, .previa-vaga) { background: none; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no[data-fronteira] { height: calc(var(--passo) + 24px); }
+.estudo[data-direcao='clareza'] .painel--geracao:is([data-fase=salvando],[data-fase=criada]) .previa-percurso::before { background: none; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no:nth-child(odd) { --x: 13% !important; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no:nth-child(even) { --x: 41% !important; }
+.estudo[data-direcao='clareza'] .painel--geracao :is(.previa-cenario, .previa-ligacao, .previa-no > .mundo-fronteira) { display: none; }
+/* "Parte N" sai do selo entre as linhas (fica para o leitor de tela) e vai para a legenda. */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-marco { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A fita: borda na tinta, faixa azul e o assunto em mono branco; desenha-se ao aparecer (com movimento reduzido, pronta). */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-fita { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.estudo[data-direcao='clareza'] .painel--geracao :is(.previa-fita__borda, .previa-fita__faixa) { fill: none; stroke-linecap: round; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-fita__borda { stroke: var(--tinta); stroke-width: 64px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-fita__faixa { stroke: var(--acao); stroke-width: 56px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-fita__texto { fill: #fff; font: 700 12px var(--mono); letter-spacing: 2.2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .estudo[data-direcao='clareza'] .painel--geracao :is(.previa-fita__borda, .previa-fita__faixa) { stroke-dasharray: 1; animation: fita-desenhar 1300ms cubic-bezier(0.45, 0, 0.2, 1) 80ms backwards; }
+  .estudo[data-direcao='clareza'] .painel--geracao .previa-fita__texto { animation: caminho-aparecer 400ms ease-out 900ms backwards; }
+}
+
+/*
+ * Cada lição é um bilhete que dá um norte (pedido do Miguel): olho "LIÇÃO 0X" com a miniatura, o título e o resumo ("o que
+ * a pessoa vai saber fazer depois dela") sempre à vista, na coluna da direita, ligado ao nó por um fio na tinta (como o
+ * cordão do AGORA no mapa). A linha cresce com o bilhete; o nó fica na altura do olho, sobre a fita.
+ */
+.estudo[data-direcao='clareza'] .painel--geracao :is(.previa-no, .previa-no[data-fronteira], .previa-no:has(.previa-stu)) { --topo-no: 4px; height: auto; padding-bottom: 28px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no[data-fronteira] { padding-bottom: 40px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no:has(.previa-no__parte) { --topo-no: 30px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__centro { width: 100%; height: auto; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__alvo {
+  --ladono: 60px; position: relative; top: 0; left: 0; display: block; width: 100%; max-width: none; height: auto; border-radius: 0; transform: none; cursor: default;
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__alvo::before {
+  content: ''; position: absolute; z-index: 1; top: calc(var(--topo-no) + var(--ladono) / 2 - 1px);
+  left: calc(var(--x) + var(--ladono) / 2); right: calc(59% - 42px); height: 2.5px; background: var(--tinta);
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__face {
+  position: absolute; z-index: 2; top: var(--topo-no); left: var(--x); translate: -50% 0; width: var(--ladono); height: var(--ladono);
+  border: 3px solid var(--tinta); color: var(--tinta); background: var(--fundo);
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__face > .icone { display: none; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__numero { font: 700 1.25rem/1 var(--mono); letter-spacing: -0.02em; }
+.estudo[data-direcao='clareza'] .painel--geracao[data-fase='criada'] [data-primeiro] .previa-no__face { border-color: var(--tinta); color: #fff; background: var(--acao); }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__legenda { position: relative; z-index: 2; margin: 0 12px 0 calc(41% + 42px); text-align: start; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__parte {
+  display: block; margin-bottom: 8px; padding-top: 6px; border-top: 2.5px solid var(--tinta);
+  color: var(--tinta); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__bilhete {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'mini olho' 'titulo titulo' 'resumo resumo'; align-items: center; gap: 6px 8px;
+  padding: 10px 12px 12px; border: 2px solid var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta);
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura {
+  grid-area: mini; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--tinta); border-radius: 6px; color: var(--tinta); background: var(--nevoa);
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura .icone { width: 14px; height: 14px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura[data-stu] { width: 56px; height: 56px; overflow: hidden; border-radius: 12px; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura[data-stu] img { display: block; width: 48px; height: auto; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__olho { grid-area: olho; margin: 0; color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__titulo { grid-area: titulo; margin: 0; padding: 0; border-radius: 0; color: var(--tinta); background: none; font: 800 0.875rem/1.3 Nunito, sans-serif; text-align: start; text-wrap: pretty; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no__resumo {
+  grid-area: resumo; margin: 0; color: var(--tinta2); font: 600 0.8125rem/1.4 Nunito, sans-serif;
+}
+/* Com a coluna larga, a miniatura vai para a esquerda do texto, como no mock. */
+@media (min-width: 600px) {
+  .estudo[data-direcao='clareza'] .painel--geracao .previa-no__bilhete { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'mini olho' 'mini titulo' 'mini resumo'; align-items: start; column-gap: 12px; }
+  .estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura:not([data-stu]) { width: 40px; height: 40px; border-radius: 10px; }
+  .estudo[data-direcao='clareza'] .painel--geracao .previa-no__miniatura .icone { width: 20px; height: 20px; }
+}
+/* Os bilhetes pousam em sequência (120 ms entre um e outro); com movimento reduzido, já parados. */
+@media (prefers-reduced-motion: no-preference) {
+  .estudo[data-direcao='clareza'] .painel--geracao .previa-no__bilhete { animation: fita-bilhete-pousar 380ms cubic-bezier(0.2, 0.8, 0.3, 1.1) calc(300ms + var(--i, 0) * 120ms) backwards; }
+}
+@keyframes fita-bilhete-pousar { from { opacity: 0; translate: 0 -12px; } }
+/* O Stu embaixo à direita, abaixo do bilhete da terceira lição. */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-no .previa-stu { position: relative; top: auto; right: auto; left: auto; display: block; margin: 10px 28px 0 auto; }
+/* "Ver o fim da trilha" na Fita: um bilhete pequeno (branco, contorno e degrau na tinta), não a pílula azul. */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-seguir {
+  bottom: 20px; min-height: 44px; padding: 0 14px; border: 2px solid var(--tinta); border-radius: 12px;
+  color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); font: 800 0.875rem/1.3 Nunito, sans-serif;
+}
+.estudo[data-direcao='clareza'] .painel--geracao .previa-seguir:active { translate: 0 4px; box-shadow: none; }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-seguir:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
+/* O troféu onde a fita termina, num anel na tinta. */
+.estudo[data-direcao='clareza'] .painel--geracao .previa-premio { box-shadow: 0 0 0 7px var(--papel), 0 0 0 10px var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--geracao .previa-chegada > span:not(.previa-ligacao) { background: none; color: var(--tinta); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Pós-junção (#153, meta diária): a linha "Hoje: X de Y lição" entra na gramática da Fita, como um segundo olho mono logo
+ * abaixo de "SUA TRILHA", dentro da altura da linha do olho (44): o cabeçalho não cresce e o Stu cabe em 360x800.
+ */
+.estudo .painel--trilha .trilha-topo__texto { display: flex; flex-direction: column; }
+.estudo .painel--trilha .trilha-topo__texto > * { order: 1; }
+.estudo .painel--trilha .trilha-topo__texto > :is(.trilha-topo__linha, .trilha-topo__meta) { order: 0; }
+.estudo .painel--trilha .trilha-topo__texto:has(> .trilha-topo__meta) > .trilha-topo__linha { min-height: 30px; align-items: flex-end; }
+.estudo .painel--trilha .trilha-topo__meta {
+  min-height: 14px; margin: 0; padding-right: 48px;
+  color: var(--tinta2); font: 700 0.6875rem/14px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.estudo .painel--trilha .trilha-topo__texto:has(.trilha-compartilhar) > .trilha-topo__meta { padding-right: 92px; }
+/* Telas baixas (360x800): o passo de nó a nó encolhe um pouco para o Stu da lição 04 caber inteiro acima da barra. */
+@media (max-height: 820px) {
+  .estudo .caminho .caminho-nos > .caminho-no { padding-bottom: 56px !important; }
+  .estudo .caminho .caminho-nos > .caminho-no:has(+ .caminho-no[data-estado='atual']) { padding-bottom: 72px !important; }
+  .estudo .caminho .caminho-nos > .caminho-no[data-estado='atual'] { padding-bottom: 72px !important; }
+  .estudo .caminho .caminho-nos > .caminho-no:has(> .caminho-stu-fita) { padding-bottom: 150px !important; }
+  .estudo .caminho .caminho-inicio { padding-bottom: 36px; }
+}
+
+/* A etiqueta da atual em mapas estreitos (360): o olho "AGORA · LIÇÃO 1" não quebra e o título cabe sem uma palavra por linha. */
+@container (max-width: 375px) {
+  .estudo .caminho .caminho-no[data-estado='atual'] .caminho-no__etiqueta { padding-inline: 12px; }
+  .estudo .caminho .caminho-no__etiqueta-olho { letter-spacing: 0.06em; white-space: nowrap; }
+  .estudo .caminho .caminho-no[data-estado] .caminho-no__etiqueta-titulo { font-size: 0.9375rem; line-height: 1.15; }
+}
+
+/* Carregando a trilha: o esqueleto da Fita (olho, título, placar; a fita clara com os nós e as legendas à direita). */
+.estudo[data-direcao='clareza'] .skeleton-trilha { gap: 12px; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__cabecalho { grid-template-columns: 1fr 56px; gap: 8px 16px; padding: 10px 0 0; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__cabecalho span:nth-child(1) { grid-column: 1; width: 34%; height: 12px; margin-block: 16px 6px; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__cabecalho span:nth-child(2) { grid-column: 1; width: 86%; height: 30px; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__cabecalho span:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 56px; height: 48px; border-radius: 12px; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__caminho {
+  position: relative; display: grid; gap: 44px; margin-inline: -16px; padding: 24px 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 420' preserveAspectRatio='none'%3E%3Cpath d='M13 0L13 54C13 106 41 106 41 158C41 210 13 210 13 262C13 314 41 314 41 366L41 420' fill='none' stroke='%23e3e8ff' stroke-width='56' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  border-radius: 0;
+}
+.estudo[data-direcao='clareza'] .skeleton-trilha__no { position: relative; width: auto; height: 60px; margin: 0; border-radius: 0; background: none; box-shadow: none; }
+.estudo[data-direcao='clareza'] .skeleton-trilha__no::before {
+  content: ''; position: absolute; top: 0; left: calc(13% - 30px); width: 60px; height: 60px; box-sizing: border-box;
+  border: 3px solid var(--gelo); border-radius: 50%; background: var(--fundo);
+}
+.estudo[data-direcao='clareza'] .skeleton-trilha__no:nth-child(even)::before { left: calc(41% - 30px); }
+.estudo[data-direcao='clareza'] .skeleton-trilha__no::after {
+  content: ''; position: absolute; top: 15px; left: calc(54% + 14px); right: 16px; height: 30px;
+  background: linear-gradient(var(--gelo) 0 0) no-repeat 0 0 / 40% 10px, linear-gradient(var(--gelo) 0 0) no-repeat 0 100% / 90% 14px;
+}
+
+/* Trilha concluída: bilhete na tinta, o título com a marca-texto (o troféu fica fora da faixa); texto e ações iguais. */
+.estudo .painel--trilha .trilha-concluida {
+  gap: 6px; padding: 16px 18px 18px;
+  border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 5px 0 var(--tinta); color: var(--tinta);
+}
+.estudo .painel--trilha .trilha-concluida__titulo {
+  width: fit-content; padding-right: 4px; color: var(--tinta);
+  font: 700 1.375rem/1.2 Quicksand, sans-serif; letter-spacing: -0.02em;
+  background: linear-gradient(var(--marca), var(--marca)) no-repeat 30px 88% / calc(100% - 30px) 34%;
+}
+.estudo .painel--trilha .trilha-concluida__titulo .icone { color: var(--tinta); }
+.estudo .painel--trilha .trilha-concluida > p:not(.trilha-concluida__titulo) { color: var(--tinta2); font-size: 0.9375rem; line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .estudo .painel--trilha .trilha-concluida__titulo { background-size: 0% 34%; animation: fita-marca-titulo 420ms cubic-bezier(0.2, 0, 0, 1) 120ms forwards; }
+}
+@keyframes fita-marca-titulo { to { background-size: calc(100% - 30px) 34%; } }
+/* Enquanto o esqueleto da trilha está à vista, o painel anterior (Minhas trilhas, na abertura direto pelo link) não aparece embaixo dele. */
+.estudo-principal > .skeleton-trilha ~ .painel { display: none; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Revisão da Garça: a Fita troca só a pele; ação, estado e texto voltam à vista.
+ */
+/* A trilha de trás abre pelo toque em qualquer ponto da carta: um <button> absoluto não estica com inset: 0 (encolhe ao
+   conteúdo), então largura e altura vão a 100%. O link de autoria e o "•••" ficam por cima dele. */
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha .plano-cartao__corpo > .botao { top: 0; left: 0; width: 100%; height: 100%; }
+.estudo .painel--planos .fita-pilha .plano-cartao .marca-recebida a { position: relative; z-index: 2; }
+/* Com mais de duas trilhas atrás, a pilha desfaz: o próximo passo fica no alto e as outras vêm embaixo, em lista, na mesma
+   ordem de leitura. Até duas, a pilha do protótipo. */
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha:has(.planos-ativos > li:nth-child(3)) > .planos-ativos { order: 1; margin-top: 20px; }
+.estudo[data-direcao='clareza'] .painel--planos .fita-pilha:has(.planos-ativos > li:nth-child(3)) .planos-ativos > li { margin-bottom: 14px; }
+.estudo .painel--planos .fita-pilha:has(.planos-ativos > li:nth-child(3)) .plano-cartao { --incl: 0deg; --incl-de: 0deg; min-height: 0; padding-bottom: 16px; }
+.estudo .painel--planos .fita-pilha:has(.planos-ativos > li:nth-child(3)) .planos-ativos > li:nth-child(even) .plano-cartao { --incl: 0deg; --incl-de: 0deg; }
+/* "Concluída" de volta nas trilhas de trás: olho mono com o troféu, acima do título (com ou sem capa). */
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__selo):not(:has(.plano-cartao__capa)) {
+  position: absolute; inset: 0; display: block; height: auto; overflow: visible; background: none; pointer-events: none;
+}
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__selo) > :not(.plano-cartao__selo, .plano-cartao__capa) { display: none; }
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__selo):has(.plano-cartao__capa) { overflow: visible; }
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__selo) .plano-cartao__capa { border-radius: 10px; }
+.estudo .painel--planos .fita-pilha .plano-cartao__selo {
+  top: 14px; left: 20px; gap: 4px; padding: 0; border-radius: 0; color: var(--tinta); background: none;
+  font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.estudo .painel--planos .fita-pilha .plano-cartao__cena:has(.plano-cartao__capa) .plano-cartao__selo { top: 0; left: 60px; }
+.estudo .painel--planos .fita-pilha .plano-cartao__selo .icone { width: 14px; height: 14px; }
+.estudo .painel--planos .fita-pilha .plano-cartao:has(.plano-cartao__selo) .plano-cartao__corpo > div { margin-top: 20px; }
+/* Selos de compartilhamento na carta azul: bilhete branco com a tinta (cada estado acima de 4,5:1). */
+.estudo .painel--planos .fita-pilha .plano-destaque .selo-compartilhada,
+.estudo .painel--planos .fita-pilha .plano-destaque .selo-compartilhada[data-estado] {
+  border: 2px solid var(--tinta); color: var(--tinta); background: var(--fundo); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+/* O denominador do placar ("/6") escurece: 3,5:1 sobre o papel (texto grande). */
+.estudo .painel--trilha .trilha-topo .anel__numero small { color: #7a82a8; }
+/* O reforço da lição atual também na etiqueta (entre o título e o "Começar"). */
+.estudo .caminho .caminho-no__etiqueta > .caminho-ponte { order: 1; display: flex; align-items: center; gap: 4px; margin: -6px 0 10px; color: var(--tinta); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.estudo .caminho .caminho-no__etiqueta > .caminho-ponte[data-rever] { color: #9a5b00; }
+.estudo .caminho .caminho-no__etiqueta > .caminho-ponte .icone { width: 14px; height: 14px; }
+.estudo .caminho .caminho-no__etiqueta-acao { order: 2; }
+
+/*
+ * Revisão da Garça, pilha (Vitrine): o link de autoria e o estado vazio na carta azul com contraste. O percentual e o
+ * título "Outras trilhas" continuam fora da vista, como no protótipo: o percentual já vai no progressbar (aria-valuenow) e o
+ * título é só para leitor de tela, nomeando a lista (a ordem do DOM da pilha segue a visual; veja estudo.tsx).
+ */
+/* O nome de quem compartilhou, na carta azul: branco sublinhado (6:1); antes, o azul do link sobre o azul (1:1). */
+.estudo .painel--planos .fita-pilha .plano-destaque .marca-recebida a { color: var(--fundo); text-decoration: underline; text-underline-offset: 3px; }
+/* Sem dado de progresso, o estado vazio em branco (5,5:1; o texto2 sumia no azul). */
+.estudo .painel--planos .fita-pilha .plano-destaque .progresso-vazio { margin-top: 10px; color: rgb(255 255 255 / 0.94); font-size: 0.9375rem; }

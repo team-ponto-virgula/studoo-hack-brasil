@@ -247,6 +247,791 @@
         "M"
       ],
       "alt": "Livro"
+    },
+    {
+      "nome": "stu-bilhete",
+      "origem": "poses/bilhete.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu sorrindo e oferecendo um bilhete em branco com bordas picotadas",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-impressora",
+      "origem": "poses/impressora.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu acompanhando a tira de papel que sai de uma impressora lavanda",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-marca-texto",
+      "origem": "poses/marca-texto.png",
+      "recorte": "quadro",
+      "faixas": [
+        "P",
+        "M"
+      ],
+      "alt": "Stu grifando um papel com um marca-texto amarelo",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-carimbo",
+      "origem": "poses/carimbo.png",
+      "recorte": "quadro",
+      "faixas": [
+        "P",
+        "M"
+      ],
+      "alt": "Stu sorrindo com um carimbo na mão",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "stu-pilha",
+      "origem": "poses/pilha.png",
+      "recorte": "justo",
+      "faixas": [
+        "M",
+        "G"
+      ],
+      "alt": "Stu espiando por trás de uma pilha de cartões",
+      "faixasAnimadas": [
+        "M"
+      ]
+    },
+    {
+      "nome": "assunto-violao",
+      "origem": "assuntos/violao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com violão acústico no colo, tocando"
+    },
+    {
+      "nome": "assunto-viagem-idiomas",
+      "origem": "assuntos/viagem-idiomas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com mala de rodinhas e passaporte sem escrita"
+    },
+    {
+      "nome": "assunto-culinaria",
+      "origem": "assuntos/culinaria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com avental, colher de pau e panela"
+    },
+    {
+      "nome": "assunto-fracoes",
+      "origem": "assuntos/fracoes.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pizza redonda com uma fatia levantada"
+    },
+    {
+      "nome": "assunto-contas",
+      "origem": "assuntos/contas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com calculadora com teclas sem números"
+    },
+    {
+      "nome": "assunto-geometria",
+      "origem": "assuntos/geometria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com esquadro triangular e compasso de desenho"
+    },
+    {
+      "nome": "assunto-graficos",
+      "origem": "assuntos/graficos.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com placa com gráfico de barras"
+    },
+    {
+      "nome": "assunto-quimica",
+      "origem": "assuntos/quimica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com frasco de laboratório com líquido e bolhas"
+    },
+    {
+      "nome": "assunto-biologia",
+      "origem": "assuntos/biologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com microscópio óptico"
+    },
+    {
+      "nome": "assunto-fisica",
+      "origem": "assuntos/fisica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com modelo de átomo flutuando"
+    },
+    {
+      "nome": "assunto-astronomia",
+      "origem": "assuntos/astronomia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com telescópio e duas estrelas"
+    },
+    {
+      "nome": "assunto-programacao",
+      "origem": "assuntos/programacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com notebook com símbolo de código"
+    },
+    {
+      "nome": "assunto-historia",
+      "origem": "assuntos/historia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pergaminho e ampulheta"
+    },
+    {
+      "nome": "assunto-geografia",
+      "origem": "assuntos/geografia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com globo terrestre no suporte"
+    },
+    {
+      "nome": "assunto-leitura",
+      "origem": "assuntos/leitura.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com livro aberto"
+    },
+    {
+      "nome": "assunto-redacao",
+      "origem": "assuntos/redacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com caderno e lápis"
+    },
+    {
+      "nome": "assunto-conversa",
+      "origem": "assuntos/conversa.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com dois balões de fala"
+    },
+    {
+      "nome": "assunto-desenho",
+      "origem": "assuntos/desenho.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com paleta de tinta e pincel"
+    },
+    {
+      "nome": "assunto-fotografia",
+      "origem": "assuntos/fotografia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com câmera com lente"
+    },
+    {
+      "nome": "assunto-piano",
+      "origem": "assuntos/piano.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com teclado musical"
+    },
+    {
+      "nome": "assunto-canto",
+      "origem": "assuntos/canto.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com microfone de mão"
+    },
+    {
+      "nome": "assunto-futebol",
+      "origem": "assuntos/futebol.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com bola de futebol"
+    },
+    {
+      "nome": "assunto-corrida",
+      "origem": "assuntos/corrida.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tênis de corrida e cronômetro"
+    },
+    {
+      "nome": "assunto-meditacao",
+      "origem": "assuntos/meditacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pose serena de pernas cruzadas"
+    },
+    {
+      "nome": "assunto-financas",
+      "origem": "assuntos/financas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com cofrinho de porquinho e moedas"
+    },
+    {
+      "nome": "assunto-negocios",
+      "origem": "assuntos/negocios.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com maleta e seta ascendente"
+    },
+    {
+      "nome": "assunto-marketing",
+      "origem": "assuntos/marketing.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com megafone"
+    },
+    {
+      "nome": "assunto-ideias",
+      "origem": "assuntos/ideias.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com lâmpada acesa"
+    },
+    {
+      "nome": "assunto-justica",
+      "origem": "assuntos/justica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com balança de dois pratos"
+    },
+    {
+      "nome": "assunto-saude",
+      "origem": "assuntos/saude.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com estetoscópio"
+    },
+    {
+      "nome": "assunto-jardinagem",
+      "origem": "assuntos/jardinagem.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com regador e vaso com broto"
+    },
+    {
+      "nome": "assunto-robotica",
+      "origem": "assuntos/robotica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com engrenagem e chave inglesa"
+    },
+    {
+      "nome": "assunto-xadrez",
+      "origem": "assuntos/xadrez.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com peça de xadrez em forma de cavalo"
+    },
+    {
+      "nome": "assunto-memoria",
+      "origem": "assuntos/memoria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com cartões de estudo em leque"
+    },
+    {
+      "nome": "assunto-prova",
+      "origem": "assuntos/prova.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com folha de prova e despertador"
+    },
+    {
+      "nome": "assunto-direcao",
+      "origem": "assuntos/direcao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com volante de carro"
+    },
+    {
+      "nome": "assunto-entrevista",
+      "origem": "assuntos/entrevista.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com gravata e pose confiante"
+    },
+    {
+      "nome": "assunto-emocoes",
+      "origem": "assuntos/emocoes.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com coração nas mãos"
+    },
+    {
+      "nome": "assunto-musica",
+      "origem": "assuntos/musica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com fone e notas musicais"
+    },
+    {
+      "nome": "assunto-animais",
+      "origem": "assuntos/animais.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com gato e símbolo de patinha"
+    },
+    {
+      "nome": "assunto-idiomas",
+      "origem": "assuntos/idiomas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com dicionário e balão com interrogação"
+    },
+    {
+      "nome": "assunto-natureza",
+      "origem": "assuntos/natureza.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com folha e lupa"
+    },
+    {
+      "nome": "assunto-danca",
+      "origem": "assuntos/danca.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pose de dança com pé erguido"
+    },
+    {
+      "nome": "assunto-economia",
+      "origem": "assuntos/economia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pilhas de moedas e gráfico de linha"
+    },
+    {
+      "nome": "assunto-artesanato",
+      "origem": "assuntos/artesanato.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com novelo de lã e agulhas"
+    },
+    {
+      "nome": "assunto-eletronica",
+      "origem": "assuntos/eletronica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com placa de circuito e componente"
+    },
+    {
+      "nome": "assunto-matematica-algebra",
+      "origem": "assuntos/matematica-algebra.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com balança com cubo e esferas"
+    },
+    {
+      "nome": "assunto-probabilidade",
+      "origem": "assuntos/probabilidade.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com dois dados grandes"
+    },
+    {
+      "nome": "assunto-arquitetura",
+      "origem": "assuntos/arquitetura.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com maquete de casa"
+    },
+    {
+      "nome": "assunto-geologia",
+      "origem": "assuntos/geologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com cristal e martelo de geólogo"
+    },
+    {
+      "nome": "assunto-costura",
+      "origem": "assuntos/costura.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com máquina de costura"
+    },
+    {
+      "nome": "assunto-natacao",
+      "origem": "assuntos/natacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com boia e óculos de natação"
+    },
+    {
+      "nome": "assunto-ceramica",
+      "origem": "assuntos/ceramica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com vaso de barro no torno"
+    },
+    {
+      "nome": "assunto-cinema",
+      "origem": "assuntos/cinema.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com claquete de cinema"
+    },
+    {
+      "nome": "assunto-seguranca-digital",
+      "origem": "assuntos/seguranca-digital.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com cadeado e escudo"
+    },
+    {
+      "nome": "assunto-paleontologia",
+      "origem": "assuntos/paleontologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com fóssil de amonite"
+    },
+    {
+      "nome": "assunto-meteorologia",
+      "origem": "assuntos/meteorologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com nuvem, sol e gota"
+    },
+    {
+      "nome": "assunto-anatomia",
+      "origem": "assuntos/anatomia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com modelo do esqueleto da mão"
+    },
+    {
+      "nome": "assunto-filosofia",
+      "origem": "assuntos/filosofia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com busto clássico"
+    },
+    {
+      "nome": "assunto-marcenaria",
+      "origem": "assuntos/marcenaria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com plaina manual e madeira"
+    },
+    {
+      "nome": "assunto-bateria",
+      "origem": "assuntos/bateria.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tambor e baquetas"
+    },
+    {
+      "nome": "assunto-violino",
+      "origem": "assuntos/violino.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com violino e arco"
+    },
+    {
+      "nome": "assunto-teatro",
+      "origem": "assuntos/teatro.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com máscaras teatrais"
+    },
+    {
+      "nome": "assunto-origami",
+      "origem": "assuntos/origami.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tsuru de papel"
+    },
+    {
+      "nome": "assunto-design",
+      "origem": "assuntos/design.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com leque de amostras de cor"
+    },
+    {
+      "nome": "assunto-edicao-video",
+      "origem": "assuntos/edicao-video.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com tira de filme e tesoura"
+    },
+    {
+      "nome": "assunto-podcast",
+      "origem": "assuntos/podcast.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com microfone de mesa com fone"
+    },
+    {
+      "nome": "assunto-jornalismo",
+      "origem": "assuntos/jornalismo.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com microfone de reportagem e bloco"
+    },
+    {
+      "nome": "assunto-arqueologia",
+      "origem": "assuntos/arqueologia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com pincel sobre fragmento de vaso"
+    },
+    {
+      "nome": "assunto-oceanografia",
+      "origem": "assuntos/oceanografia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com onda e boia oceanográfica"
+    },
+    {
+      "nome": "assunto-energia-solar",
+      "origem": "assuntos/energia-solar.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com painel solar e sol"
+    },
+    {
+      "nome": "assunto-reciclagem",
+      "origem": "assuntos/reciclagem.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com recipiente de reciclagem e garrafa"
+    },
+    {
+      "nome": "assunto-matematica-tempo",
+      "origem": "assuntos/matematica-tempo.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com relógio didático analógico"
+    },
+    {
+      "nome": "assunto-medidas",
+      "origem": "assuntos/medidas.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com fita métrica desenrolada"
+    },
+    {
+      "nome": "assunto-gramatica",
+      "origem": "assuntos/gramatica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com blocos de frase e peças de pontuação"
+    },
+    {
+      "nome": "assunto-alfabetizacao",
+      "origem": "assuntos/alfabetizacao.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com blocos de encaixe com pictogramas"
+    },
+    {
+      "nome": "assunto-biblioteconomia",
+      "origem": "assuntos/biblioteconomia.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com livros em prateleira e ficha"
+    },
+    {
+      "nome": "assunto-pesquisa",
+      "origem": "assuntos/pesquisa.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com lupa sobre ficha de observação"
+    },
+    {
+      "nome": "assunto-calendario",
+      "origem": "assuntos/calendario.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com calendário de mesa"
+    },
+    {
+      "nome": "assunto-logistica",
+      "origem": "assuntos/logistica.png",
+      "recorte": "justo",
+      "faixas": [
+        "P"
+      ],
+      "alt": "Stu com caixas em carrinho de carga"
     }
   ],
   "extras": [
@@ -284,7 +1069,16 @@
     "_clipes": "Clipes do Animador (29/11): um WebP animado com o mesmo nome do GIF (`expressoes/feliz.webp`, por exemplo) vale no lugar dele. São os quadros RGBA já recortados, em resolução maior, e o primeiro quadro é a imagem parada; por isso a transformação de cada clipe é medida só nele, fora da mediana dos GIFs. Na codificação, o tremor de cor do vídeo é estabilizado (`estabilizar`, em níveis de 0 a 255) e a qualidade desce pela escada `qualidadesClipe` até caber no teto.",
     "origem": "assets/mascote/originais-gif",
     "estabilizar": 4,
-    "qualidadesClipe": [60, 55, 48, 40, 36, 32, 28, 24],
+    "qualidadesClipe": [
+      60,
+      55,
+      48,
+      40,
+      36,
+      32,
+      28,
+      24
+    ],
     "folga": 8,
     "webp": {
       "quality": 60,

@@ -46,6 +46,10 @@
   --violeta-texto: #6d28d9;
   --azul-claro: #3b82f6;
   --lavanda: #e9e7ff;
+  /* Fita (docs/ui/DIRECAO-FITA.md): --papel, --tinta e --tinta2 vêm de jornada-azul.ts (jornada-tokens.css); aqui, a
+     marca-texto no ouro e o olho mono. */
+  --marca: var(--ouro);
+  --mono: ui-monospace, Menlo, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
   --largura-leitura: 70ch;
   --espaco-pagina: clamp(24px, 5vw, 76px);
 }
@@ -57,7 +61,7 @@ html { min-width: 0; }
 body {
   margin: 0;
   color: var(--texto);
-  background: var(--fundo);
+  background: var(--papel);
   font: 400 1rem/1.5 Nunito, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -70,7 +74,8 @@ h1, h2, h3 {
   overflow-wrap: anywhere;
 }
 
-h1 { font-size: clamp(1.75rem, 4.2vw, 2.5rem); line-height: 1.12; }
+/* Fita: o título gigante e apertado de revista (até 48 px na tela larga). */
+h1 { font-size: clamp(2.125rem, 4.4vw, 3rem); line-height: 1.06; letter-spacing: -0.045em; }
 h2, h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.015em; }
 h1[tabindex]:focus, h2[tabindex]:focus { outline: none; }
 p, dl { margin: 0; }
@@ -94,6 +99,36 @@ button, input, textarea { font: inherit; }
   white-space: nowrap;
   border: 0;
 }
+
+/* Fita (docs/ui/DIRECAO-FITA.md §2): o olho mono, a marca-texto, o bilhete e o picote com furos. */
+.olho { font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta2); }
+.marca-texto {
+  padding-inline: 4px;
+  margin-inline: -4px;
+  color: var(--tinta);
+  /* Protótipo B: a faixa pinta só de 58% a 92% da altura (34% de altura, posição 88%: 0,66 × 0,88 ≈ 0,58). */
+  background: linear-gradient(var(--marca), var(--marca)) no-repeat 0 88% / 100% 34%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marca-texto { background-size: 0% 34%; animation: marca-varrer 420ms cubic-bezier(0.2, 0, 0, 1) 120ms forwards; }
+}
+@keyframes marca-varrer { to { background-size: 100% 34%; } }
+.bilhete { position: relative; border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 5px 0 var(--tinta); }
+.picote { position: relative; height: 2px; margin: 0 -2px; border: 0; background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px); }
+.picote::before, .picote::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--papel);
+}
+.picote::before { left: -13px; clip-path: inset(0 0 0 50%); }
+.picote::after { right: -13px; clip-path: inset(0 50% 0 0); }
 
 .pular {
   position: fixed;
@@ -132,12 +167,15 @@ button, input, textarea { font: inherit; }
 }
 
 .botao .icone { width: 20px; height: 20px; }
-.botao--primario { --labio: var(--acao-escura); color: var(--fundo); background: var(--acao); }
+/* Fita: o botão retrô, com contorno de 2 e degrau de 4 na tinta (docs/ui/DIRECAO-FITA.md §2). */
+.botao--primario { --labio: var(--tinta); color: var(--fundo); border-color: var(--tinta); background: var(--acao); }
 /* Verde e âmbar do retorno da aula, escuros o bastante para o texto branco ter contraste AA. */
-.botao--sucesso { --labio: #145a42; color: var(--fundo); background: var(--sucesso); }
-.botao--alerta { --labio: #6e4100; color: var(--fundo); background: var(--alerta); }
-.botao--secundario { --labio: var(--gelo); border-color: var(--gelo); }
-.botao--texto { padding-inline: 12px; background: transparent; box-shadow: none; }
+.botao--sucesso { --labio: var(--tinta); color: var(--fundo); border-color: var(--tinta); background: var(--sucesso); }
+.botao--alerta { --labio: var(--tinta); color: var(--fundo); border-color: var(--tinta); background: var(--alerta); }
+.botao--secundario { --labio: var(--tinta); color: var(--tinta); border-color: var(--tinta); background: var(--fundo); }
+/* Fita: a ação de texto é a tinta sublinhada (2 px), como uma linha impressa no bilhete; no ponteiro, a marca-texto ouro passa por baixo. */
+.botao--texto { padding-inline: 12px; color: var(--tinta); background: transparent; box-shadow: none;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .botao:active:not(:disabled):not(.botao--texto) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
 .botao:disabled { --labio: var(--gelo); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); cursor: default; }
 /* Falta um passo (como contar como foi a prática): o botão parece desativado, mas responde ao toque e leva até o que falta. */
@@ -149,7 +187,11 @@ button, input, textarea { font: inherit; }
   .botao--primario:hover:not(:disabled) { background: color-mix(in srgb, var(--acao) 88%, #000); }
   .botao--sucesso:hover:not(:disabled) { background: #1a6b4f; }
   .botao--alerta:hover:not(:disabled) { background: #8a5100; }
-  .botao--secundario:hover:not(:disabled), .botao--texto:hover:not(:disabled) { background: var(--nevoa); }
+  .botao--secundario:hover:not(:disabled) { background: var(--nevoa); }
+  /* A marca-texto é o próprio sublinhado engrossado e subido para baixo das letras (o sublinhado pinta antes do texto): segue só as palavras,
+     mesmo quando o botão estica até a coluna, e acompanha a quebra de linha. */
+  .botao--texto:hover:not(:disabled) { text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em;
+    text-decoration-skip-ink: none; }
   .botao[aria-disabled='true']:not(:disabled):hover { --labio: var(--gelo); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); }
 }
 .botao--texto:disabled { background: transparent; border-color: transparent; }
@@ -166,12 +208,12 @@ button, input, textarea { font: inherit; }
   padding: 12px 16px;
   color: var(--texto);
   background: var(--fundo);
-  border: 1.5px solid var(--borda-campo);
+  border: 2px solid var(--tinta);
   border-radius: var(--raio-campo);
   transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
 }
 
-.campo input::placeholder, .campo textarea::placeholder { color: #7a84a0; }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--tinta2); }
 .campo input:focus, .campo textarea:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px rgb(36 87 221 / 0.16); }
 .campo textarea { min-height: 136px; resize: vertical; }
 .campo input:disabled, .campo textarea:disabled { background: var(--nevoa); }
@@ -212,16 +254,26 @@ button, input, textarea { font: inherit; }
   align-items: center;
   gap: 14px 16px;
   padding: 16px 18px;
-  border: 2px solid color-mix(in srgb, var(--erro) 40%, transparent);
-  border-radius: 20px;
+  /* Fita: bilhete branco na tinta, com o tom de erro na faixa da esquerda (como .criacao-aviso[data-tom='erro']). */
+  border: 2px solid var(--tinta);
+  border-left: 8px solid #f0b5be;
+  border-radius: 18px;
   color: var(--erro);
-  background: #fff5f6;
+  background: var(--fundo);
+  box-shadow: 0 4px 0 var(--tinta);
 }
 .estado-erro .stu { width: 48px; flex: none; }
 .estado-erro__corpo { display: grid; justify-items: start; gap: 10px; flex: 1; min-width: min(100%, 220px); }
 
 .estado-erro p, .feedback h3 { display: flex; align-items: flex-start; gap: 8px; }
 .estado-vazio { color: var(--texto2); }
+/* Fita: aviso de erro no fluxo, bilhete branco na tinta com o tom na faixa da esquerda (o .estado-erro sem o Stu). */
+.aviso-erro { padding: 12px 16px; border: 2px solid var(--tinta); border-left: 8px solid #f0b5be; border-radius: 16px; color: var(--erro);
+  font-weight: 700; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
+/* Fita: as ações de texto de uma tela numa linha só, que quebra e fica centrada, em vez de uma pilha de linhas soltas. */
+.acoes-texto { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+/* Vence o .estudio-acoes .botao { width: 100% } do celular (estudio.css): na linha, cada ação tem a largura do texto. */
+.acoes-texto > .botao.botao--texto { width: auto; }
 
 .sinal {
   display: inline-grid;
@@ -402,12 +454,14 @@ button, input, textarea { font: inherit; }
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border: 1px solid var(--gelo);
+  /* Fita: etiqueta mono com contorno na tinta (docs/ui/DIRECAO-FITA.md §2). */
+  border: 1.5px solid var(--tinta);
   border-radius: 999px;
-  color: var(--texto2);
-  background: var(--nevoa);
-  font-size: 0.75rem;
-  font-weight: 800;
+  color: var(--tinta);
+  background: var(--fundo);
+  font: 700 0.6875rem/1.36 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .selo-sincronia__ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--sucesso-claro); flex: none; }
@@ -919,8 +973,10 @@ button { touch-action: manipulation; }
     --margem-ilha-esq: max(16px, calc(env(safe-area-inset-left) + 8px));
     --margem-ilha-dir: max(16px, calc(env(safe-area-inset-right) + 8px));
     --base-ilha: max(16px, calc(env(safe-area-inset-bottom) + 8px));
-    --altura-navegacao: calc(var(--altura-ilha, 62px) + var(--base-ilha));
-    --sombra-ilha: 0 0 0 1px rgb(11 27 92 / 0.1), 0 8px 24px rgb(11 27 92 / 0.14);
+    /* Fita (protótipo B, 28/11): a barra encosta embaixo com a área segura dentro; a medida (--altura-ilha) já inclui tudo. */
+    --altura-navegacao: var(--altura-ilha, calc(64.5px + max(8px, env(safe-area-inset-bottom))));
+    /* Fita: o relevo dos blocos que flutuam acima da barra (ação da trilha, barra do editor): contorno de 2 e degrau na tinta. */
+    --sombra-ilha: 0 0 0 2px var(--tinta), 0 6px 0 0 var(--tinta);
     --espaco-rodape: calc(var(--altura-navegacao) + var(--espaco-acao-fixa, 0px) + 16px);
     scroll-padding-bottom: var(--espaco-rodape);
   }
@@ -932,15 +988,13 @@ button { touch-action: manipulation; }
   .navegacao-mobile {
     position: fixed;
     z-index: 4;
-    inset: auto var(--margem-ilha-dir) var(--base-ilha) var(--margem-ilha-esq);
-    max-width: 480px;
-    margin-inline: auto;
-    display: flex;
-    padding: 4px;
-    overflow: hidden;
-    border-radius: 31px;
-    background: var(--fundo);
-    box-shadow: var(--sombra-ilha);
+    inset: auto 0 0 0;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    border-top: 2.5px solid var(--tinta);
+    background: #fff;
   }
   .navegacao-mobile button {
     position: relative;
@@ -950,29 +1004,26 @@ button { touch-action: manipulation; }
     align-items: center;
     min-width: 48px;
     min-height: 54px;
-    gap: 2px;
-    padding: 6px;
+    gap: 3px;
+    padding: 0;
     border: 0;
-    border-radius: 27px;
-    color: var(--texto2);
+    color: var(--tinta2);
     background: transparent;
-    font-size: min(0.75rem, 15.6px);
-    font-weight: 800;
-    line-height: 1.25;
+    font-size: min(0.6875rem, 14.3px);
+    font-weight: 700;
+    line-height: 1.27;
     text-align: center;
     cursor: pointer;
     transition: background-color 180ms ease-out, color 180ms ease-out;
   }
-  /* Explorar e Perfil têm uma palavra; cedem espaço as abas que podem quebrar no espaço. */
-  .navegacao-mobile button:nth-child(n + 3) { flex-shrink: 0; white-space: nowrap; }
-  /* O respiro da cápsula também responde ao toque, até a borda e sem invadir a aba vizinha. */
-  .navegacao-mobile button::after { content: ''; position: absolute; inset: -4px 0; }
-  .navegacao-mobile button:first-child::after { left: -4px; }
-  .navegacao-mobile button:last-child::after { right: -4px; }
-  .navegacao-mobile .icone { flex: none; width: 24px; height: 24px; transition: transform 180ms ease-out; }
-  .navegacao-mobile button[aria-current] { color: var(--acao-escura); background: var(--lavanda); }
-  .navegacao-mobile button[aria-current] .icone { fill: currentColor; }
-  .navegacao-mobile button[aria-current] .icone__detalhe { fill: var(--lavanda); stroke: var(--lavanda); stroke-width: 1.5; }
+  /* O respiro da barra também responde ao toque, até a borda e sem invadir a aba vizinha. */
+  .navegacao-mobile button::after { content: ''; position: absolute; inset: -8px 0; }
+  /* O ícone numa caixa de 44 × 30 (raio 10, contorno de 2); na aba atual, ouro com contorno na tinta (protótipo B). */
+  .navegacao-mobile .icone { flex: none; box-sizing: border-box; width: 44px; height: 30px; padding: 2px 9px; border: 2px solid transparent;
+    border-radius: 10px; transition: transform 180ms ease-out, background-color 180ms ease-out; }
+  .navegacao-mobile button[aria-current] { color: var(--tinta); }
+  .navegacao-mobile button[aria-current] .icone { background: var(--marca); border-color: var(--tinta); }
+  /* Protótipo B: o ícone da aba atual segue em contorno, sobre o ouro. */
   .navegacao-mobile button:focus-visible { outline: 3px solid var(--acao); outline-offset: -3px; }
   .navegacao-mobile button:active:not(:disabled) .icone { transform: scale(0.9); }
   .navegacao-mobile button:disabled { opacity: 0.6; }
@@ -1069,7 +1120,7 @@ button { touch-action: manipulation; }
 /* A mesma hierarquia e medidas do app, com o rodapé ao alcance do polegar. */
 .recuperar-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 @media (max-width: 767px) {
-  h1 { font-size: 32px; line-height: 40px; letter-spacing: -1px; }
+  h1 { font-size: 34px; line-height: 37px; letter-spacing: -1.4px; }
   .introducao { font-size: 17px; line-height: 24px; }
   .entrada-conteudo { padding-inline: 20px; padding-top: 16px; }
   /* A barra do logo cola no topo e o conteúdo começa do alto, em qualquer altura de tela (como em "sessão expirada"). */
@@ -1090,7 +1141,7 @@ button { touch-action: manipulation; }
   .aula-miolo h1 { text-wrap: wrap; }
   .painel--concluida .acao-principal { display: flex; flex-direction: column; gap: 10px; }
 }
-.recuperar .botao { text-decoration: none; }
+.recuperar .botao:not(.botao--texto) { text-decoration: none; }
 @media (max-width: 767px) {
   .entrada-cabecalho h1 { text-wrap: wrap; }
   .entrada-forma .formulario { margin-top: 28px; }
@@ -1141,8 +1192,8 @@ button { touch-action: manipulation; }
   background: rgba(15, 23, 42, 0.45);
 }
 .modal-cartao {
-  width: min(100%, 440px); padding: 24px; border: 2px solid var(--gelo); border-radius: 24px;
-  background: var(--fundo); box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24);
+  width: min(100%, 440px); padding: 24px; border: 2px solid var(--tinta); border-radius: 24px;
+  background: var(--fundo); box-shadow: 0 6px 0 var(--tinta);
 }
 .modal-mensagem { margin: 0 0 20px; color: var(--texto); font-size: 1.05rem; font-weight: 800; line-height: 1.5; }
 .modal-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }

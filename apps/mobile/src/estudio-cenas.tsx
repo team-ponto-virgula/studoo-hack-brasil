@@ -212,8 +212,9 @@ const cena = StyleSheet.create({
   tabuaLugar: { flex: 1, minHeight: 32 },
   // A faixa da ponte clara (spec 05, 62b964b): 88 de altura, o Stu em cima e a fileira de margens e tábuas embaixo.
   seloPonte: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  seloPonteIcone: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E7ECFF' },
-  seloPonteTexto: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 13, lineHeight: 18, letterSpacing: 0.8 },
+  // Fita: o selo da ponte no olho mono, na tinta.
+  seloPonteIcone: { width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: cores.tinta, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.ceu },
+  seloPonteTexto: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.68 },
   // A faixa da web (b75134a): água azul-clara com raio 16, as margens como texto e as três tábuas no meio.
   faixaPonte: { height: 88, justifyContent: 'flex-end', maxWidth: 560, paddingHorizontal: 8, paddingBottom: 8, borderRadius: 16, backgroundColor: '#E4F1FF', overflow: 'hidden' },
   faixaStu: { position: 'absolute', top: 0, left: 0, width: 36, height: 40, alignItems: 'center', justifyContent: 'flex-end' },
@@ -223,7 +224,8 @@ const cena = StyleSheet.create({
   faixaLugar: { flex: 1, justifyContent: 'center' },
   // O anel da tábua atual: a spec cita o azul antigo; aqui é a cor de ação do tema (a paleta da web, #2563FF).
   faixaAtual: { borderWidth: 3, borderColor: cores.acao },
-  faixaPasso: { marginTop: 8, color: '#5E6A85', fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 20 },
+  // Fita: o passo da ponte no olho mono.
+  faixaPasso: { marginTop: 8, color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
   tabuaFalta: { flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: '#9D7349',
     borderRadius: 10, backgroundColor: 'rgba(255,250,242,0.88)', opacity: 0.85 },
   tabua: { minHeight: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 10 },
@@ -242,31 +244,33 @@ const cena = StyleSheet.create({
 const aluno = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // .ensino-stu: flex, gap 14, respiro 12 × 16, borda 2 #E1E7FA, raio 18, fundo névoa; .ensino-stu .stu: 52 px de largura.
-  caixa: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 2, borderColor: cores.gelo,
-    borderRadius: 18, backgroundColor: cores.nevoa },
-  caixaOuvindo: { borderColor: cores.acao, backgroundColor: cores.ceu },
+  // Fita: o Ensine ao Stu num bilhete (contorno e degrau na tinta); ouvindo, o fundo lavanda.
+  caixa: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 2, borderColor: cores.tinta,
+    borderRadius: 18, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
+  caixaOuvindo: { borderColor: cores.tinta, backgroundColor: cores.ceu },
   fala: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 25.6 },
   avatar: { width: 52, alignItems: 'center', justifyContent: 'center' },
   stu: { width: 56, height: 56 },
   adereco: { position: 'absolute', top: -2, right: -2, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
     backgroundColor: cores.ouroEscuro, borderWidth: 2, borderColor: cores.fundo },
   aderecoTexto: { color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 13, lineHeight: 16 },
-  balao: { flex: 1, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo },
+  balao: { flex: 1, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo },
   balaoSeta: { position: 'absolute', left: -7, top: '50%', marginTop: -6, width: 12, height: 12, backgroundColor: cores.fundo, borderLeftWidth: 2,
-    borderBottomWidth: 2, borderColor: cores.gelo, transform: [{ rotate: '45deg' }] },
+    borderBottomWidth: 2, borderColor: cores.tinta, transform: [{ rotate: '45deg' }] },
   balaoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 21 },
   // A linha do indicador, como "Passo n de 3 · …" da ponte (cena.faixaPasso).
-  etapaLinha: { color: '#5E6A85', fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 20 },
+  etapaLinha: { color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
   // Como .ensino-ondas da web: cinco barras de 6 × 32 com vão de 5; sem o volume (aparelho que não informa), cheias.
   ondas: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36 },
-  barra: { width: 6, borderRadius: 3, backgroundColor: cores.acao },
+  // Fita: a onda na tinta.
+  barra: { width: 6, borderRadius: 3, backgroundColor: cores.tinta },
 });
 
 const caderno = StyleSheet.create({
   lista: { gap: 12 },
   // .ensino-caderno__cartao: 14 × 16 de respiro, borda de 2 em volta (sem degrau) e raio de 16.
   cartao: { paddingVertical: 14, paddingHorizontal: 16, gap: 6, borderRadius: 16, borderWidth: 2 },
-  acertos: { borderColor: cores.gelo, backgroundColor: '#F1F4FD' },
+  acertos: { borderColor: cores.tinta, backgroundColor: cores.fundo },
   lacuna: { borderColor: '#F2CF96', backgroundColor: '#FFFAF0' },
   pergunta: { flexDirection: 'row', alignItems: 'center', gap: 14, borderColor: '#C3CDF2', backgroundColor: cores.ceu },
   proximo: { borderColor: '#9AD8B5', backgroundColor: '#EEFAF3' },

@@ -301,11 +301,12 @@ const estilos = StyleSheet.create({
   feitoNome: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 20, flexShrink: 0, maxWidth: '55%' },
   feitoFormula: { flex: 1, color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 14, lineHeight: 20, textAlign: 'right' },
   feitoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 15, lineHeight: 21 },
-  cartao: { gap: 12, padding: 16, borderRadius: 20, borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo },
+  // Fita: os cartões do Resolva comigo são bilhetes (contorno e degrau na tinta), o selo é o olho mono.
+  cartao: { gap: 12, padding: 16, borderRadius: 20, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}` },
   cartaoTopo: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   frase: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 16, lineHeight: 22 },
-  seloSuaVez: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: '#FFF1CC' },
-  seloSuaVezTexto: { color: '#8A5A00', fontFamily: fontes.corpo, fontWeight: '900', fontSize: 13, lineHeight: 18, letterSpacing: 0.6 },
+  seloSuaVez: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.ouro },
+  seloSuaVezTexto: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 15, letterSpacing: 1.4 },
   // 700: o peso da fórmula em linha é o do texto ao redor (spec 15, seções 10 e 13), e o motor desenha 400 ou 700.
   pergunta: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 22 },
   porqueErrado: { padding: 12, borderRadius: 14, backgroundColor: '#FFF6EA' },
@@ -313,7 +314,7 @@ const estilos = StyleSheet.create({
   isso: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: cores.sucessoFundo },
   issoTitulo: { color: cores.sucesso, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 16, lineHeight: 22 },
   issoTexto: { color: cores.sucesso, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 15, lineHeight: 21 },
-  metodo: { gap: 6, padding: 16, borderRadius: 20, borderWidth: 2, borderColor: '#FFE3A3', backgroundColor: '#FFFAF0' },
-  metodoTitulo: { color: '#8A5A00', fontFamily: fontes.corpo, fontWeight: '900', fontSize: 16, lineHeight: 22 },
+  metodo: { gap: 6, padding: 16, borderRadius: 20, borderWidth: 2, borderColor: cores.tinta, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.tinta}`, borderTopWidth: 10, borderTopColor: cores.ouro },
+  metodoTitulo: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 1.68, textTransform: 'uppercase' },
   metodoLinha: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 15, lineHeight: 21 },
 });

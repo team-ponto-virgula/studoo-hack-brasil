@@ -1,0 +1,376 @@
+/* Fita (docs/ui/DIRECAO-FITA.md): aula. Carregado depois de clareza.css. */
+
+/*
+ * Aula e exercícios (protótipo s5-b): papel no fundo, etapa no olho mono com o fio de contas, pergunta grande, opções como
+ * bilhetes na tinta, a errada em âmbar com o carimbo gentil (M7) e o painel de retorno como bilhete com faixa no alto.
+ * Tudo prefixado com .estudo[data-direcao='clareza'] para vencer aula.css, estudio.css e clareza.css sem editá-los.
+ */
+
+.estudo[data-direcao='clareza'] .painel--aula { --texto: var(--tinta); }
+.estudo[data-direcao='clareza'] .aula-topo { background: var(--papel); }
+.estudo[data-direcao='clareza'] .aula-fechar { color: var(--tinta); }
+
+/* Topo: "ETAPA 3 DE 5" no olho mono, em cima do fio de contas (no lugar da barra). */
+.estudo[data-direcao='clareza'] .aula-andamento__linha { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+.estudo[data-direcao='clareza'] .aula-posicao { color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.estudo[data-direcao='clareza'] .aula-titulo-topo { color: var(--tinta2); }
+.estudo[data-direcao='clareza'] .aula-barra { height: 20px; overflow: visible; border-radius: 0; background: none; }
+.estudo[data-direcao='clareza'] .aula-barra__preenchimento { display: none; }
+.aula-fio { position: absolute; inset: 0; display: flex; align-items: center; }
+.aula-fio i {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--fundo);
+  transition: background-color 220ms ease-out;
+}
+.aula-fio i[data-estado='feita'] { background: var(--tinta); }
+.aula-fio i[data-estado='atual'] { width: 20px; height: 20px; background: var(--marca); }
+.painel--aula[data-retorno='certa'] .aula-fio i[data-estado='atual'] { background: var(--sucesso-claro); }
+/* O fio: tracejado até a conta atual; o trecho feito enche na tinta da esquerda para a direita. */
+.aula-fio u {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 2.5px;
+  background: linear-gradient(var(--tinta), var(--tinta)) no-repeat 0 0 / 0% 100%, repeating-linear-gradient(90deg, var(--tinta) 0 4px, transparent 4px 8px);
+  transition: background-size 360ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.aula-fio u[data-feito] { background-size: 100% 100%, auto; }
+@media (prefers-reduced-motion: no-preference) {
+  /* A conta nova acende com mola viva, depois que o fio chega até ela. */
+  .aula-fio i[data-estado='atual'] { animation: aula-conta 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 160ms both; }
+}
+@keyframes aula-conta { from { transform: scale(0.5); background-color: var(--fundo); } }
+
+/* A etapa ("EXERCÍCIO 1 DE 2", "CONCEITO") no olho mono, sem o ícone colorido. */
+.estudo[data-direcao='clareza'] .aula-etapa,
+.estudo[data-direcao='clareza'] .aula-etapa[data-etapa] { gap: 8px; color: var(--tinta2); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.estudo[data-direcao='clareza'] .aula-etapa > .icone { display: none; }
+.estudo[data-direcao='clareza'] .aula-etapa__marca { border: 2px solid var(--tinta); color: var(--tinta); background: var(--fundo); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Título e pergunta grandes e apertados (34/37 no celular, como o h1 da Fita). */
+.estudo[data-direcao='clareza'] .aula-miolo h1 { color: var(--tinta); font-size: 34px; line-height: 37px; letter-spacing: -1.4px; }
+.estudo[data-direcao='clareza'] .aula-miolo .aula-pergunta { font-size: 27px; line-height: 1.12; letter-spacing: -0.035em; }
+.estudo[data-direcao='clareza'] .aula-miolo .aula-pergunta[data-com-visual] { font-size: 22px; line-height: 1.15; }
+
+/* Explicação, exemplo e os cartões de apoio como bilhetes (branco, contorno de 2 e degrau de 5 na tinta). */
+.estudo[data-direcao='clareza'] .painel--aula :is(.aula-balao, .aula-quadro, .reforco__cartao, .resolva-cartao, .resolva-metodo, .ensino-stu, .estudio-card) {
+  border: 2px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--fundo);
+  box-shadow: 0 5px 0 var(--tinta);
+}
+.estudo[data-direcao='clareza'] .aula-balao::before { border-width: 0 0 2px 2px; border-color: var(--tinta); }
+/* O exemplo e a prática ganham uma faixa fina no alto, como a fita do bilhete. */
+.estudo[data-direcao='clareza'] .painel--aula .aula-quadro:is([data-etapa='exemplo'], [data-etapa='pratica']) { padding-top: calc(clamp(16px, 5vw, 28px) + 6px); overflow: clip; }
+.estudo[data-direcao='clareza'] .painel--aula .aula-quadro:is([data-etapa='exemplo'], [data-etapa='pratica'])::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  border-bottom: 2px solid var(--tinta);
+  background: var(--marca);
+}
+.estudo[data-direcao='clareza'] .painel--aula .aula-quadro[data-etapa='pratica']::before { background: var(--lavanda); }
+.estudo[data-direcao='clareza'] :is(.aula-balao, .aula-quadro) h2 { color: var(--tinta); }
+
+/* O exercício fica direto no papel, como no protótipo: quem tem relevo são as opções. */
+.estudo[data-direcao='clareza'] .painel--aula .aula-quadro[data-etapa='exercicio'] { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.estudo[data-direcao='clareza'] .painel--aula[data-retorno='errada'] .aula-quadro[data-etapa='exercicio'] { animation: none; }
+
+/* Código como editor: a moldura na tinta e os três pontos da janela; as cores do realce (codigo-realce) não mudam. */
+.estudo[data-direcao='clareza'] .painel--aula .licao-codigo {
+  position: relative;
+  padding-top: 34px;
+  border: 2px solid var(--tinta);
+  border-radius: 16px;
+  box-shadow: 0 5px 0 var(--tinta);
+}
+.estudo[data-direcao='clareza'] .painel--aula .licao-codigo::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff9ccb;
+  box-shadow: 15px 0 0 #ffc870, 30px 0 0 #9ee6a6;
+}
+
+/* Opções como BILHETES: branco, contorno de 2,5 e degrau de 4 na tinta, letra mono numa caixinha lavanda. */
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label,
+.estudo[data-direcao='clareza'] .vf__valores label,
+.estudo[data-direcao='clareza'] .associar .associar__colunas button,
+.estudo[data-direcao='clareza'] .ordenar-cartao__corpo {
+  border: 2.5px solid var(--tinta);
+  border-radius: 16px;
+  color: var(--tinta);
+  background: var(--fundo);
+  box-shadow: 0 4px 0 var(--tinta);
+}
+.estudo[data-direcao='clareza'] .ordenar-cartao__corpo { --degrau: var(--tinta); }
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label:active,
+.estudo[data-direcao='clareza'] .vf__valores label:active,
+.estudo[data-direcao='clareza'] .associar .associar__colunas button:active:not(:disabled) { box-shadow: 0 1px 0 var(--tinta); transform: translateY(3px); }
+.estudo[data-direcao='clareza'] .opcao-tecla { border: 2px solid var(--tinta); color: var(--tinta); background: var(--lavanda); font-family: var(--mono); font-weight: 700; }
+.estudo[data-direcao='clareza'] .ordenar-cartao__numero { border: 2px solid var(--tinta); color: var(--tinta); background: var(--lavanda); font-family: var(--mono); }
+
+/* Selecionada: azul-claro, a letra na ação. */
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label:has(input:checked),
+.estudo[data-direcao='clareza'] .vf__valores label:has(input:checked) { border-color: var(--tinta); color: var(--tinta); background: #dfe8ff; box-shadow: 0 4px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label:has(input:checked) .opcao-tecla { border-color: var(--tinta); color: var(--fundo); background: var(--acao); }
+.estudo[data-direcao='clareza'] .associar .associar__colunas button[data-escolhida],
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='escolhido'] .ordenar-cartao__corpo { border-color: var(--tinta); background: #dfe8ff; box-shadow: 0 6px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='escolhido'] .ordenar-cartao__numero { color: var(--fundo); background: var(--acao); }
+/* O par do associar mantém a cor dele no contorno (é a informação do par). */
+.estudo[data-direcao='clareza'] .associar .associar__colunas button[data-par] { border-color: var(--cor-par); box-shadow: 0 4px 0 var(--tinta); }
+
+/* Certa: verde. */
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label[data-retorno='certa']:has(input),
+.estudo[data-direcao='clareza'] .vf__valores label[data-retorno='certa']:has(input),
+.estudo[data-direcao='clareza'] .associar .associar__colunas button[data-estado='certo'],
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='certo'] .ordenar-cartao__corpo { border-color: var(--tinta); color: var(--sucesso); background: #e3f6ea; box-shadow: 0 4px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label[data-retorno='certa']:has(input) .opcao-tecla,
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='certo'] .ordenar-cartao__numero { border-color: var(--tinta); color: var(--fundo); background: var(--sucesso); }
+
+/* Errada: fundo âmbar claro, letra em ouro, texto na tinta. */
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label[data-retorno='errada']:has(input),
+.estudo[data-direcao='clareza'] .vf__valores label[data-retorno='errada']:has(input),
+.estudo[data-direcao='clareza'] .associar .associar__colunas button[data-estado='errado'],
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='errado'] .ordenar-cartao__corpo { border-color: var(--tinta); color: var(--tinta); background: #fff6ea; box-shadow: 0 4px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] :is(.aula-quadro, .estudio-desafio, .resolva) .opcoes label[data-retorno='errada']:has(input) .opcao-tecla,
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='errado'] .ordenar-cartao__numero { border-color: var(--tinta); color: var(--tinta); background: var(--marca); }
+.estudo[data-direcao='clareza'] .ordenar-cartao[data-estado='errado'] .ordenar-cartao__alca { color: var(--alerta); }
+
+/* Lacuna e aberta: o campo na tinta; certa e errada só no fundo. */
+.estudo[data-direcao='clareza'] .aula-quadro .campo--resposta input,
+.estudo[data-direcao='clareza'] .campo--aberta textarea { border-color: var(--tinta); }
+.estudo[data-direcao='clareza'] .aula-quadro input[data-retorno='certa'],
+.estudo[data-direcao='clareza'] .campo--aberta textarea[data-retorno='certa'] { border-color: var(--tinta); color: var(--sucesso); background: #e3f6ea; }
+.estudo[data-direcao='clareza'] .aula-quadro input[data-retorno='errada'],
+.estudo[data-direcao='clareza'] .campo--aberta textarea[data-retorno='errada'] { border-color: var(--tinta); background: #fff6ea; }
+.estudo[data-direcao='clareza'] .vf__afirmacao { border: 2px solid var(--tinta); border-left-width: 6px; border-radius: 6px 16px 16px 6px; background: var(--fundo); }
+.estudo[data-direcao='clareza'] :is(.vf__valores legend, .aula-quadro .vf .opcoes legend, .associar__instrucao, .como-responder) { color: var(--tinta2); }
+.estudo[data-direcao='clareza'] :is(.vf__valores legend, .aula-quadro .vf .opcoes legend) { font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; }
+
+/*
+ * M7, o carimbo gentil: contorno âmbar, girado, com o texto de erro. Cai de 1,6× a -12° e assenta a -6° com mola viva
+ * (622/17: passa um pouco e volta), e o bilhete treme 2 px quando ele bate. Movimento reduzido: já assentado.
+ */
+.aula-carimbo {
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  right: 10px;
+  flex: none;
+  padding: 3px 8px;
+  border: 2.5px solid var(--alerta);
+  border-radius: 8px;
+  color: var(--alerta);
+  background: rgb(255 246 234 / 0.94);
+  font: 900 0.6875rem/14px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: rotate(-6deg);
+}
+/* O carimbo se ancora no próprio campo ou cartão (o V/F não tinha posição: o carimbo subia para o título). */
+:is(.campo--resposta, .vf__valores label):has(> .aula-carimbo) { position: relative; }
+.campo--resposta > .aula-carimbo { top: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .aula-carimbo { animation: aula-carimbo 540ms cubic-bezier(0.3, 0, 0.4, 1) both; }
+  :is(.opcoes label, .vf__valores label, .campo--resposta):has(> .aula-carimbo) { animation: aula-carimbo-bater 260ms ease-out 170ms both; }
+}
+@keyframes aula-carimbo {
+  0% { opacity: 0; transform: scale(1.6) rotate(-12deg); }
+  32% { opacity: 1; transform: scale(0.94) rotate(-5.2deg); }
+  52% { transform: scale(1.035) rotate(-6.4deg); }
+  72% { transform: scale(0.99) rotate(-5.9deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+@keyframes aula-carimbo-bater { 20% { translate: -2px 0; } 45% { translate: 2px 0; } 70% { translate: -1px 0; } }
+
+/* Painel de retorno como bilhete: branco, faixa no alto (ouro na errada, verde na certa), Stu encorajador e as ações retrô. */
+.estudo[data-direcao='clareza'] .aula-rodape { --fundo-rodape: var(--papel); --linha-rodape: transparent; }
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno] .aula-rodape__conteudo {
+  position: relative;
+  padding: 22px 18px 12px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--fundo);
+  box-shadow: 0 5px 0 var(--tinta);
+  overflow: clip;
+}
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno] .aula-rodape__conteudo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  border-bottom: 2.5px solid var(--tinta);
+  background: var(--marca);
+}
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno='certa'] .aula-rodape__conteudo::before { background: var(--sucesso-claro); }
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno='errada'] .aula-retorno h2 { color: var(--tinta); }
+.estudo[data-direcao='clareza'] .aula-retorno h2 { letter-spacing: -0.02em; }
+.estudo[data-direcao='clareza'] .aula-retorno p { color: #2b3563; }
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno='errada'] .aula-retorno__icone { display: none; }
+.estudo[data-direcao='clareza'] .aula-rodape[data-retorno='certa'] .aula-retorno__icone { border: 2px solid var(--tinta); background: var(--sucesso-claro); box-shadow: 0 3px 0 var(--tinta); }
+/* As ações de texto do painel ("Pular por agora") vêm da variante comum do botão de texto (tinta sublinhada); a nota abaixo delas na tinta suave. */
+.estudo[data-direcao='clareza'] .aula-rodape__pular { color: var(--tinta2); }
+@media (prefers-reduced-motion: no-preference) {
+  /* O bilhete sobe do pé da tela com mola. */
+  .estudo[data-direcao='clareza'] .aula-rodape[data-retorno] .aula-rodape__conteudo { animation: aula-bilhete-subir 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+}
+@keyframes aula-bilhete-subir { from { opacity: 0; transform: translateY(32px) rotate(-1deg); } }
+@media (max-width: 767px) {
+  /* O bilhete fica a 14 px das bordas da tela, sobre o papel. */
+  .estudo[data-direcao='clareza'] .aula-rodape[data-retorno] { margin-inline: calc(-1 * clamp(16px, 4vw, 48px) + 14px); padding-inline: 0; }
+}
+
+/* Dica da tentativa anterior, consulta e correção da aberta: bilhetes. */
+.estudo[data-direcao='clareza'] .aula-dica { border: 2px solid var(--tinta); border-left-width: 6px; border-left-color: var(--marca); color: var(--tinta); background: #fff8e6; }
+.estudo[data-direcao='clareza'] .aula-consulta { border: 2px dashed var(--tinta); background: var(--fundo); }
+.estudo[data-direcao='clareza'] .correcao-aberta { border: 2px solid var(--tinta); background: var(--fundo); }
+
+/* Ponte de reforço, Ensine ao Stu e Resolva comigo: a mesma gramática (bilhetes, picote, olho mono, onda na tinta). */
+.estudo[data-direcao='clareza'] :is(.reforco__selo, .reforco__indicador, .resolva-selo, .resolva-metodo__titulo) {
+  color: var(--tinta2);
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .reforco__selo { font-size: 0.75rem; }
+.estudo[data-direcao='clareza'] .resolva-selo { padding: 3px 8px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--fundo); font-size: 0.6875rem; }
+.estudo[data-direcao='clareza'] .resolva-selo--sua-vez { color: var(--tinta); background: var(--marca); }
+.estudo[data-direcao='clareza'] .reforco__faixa li { border-color: var(--tinta); color: var(--tinta); background: var(--fundo); }
+.estudo[data-direcao='clareza'] .reforco__faixa li:is([data-feita], [aria-current]) { border-style: solid; color: var(--fundo); background: var(--tinta); }
+.estudo[data-direcao='clareza'] .reforco__rodape { border-top: 2px dashed var(--tinta); background: var(--papel); }
+.estudo[data-direcao='clareza'] :is(.resolva-porque, .resolva-isso) { border: 2px solid var(--tinta); }
+.estudo[data-direcao='clareza'] .resolva-porque { color: var(--tinta); }
+.estudo[data-direcao='clareza'] .resolva-feito { border-bottom: 2px dashed var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--aula .ensino-stu[data-gravando='true'] { border-color: var(--tinta); background: #dfe8ff; }
+.estudo[data-direcao='clareza'] .ensino-ondas span { background: var(--tinta); }
+.estudo[data-direcao='clareza'] .ensino-caderno__cartao { border: 2px solid var(--tinta); background: var(--fundo); }
+.estudo[data-direcao='clareza'] .ensino-caderno__cartao + .ensino-caderno__cartao { border-top-style: dashed; }
+.estudo[data-direcao='clareza'] .voz-ao-vivo-painel { border-color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] .voz-ao-vivo-ondas span { background: var(--tinta); }
+.estudo[data-direcao='clareza'] :is(.voz-ao-vivo-estado, .voz-ao-vivo-tempo) { color: var(--tinta2); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/*
+ * Conclusão da lição e da trilha (protótipo s6-b): o RECIBO picotado, inclinado 1,2°, com as bordas serrilhadas em cima e
+ * embaixo e o degrau na tinta; o Stu acima. M8: o recibo sobe da fenda (a borda de baixo é a fenda: o que passa dela fica
+ * escondido) e os números rolam até o valor (Contador, 600 ms). Movimento reduzido: o recibo já está fora e os números no valor.
+ */
+.estudo[data-direcao='clareza'] .painel--concluida { --texto: var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--concluida > .conclusao-cena { z-index: 2; width: 132px; height: 116px; margin: 0 auto -46px; place-items: end center; }
+.estudo[data-direcao='clareza'] .painel--concluida > .conclusao-cena .stu { width: 132px; }
+.estudo[data-direcao='clareza'] .painel--concluida .conclusao-selo { display: none; }
+.conclusao-recibo {
+  position: relative;
+  display: grid;
+  width: min(100%, 340px);
+  margin: 14px auto 0;
+  padding: 62px 22px 22px;
+  color: var(--tinta);
+  background: var(--fundo);
+  filter: drop-shadow(5px 6px 0 var(--tinta));
+  rotate: 1.2deg;
+  text-align: center;
+}
+/* Primeira vitória (#153): o cabeçalho próprio leva a cena e o título, nada se sobrepõe ao recibo; sem o respiro de 62 do Stu,
+   o recibo abre com o nome da lição a 22, o mesmo dos lados (o app faz igual em fita-aula.tsx). */
+.primeira-vitoria + .conclusao-recibo { padding-top: 22px; }
+.conclusao-recibo::before, .conclusao-recibo::after { content: ''; position: absolute; left: 0; right: 0; height: 14px; }
+.conclusao-recibo::before {
+  top: -13px;
+  background: linear-gradient(135deg, transparent 7px, var(--fundo) 0) 0 0 / 14px 14px repeat-x, linear-gradient(-135deg, transparent 7px, var(--fundo) 0) 0 0 / 14px 14px repeat-x;
+}
+.conclusao-recibo::after {
+  bottom: -13px;
+  background: linear-gradient(-45deg, transparent 7px, var(--fundo) 0) 0 0 / 14px 14px repeat-x, linear-gradient(45deg, transparent 7px, var(--fundo) 0) 0 0 / 14px 14px repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conclusao-recibo { animation: conclusao-recibo-sair 540ms cubic-bezier(0.2, 0.8, 0.3, 1) 80ms backwards; }
+}
+@keyframes conclusao-recibo-sair {
+  from { translate: 0 62%; clip-path: inset(-40px -24px 62% -24px); }
+  to { translate: 0 0; clip-path: inset(-40px -24px -40px -24px); }
+}
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-heroi { gap: 8px; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-heroi h1 { color: var(--tinta); font-size: 34px; line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-licao { color: #2b3563; font-size: 14px; font-weight: 700; line-height: 19px; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros__legenda { margin: 16px 0 -8px; color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; }
+/* As linhas pontilhadas em mono: rótulo, pontos e valor, só o que a lição teve. */
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros,
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros:has(li:nth-child(4)) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 16px 0 0; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros li::after { content: ''; order: 1; flex: 1 1 0; min-width: 12px; border-bottom: 2px dotted #9aa0c2; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros__rotulo {
+  flex: none;
+  order: 0;
+  padding: 0;
+  color: var(--tinta);
+  font: 600 14px/20px var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros__rotulo .icone,
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-trilha .icone { display: none; }
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-numeros__valor {
+  flex: none;
+  order: 2;
+  margin: 0;
+  padding: 0;
+  color: var(--tinta);
+  background: none;
+  font: 800 14px/20px var(--mono);
+  text-align: end;
+  text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .conclusao-recibo > .picote { margin: 14px -22px 12px; }
+.conclusao-proxima,
+.estudo[data-direcao='clareza'] .conclusao-recibo .conclusao-trilha {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  color: var(--tinta);
+  background: none;
+  font: 700 13px/18px var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.conclusao-barras {
+  display: block;
+  height: 34px;
+  margin: 12px 30px 0;
+  background: repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 4px, var(--tinta) 4px 7px, transparent 7px 9px, var(--tinta) 9px 10px, transparent 10px 13px);
+}
+/* O resto da conclusão (progresso, conquistas, sincronia, aprendizado) segue embaixo do recibo, na mesma gramática. */
+.estudo[data-direcao='clareza'] .conclusao-recibo + .conclusao-nucleo { margin-top: 36px; }
+.estudo[data-direcao='clareza'] .painel--concluida .conclusao-progresso { border: 2px solid var(--tinta); background: var(--fundo); box-shadow: 0 5px 0 var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--concluida .conclusao-aprendizado { border-top: 2px dashed var(--tinta); }
+.estudo[data-direcao='clareza'] .painel--concluida .conclusao-aprendizado strong { color: var(--tinta2); font: 700 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* Ensine ao Stu: o indicador de passos no olho mono e o campo com o contorno na tinta, como o resto da aula. */
+.estudo[data-direcao='clareza'] .painel--aula .estudio-card .ensino-indicador {
+  color: var(--tinta2); font-family: var(--mono); font-size: 0.75rem; font-weight: 700; line-height: 1.3333; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.estudo[data-direcao='clareza'] .painel--aula .estudio-card textarea { border: 2px solid var(--tinta); }

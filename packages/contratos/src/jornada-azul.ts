@@ -32,6 +32,11 @@ export const jornadaAzul = {
     tintaNeutra: '#50607A',
     superficieSutil: '#F7F9FF',
     destaqueBorda: '#CEDDFF',
+    // Direção Fita (docs/ui/DIRECAO-FITA.md, 28/11): o papel de fundo das telas, a tinta dos contornos e relevos e a tinta
+    // suave do olho mono. A marca-texto é o ouro.
+    papel: '#F6F4FF',
+    tinta: '#0B1B5C',
+    tintaSuave: '#3A4472',
   },
   labios: {
     neutro: '#CDD9EE', moeda: '#CDD9EE', acao: '#173B9C',

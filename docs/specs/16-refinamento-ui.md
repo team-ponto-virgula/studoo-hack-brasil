@@ -1,5 +1,7 @@
 # Refinamento de UI e UX: auditoria do Designer
 
+Em 28/11/2026, a Fita substituiu a cápsula e o Liquid Glass da barra de abas pela barra branca encostada, com fio na tinta e área segura dentro. Até 1023 px, a web usa a barra de baixo. A partir de 1024 px, usa a lateral. No celular e no tablet, ações presas se orientam pela altura medida da nova barra. Os achados e desenhos da auditoria abaixo conservam a navegação da época. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 **Estado:** lote 1, de 21/11, sobre o site publicado (`2bab6aa`). Pedido do dono: passar pela UI e UX inteiras e deixar tudo muito refinado, nas três plataformas.
 
 **Fontes:**

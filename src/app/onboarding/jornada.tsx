@@ -6,6 +6,7 @@ import { METAS_LICOES_DIA, type EstadoOnboarding, type MetaLicoesDia, type Resum
 import { METAS_VISUAIS_ONBOARDING } from '@studoo/contratos/onboarding-visual';
 import { Icone } from '../../ui';
 import { SemMusica } from '../conheca/ilhas/sem-musica';
+import { Marcado } from '../fita-contas';
 import { estiloVisualOnboarding } from './visual';
 import './jornada.css';
 
@@ -55,7 +56,7 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
     <div className="jornada-preparo__passos" aria-hidden="true"><span data-ativo /><span data-ativo={passo === 'meta' || undefined} /></div>
     <section className="jornada-preparo__conteudo" aria-labelledby="jornada-titulo">
       <p className="jornada-etapa">Seu primeiro estudo · {passo === 'objetivo' ? '1' : '2'} de 2</p>
-      <h1 id="jornada-titulo" ref={titulo} tabIndex={-1}>{passo === 'objetivo' ? 'O que você quer aprender?' : 'Um passo por dia.'}</h1>
+      <h1 id="jornada-titulo" ref={titulo} tabIndex={-1}><Marcado texto={passo === 'objetivo' ? 'O que você quer aprender?' : 'Um passo por dia.'} /></h1>
       <p className="jornada-introducao">{passo === 'objetivo'
         ? 'Conte seu objetivo. O Stu transforma esse começo em uma trilha.'
         : 'Escolha uma meta que caiba na sua rotina. Você pode mudar depois.'}</p>
@@ -75,10 +76,13 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
           data-testid={passo === 'objetivo' ? 'onboarding-continuar' : 'onboarding-preparar'}>
           {ocupado ? 'Salvando seu começo…' : passo === 'objetivo' ? 'Continuar' : 'Preparar meu estudo'}<Icone nome="seta" />
         </button>
-        {passo === 'objetivo' ? <button className="jornada-texto" type="button" disabled={ocupado}
+        {/* Ações de texto (pedido do Miguel, 28/11): as duas numa linha que quebra, na ação de texto comum. */}
+        <div className="acoes-texto">
+        {passo === 'objetivo' ? <button className="botao botao--texto" type="button" disabled={ocupado}
           data-testid="onboarding-material" onClick={() => { setMaterial(true); setInvalido(false); setPasso('meta'); }}>Tenho um material</button>
-          : <button className="jornada-texto" type="button" disabled={ocupado} data-testid="onboarding-voltar" onClick={() => setPasso('objetivo')}>Voltar</button>}
-        <button className="jornada-texto jornada-texto--discreto" type="button" disabled={ocupado} data-testid="onboarding-adiar" onClick={adiar}>Mais tarde</button>
+          : <button className="botao botao--texto" type="button" disabled={ocupado} data-testid="onboarding-voltar" onClick={() => setPasso('objetivo')}>Voltar</button>}
+        <button className="botao botao--texto" type="button" disabled={ocupado} data-testid="onboarding-adiar" onClick={adiar}>Mais tarde</button>
+        </div>
         </div>
       </form>
     </section>
@@ -108,7 +112,7 @@ export function MetaDiariaDoEstudo({ resumo, salvar, compacto = false }: {
     <div className="meta-estudo__linha">
       <span>{resumo.metaAtingida ? `Meta atingida · ${resumo.licoesHoje} ${resumo.licoesHoje === 1 ? 'lição' : 'lições'} hoje`
         : `Hoje: ${resumo.licoesHoje} de ${resumo.metaLicoesDia} ${unidade}`}</span>
-      {salvar && !compacto && <button ref={disparador} className="meta-estudo__mudar" type="button" data-testid="mudar-meta"
+      {salvar && !compacto && <button ref={disparador} className="botao botao--texto meta-estudo__mudar" type="button" data-testid="mudar-meta"
         aria-expanded={editando} onClick={() => { setEditando(v => !v); setErro(false); }}>{editando ? 'Cancelar' : 'Mudar meta'}</button>}
     </div>
     <progress aria-label="Meta diária de estudo" value={Math.min(resumo.licoesHoje, resumo.metaLicoesDia)} max={resumo.metaLicoesDia} />
@@ -117,7 +121,7 @@ export function MetaDiariaDoEstudo({ resumo, salvar, compacto = false }: {
       <MetasDoEstudo valor={meta} mudar={setMeta} desativado={ocupado} prefixo="retencao" />
       {erro && <p className="jornada-erro" role="alert">Não foi possível salvar sua meta. Tente novamente.</p>}
       <button className="jornada-primario" disabled={ocupado} type="submit" data-testid="salvar-meta">{ocupado ? 'Salvando…' : 'Salvar meta'}</button>
-      <button className="jornada-texto" disabled={ocupado} type="button" onClick={() => { setEditando(false); disparador.current?.focus(); }}>Cancelar</button>
+      <div className="acoes-texto"><button className="botao botao--texto" disabled={ocupado} type="button" onClick={() => { setEditando(false); disparador.current?.focus(); }}>Cancelar</button></div>
     </form>}
   </div>;
 }

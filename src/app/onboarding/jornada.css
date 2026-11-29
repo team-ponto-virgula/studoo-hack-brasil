@@ -25,10 +25,7 @@
 .jornada-primario svg { flex-shrink: 0; width: 20px; height: 20px; }
 @media (hover: hover) { .jornada-primario:hover:not(:disabled) { background: var(--acao-escura); } }
 .jornada-primario:disabled { --labio: var(--labio-neutro); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); cursor: default; }
-.jornada-texto:disabled { color: var(--texto2); cursor: default; }
-.jornada-texto { display: block; align-self: center; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--raio-campo); color: var(--acao); background: none; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
-.jornada-texto--discreto { color: var(--texto2); font-weight: 700; }
-.jornada-primario:focus-visible, .jornada-texto:focus-visible, .meta-estudo button:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
+.jornada-primario:focus-visible, .meta-estudo button:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
 .jornada-metas { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0 0 3px; border: 0; }
 /* Escolha de meta: o mesmo cartão de opção das respostas da aula (borda de 2, degrau de 3, selecionado em névoa). */
 .jornada-meta { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; border: 2px solid var(--gelo); border-radius: var(--raio-campo); color: var(--texto); background: var(--fundo); box-shadow: 0 3px 0 var(--gelo); cursor: pointer; transition: border-color 140ms ease-out, background-color 140ms ease-out; }
@@ -49,22 +46,21 @@
 .meta-estudo[data-compacto] { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
 .meta-estudo__linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: .875rem; line-height: 1.3125rem; }
 .meta-estudo__linha > span { font-weight: 800; }
-.meta-estudo__mudar { min-height: 44px; padding: 10px 4px; border: 0; border-radius: 4px; background: none; color: var(--acao); font: inherit; font-size: .875rem; font-weight: 800; line-height: 1.3125rem; cursor: pointer; }
+.meta-estudo__mudar { padding-inline: 4px; font-size: .875rem; }
 .meta-estudo progress { display: block; width: 100%; height: 8px; overflow: hidden; appearance: none; border: 0; border-radius: 999px; background: var(--gelo); }
 .meta-estudo progress::-webkit-progress-bar { background: var(--gelo); border-radius: 999px; }
 .meta-estudo progress::-webkit-progress-value { background: var(--acao); border-radius: 999px; }
 .meta-estudo progress::-moz-progress-bar { background: var(--acao); border-radius: 999px; }
 .meta-estudo__ajuda { margin: 4px 0 0; color: var(--texto2); font-size: .875rem; line-height: 1.3125rem; }
 .meta-estudo__editor { margin-top: 16px; }
-.meta-estudo__editor .jornada-texto { margin: 0 auto; }
 .retencao-retomar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 20px; padding: 16px 0; border-bottom: 1.5px solid var(--gelo); color: var(--texto); }
 .retencao-retomar p { margin: 0; max-width: 28rem; font-size: .9375rem; line-height: 1.5; }
 .painel--trilha > .retencao-retomar { position: relative; z-index: 2; margin: 16px 0; background: var(--fundo, #fff); }
-.retencao-retomar button { min-height: 44px; padding: 10px 0; border: 0; border-radius: 4px; background: none; color: var(--acao); font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
+.retencao-retomar .botao--texto { padding-inline: 0; }
 .retencao-falha { margin: 0 0 16px; color: var(--texto2); font-size: .875rem; line-height: 1.3125rem; }
-.retencao-falha button { min-height: 44px; margin-left: 8px; border: 0; color: var(--acao); background: none; font: inherit; font-weight: 800; cursor: pointer; }
+.retencao-falha .botao--texto { margin-left: 4px; padding-inline: 4px; }
 .plano-destaque__proxima { margin: 0; color: var(--texto2); font-size: .9375rem; line-height: 1.5; }
-.plano-destaque__caminho { min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--raio-campo); color: var(--acao); background: none; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
+.jornada-adiar { align-self: center; }
 .trilha-topo__meta { margin: 6px 0 0; color: var(--texto2); font-size: .875rem; font-weight: 600; line-height: 1.3125rem; }
 .plano-meta-diaria { width: min(100%, 38rem); margin: 0 auto 16px; }
 .conclusao-meta-diaria { width: min(100%, 34rem); margin: 0 auto 18px; }

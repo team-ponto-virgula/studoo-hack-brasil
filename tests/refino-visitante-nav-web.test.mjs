@@ -36,16 +36,18 @@ const g = separarMedia(globais);
 const ate = (limite) => g.blocos.filter((b) => b.condicao === `(max-width: ${limite}px)`);
 const em = (blocos, regex) => blocos.some((b) => regex.test(b.corpo));
 
+// Fita, protótipo B, 28/11: barra encostada. A barra de baixo virou grade de quatro colunas iguais (display: grid) e "Nova
+// trilha" trocou a lâmpada pelo "novo" (+); o limite de 1023 px e a ordem das abas não mudaram.
 test('item 33: a cápsula de abas vale até 1023 px (celular e tablet) e fica escondida a partir de 1024 px, onde a lateral assume', () => {
   assert.match(g.resto, /\.navegacao-mobile \{ display: none; \}/, 'escondida por padrão (computador)');
-  assert.ok(em(ate(1023), /\.navegacao-mobile \{\s*position: fixed;[^}]*display: flex;/), 'a cápsula aparece até 1023 px');
+  assert.ok(em(ate(1023), /\.navegacao-mobile \{\s*position: fixed;[^}]*display: grid;/), 'a cápsula aparece até 1023 px');
   assert.ok(!em(ate(767), /\.navegacao-mobile \{\s*position: fixed;/), 'e não só até 767 px');
   assert.ok(em(ate(1023), /\.barra-lateral, \.estudo-identificacao__contexto, \.planos-cabeca \.botao \{ display: none; \}/), 'a lateral só some até 1023 px (a partir de 1024 px ela aparece)');
   assert.match(g.resto, /\.barra-lateral \{\s*position: sticky;/);
   // As quatro abas e a ordem: Minhas trilhas, Nova trilha, Explorar (com a comunidade ligada) e Perfil.
   const capsula = estudo.slice(estudo.indexOf('<nav className="navegacao-mobile"'), estudo.indexOf('</nav>', estudo.indexOf('<nav className="navegacao-mobile"')));
   const abas = [...capsula.matchAll(/<Icone nome="(\w+)" \/>\{([\w.]+)\}/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(abas, [['livro', 'mensagens.planos.titulo'], ['lampada', 'mensagens.planos.novo'], ['bussola', 'mensagens.comunidade.navegacao'], ['pessoa', 'mensagens.perfil.navegacao']]);
+  assert.deepEqual(abas, [['livro', 'mensagens.planos.titulo'], ['novo', 'mensagens.planos.novo'], ['bussola', 'mensagens.comunidade.navegacao'], ['pessoa', 'mensagens.perfil.navegacao']]);
   assert.match(capsula, /\{comunidade && <button[^>]*>[\s\S]*?mensagens\.comunidade\.navegacao/, 'Explorar só com a comunidade ligada');
 });
 

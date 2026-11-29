@@ -1,5 +1,7 @@
 # Onboarding e primeira vez (revisão de UX com o Duolingo como régua)
 
+Em 28/11/2026, a Fita substituiu a cápsula flutuante das telas de topo pela barra encostada na borda inferior, com “+” em Nova trilha. A apresentação e a geração têm ações próprias. A observação histórica sobre os links no alto da geração continua se referindo àquela captura. [Direção Fita](../ui/DIRECAO-FITA.md)
+
 **Estado:** revisão do Designer de 22/11, a pedido do dono: "revisar o Studoo, web, app Android e iPhone, a parte de UX: se tem um onboarding bom, se está conciso, se está tudo certo. Leve como inspiração o Duolingo." Só documentação, nada implementado.
 - **Prazos:** o app congela na noite de 25/11 (build 4); a web publica na hora.
 - **Escopo:** a jornada de quem nunca viu o Studoo (entrada, tour, Nova trilha, aceite de IA, geração, proposta, primeira lição, primeiro erro, conclusão, volta ao mapa) e a de quem volta.

@@ -13,24 +13,26 @@
 .estudo[data-direcao='clareza'] :is(.painel--pedido, .painel--geracao, .painel--concluida, .painel--aula) .botao--primario {
   min-height: 52px;
   padding: 12px 20px;
-  border: 0;
+  /* Fita: o tamanho da Clareza com o relevo retrô na tinta (docs/ui/DIRECAO-FITA.md §2). */
+  border-width: 2px;
+  border-style: solid;
   border-radius: 16px;
-  box-shadow: none;
+  box-shadow: 0 4px 0 var(--labio);
   font-size: 17px;
   font-weight: 900;
   line-height: 24px;
 }
 .estudo[data-direcao='clareza'] :is(.painel--pedido, .painel--geracao, .painel--concluida, .painel--aula) .botao--secundario {
   min-height: 44px;
-  border-width: 1px;
+  border-width: 2px;
   border-radius: 16px;
-  box-shadow: none;
+  box-shadow: 0 4px 0 var(--labio);
   font-size: 16px;
   line-height: 22px;
 }
 .estudo[data-direcao='clareza'] :is(.painel--pedido, .painel--geracao, .painel--concluida, .painel--aula) .botao:active:not(:disabled) {
-  box-shadow: none;
-  transform: none;
+  box-shadow: 0 1px 0 var(--labio);
+  transform: translateY(3px);
 }
 
 /* Objetivo: texto primeiro, presença pontual do Stu e um só compositor. A réplica continua medindo o campo. */
@@ -207,8 +209,8 @@
 
 /* A retomada usa a mesma ação, preservando o tema e a navegação do mapa salvo. */
 .estudo[data-direcao='clareza'] .trilha-proximo { --acao: #2563ff; --acao-escura: #194ad6; border-width: 1px; border-color: #e2e8f4; box-shadow: 0 8px 24px #0b1b5c12; }
-.estudo[data-direcao='clareza'] .trilha-proximo > .botao--primario { min-height: 52px; padding: 12px 20px; border: 0; border-radius: 16px; box-shadow: none; font-size: 17px; font-weight: 900; line-height: 24px; }
-.estudo[data-direcao='clareza'] .trilha-proximo > .botao--primario:active:not(:disabled) { box-shadow: none; transform: none; }
+.estudo[data-direcao='clareza'] .trilha-proximo > .botao--primario { min-height: 52px; padding: 12px 20px; border: 2px solid var(--tinta); border-radius: 16px; box-shadow: 0 4px 0 var(--tinta); font-size: 17px; font-weight: 900; line-height: 24px; }
+.estudo[data-direcao='clareza'] .trilha-proximo > .botao--primario:active:not(:disabled) { box-shadow: 0 1px 0 var(--tinta); transform: translateY(3px); }
 
 @media (min-width: 768px) {
   /* Conclusão em telas largas: as ações ficam presas embaixo, como o rodapé da aula, na coluna do conteúdo. */

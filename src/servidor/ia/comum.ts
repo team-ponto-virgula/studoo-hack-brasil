@@ -1,5 +1,5 @@
 import type { PerfilDiagnostico } from '@studoo/contratos';
-import { TIPOS_TRECHO, encurtarConceito, repararBarrasDoJson, tirarRotuloDoConceito, type Recurso, type TipoTrecho } from "@studoo/contratos";
+import { ASSUNTOS_DO_STU, assuntoValido, TIPOS_TRECHO, encurtarConceito, repararBarrasDoJson, tirarRotuloDoConceito, type Recurso, type TipoTrecho } from "@studoo/contratos";
 import type { ConteudoLicao, EsqueletoPlano, ExercicioInterno } from "@/dominio/aprendizado/plano";
 import {
   LIMITES_ESQUELETO,
@@ -70,7 +70,7 @@ export function analisarJson(bruto: string, comMatematica = false): unknown {
 }
 
 /** Uma linha JSON do modelo, aceitando cercas de código, vírgulas no fim e marcadores de lista. */
-export function lerLinha(bruta: string): { tipo: string; titulo: string; objetivo?: string; resumo?: string } | null {
+export function lerLinha(bruta: string): { tipo: string; titulo: string; objetivo?: string; resumo?: string; assunto?: string } | null {
   const linha = bruta.trim().replace(/^```\w*|```$/g, "").replace(/^[-*]\s+/, "").replace(/,\s*$/, "").trim();
   if (!linha.startsWith("{")) return null;
   try {
@@ -81,6 +81,7 @@ export function lerLinha(bruta: string): { tipo: string; titulo: string; objetiv
       titulo: dado.titulo,
       objetivo: typeof dado.objetivo === "string" ? dado.objetivo : undefined,
       resumo: typeof dado.resumo === "string" && dado.resumo.trim() ? dado.resumo : undefined,
+      assunto: assuntoValido(dado.assunto) ? dado.assunto : undefined,
     };
   } catch {
     return null;
@@ -95,12 +96,13 @@ export const instrucoesDaEstrutura = [
   "Monte a trilha para o objetivo da pessoa. Responda somente com linhas JSON, uma por linha, sem texto antes ou depois e sem blocos de código, neste formato:",
   '{"tipo":"plano","titulo":"<título curto da trilha>","objetivo":"<o objetivo da pessoa numa frase>"}',
   '{"tipo":"fluxo","titulo":"<nome do trecho>"}',
-  '{"tipo":"licao","titulo":"<título da lição>","resumo":"<o que a pessoa vai saber fazer depois dela, numa frase curta que começa com um verbo>"}',
+  '{"tipo":"licao","titulo":"<título da lição>","resumo":"<o que a pessoa vai saber fazer depois dela, numa frase curta que começa com um verbo>","assunto":"<chave da pose>"}',
   "Regras:",
   "- Escreva em português do Brasil. Títulos curtos (até 60 caracteres), concretos, sem numeração e sem emojis.",
   "- A primeira linha é a do plano. Depois, 3 trechos com 2 a 4 lições cada (de 7 a 10 lições no total): cada trecho começa com a sua linha de fluxo, seguida das linhas de lição dele.",
   "- Comece do nível que o objetivo indica e avance até o que a pessoa quer alcançar.",
   "- Inclua ao menos uma lição de revisão, com o título começando por \"Revisão:\".",
+  `- Em cada lição, "assunto" é a chave desta lista que melhor desenha o tema dela (o mascote aparece com o objeto do assunto): ${ASSUNTOS_DO_STU.map((assunto) => assunto.chave).join(", ")}. Se nenhuma servir, omita o campo.`,
   instrucoesDeOrdem(),
 ].join("\n");
 
@@ -143,7 +145,7 @@ export function criarMontador(objetivo: string, maximo = Number.POSITIVE_INFINIT
     get total() {
       return total;
     },
-    linha(dado: { tipo: string; titulo: string; objetivo?: string; resumo?: string }): EventoEstrutura[] {
+    linha(dado: { tipo: string; titulo: string; objetivo?: string; resumo?: string; assunto?: string }): EventoEstrutura[] {
       const eventos: EventoEstrutura[] = [];
       if (dado.tipo === "plano") return plano ? [] : iniciarPlano(dado.titulo, dado.objetivo);
       if (!plano) eventos.push(...iniciarPlano());
@@ -163,6 +165,7 @@ export function criarMontador(objetivo: string, maximo = Number.POSITIVE_INFINIT
       eventos.push({
         tipo: "licao", fluxo: fluxos - 1, licao: licoesNoFluxo, titulo: aparar(dado.titulo, TITULO_MAXIMO),
         ...(dado.resumo ? { resumo: aparar(dado.resumo, 160) } : {}),
+        ...(assuntoValido(dado.assunto) ? { assunto: dado.assunto } : {}),
       });
       licoesNoFluxo += 1;
       total += 1;

@@ -39,6 +39,7 @@ import { mensagens } from './mensagens';
 import { cores, fontes } from './tema';
 import { Stu } from './mascote';
 import { tocaSons } from './sons';
+import { CORES_FITA_AULA, Carimbo } from './fita-aula';
 
 /*
  * Formatos da aula no app, com os mesmos dados e a mesma sequência da web (src/app/aula.tsx), adaptados ao toque:
@@ -105,7 +106,8 @@ function CartaoDegrau({ face, corDegrau, raio = 14, estiloFora, children, ...res
   face: StyleProp<ViewStyle>; corDegrau: string; raio?: number; estiloFora?: StyleProp<ViewStyle>; children: ReactNode;
 }) {
   return (
-    <Pressable {...resto} style={({ pressed }) => [degrauFora(4, raio, corDegrau, pressed), estiloFora]}>
+    // Fita: o degrau é sempre na tinta (corDegrau continua na assinatura: a cor de cada estado mora agora na face).
+    <Pressable {...resto} style={({ pressed }) => [degrauFora(4, raio, cores.tinta, pressed), estiloFora]}>
       <View style={face}>{children}</View>
     </Pressable>
   );
@@ -580,6 +582,10 @@ function BlocoDeCodigo({ texto, preenchimento }: { texto: string; preenchimento?
   const largura = String(linhas.length).length * CARACTERE_DO_CODIGO;
   return (
     <View style={formatos.codigo}>
+      {/* Fita: a janela do editor (três pontos no alto), como .licao-codigo::before na web. */}
+      <View style={formatos.codigoJanela} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {['#FF9CCB', '#FFC870', '#9EE6A6'].map((cor) => <View key={cor} style={[formatos.codigoPonto, { backgroundColor: cor }]} />)}
+      </View>
       {linhas.map((linha, posicao) => (
         <View key={posicao} style={formatos.codigoLinha}>
           {numerada && (
@@ -1045,8 +1051,10 @@ export function VerdadeiroFalso({ afirmacao, valor, mudar, desativado, retorno, 
               face={[formatos.valor, marcada && formatos.cartaoEscolhido, marcada && retorno === 'certa' && formatos.cartaoCerto,
                 marcada && retorno === 'errada' && formatos.cartaoErrado]}>
               {/* .vf__valores label: o texto fica azul escuro na marcada, verde na certa e âmbar na errada. */}
-              <Text style={[formatos.valorTexto, marcada && { color: retorno === 'certa' ? cores.sucesso : retorno === 'errada' ? '#7A4A00' : cores.acaoEscura }]}>
+              <Text style={[formatos.valorTexto, marcada && { color: retorno === 'certa' ? cores.sucesso : cores.tinta }]}>
                 {opcao === 'verdadeiro' ? t.verdadeiroFalso.verdadeiro : t.verdadeiroFalso.falso}</Text>
+              {/* Fita (M7): o valor errado leva o carimbo (um só: a justificativa fica sem). */}
+              {marcada && retorno === 'errada' && <Carimbo texto={t.erradaLonge} />}
             </CartaoDegrau>
           );
         })}
@@ -1340,7 +1348,9 @@ const formatos = StyleSheet.create({
   // .ordenar__vazio: o texto do corpo (16 px) na cor secundária.
   /** O toque de um link de texto: 48 dp de altura, mesmo com o texto numa linha só. */
   linkAlvo: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { color: cores.acao, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textDecorationLine: 'underline' },
+  // "Mostrar texto" e "Recomeçar": a cara da ação de texto da Fita (tinta sublinhada), como .escuta__texto e .exercicio-recomecar na
+  // web. Ficam no Pressable: o "Mostrar texto" leva o estado de aberto (aria-expanded), que o Botao do app não passa.
+  link: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15, lineHeight: 22, textDecorationLine: 'underline', textDecorationColor: cores.tinta },
   avisoSemVoz: { color: cores.alerta, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 20 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2,
     borderBottomWidth: 4, borderColor: cores.gelo, backgroundColor: cores.fundo },
@@ -1358,7 +1368,10 @@ const formatos = StyleSheet.create({
   falaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 18, lineHeight: 24 },
   lacuna: { textDecorationLine: 'underline', textDecorationStyle: 'solid' },
   lacunaPreenchida: { color: cores.acaoEscura, fontWeight: '800' },
-  codigo: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 14, backgroundColor: CORES_DO_CODIGO.fundo },
+  // Fita: o código como editor (contorno e degrau de 5 na tinta, raio 16, a janela com os três pontos); as cores do realce seguem.
+  codigo: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 2, borderColor: cores.tinta, boxShadow: `0 5px 0 ${cores.tinta}`, backgroundColor: CORES_DO_CODIGO.fundo },
+  codigoJanela: { flexDirection: 'row', gap: 6, marginTop: -3, marginBottom: 10 },
+  codigoPonto: { width: 9, height: 9, borderRadius: 4.5 },
   codigoLinha: { flexDirection: 'row', alignItems: 'flex-start' },
   // Menlo no iPhone (lá não há fonte chamada "monospace"); no Android, a monoespaçada do sistema.
   codigoTexto: { flex: 1, minWidth: 0, color: CORES_DO_CODIGO.texto, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: LETRA_DO_CODIGO, lineHeight: 23 },
@@ -1429,16 +1442,17 @@ const formatos = StyleSheet.create({
   acordeNome: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 24, lineHeight: 30 },
   // .ordenar button, .associar button: face de 52 com borda de 2 em volta e 10 × 14 de respiro; o degrau de 4 vem por fora
   // (CartaoDegrau).
+  // Fita: contorno de 2,5 na tinta (bilhete).
   cartao: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14,
-    borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo },
+    borderWidth: 2.5, borderColor: cores.tinta, backgroundColor: cores.fundo },
   cartaoPar: { paddingHorizontal: 10, gap: 8 },
   // .associar button até 600 px: 0,95rem (15,2) com a entrelinha de 1,5.
   cartaoParTexto: { fontSize: 15.2, lineHeight: 22.8 },
   cartaoTexto: { flex: 1, fontWeight: '700' },
-  cartaoEscolhido: { borderColor: '#9FB1F0', backgroundColor: '#EEF2FF' },
-  cartaoEscolhidaAssociar: { borderColor: cores.acao, backgroundColor: '#EEF2FF' },
-  cartaoCerto: { borderColor: cores.sucessoClaro, backgroundColor: '#EEFAF3' },
-  cartaoErrado: { borderColor: '#E3A24A', backgroundColor: '#FFF6EA' },
+  cartaoEscolhido: { borderColor: cores.tinta, backgroundColor: CORES_FITA_AULA.marcada },
+  cartaoEscolhidaAssociar: { borderColor: cores.tinta, backgroundColor: CORES_FITA_AULA.marcada },
+  cartaoCerto: { borderColor: cores.tinta, backgroundColor: CORES_FITA_AULA.certa },
+  cartaoErrado: { borderColor: cores.tinta, backgroundColor: CORES_FITA_AULA.errada },
   cartaoQuase: { borderColor: '#E0A92E', backgroundColor: '#FFF6D9' },
   posicaoTexto: { color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 13, lineHeight: 17 },
   numeroPar: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
@@ -1447,15 +1461,16 @@ const formatos = StyleSheet.create({
   // Até 600 px: colunas com vão de 8 e 10 entre os cartões de cada coluna (.associar__colunas > div).
   coluna: { flex: 1, gap: 10 },
   // .vf__afirmacao: 16 × 18 de respiro, cantos de 6 à esquerda e 16 à direita.
-  afirmacao: { paddingVertical: 16, paddingHorizontal: 18, borderLeftWidth: 5, borderLeftColor: cores.acao, borderTopLeftRadius: 6,
-    borderBottomLeftRadius: 6, borderTopRightRadius: 16, borderBottomRightRadius: 16, backgroundColor: cores.ceu },
+  // Fita: a afirmação num bilhete branco na tinta, com a borda da esquerda grossa.
+  afirmacao: { paddingVertical: 16, paddingHorizontal: 18, borderWidth: 2, borderColor: cores.tinta, borderLeftWidth: 6, borderLeftColor: cores.tinta, borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6, borderTopRightRadius: 16, borderBottomRightRadius: 16, backgroundColor: cores.fundo },
   afirmacaoTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 19.2, lineHeight: 29 },
   valores: { flexDirection: 'row', gap: 12 },
   // .vf__valores label: face de 60 com borda de 2 em volta; o degrau de 4 vem por fora (CartaoDegrau).
-  valor: { minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, borderWidth: 2,
-    borderColor: cores.gelo, backgroundColor: cores.fundo, paddingHorizontal: 6 },
+  valor: { minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, borderWidth: 2.5,
+    borderColor: cores.tinta, backgroundColor: cores.fundo, paddingHorizontal: 6 },
   valorTexto: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '900', fontSize: 18, lineHeight: 27 },
-  aberta: { minHeight: 140, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: cores.bordaCampo, color: cores.texto,
+  aberta: { minHeight: 140, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: cores.tinta, color: cores.texto,
     backgroundColor: cores.fundo, fontFamily: fontes.corpo, fontSize: 17, lineHeight: 24 },
   contadorLugar: { height: 18 },
   contador: { alignSelf: 'flex-end', color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 13, lineHeight: 18 },

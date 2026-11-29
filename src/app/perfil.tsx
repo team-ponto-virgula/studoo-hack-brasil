@@ -41,6 +41,7 @@ import { BloqueadasPerfil, EstadoModeracao, RegrasDaRecusa, rotuloDoDestino } fr
 import { SecaoSomPerfil } from './som';
 import { tocaSons } from './sons';
 import './perfil.css';
+import { Marcado } from './fita-contas';
 
 const m = mensagens.compartilhar;
 const p = mensagens.perfil;
@@ -257,7 +258,7 @@ export function TelaPerfil({ perfil, focoNome, compartilhar, visitante, aoMudarP
 
   return (
     <section className="painel painel--perfil">
-      <h1 ref={titulo} tabIndex={-1} className="titulo-pagina painel--perfil__titulo">{p.titulo}</h1>
+      <h1 ref={titulo} tabIndex={-1} className="titulo-pagina painel--perfil__titulo"><Marcado texto={p.titulo} /></h1>
       {avisoSalvo}
       {erro && <p className="campo-erro" role="alert">{textoErro(erro)}</p>}
       {compartilhar && !perfil && !erro && <div className="cabeca-perfil cabeca-perfil--esqueleto" aria-hidden="true"><div className="cabeca-perfil__faixa" /><div className="folha-esqueleto"><span /><span /><span /></div></div>}

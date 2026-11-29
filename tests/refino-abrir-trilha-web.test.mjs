@@ -30,7 +30,9 @@ test('abrir a trilha: o cartão de erro tem "Tentar novamente", que busca a list
   const acao = estudo.slice(estudo.indexOf('const acaoDoErro = '), estudo.indexOf('return (\n    <PostarNoPerfil'));
   assert.match(acao, /if \(inicio === 'falha'\) setInicio\('carregando'\);\s*setErro\(null\);\s*void carregar\(\(\) => false\);/, 'recarrega tudo (sessão, lista e a trilha em andamento)');
   assert.match(acao, /\{mensagens\.tentarNovamente\}/);
-  assert.match(estudo, /\{erro && <EstadoErro codigo=\{erro\}>\{acaoDoErro\(erro\)\}<\/EstadoErro>\}/, 'o cartão de erro é o de sempre');
+  // 28/11: o cartão é o mesmo, guardado em `cartaoDeErro`; na lição ele entra logo depois da barra presa (prop `erro` do Licao).
+  assert.match(estudo, /const cartaoDeErro = erro && <EstadoErro codigo=\{erro\}>\{acaoDoErro\(erro\)\}<\/EstadoErro>;/, 'o cartão de erro é o de sempre');
+  assert.match(estudo, /\{!naAula && cartaoDeErro\}/);
   // A lista já foi carregada quando o detalhe falha: com a abertura em "falha" ela não pode aparecer abaixo do cartão.
   assert.match(estudo, /\{visivel && inicio !== 'falha' && tela\.tipo === 'planos' && planos\.length > 0 && \(\(\) => \{/);
 });

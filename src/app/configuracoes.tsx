@@ -30,6 +30,7 @@ import { codigoDoErro, useDialogo } from './compartilhar';
 import { RecorteImagem } from './perfil';
 import { tocaSons } from './sons';
 import './configuracoes.css';
+import { Marcado } from './fita-contas';
 
 const k = mensagens.configuracoes;
 
@@ -137,7 +138,7 @@ export function TelaConfiguracoes({ planoId, recebidaDe, compartilhar, voltar, a
     <section className="painel painel--configuracoes" aria-labelledby="configuracoes-titulo" aria-busy={!conf || undefined}>
       <div className="configuracoes__topo">
         <Botao variante="texto" className="configuracoes__voltar" onClick={voltar}><Icone nome="setaVoltar" />{k.voltar}</Botao>
-        <h1 id="configuracoes-titulo" ref={tituloTela} tabIndex={-1} className="titulo-pagina">{k.titulo}</h1>
+        <h1 id="configuracoes-titulo" ref={tituloTela} tabIndex={-1} className="titulo-pagina"><Marcado texto={k.titulo} /></h1>
         <p id={ids.estado} className="configuracoes__estado" role="status" aria-live="polite" data-estado={estado}>
           {estado === 'salvando' ? k.salvando : estado === 'salvo' ? <><Icone nome="check" />{k.salvo}</> : ''}
         </p>

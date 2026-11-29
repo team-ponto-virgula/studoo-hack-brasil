@@ -7,6 +7,7 @@ import { usePulinho } from './animacoes';
 import { degrauFora, estilos } from './interface';
 import { cores, fontes } from './tema';
 import { focoVisivel } from './foco';
+import { CORES_FITA_AULA, Carimbo, useTremorDoCarimbo } from './fita-aula';
 
 /** Letras das opções de múltipla escolha, como na web (A, B, C…). */
 export const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -15,7 +16,9 @@ export const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
  * Opção de múltipla escolha da aula: cartão com a letra à esquerda, o texto alinhado à esquerda e os estados de marcada,
  * certa e errada. O desafio da ponte usa o mesmo cartão, como decidido no levantamento de paridade (PT5).
  */
-export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apagada, acao, corTextoErro = '#7A4A00', referencia }: {
+export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apagada, acao, corTextoErro = cores.tinta, referencia, carimbo }: {
+  /** Fita (M7): o texto do carimbo gentil na opção errada; sem ele, a errada fica só em âmbar. */
+  carimbo?: string;
   /** A opção em si, para quem leva o foco do leitor de tela até ela (o "Tentar de novo" do "Resolva comigo"). */
   referencia?: Ref<ComponentRef<typeof Pressable>>;
   /** Cor do texto da opção errada: âmbar na aula; no desafio da ponte, a web mantém o azul da marcada. */
@@ -31,19 +34,21 @@ export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apag
 }) {
   const [focada, setFocada] = useState(false);
   const pulo = usePulinho(retorno === 'certa', 1.04);
+  const comCarimbo = retorno === 'errada' && Boolean(carimbo);
+  const tremor = useTremorDoCarimbo(comCarimbo);
   let estado = null;
-  // O degrau por fora tem a cor da sombra da web (0 4px 0): gelo; #9FB1F0 marcada; #9AD8B5 certa; #F2CF96 errada.
-  let corDegrau: string = cores.gelo;
-  if (retorno === 'certa') { estado = opcaoEstilos.opcaoCerta; corDegrau = '#9AD8B5'; }
-  else if (retorno === 'errada') { estado = opcaoEstilos.opcaoErrada; corDegrau = '#F2CF96'; }
-  else if (selecionada) { estado = opcaoEstilos.opcaoSelecionada; corDegrau = '#9FB1F0'; }
+  // Fita: a opção é um bilhete, com o degrau de 4 sempre na tinta (box-shadow 0 4px 0 var(--tinta) na web); o estado muda o fundo.
+  const corDegrau: string = cores.tinta;
+  if (retorno === 'certa') estado = opcaoEstilos.opcaoCerta;
+  else if (retorno === 'errada') estado = opcaoEstilos.opcaoErrada;
+  else if (selecionada) estado = opcaoEstilos.opcaoSelecionada;
 
   // Spec 16, item 6: o quadrinho da letra cresce com o texto do sistema (lado de 1,75 × o tamanho da letra, no mínimo 30,
   // sempre quadrado e raio 9); o texto da opção ocupa o resto da linha e quebra ao lado dele, nunca por baixo.
   const { fontScale } = useWindowDimensions();
   const lado = ladoDaLetra(fontScale);
   return (
-    <Animated.View style={{ transform: [{ scale: pulo }], opacity: apagada ? 0.55 : 1 }}>
+    <Animated.View style={{ transform: [{ scale: pulo }, { translateX: tremor }], opacity: apagada ? 0.55 : 1 }}>
       {/* aria-checked além do accessibilityState: o React Native Web só lê os atributos aria-* (o leitor de tela da web precisava do estado). */}
       <Pressable ref={referencia} testID={`opcao-${id}`} accessibilityRole="radio" accessibilityState={{ checked: selecionada, disabled: desativada }} aria-checked={selecionada}
         // O texto falado (a fórmula lida pela árvore): nunca o texto cru com `$…$` (caso real cb532bb, opções só em fórmula).
@@ -54,12 +59,13 @@ export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apag
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
           style={[opcaoEstilos.letra, { width: lado, height: lado }, selecionada && opcaoEstilos.letraSelecionada, retorno === 'certa' && opcaoEstilos.letraCerta,
             retorno === 'errada' && opcaoEstilos.letraErrada]}>
-          <Text style={[opcaoEstilos.letraTexto, (selecionada || retorno) && { color: cores.fundo }]}>{letra}</Text>
+          <Text style={[opcaoEstilos.letraTexto, (selecionada || retorno === 'certa') && !(retorno === 'errada') && { color: cores.fundo }]}>{letra}</Text>
         </View>
         {/* Como na web: o texto da opção marcada fica verde no acerto e âmbar no erro. */}
         {/* Marcada (antes de verificar), o texto vai para o azul escuro da web (.opcoes label:has(input:checked)). */}
-        <TextoComFormulas texto={texto} estilo={[estilos.texto, opcaoEstilos.opcaoTexto, selecionada && !retorno && { color: cores.acaoEscura },
+        <TextoComFormulas texto={texto} estilo={[estilos.texto, opcaoEstilos.opcaoTexto, selecionada && !retorno && { color: cores.tinta },
           retorno === 'certa' && { color: cores.sucesso }, retorno === 'errada' && { color: corTextoErro }]} />
+        {comCarimbo && <Carimbo texto={carimbo ?? ''} />}
         </View>
       </Pressable>
     </Animated.View>
@@ -77,15 +83,18 @@ export function ladoDaLetra(fontScale: number) {
 
 const opcaoEstilos = StyleSheet.create({
   // .opcoes label: 60 de altura mínima, 12 × 16 de respiro, borda de 2 em volta e raio de 16.
-  opcao: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, borderWidth: 2,
-    borderColor: cores.gelo, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: cores.fundo },
-  opcaoSelecionada: { borderColor: '#9FB1F0', backgroundColor: '#EEF2FF' },
-  opcaoCerta: { borderColor: cores.sucessoClaro, backgroundColor: '#EEFAF3' },
-  opcaoErrada: { borderColor: '#E3A24A', backgroundColor: '#FFF6EA' },
-  opcaoTexto: { flex: 1, fontWeight: '700' },
-  letra: { width: 30, height: 30, flexShrink: 0, alignSelf: 'center', borderRadius: 9, borderWidth: 2, borderColor: cores.gelo, alignItems: 'center', justifyContent: 'center' },
-  letraSelecionada: { borderColor: cores.acao, backgroundColor: cores.acao },
-  letraCerta: { borderColor: cores.sucessoClaro, backgroundColor: cores.sucessoClaro },
-  letraErrada: { borderColor: '#E3A24A', backgroundColor: '#E3A24A' },
-  letraTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '900', fontSize: LETRA_DA_OPCAO, lineHeight: 18, textAlign: 'center' },
+  // Fita: o bilhete, contorno de 2,5 na tinta (a web: border 2.5px solid var(--tinta)); os estados mudam só o fundo.
+  opcao: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, borderWidth: 2.5,
+    borderColor: cores.tinta, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: cores.fundo },
+  opcaoSelecionada: { backgroundColor: CORES_FITA_AULA.marcada },
+  opcaoCerta: { backgroundColor: CORES_FITA_AULA.certa },
+  opcaoErrada: { backgroundColor: CORES_FITA_AULA.errada },
+  opcaoTexto: { flex: 1, fontWeight: '700', color: cores.tinta },
+  // A letra numa caixinha mono lavanda na tinta; marcada na ação, certa no verde, errada no ouro.
+  letra: { width: 30, height: 30, flexShrink: 0, alignSelf: 'center', borderRadius: 9, borderWidth: 2, borderColor: cores.tinta, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: cores.ceu },
+  letraSelecionada: { backgroundColor: cores.acao },
+  letraCerta: { backgroundColor: cores.sucesso },
+  letraErrada: { backgroundColor: cores.ouro },
+  letraTexto: { color: cores.tinta, fontFamily: fontes.mono, fontWeight: '700', fontSize: LETRA_DA_OPCAO, lineHeight: 18, textAlign: 'center' },
 });

@@ -118,7 +118,8 @@ export function SuaVez({ passo, estado, ocupado, escolher, grupo, retorno }: {
       {/* Spec 15, seção 13: antes da escolha, nenhum bloco de fórmula no cartão; o contexto é a linha do passo feito logo acima. */}
       <span className="resolva-selo resolva-selo--sua-vez">{t.suaVez}</span>
       <TextoComFormulas como="p" id={idDaPergunta} texto={tentativa.pergunta} className="resolva-pergunta" data-testid="resolva-pergunta" />
-      <fieldset ref={grupo} className="opcoes" role="radiogroup" aria-labelledby={idDaPergunta} disabled={travado} data-revelado={revelado || undefined}>
+      <fieldset ref={grupo} className="opcoes" role="radiogroup" aria-labelledby={idDaPergunta} aria-describedby={travado ? undefined : `${idDaPergunta}-atalho`}
+        disabled={travado} data-revelado={revelado || undefined}>
         {tentativa.opcoes.map((opcao, numero) => (
           <label key={numero} data-retorno={retornoDa(numero)}>
             <input type="radio" name="sua-vez" value={numero} checked={estado.escolha === numero} onChange={() => escolher(numero)} />
@@ -127,7 +128,8 @@ export function SuaVez({ passo, estado, ocupado, escolher, grupo, retorno }: {
           </label>
         ))}
       </fieldset>
-      {!travado && <p className="opcoes-atalho">{mensagens.licao.atalho(tentativa.opcoes.length)}</p>}
+      {/* A dica só para o leitor de tela (descrição do grupo; .opcoes-atalho é oculta na tela), como na aula. */}
+      {!travado && <p className="opcoes-atalho" id={`${idDaPergunta}-atalho`}>{mensagens.licao.atalho(tentativa.opcoes.length)}</p>}
       {resposta && (
         // O cartão do retorno: o foco vem para cá depois de "Verificar" (`tabIndex`), e o nome dele é o cartão inteiro falado ("Isso!", o porquê e
         // a fórmula revelada), para o leitor de tela ler tudo de uma vez e o próximo elemento ser o botão do rodapé. Sem região educada: não fala duas vezes.
@@ -321,7 +323,8 @@ export function useResolvaComigo({ licao, responder, aoTerminar, visivel, titulo
   }, [estado?.atual, estado?.resposta, estado?.revelado, visivel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const verificarAgora = useRef<() => void>(() => undefined);
-  // Atalhos como nos exercícios de escolha: A a C (ou 1 a 3) marcam a opção, Enter verifica.
+  // Atalhos como nos exercícios de escolha: A a C (ou 1 a 3) marcam a opção, Enter verifica. Como na aula (WCAG 2.1.4), só
+  // com o foco no grupo de alternativas do "Sua vez".
   useEffect(() => {
     if (!estado || !visivel || estado.emTexto || !noSuaVez(estado)) return;
     if (ocupado || estado.revelado || (estado.resposta !== null && estado.escolha === estado.corrigida)) return;
@@ -331,6 +334,7 @@ export function useResolvaComigo({ licao, responder, aoTerminar, visivel, titulo
       if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.repeat) return;
       const alvo = evento.target instanceof HTMLElement ? evento.target : null;
       if (alvo?.closest('button, a, textarea, input[type="text"]')) return;
+      if (!alvo?.closest('.resolva-suavez .opcoes')) return;
       if (evento.key === 'Enter') {
         if (escolhida === null) return;
         evento.preventDefault();

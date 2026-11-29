@@ -3,10 +3,11 @@ import { CAMINHO_POLITICA, consentimentoVigente, privacidadeDoErro, type EstadoP
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { origemConfigurada, type ClienteNativo } from './api-nativa';
-import { CartaoConfirmacao } from './interface';
+import { Botao, CartaoConfirmacao } from './interface';
 import { mensagemDeErro, mensagens } from './mensagens';
 import { abrirNoNavegador } from './social';
 import { cores, fontes } from './tema';
+import { Sobe, estilosContas, giroDaPilha } from './fita-contas';
 
 /*
  * Consentimento do envio a IA de terceiros (Apple 5.1.2(i)). O servidor é quem garante (`@studoo/contratos/privacidade`):
@@ -172,7 +173,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
         <CartaoConfirmacao testID="consentimento-ia" mensagem={k.aceiteTitulo} texto={k.aceiteTexto}
           confirmarRotulo={ocupado ? k.permitindo : k.permitir} cancelarRotulo={k.agoraNao} ocupado={ocupado} erro={erro}
           aoConfirmar={() => void aoPermitir()} aoCancelar={() => encerrarPedidos(false)}
-          extra={<ItensDoPedido estado={estado} politica={politicaUrl} />} />
+          extra={<ItensDoPedido estado={estado} politica={politicaUrl} />} rodapePicotado />
       )}
     </Contexto.Provider>
   );
@@ -182,8 +183,9 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
 export function ListaProvedores({ estado, politica }: { estado: EstadoPrivacidade; politica: string | null }) {
   return (
     <View testID="privacidade-provedores" style={c.lista}>
-      {estado.consentimentoIa.provedores.map((provedor) => (
-        <View key={provedor.id} testID={`consentimento-${provedor.id}`} style={c.provedor}>
+      {/* Fita: cada provedor é um bilhete da pilha leve e entra em sequência, assentando a inclinação. */}
+      {estado.consentimentoIa.provedores.map((provedor, indice) => (
+        <Sobe key={provedor.id} indice={indice} giro={giroDaPilha(indice)} testID={`consentimento-${provedor.id}`} estilo={[estilosContas.pilha, c.provedor]}>
           <Text style={c.nome}>{provedor.nome}</Text>
           {provedor.usos.map((uso) => (
             <View key={uso} style={c.item}>
@@ -191,11 +193,11 @@ export function ListaProvedores({ estado, politica }: { estado: EstadoPrivacidad
               <Text style={c.itemTexto}>{uso}</Text>
             </View>
           ))}
-          <Text accessibilityRole="link" onPress={() => abrirNoNavegador(provedor.politica)} style={c.link}>{k.politicaDe(provedor.nome)}</Text>
-        </View>
+          <Botao plano variante="texto" papel="link" rotulo={k.politicaDe(provedor.nome)} acao={() => abrirNoNavegador(provedor.politica)} estilo={c.link} />
+        </Sobe>
       ))}
       {politica && (
-        <Text testID="consentimento-politica" accessibilityRole="link" onPress={() => abrirNoNavegador(politica)} style={c.link}>{k.politica}</Text>
+        <Botao plano variante="texto" papel="link" testID="consentimento-politica" rotulo={k.politica} acao={() => abrirNoNavegador(politica)} estilo={c.link} />
       )}
     </View>
   );
@@ -261,13 +263,14 @@ const c = StyleSheet.create({
   itens: { gap: 10 },
   subtitulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   lista: { gap: 12 },
-  // Cada provedor num quadro de borda gelo (.privacidade-provedores > ul > li da web).
-  provedor: { gap: 6, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 2, borderColor: cores.gelo, borderRadius: 16 },
+  // Cada provedor num bilhete da pilha leve (estilosContas.pilha: contorno de 2 e degrau de 3 na tinta), como
+  // .privacidade-provedores > ul > li da web na Fita.
+  provedor: { gap: 6, paddingVertical: 12, paddingHorizontal: 14 },
   nome: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
   item: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
   marca: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 23 },
   itemTexto: { flex: 1, color: cores.texto, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 16, lineHeight: 23 },
   semIa: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '400', fontSize: 14, lineHeight: 21 },
-  link: { alignSelf: 'flex-start', color: cores.acaoEscura, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 16, lineHeight: 24, textDecorationLine: 'underline',
-    paddingVertical: 10 },
+  // Fita, ações de texto (pedido do Miguel, 28/11): as políticas são a ação de texto comum (papel de link), rentes ao texto.
+  link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

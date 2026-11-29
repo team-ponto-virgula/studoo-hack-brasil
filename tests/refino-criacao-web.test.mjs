@@ -58,7 +58,9 @@ test('item 1: a tela da proposta vai ao nó 1 (e não mais ao troféu), com o St
   // O Stu (stu-feliz) fica no nó 1 enquanto a tela vai para lá, e só vai para o troféu quando a pessoa chega nele.
   assert.match(tela, /const ocupado = iniciando \|\| salvando;/);
   assert.match(tela, /const stuNoTrofeu = !!proposta && trofeuAVista && !indoAoPrimeiro && !ocupado && !falhou;/);
-  assert.match(tela, /const comStu = proposta \? i === 0 && !stuNoTrofeu : i === nos\.length - 1;/);
+  // Fita (alvo B): na proposta, o Stu fica embaixo à direita, abaixo da legenda da terceira lição (não mais ao lado do nó 1);
+  // continua indo para o troféu quando a pessoa chega nele.
+  assert.match(tela, /const comStu = proposta \? i === Math\.min\(2, nos\.length - 1\) && !stuNoTrofeu : i === nos\.length - 1;/);
   assert.match(tela, /proposta \? 'stu-feliz'/);
   // O troféu continua a uma rolagem de distância: "Ver o fim da trilha" rola até ele.
   const voltar = tela.slice(tela.indexOf('function voltarAAcompanhar()'), tela.indexOf('useLayoutEffect(() => {', tela.indexOf('function voltarAAcompanhar()')));
