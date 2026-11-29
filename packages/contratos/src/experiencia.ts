@@ -1456,9 +1456,11 @@ export const mensagens = {
         aberta: {
             rotulo: 'Sua resposta',
             dica: 'Escreva com as suas palavras.',
-            contador: (usados: number, minimo: number) => usados < minimo
-                ? minimo - usados === 1 ? 'Falta 1 letra' : `Faltam ${minimo - usados} letras`
-                : `${usados} ${usados === 1 ? 'letra' : 'letras'}`,
+            contador: (usados: number, minimo: number) => {
+                const faltam = minimo - usados;
+                if (faltam > 0) return faltam === 1 ? 'Falta 1 letra' : `Faltam ${faltam} letras`;
+                return `${usados} ${usados === 1 ? 'letra' : 'letras'}`;
+            },
             criterios: 'O que a correção procurou',
             atendido: 'Tem',
             faltou: 'Faltou',

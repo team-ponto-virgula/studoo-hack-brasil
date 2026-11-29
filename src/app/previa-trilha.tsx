@@ -128,7 +128,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
   useLayoutEffect(() => {
     const area = mapa.current;
     const lista = percurso.current;
-    if (!proposta || !area || !lista) return;
+    if (imprimindo || !proposta || !area || !lista) return;
     const medir = () => {
       const caixa = area.getBoundingClientRect();
       const centro = (el: Element) => {
@@ -146,7 +146,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
     observador.observe(lista);
     observador.observe(area);
     return () => observador.disconnect();
-  }, [proposta, nos.length]);
+  }, [proposta, nos, imprimindo]);
   const [trofeuAVista, setTrofeuAVista] = useState(false);
   const [viuTrofeu, setViuTrofeu] = useState(false);
   const [licaoAnunciada, setLicaoAnunciada] = useState('');
