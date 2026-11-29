@@ -87,7 +87,7 @@ export const textos = {
   paradas: [
     {
       id: 'material', regiao: 'floresta', atalho: 'Caderno', lugar: 'Floresta das Anotações',
-      titulo: 'Seu material vira lição',
+      titulo: 'Seu caderno vira lição.',
       linha: 'Mande uma foto, um PDF ou um documento. Cada lição mostra de onde tirou a ideia, com o trecho do seu material.',
       fala: 'Eu não invento nada. Toque no [1] e veja de onde saiu.',
     },

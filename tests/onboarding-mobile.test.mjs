@@ -15,7 +15,7 @@ test('mudanças 1 e 2: os textos do contrato (frases da espera, faixa da propost
   assert.equal(mensagens.geracao.propostaPronta(6, 3), 'Sua proposta tem 6 lições em 3 partes.');
   assert.equal(mensagens.geracao.propostaPronta(4, 1), 'Sua proposta tem 4 lições.');
   assert.equal(mensagens.geracao.propostaPronta(1, 1), 'Sua proposta tem 1 lição.');
-  assert.equal(mensagens.apresentacao.passos[0].titulo, 'Seu material vira lição');
+  assert.equal(mensagens.apresentacao.passos[0].titulo, 'Seu caderno vira lição.');
 });
 
 test('mudança 2: o tour usa apresentacao.passos do contrato (título em cima, texto embaixo)', () => {

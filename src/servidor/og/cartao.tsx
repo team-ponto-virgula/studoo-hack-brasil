@@ -78,7 +78,7 @@ export async function imagemGenerica() {
     <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: 64, background: "#e9e7ff", position: "relative" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {desenho && <img src={desenho} width={240} height={234} style={{ position: "absolute", right: 80, top: 80 }} alt="" />}
-      <span style={{ fontFamily: "Quicksand", fontSize: 72, color: "#0b1b5c", maxWidth: 760, lineHeight: 1.1 }}>Aprenda qualquer coisa, uma lição por vez.</span>
+      <span style={{ fontFamily: "Quicksand", fontSize: 72, color: "#0b1b5c", maxWidth: 760, lineHeight: 1.1 }}>Seu caderno vira lição.</span>
       {await rodape("Studoo")}
     </div>,
   );
