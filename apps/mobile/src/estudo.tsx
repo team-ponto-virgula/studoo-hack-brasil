@@ -2954,7 +2954,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
       // espaço dela), sem a faixa vazia do fim da rolagem.
       fimSobABarra={!largo}
       // Como na web no celular (levantamento de paridade, M1): a barra da marca, com "Sair" e o selo de sincronia, rola e sai
-      // de vista; o cabeçalho da trilha (rótulo, nome em até duas linhas e o anel) rola até o alto e fica parado lá.
+      // de vista; o cabeçalho da trilha (rótulo, nome completo e o anel) rola até o alto e fica parado lá.
       // Alvo B: no celular, o selo sai da barra da marca; atualizando ou sem rede, vira texto mono na linha do olho.
       abaixoDoLogo={undefined}
       // No celular, a capa rola com a página e sai de vista antes do cabeçalho, que fica parado no alto. Como na web (medido
@@ -2987,7 +2987,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
                   cor={cores.tinta} desativado={ocupado} acao={configurar} />
               )}
             </View>
-            <Titulo testID="titulo-plano" foco linhas={2} equilibrado estilo={estilosTopo.titulo}>{plano.titulo}</Titulo>
+            <Titulo testID="titulo-plano" foco equilibrado estilo={estilosTopo.titulo}>{plano.titulo}</Titulo>
             {plano.recebida && <TrilhaRecebida recebida={plano.recebida} />}
             {etapa.aviso && <AvisoDaTrilha texto={etapa.aviso} />}
           </View>

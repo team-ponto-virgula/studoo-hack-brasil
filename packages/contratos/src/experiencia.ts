@@ -173,8 +173,8 @@ export const mensagens = {
       ponteVoltarExercicio: 'Voltar ao exercício',
       ponteReabertaAviso: 'Você já construiu esta ponte. Releia e volte ao exercício.',
       ensinoStuOuvindo: 'Estou ouvindo você explicar…',
-      ensinoStuAnotou: 'Boa explicação! Veja o que anotei:',
-      ensinoStuAluno: 'Agora eu sou o aluno: me explique com suas palavras!',
+      ensinoStuAnotou: (acertos: readonly string[]) => acertos.length ? 'Boa explicação! Veja o que anotei:' : 'Vamos ajustar juntos.',
+      ensinoStuAluno: 'Agora eu sou o aluno! Me ensine com suas palavras.',
       ensinoEtapasLabel: 'Etapas para explicar',
       ensinoEtapas: ['1. Gravar ou escrever', '2. Revisar texto', '3. Ver retorno do Stu'] as const,
       paginaExpandir: 'Ver texto completo',
@@ -283,7 +283,7 @@ export const mensagens = {
         senhaVazia: 'Informe sua senha.',
         entrar: 'Entrar',
         entrando: 'Entrando…',
-        arteTitulo: 'Seu material vira prática. O erro abre outro caminho.',
+        arteTitulo: 'Do caderno à prática. O erro abre outro caminho.',
         arteTexto: 'Envie um PDF, foto ou pedido, entenda de outro jeito quando travar e ensine ao Stu o que aprendeu.',
         temas: ['Frações', 'Fotossíntese', 'Regra de três', 'História do Brasil', 'Geometria', 'Ecologia'],
     },
@@ -1178,7 +1178,7 @@ export const mensagens = {
          * progresso do visitante dura 24 h neste aparelho; e "Você confere a trilha antes de começar." saiu, porque nessa espera a pessoa já conferiu a trilha). Cada uma cabe em 2 linhas em 320 px.
          */
         dicas: [
-            'Lições curtas, com exercício e retorno na hora.',
+            'O Stu está escrevendo sua primeira lição.',
             'Errou? O Stu explica de outro jeito.',
             'Cada lição concluída fica marcada no mapa.',
         ],

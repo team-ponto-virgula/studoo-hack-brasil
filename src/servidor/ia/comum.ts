@@ -28,7 +28,7 @@ import {
 } from "./matematica";
 import { instrucoesDeOrdem } from "./ordem";
 
-export const TEMPO_ESTRUTURA_MS = 45_000;
+export const TEMPO_ESTRUTURA_MS = 60_000;
 export const TEMPO_CONTEUDO_MS = 150_000;
 /** Fórmulas, figuras e resolução usam mais tokens que as outras lições. */
 export const TEMPO_CONTEUDO_DE_MATEMATICA_MS = 180_000;

@@ -13,7 +13,6 @@ export const textos = {
   visitanteIndisponivel: 'Entrar',
   heroi: {
     titulo: linhasDoTitulo.join(' '),
-    /** A imagem de compartilhar usa a última frase: ela precisa fazer sentido sozinha. */
     subtitulo: 'Mande uma foto, um PDF ou só o assunto que você quer estudar. O Stu cria lições curtas e explica de outro jeito quando você erra.',
     /** O que o Stu diz ao lado do título: é ele quem recebe a pessoa. */
     ola: 'Oi! Eu sou o Stu.',

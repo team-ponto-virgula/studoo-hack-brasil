@@ -677,6 +677,17 @@ test('o prazo da primeira lição cancela a chamada em curso e deixa a falha por
   } finally { abrir(); }
 });
 
+test('a primeira lição do visitante usa o prazo de 80 s e preserva a proposta', async t => {
+  const conta = await novaConta();
+  await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });
+  const { token } = novaProposta(conta.id);
+  const relogio = t.mock.method(AbortSignal, 'timeout');
+  const salvo = await servico.aceitarProposta(conta.id, token, () => {});
+  assert.ok(relogio.mock.calls.some(({ arguments: [ms] }) => ms > 75_000 && ms <= 80_000));
+  assert.equal(salvo.titulo, esqueleto().titulo);
+  assert.equal(salvo.fluxos[0].licoes[0].titulo, esqueleto().fluxos[0].licoes[0].titulo);
+});
+
 test('visitante com 429 na primeira lição recebe e abre o catálogo, sem conteúdo parcial nem chamadas de fundo', async () => {
   const conta = await novaConta();
   await banco.usuario.update({ where: { id: conta.id }, data: { email: 'visitante+' + randomUUID() + '@visitante.studoo.local' } });

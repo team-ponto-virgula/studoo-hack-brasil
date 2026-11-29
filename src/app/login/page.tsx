@@ -8,6 +8,12 @@ import { visitanteAtivo } from '@/servidor/acesso/visitante';
 import { recuperacaoDisponivel } from '@/servidor/email/recuperacao';
 import { Entrada } from './entrada';
 
+import { metadadosDaApresentacao } from '../conheca/metadados';
+
+export function generateMetadata() {
+  return metadadosDaApresentacao({ imagem: true });
+}
+
 export const dynamic = 'force-dynamic';
 
 export default async function Login() {

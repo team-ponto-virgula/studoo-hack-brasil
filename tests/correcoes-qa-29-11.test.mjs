@@ -29,3 +29,9 @@ test('#156: o convite do cabeçalho encurta no celular e fica sozinho abaixo de 
   assert.match(celular, /\.cn-capsula__convite \.rotulo-longo \{ display: none; \}\n\s*\.cn-capsula__convite \.rotulo-curto \{ display: inline; \}/);
   assert.match(css, /@media \(max-width: 459px\) \{\n[^\n]*\n\s*\.cn-cabecalho\[data-passou-do-alto\] \.cn-cabecalho__acoes\[data-convite='experimentar'\] \.cn-entrar:not\(\.cn-entrar--abrir\) \{ display: none; \}/);
 });
+
+test('#171: o Stu elogia quando o retorno traz algum acerto', async () => {
+  const { mensagens } = await import('@studoo/contratos/experiencia');
+  assert.equal(mensagens.estudio.ensinoStuAnotou([]), 'Vamos ajustar juntos.');
+  assert.match(mensagens.estudio.ensinoStuAnotou(['Identificou a operação.']), /Boa explicação/);
+});

@@ -115,7 +115,7 @@ test('o "Sua vez" antes da escolha: selo âmbar, a pergunta, três opções num 
   const grupo = /<fieldset class="opcoes" role="radiogroup" aria-labelledby="([^"]+)"/.exec(html);
   assert.ok(grupo, 'o grupo de escolha');
   assert.match(html, new RegExp(`<p id="${grupo[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" class="resolva-pergunta"`), 'a pergunta nomeia o grupo');
-  assert.equal(contar(html, /type="radio" name="sua-vez"/g), 3);
+  assert.equal(contar(html, /type="radio" aria-label="[^"]+" name="sua-vez"/g), 3);
   assert.deepEqual([...html.matchAll(/<span class="opcao-tecla" aria-hidden="true">([A-C])<\/span>/g)].map((trecho) => trecho[1]), ['A', 'B', 'C']);
   assert.doesNotMatch(html, /checked=""/, 'nenhuma opção marcada');
   assert.doesNotMatch(html, /data-retorno|resolva-porque|resolva-isso/, 'nada de retorno ainda');
@@ -143,7 +143,7 @@ test('a escolha marca a opção; a primeira errada mostra o porquê dela, trava 
   assert.equal(contar(marcada, /checked=""/g), 1, 'a opção marcada');
   estado = responder(estado, errada, 1);
   const html = desenhar(estado);
-  assert.match(html, new RegExp(`<label data-retorno="errada"><input type="radio" name="sua-vez"(?: checked="")? value="${errada}"`), 'a opção marcada fica âmbar');
+  assert.match(html, new RegExp(`<label data-retorno="errada"><input type="radio" aria-label="[^"]+" name="sua-vez"(?: checked="")? value="${errada}"`), 'a opção marcada fica âmbar');
   assert.match(html, /<div class="resolva-retorno" tabindex="-1" role="group" aria-label="[^"]+" data-testid="resolva-retorno"><div class="resolva-porque" data-testid="resolva-porque">/, 'o porquê daquela opção, no cartão do retorno (que recebe o foco)');
   assert.doesNotMatch(html, /role="status" data-testid="resolva-(?:porque|isso)"/, 'sem região educada nas caixas: o foco no cartão já faz o leitor de tela ler, e ele não fala duas vezes');
   assert.match(html, /<fieldset [^>]*disabled=""/, 'as opções travam');
@@ -159,7 +159,7 @@ test('a escolha marca a opção; a primeira errada mostra o porquê dela, trava 
   // O acerto: a opção fica verde, "Isso!" e a fórmula do passo (a revelação), e o rodapé volta a "Próximo passo".
   estado = responder(estado, certa, 2);
   const certaHtml = desenhar(estado);
-  assert.match(certaHtml, new RegExp(`<label data-retorno="certa"><input type="radio" name="sua-vez"(?: checked="")? value="${certa}"`));
+  assert.match(certaHtml, new RegExp(`<label data-retorno="certa"><input type="radio" aria-label="[^"]+" name="sua-vez"(?: checked="")? value="${certa}"`));
   assert.match(certaHtml, /<div class="resolva-isso" data-testid="resolva-isso"><p class="resolva-isso__titulo">Isso!<\/p>/);
   assert.match(certaHtml, /data-testid="resolva-formula-revelada"/, 'a fórmula seguinte');
   assert.match(certaHtml, /<fieldset [^>]*data-revelado="true"/, 'depois da revelação, as outras opções apagam');
@@ -174,8 +174,8 @@ test('a segunda errada mostra a certa, com o porquê dela e sem o "Isso!", e seg
   estado = responder(estado, outraErrada, 2);
   assert.equal(estado.revelado, true);
   const html = desenhar(estado);
-  assert.match(html, new RegExp(`<label data-retorno="certa"><input type="radio" name="sua-vez"(?: checked="")? value="${certa}"`), 'a certa aparece verde');
-  assert.match(html, new RegExp(`<label data-retorno="errada"><input type="radio" name="sua-vez"(?: checked="")? value="${outraErrada}"`), 'e a marcada segue âmbar');
+  assert.match(html, new RegExp(`<label data-retorno="certa"><input type="radio" aria-label="[^"]+" name="sua-vez"(?: checked="")? value="${certa}"`), 'a certa aparece verde');
+  assert.match(html, new RegExp(`<label data-retorno="errada"><input type="radio" aria-label="[^"]+" name="sua-vez"(?: checked="")? value="${outraErrada}"`), 'e a marcada segue âmbar');
   assert.match(html, /<div class="resolva-isso" data-testid="resolva-isso"><p class="resolva-isso__texto"/, 'o porquê da certa, sem o título "Isso!"');
   assert.doesNotMatch(html, /resolva-isso__titulo/);
   assert.match(html, /data-testid="resolva-formula-revelada"/);

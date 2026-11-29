@@ -657,7 +657,7 @@ export const quebraEquilibrada = (Platform.OS === 'web' ? { textWrap: 'balance' 
 export const quebraSemViuva = (Platform.OS === 'web' ? { textWrap: 'pretty' } : {}) as TextStyle;
 
 export function Titulo({ children, testID, foco = false, estilo, linhas, equilibrado = false }: {
-  /** Corta o título em tantas linhas (a barra do plano usa uma). */
+  /** Limite opcional de linhas. */
   linhas?: number;
   /** Linhas de tamanho parecido, como o `text-wrap: balance` da web (no Android; o iOS e a prévia web quebram como sempre). */
   equilibrado?: boolean;

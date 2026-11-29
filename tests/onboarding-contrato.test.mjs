@@ -10,7 +10,7 @@ const passos = mensagens.apresentacao.passos;
 
 test('as frases da espera: as três da spec 17 (revista em 23/11), em ordem, verdadeiras para conta e visitante, sem número nem promessa; "Escrevendo suas lições…" não promete segundos', () => {
   assert.deepEqual(g.dicas, [
-    'Lições curtas, com exercício e retorno na hora.',
+    'O Stu está escrevendo sua primeira lição.',
     'Errou? O Stu explica de outro jeito.',
     'Cada lição concluída fica marcada no mapa.',
   ]);

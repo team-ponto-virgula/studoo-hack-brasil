@@ -1,5 +1,5 @@
 // A prévia do link da página de apresentação (spec 18, seção 3): título e descrição da spec, endereço da imagem completo (a base é a origem pública
-// configurada) e a imagem do herói (1200 × 630, PNG, leve, com o texto da própria página). Sem rede e sem banco.
+// configurada) e o cartão de marca (1200 × 630, PNG, leve, com o texto da própria página). Sem rede e sem banco.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ const raiz = resolve(import.meta.dirname, '..');
 const ler = (caminho) => readFileSync(join(raiz, caminho), 'utf8');
 const { generateMetadata } = await import('../src/app/conheca/page.tsx');
 const imagem = await import('../src/app/conheca/opengraph-image.tsx');
-const { textos, linhasDoTitulo } = await import('../src/app/conheca/textos.ts');
+const { textos } = await import('../src/app/conheca/textos.ts');
 
 const comOrigem = (valor, corpo) => {
   const antes = process.env.STUDOO_ORIGEM;
@@ -47,16 +47,9 @@ test('a imagem de compartilhar: 1200 × 630, PNG, a mesma para todo mundo, e o t
   assert.deepEqual(imagem.size, { width: 1200, height: 630 });
   assert.equal(imagem.contentType, 'image/png');
   assert.equal(imagem.alt, textos.pagina.titulo);
-  const fonte = ler('src/app/conheca/opengraph-image.tsx');
-  assert.match(fonte, /imagemDaApresentacao\(\{ linhasDoTitulo,/);
-  assert.match(fonte, /textos\.heroi\.subtitulo/);
-  assert.match(fonte, /telasDoHeroi\('computador'\)\[1\]\.captura/, 'o celular mostra a trilha pronta do herói (a troca das capturas vale para a imagem)');
-  for (const arquivo of ['src/servidor/og/base.tsx', 'src/servidor/og/apresentacao.tsx', 'src/servidor/og/cartao.tsx']) assert.ok(!/stu-oi/.test(ler(arquivo)), `nunca o stu-oi (${arquivo})`);
-  // Não lê o banco nem conta no limitador, e por isso nem o teste nem o build precisam do cliente do banco (DATABASE_URL): a imagem, a base dela e a página não o importam.
-  for (const arquivo of ['src/app/conheca/opengraph-image.tsx', 'src/servidor/og/base.tsx', 'src/servidor/og/apresentacao.tsx']) {
-    assert.doesNotMatch(ler(arquivo), /from ["'][^"']*(banco|compartilhar\/|acesso\/visitante|\.\/cartao|og\/cartao)[^"']*["']/, `${arquivo} não importa o banco`);
-  }
-  assert.match(ler('src/servidor/og/cartao.tsx'), /from "\.\/base"/, 'os cartões de /t e /p usam a mesma base');
+  assert.match(ler('src/app/conheca/opengraph-image.tsx'), /await imagemGenerica\(\)/);
+  assert.match(ler('src/servidor/og/base.tsx'), /Seu caderno vira lição\./);
+  assert.doesNotMatch(ler('src/servidor/og/base.tsx'), /from ["'][^"']*banco/);
 });
 
 test('a imagem sai do gerador do servidor como PNG de paleta, leve e do tamanho certo', async () => {
@@ -71,16 +64,6 @@ test('a imagem sai do gerador do servidor como PNG de paleta, leve e do tamanho 
   assert.equal(meta.height, 630);
   assert.equal(bytes[25], 3, 'PNG de paleta (tipo de cor 3 no cabeçalho): o desenho é chapado');
   assert.ok(bytes.length < 150 * 1024, `leve para os aplicativos de mensagem: ${bytes.length} bytes`);
-  // O herói de verdade: o fundo claro do céu no alto e o azul da marca (o celular e o título) presentes.
-  const { data, info } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true });
-  const pixel = (x, y) => { const i = (y * info.width + x) * info.channels; return [data[i], data[i + 1], data[i + 2]]; };
-  const [r, g, b] = pixel(8, 8);
-  assert.ok(r > 225 && g > 232 && b > 245, `o céu claro no canto: ${[r, g, b]}`);
-});
-
-test('o cartão usa o título e uma frase inteira que a pessoa encontra ao abrir a página', () => {
-  const fonte = ler('src/app/conheca/opengraph-image.tsx');
-  assert.match(fonte, /textos\.heroi\.subtitulo\.split\('\. '\)\.slice\(-1\)\[0\]/);
-  assert.equal(textos.heroi.subtitulo.split('. ').slice(-1)[0], 'O Stu cria lições curtas e explica de outro jeito quando você erra.');
-  assert.equal(linhasDoTitulo.join(' '), textos.heroi.titulo);
+  const { data } = await sharp(bytes).extract({ left: 8, top: 8, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([...data], [233, 231, 255], 'fundo lavanda do cartão de marca');
 });
