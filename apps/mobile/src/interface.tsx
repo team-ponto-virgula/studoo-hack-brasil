@@ -34,7 +34,7 @@ export { useMovimentoReduzido } from './movimento';
 
 import { Icone } from './icone';
 import { mensagens } from './mensagens';
-import { cores, fontes } from './tema';
+import { cores, fontes, raios } from './tema';
 import type { NomeIcone } from './trilha';
 import { focarSemRolar, focoVisivel } from './foco';
 import { Stu } from './mascote';
@@ -185,14 +185,43 @@ export function AvisoSobreAFolha({ baixo }: { baixo: number }) {
   const { aviso } = useContext(AvisoDoApp);
   return aviso ? <FaixaDoAviso key={aviso.vez} aviso={aviso} baixo={baixo} /> : null;
 }
+/**
+ * AR8 (spec 16, item 14): com uma barra parada no alto (a da aula), o conteúdo rola por baixo do aviso da música, e um botão
+ * ou campo podia ficar meio coberto por ele ("Enviar minha explicação" no retorno do Explique). Como na web
+ * (data-aviso-musica-faixa), a barra ganha um fundo da cor dela atrás do aviso, até 8 abaixo dele: o que passa ali some
+ * inteiro sob a barra, como sob qualquer cabeçalho preso. Nada desce nem sobe no conteúdo, e a música e as preferências não
+ * mudam. A altura vem de uma cópia invisível do aviso (os mesmos estilos, o mesmo texto): acompanha a fonte grande e a
+ * quebra em duas linhas sem medir nada. O leitor de tela não vê a cópia; o toque não passa para o que está escondido.
+ */
+export function FundoDoAvisoNoAlto({ aviso, alto }: { aviso: AvisoAtual; alto: number }) {
+  const reduzir = useMovimentoReduzido();
+  const [entrada] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    entrada.setValue(0);
+    const animacao = Animated.timing(entrada, { toValue: 1, duration: reduzir !== false ? 120 : 220, easing: Easing.out(Easing.ease), useNativeDriver: true });
+    animacao.start();
+    return () => animacao.stop();
+  }, [aviso.vez, reduzir, entrada]);
+  return (
+    <Animated.View testID="aviso-fundo" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[estilos.avisoFundo, { paddingTop: alto, opacity: entrada }]}>
+      <View style={[estilos.aviso, estilos.avisoFantasma]}>
+        {aviso.icone && <View style={[estilos.avisoIcone, estilos.avisoFantasmaIcone]} />}
+        <Text style={estilos.avisoTexto}>{aviso.texto}</Text>
+        {aviso.acao && <View style={estilos.avisoAcao}><Text style={estilos.avisoAcaoTexto}>{aviso.acao.rotulo}</Text></View>}
+      </View>
+    </Animated.View>
+  );
+}
 /** Altura da faixa que fica presa no alto da tela (o cabeçalho da trilha), para quem rola descontar o que ela cobre. */
 export const AlturaDaFaixaFixa = createContext(0);
 
-export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semCabecalho = false, semLinha = false, abaixoDoLogo, faixaFixa, acimaDaFaixa, faixaColada = false, rolagem, aoMedir, aoRolar, aoMedirConteudo, aoMedirNatural, estiloConteudo, estiloRodape, estiloRodapeConteudo, flutuante, fimSobABarra = false }: {
+export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFluxo, semCabecalho = false, semLinha = false, abaixoDoLogo, faixaFixa, acimaDaFaixa, faixaColada = false, rolagem, aoMedir, aoRolar, aoMedirConteudo, aoMedirNatural, estiloConteudo, estiloRodape, estiloRodapeConteudo, flutuante, fimSobABarra = false }: {
   /**
    * O fim do conteúdo passa por baixo da cápsula da barra de abas e a tela pinta esse espaço (o mapa: o morro do troféu
    * continua por baixo dela, com `EspacoDaBarra` a mais). Sem isso, o fim da rolagem reserva a cápsula e mais 16.
    */
+  marca?: ReactNode;
   fimSobABarra?: boolean;
   /** Algo que flutua sobre o conteúdo, centrado e 16 acima do rodapé (ou da barra): a pílula "Ver a lição nova" da geração. */
   flutuante?: ReactNode;
@@ -371,7 +400,7 @@ export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semC
       <View style={[estilos.marcaConteudo, !topo && paginaDeAcesso && estilos.marcaAcesso, !topo && !paginaDeAcesso && estilos.marcaEstudo, !topo && !paginaDeAcesso && Boolean(abaixoDoLogo) && estilos.marcaComSelo]}>
         {topo ?? (
           <>
-            <Logo estilo={paginaDeAcesso ? undefined : estilos.logoEstudo} />
+            {marca ?? <Logo estilo={paginaDeAcesso ? undefined : estilos.logoEstudo} />}
             {acoes && <View style={estilos.acoes}>{acoes}</View>}
           </>
         )}
@@ -510,6 +539,8 @@ export function Tela({ children, acoes, topo, rodape, pagina, avisoNoFluxo, semC
           {/* O fim da rolagem passa por baixo da cápsula, da ação presa, do rodapé de vidro e da área segura, sem esconder o último item. */}
           {fimDaRolagem > 0 && <View style={{ height: fimDaRolagem }} />}
         </ScrollView>
+        {/* AR8: com a barra parada no alto (a aula), o aviso do alto ganha um fundo da cor dela; o que rola ali passa inteiro por baixo. */}
+        {aviso?.noAlto && topo && !avisoEmFluxo && <FundoDoAvisoNoAlto key={`fundo-${aviso.vez}`} aviso={aviso} alto={altoDoAviso} />}
         {/* O aviso do alto fica dentro desta área (abaixo da área segura e da barra fixa do alto), por cima da rolagem. */}
         {aviso?.noAlto && !avisoEmFluxo && <FaixaDoAviso key={aviso.vez} aviso={aviso} alto={altoDoAviso} aoMedir={setAlturaDoAvisoNoAlto} />}
         {/* O rodapé de feedback (verde ou laranja) é conteúdo e fica com a cor de hoje; o neutro vira vidro no iOS 26. */}
@@ -1523,13 +1554,14 @@ export const estilos = StyleSheet.create({
   campo: { gap: 8 },
   rotulo: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   entrada: {
-    minHeight: 52, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 2, borderRadius: 14,
+    // Fita: o campo com contorno de 2 na tinta, no raio da Jornada Azul (como .entrada da web).
+    minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 2, borderRadius: raios.campo,
     borderColor: cores.tinta, color: cores.texto, backgroundColor: cores.fundo,
     fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24,
   },
   entradaMultilinha: { minHeight: 132, textAlignVertical: 'top' },
   entradaErro: { borderColor: cores.erro },
-  entradaFocada: { borderColor: cores.acao, outlineColor: 'rgba(37, 99, 255, 0.18)', outlineWidth: 4, outlineOffset: 0, outlineStyle: 'solid' },
+  entradaFocada: { borderColor: cores.acao, outlineColor: 'rgba(36, 87, 221, 0.16)', outlineWidth: 4, outlineOffset: 0, outlineStyle: 'solid' },
   entradaErroFocada: { outlineColor: 'rgba(194, 59, 78, 0.14)' },
   entradaComAcessorio: { paddingRight: 52 },
   // O campo dentro da caixa do Android: a caixa desenha borda, fundo e respiro; o campo preenche o que sobra.
@@ -1640,6 +1672,10 @@ export const estilos = StyleSheet.create({
   avisoLugar: { position: 'absolute', left: 16, right: 16, alignItems: 'center', zIndex: 70 },
   aviso: { width: '100%', maxWidth: 480, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 16,
     backgroundColor: cores.texto, shadowColor: '#0F172A', shadowOpacity: 0.28, shadowRadius: 30, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
+  // AR8: o fundo atrás do aviso do alto, da borda de cima da área até 8 abaixo dele, na cor da barra parada (logo abaixo do aviso, z 70).
+  avisoFundo: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 69, alignItems: 'center', paddingHorizontal: 16, paddingBottom: 8, backgroundColor: cores.fundo },
+  avisoFantasma: { opacity: 0, shadowOpacity: 0, elevation: 0 },
+  avisoFantasmaIcone: { width: 20, height: 20 },
   avisoIcone: { marginTop: 1 },
   avisoTexto: { flex: 1, color: '#FFFFFF', fontFamily: fontes.corpo, fontSize: 15, lineHeight: 22, fontWeight: '800' },
   avisoAcao: { minHeight: 44, marginVertical: -11, justifyContent: 'center', paddingLeft: 4 },

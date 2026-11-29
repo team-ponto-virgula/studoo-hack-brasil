@@ -42,7 +42,7 @@ test('item 18: 48 px de altura, ícone de 20, rótulo 16 em 800, raio 14; sem fu
   assert.match(selecionado, /color: var\(--acao-escura\);/, 'a ação escura (5,53:1), como a subcápsula da barra de abas: a ação sobre o lavanda dá 4,03:1');
   assert.match(selecionado, /box-shadow: none;/, 'sem a sombra da pílula branca de antes');
   assert.match(css, /--lavanda: #e9e7ff;/);
-  assert.match(css, /--acao-escura: #1d4ed8;/);
+  assert.match(ler('src/ui/jornada-tokens.css'), /--acao-escura: #173B9C;/i);
   // Como na cápsula, o ícone selecionado é cheio.
   assert.match(css, /\.barra-lateral \.navegacao-item\[aria-current\] \.icone \{ fill: currentColor; \}/);
   // Os estilos antigos dos itens saíram (o cartão do Perfil, o gap e o ícone de 18 do Explorar, o botão com borda da Nova trilha).

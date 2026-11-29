@@ -123,7 +123,7 @@ html .recuperar-cartao {
   box-shadow: 0 5px 0 var(--tinta);
 }
 html .recuperar-cartao .formulario { margin-top: 20px; }
-html .acesso-visitante { padding: 0; border: 0; background: none; }
+/* O visitante mantém a caixa de destaque da main (#153, "destaca a entrada do visitante"), igual no app. */
 html .acesso-divisor { gap: 10px; color: var(--tinta2); font: 700 0.6875rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
 html .acesso-divisor::before, html .acesso-divisor::after { height: 2px; background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px); }
 html :is(.entrada-entrar, .recuperar-cartao .formulario .acao-principal) { position: relative; padding-bottom: 22px; }

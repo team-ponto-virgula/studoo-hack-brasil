@@ -1,0 +1,76 @@
+/* Primeiro estudo, meta e primeira vitória na linguagem da Jornada Azul (tokens de src/ui/jornada-tokens.css). */
+.jornada-preparo { --j-ink: var(--texto); --j-muted: var(--texto2); --j-blue: var(--acao); display: flex; flex-direction: column; width: min(100%, 620px); min-height: 100svh; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); color: var(--j-ink); background: var(--fundo); font-family: Nunito, sans-serif; }
+.jornada-preparo *, .jornada-preparo *::before, .jornada-preparo *::after { box-sizing: border-box; }
+.jornada-marca { display: flex; height: 47px; align-items: center; margin-bottom: 20px; }
+.jornada-marca img { width: 144px; height: auto; display: block; }
+/* Os dois passos do preparo. O nome não é mais .jornada-progresso: esse é o do ProgressoStudoo (src/ui/jornada.tsx). */
+.jornada-preparo__passos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 8px; }
+.jornada-preparo__passos > span { border-radius: 999px; background: var(--gelo); }
+.jornada-preparo__passos > span[data-ativo] { background: var(--acao); }
+.jornada-preparo__conteudo { display: flex; flex: 1; flex-direction: column; margin-top: 24px; }
+.jornada-etapa { margin: 0 0 8px; color: var(--texto2); font-size: .8125rem; line-height: 1.25rem; font-weight: 800; }
+.jornada-preparo h1 { margin: 0; font-family: Quicksand, sans-serif; font-size: 1.875rem; font-weight: 700; letter-spacing: -0.035em; line-height: 2.375rem; }
+.jornada-preparo h1:focus { outline: none; }
+.jornada-introducao { margin: 8px 0 24px; color: var(--texto2); font-size: 1rem; font-weight: 400; line-height: 1.5rem; }
+.jornada-formulario { display: flex; flex: 1; flex-direction: column; }
+.jornada-acoes { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 24px; }
+.jornada-campo label { display: block; margin-bottom: 8px; font-size: .875rem; font-weight: 800; line-height: 1.3125rem; }
+.jornada-campo textarea { display: block; width: 100%; min-height: 120px; padding: 12px 16px; border: 1.5px solid var(--borda-campo); border-radius: var(--raio-campo); resize: vertical; color: var(--texto); background: var(--fundo); font: inherit; font-size: 1rem; line-height: 1.5rem; transition: border-color var(--jornada-micro) ease-out, box-shadow var(--jornada-micro) ease-out; }
+.jornada-campo textarea::placeholder { color: var(--texto2); opacity: 1; }
+.jornada-campo textarea:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px rgb(36 87 221 / .16); }
+.jornada-campo textarea[aria-invalid="true"] { border-color: var(--erro); }
+.jornada-campo textarea:disabled { color: var(--texto2); background: var(--nevoa); }
+.jornada-primario { --labio: var(--acao-escura); display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: var(--jornada-acao); margin: 0 0 var(--jornada-degrau); padding: 12px 20px; border: 2px solid transparent; border-radius: var(--raio-campo); color: #fff; background: var(--acao); box-shadow: 0 var(--jornada-degrau) 0 var(--labio); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.5rem; text-align: center; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* A seta fica ao lado do rótulo (20 px, 10 px de distância), como no "Avançar" da aula; não mais presa à borda direita. */
+.jornada-primario svg { flex-shrink: 0; width: 20px; height: 20px; }
+@media (hover: hover) { .jornada-primario:hover:not(:disabled) { background: var(--acao-escura); } }
+.jornada-primario:disabled { --labio: var(--labio-neutro); color: var(--texto2); border-color: var(--gelo); background: var(--nevoa); cursor: default; }
+.jornada-texto:disabled { color: var(--texto2); cursor: default; }
+.jornada-texto { display: block; align-self: center; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--raio-campo); color: var(--acao); background: none; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
+.jornada-texto--discreto { color: var(--texto2); font-weight: 700; }
+.jornada-primario:focus-visible, .jornada-texto:focus-visible, .meta-estudo button:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
+.jornada-metas { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0 0 3px; border: 0; }
+/* Escolha de meta: o mesmo cartão de opção das respostas da aula (borda de 2, degrau de 3, selecionado em névoa). */
+.jornada-meta { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; border: 2px solid var(--gelo); border-radius: var(--raio-campo); color: var(--texto); background: var(--fundo); box-shadow: 0 3px 0 var(--gelo); cursor: pointer; transition: border-color 140ms ease-out, background-color 140ms ease-out; }
+.jornada-meta[data-selecionada] { border-color: var(--acao); background: var(--nevoa); box-shadow: 0 3px 0 var(--destaque-borda); }
+.jornada-meta:has(input:focus-visible) { outline: 3px solid var(--acao); outline-offset: 3px; }
+.jornada-metas:disabled .jornada-meta { cursor: default; }
+.jornada-meta__numero { display: flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--acao); background: var(--nevoa); font-family: Quicksand, sans-serif; font-size: 1.375rem; line-height: 1.75rem; font-weight: 700; }
+.jornada-meta[data-selecionada] .jornada-meta__numero { color: #fff; background: var(--acao); }
+.jornada-meta__texto { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.jornada-meta input { display: grid; flex: 0 0 22px; place-items: center; width: 22px; height: 22px; margin: 0; appearance: none; border: 1.5px solid var(--borda-campo); border-radius: 50%; background: var(--fundo); }
+.jornada-meta input:checked { border: 2px solid var(--acao); }
+.jornada-meta input:checked::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--acao); }
+.jornada-meta input:focus-visible { outline: none; }
+.jornada-meta strong { font-size: 1rem; font-weight: 800; line-height: 1.5rem; }
+.jornada-meta__texto > span { color: var(--texto2); font-size: .875rem; line-height: 1.3125rem; font-weight: 600; }
+.jornada-erro { margin: 8px 0 4px; color: var(--erro); font: inherit; font-size: .875rem; line-height: 1.3125rem; font-weight: 700; }
+.meta-estudo { width: 100%; color: var(--texto); }
+.meta-estudo[data-compacto] { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
+.meta-estudo__linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: .875rem; line-height: 1.3125rem; }
+.meta-estudo__linha > span { font-weight: 800; }
+.meta-estudo__mudar { min-height: 44px; padding: 10px 4px; border: 0; border-radius: 4px; background: none; color: var(--acao); font: inherit; font-size: .875rem; font-weight: 800; line-height: 1.3125rem; cursor: pointer; }
+.meta-estudo progress { display: block; width: 100%; height: 8px; overflow: hidden; appearance: none; border: 0; border-radius: 999px; background: var(--gelo); }
+.meta-estudo progress::-webkit-progress-bar { background: var(--gelo); border-radius: 999px; }
+.meta-estudo progress::-webkit-progress-value { background: var(--acao); border-radius: 999px; }
+.meta-estudo progress::-moz-progress-bar { background: var(--acao); border-radius: 999px; }
+.meta-estudo__ajuda { margin: 4px 0 0; color: var(--texto2); font-size: .875rem; line-height: 1.3125rem; }
+.meta-estudo__editor { margin-top: 16px; }
+.meta-estudo__editor .jornada-texto { margin: 0 auto; }
+.retencao-retomar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 20px; padding: 16px 0; border-bottom: 1.5px solid var(--gelo); color: var(--texto); }
+.retencao-retomar p { margin: 0; max-width: 28rem; font-size: .9375rem; line-height: 1.5; }
+.painel--trilha > .retencao-retomar { position: relative; z-index: 2; margin: 16px 0; background: var(--fundo, #fff); }
+.retencao-retomar button { min-height: 44px; padding: 10px 0; border: 0; border-radius: 4px; background: none; color: var(--acao); font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
+.retencao-falha { margin: 0 0 16px; color: var(--texto2); font-size: .875rem; line-height: 1.3125rem; }
+.retencao-falha button { min-height: 44px; margin-left: 8px; border: 0; color: var(--acao); background: none; font: inherit; font-weight: 800; cursor: pointer; }
+.plano-destaque__proxima { margin: 0; color: var(--texto2); font-size: .9375rem; line-height: 1.5; }
+.plano-destaque__caminho { min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--raio-campo); color: var(--acao); background: none; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.5rem; cursor: pointer; }
+.trilha-topo__meta { margin: 6px 0 0; color: var(--texto2); font-size: .875rem; font-weight: 600; line-height: 1.3125rem; }
+.plano-meta-diaria { width: min(100%, 38rem); margin: 0 auto 16px; }
+.conclusao-meta-diaria { width: min(100%, 34rem); margin: 0 auto 18px; }
+.primeira-vitoria { display: flex; flex-direction: column; width: min(100%, 620px); margin: 0 auto; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); color: var(--texto); }
+.primeira-vitoria h1 { margin: 16px 0 0; font-family: Quicksand, sans-serif; font-size: 1.875rem; line-height: 2.375rem; font-weight: 700; letter-spacing: -0.035em; }
+.primeira-vitoria h1:focus { outline: none; }
+.primeira-vitoria__estado { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; padding: 16px; border: 1.5px solid var(--destaque-borda); border-radius: var(--raio-bloco); background: var(--nevoa); }
+.jornada-primario:active:not(:disabled) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
+@media (prefers-reduced-motion: no-preference) { .jornada-primario { transition: background-color var(--jornada-micro) ease-out, box-shadow 110ms ease-out, transform 110ms ease-out; } }

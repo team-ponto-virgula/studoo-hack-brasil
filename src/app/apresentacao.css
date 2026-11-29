@@ -301,3 +301,6 @@
 @media (prefers-reduced-motion: reduce) {
   .painel--apresentacao *, .painel--apresentacao *::before, .painel--apresentacao *::after { animation: none !important; }
 }
+
+.apresentacao-textos h1 { font-size: 1.875rem; line-height: 2.375rem; }
+.apresentacao-textos .introducao { font-size: 1rem; line-height: 1.5rem; }
