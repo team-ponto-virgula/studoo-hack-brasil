@@ -14,13 +14,14 @@ appId: host.exp.Exponent
     visible:
       id: titulo-planos
     timeout: 30000
-# O botão do cartão tem o nome acessível "<ação>: <título da trilha>". No emulador de Android, cada passo da rolagem
+# O cartão tem o nome acessível "<ação>: <título da trilha>"; nas cartas de trás da pilha da Fita, seguido da contagem
+# (". 2 de 6 lições concluídas"), daí o ".*" no fim: o Maestro compara a expressão com o nome inteiro. No emulador de Android, cada passo da rolagem
 # leva de 20 a 28 s (a árvore de elementos demora a vir): na execução 44565509060, os 45 s deram dois ou três passos, e
 # só o botão da primeira das outras trilhas apareceu. O da última pede uns seis passos. No iPhone, a busca mais longa
 # levou uns 20 s.
 - scrollUntilVisible:
     element:
-      text: "(Começar|Continuar|Rever trilha): ${TRILHA}"
+      text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
     direction: DOWN
     timeout: 240000
     speed: 50
@@ -33,7 +34,7 @@ appId: host.exp.Exponent
     duration: 800
 - tapOn:
     waitToSettleTimeoutMs: 1500
-    text: "(Começar|Continuar|Rever trilha): ${TRILHA}"
+    text: "(Começar|Continuar|Rever trilha): ${TRILHA}.*"
 - extendedWaitUntil:
     visible:
       id: titulo-plano

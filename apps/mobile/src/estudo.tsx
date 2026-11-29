@@ -3279,7 +3279,7 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
 /** O atalho "Postar no meu perfil" / "Tirar do meu perfil" do "•••" (spec 10): se a trilha já está no perfil e o que fazer. */
 type AtalhoPostar = { noPerfil: boolean; acao: () => void };
 
-function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, postar, testID, estilo, estiloBotao, corDosPontos }: { titulo: string; ocupado: boolean; apagar: () => void; compartilhar?: () => void; configurar: () => void; postar?: AtalhoPostar; testID: string; estilo?: StyleProp<ViewStyle>;
+function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, postar, testID, estiloBotao, corDosPontos }: { titulo: string; ocupado: boolean; apagar: () => void; compartilhar?: () => void; configurar: () => void; postar?: AtalhoPostar; testID: string;
   /** Fita: o botão "•••" sobre a carta (translúcido) e os pontos em branco na carta azul. */
   estiloBotao?: StyleProp<ViewStyle>; corDosPontos?: string }) {
   const acoes: AcaoDoMenu[] = [
@@ -3292,10 +3292,11 @@ function MenuDoCartao({ titulo, ocupado, apagar, compartilhar, configurar, posta
       nomeAcessivel: mensagens.configuracoes.entradaRotulo(titulo) },
     { rotulo: mensagens.planos.apagar, icone: 'lixeira', aoEscolher: apagar, perigo: true, testID, nomeAcessivel: mensagens.planos.apagarRotulo(titulo) },
   ];
+  // Sem caixa própria: a carta já põe o "•••" no canto (frenteMenu e cartaMenu, em fita-trilha.tsx). Uma segunda caixa
+  // absoluta dentro daquela deixava a de fora com 0 × 0, e o Android corta a área visível pelo pai: o botão aparecia, mas
+  // ficava fora da árvore de acessibilidade (TalkBack e Maestro não o achavam; execução 46218867413, 20-minhas-trilhas).
   return (
-    <View style={[estudoEstilos.menu, estilo]}>
-      <MenuDeAcoes rotulo={mensagens.planos.maisOpcoesRotulo(titulo)} acoes={acoes} testID={`${testID}-menu`} desativado={ocupado} estiloBotao={[estudoEstilos.menuBotao, estiloBotao]} corDosPontos={corDosPontos} />
-    </View>
+    <MenuDeAcoes rotulo={mensagens.planos.maisOpcoesRotulo(titulo)} acoes={acoes} testID={`${testID}-menu`} desativado={ocupado} estiloBotao={[estudoEstilos.menuBotao, estiloBotao]} corDosPontos={corDosPontos} />
   );
 }
 
@@ -3612,9 +3613,7 @@ const estudoEstilos = StyleSheet.create({
   aprendizadoRotulo: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 21 },
   repetida: { gap: 10, marginTop: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: '#FFF6D9' },
   repetidaTexto: { color: '#7A4A00', fontFamily: fontes.corpo, fontWeight: '800', fontSize: 16, lineHeight: 24 },
-  // O "•••" no canto de cima da arte (spec 11): 44 × 44, raio 12, branco com sombra leve; o balão é o menu de ações da interface.
-  menu: { position: 'absolute', top: 10, right: 10, zIndex: 2, alignItems: 'flex-end' },
-  menuDestaque: { top: 24, right: 24 },
+  // O "•••" (spec 11): 44 × 44, raio 12, branco com sombra leve; o balão é o menu de ações da interface.
   menuBotao: { backgroundColor: cores.fundo, boxShadow: '0 2px 6px rgba(15, 23, 42, 0.15)' },
   rever: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 0, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#FFF6E8' },
   reverIcone: { marginTop: 1 },
