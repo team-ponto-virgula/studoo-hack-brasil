@@ -26,7 +26,7 @@ export interface DadosDeInstalar {
   apk: string;
   /** null = o TestFlight ainda não tem link público ("em breve"). */
   testflight: string | null;
-  /** "114,9 MB", ou null quando o arquivo do link em uso não foi medido. */
+  /** "118,6 MB", ou null quando o arquivo do link em uso não foi medido. */
   tamanho: string | null;
   visitanteAtivo: boolean;
   /** A pessoa já tem sessão: "Experimentar sem conta" vira "Abrir o Studoo" e não cria outra sessão. */
