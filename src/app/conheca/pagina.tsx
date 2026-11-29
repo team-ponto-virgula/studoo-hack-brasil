@@ -85,10 +85,10 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
         <div className="cn-capsula">
           <LogoDaPagina />
           <Trilha />
-          <div className="cn-cabecalho__acoes">
+          <div className="cn-cabecalho__acoes" data-convite={experimentarNoCabecalho ? 'experimentar' : undefined}>
             <Link className={comSessao ? 'botao botao--primario cn-entrar cn-entrar--abrir' : 'botao botao--texto cn-entrar'} href={entrar.href}>{entrar.rotulo}</Link>
             {!comSessao && (experimentarNoCabecalho
-              ? <BotaoVisitante ativo={visitante} comSessao={comSessao} variante="primario" className="cn-capsula__convite" />
+              ? <BotaoVisitante ativo={visitante} comSessao={comSessao} variante="primario" className="cn-capsula__convite" rotuloCurto={textos.visitanteCurto} />
               : <a className="botao botao--primario cn-capsula__convite" href="#baixar">{textos.cabecalho.instalar}</a>)}
           </div>
         </div>

@@ -238,19 +238,22 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
     return () => window.clearTimeout(espera);
   }, [mostrar, carregado, animado, duracao, rodada]);
 
+  // A parada some com o fade quando a animada desenha, mas volta sem transição: a animada sai da tela no mesmo quadro, e o último
+  // quadro dela é igual à parada. Com o fade também na volta, o Stu ficava ~120 ms invisível no fim de cada animação (#155).
+  const escondeParada = mostrar && carregado;
   const parado = (
     <img className={comInvolucro ? 'mascote' : className ? `mascote ${className}` : 'mascote'} data-mascote={expressao}
       src={`${PASTA_STU.web}/${arquivos[0].arquivo}`} srcSet={arquivos.map((arquivo) => `${PASTA_STU.web}/${arquivo.arquivo} ${arquivo.densidade}x`).join(', ')}
       width={largura} height={altura} alt={decorativo ? '' : item.alt} loading={prioridade ? 'eager' : 'lazy'} decoding="async" draggable={false}
       style={comInvolucro
-        ? { width: '100%', height: 'auto', aspectRatio: `${w} / ${h}`, opacity: mostrar && carregado ? 0 : 1, transition: 'opacity 120ms ease-out' }
+        ? { width: '100%', height: 'auto', aspectRatio: `${w} / ${h}`, opacity: escondeParada ? 0 : 1, transition: escondeParada ? 'opacity 120ms ease-out' : 'none' }
         : { height: 'auto', aspectRatio: `${w} / ${h}`, ...style }} />
   );
   if (!comInvolucro) return parado;
   const [esquerda, topo, larguraAnimada, alturaAnimada] = item.animacao?.caixa ?? [0, 0, 100, 100];
   return (
     <span ref={caixa} className={[sombra ? 'mascote-pe mascote-pe--sombra' : 'mascote-pe', className].filter(Boolean).join(' ')} style={style}
-      data-mexendo={mostrar && carregado ? true : undefined}>
+      data-mexendo={escondeParada || undefined}>
       {parado}
       {mostrar && animado1 && (
         <img key={rodada} className="mascote__animado" data-mascote-animado={expressao} alt="" aria-hidden="true" decoding="async" draggable={false}

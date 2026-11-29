@@ -96,13 +96,15 @@ export function AssuntoProprio({ ativo, comSessao }: { ativo: boolean; comSessao
  * sem passar pela tela de login. Com o modo visitante desligado no servidor, o mesmo lugar leva ao login. Quem JÁ tem sessão (visitante ou
  * conta) não ganha outra: criar uma trocaria o cookie de quem entrou com a conta; o botão vira "Abrir o Studoo" e abre o app com a sessão de sempre.
  */
-export function BotaoVisitante({ ativo, comSessao = false, variante, className = '', ideia, rotulo, id, icone }: {
+export function BotaoVisitante({ ativo, comSessao = false, variante, className = '', ideia, rotulo, rotuloCurto, id, icone }: {
   ativo: boolean;
   comSessao?: boolean;
   variante: 'primario' | 'secundario' | 'texto';
   className?: string;
   ideia?: string;
   rotulo?: string;
+  /** Texto para telas estreitas (o CSS escolhe qual aparece); o nome acessível continua sendo o texto inteiro. */
+  rotuloCurto?: string;
   id?: string;
   /** Desenho decorativo antes do texto (as fichas do S3). */
   icone?: ReactNode;
@@ -111,10 +113,12 @@ export function BotaoVisitante({ ativo, comSessao = false, variante, className =
   const classe = `botao botao--${variante} ${className}`.trim();
   if (!ativo && !comSessao) return <Link id={id} className={classe} aria-label={ideia} title={ideia} href="/login" onClick={() => guardarIdeia(ideia)}>{icone}{rotulo && icone ? rotulo : textos.visitanteIndisponivel}</Link>;
 
+  const texto = rotulo ?? (comSessao ? textos.cabecalho.abrir : textos.visitante);
+  const curto = comSessao ? undefined : rotuloCurto;
   return (
     <>
-      <button id={id} type="button" className={classe} aria-label={ideia} title={ideia} aria-busy={enviando || undefined} data-enviando={enviando || undefined} onClick={() => void entrar(ideia)}>
-        {icone}{rotulo ?? (comSessao ? textos.cabecalho.abrir : textos.visitante)}
+      <button id={id} type="button" className={classe} aria-label={ideia ?? (curto ? texto : undefined)} title={ideia} aria-busy={enviando || undefined} data-enviando={enviando || undefined} onClick={() => void entrar(ideia)}>
+        {icone}{curto ? <><span className="rotulo-longo">{texto}</span><span className="rotulo-curto" aria-hidden="true">{curto}</span></> : texto}
       </button>
       {erro && <p className="cn-erro" role="alert">{erro}</p>}
     </>
