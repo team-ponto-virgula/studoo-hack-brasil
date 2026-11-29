@@ -123,7 +123,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
   // Fita (alvo B), como o mapa da trilha: a fita azul em zigue-zague passa pelos centros dos nós até o troféu, medida no
   // próprio mapa (a rolagem dele) e refeita quando o tamanho muda.
   const percurso = useRef<HTMLOListElement>(null);
-  const [fita, setFita] = useState<{ d: string; trechos: string[]; largura: number; altura: number } | null>(null);
+  const [fita, setFita] = useState<{ d: string; trechos: ReturnType<typeof trechosDoLetreiro>; largura: number; altura: number } | null>(null);
   const idFita = `previa-fita${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   useLayoutEffect(() => {
     const area = mapa.current;
@@ -139,7 +139,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
       if (!pontos.length || caixa.width === 0) return;
       const premio = trofeu.current?.querySelector('.previa-premio');
       const fim = premio ? centro(premio) : null;
-      setFita({ trechos: trechosDoLetreiro(pontos, fim), d: tracadoDaFita(pontos, fim?.x ?? null, fim?.y ?? 0), largura: area.scrollWidth, altura: area.scrollHeight });
+      setFita({ trechos: trechosDoLetreiro(pontos, fim, nos.map(no => no.titulo)), d: tracadoDaFita(pontos, fim?.x ?? null, fim?.y ?? 0), largura: area.scrollWidth, altura: area.scrollHeight });
     };
     medir();
     const observador = new ResizeObserver(medir);
@@ -358,10 +358,10 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
       }}>
         {proposta && fita && (
           <svg className="previa-fita" aria-hidden="true" width={fita.largura} height={fita.altura}>
-            <defs>{fita.trechos.map((d, i) => <path key={i} id={`${idFita}-${i}`} d={d} />)}</defs>
+            <defs>{fita.trechos.map(({ d }, i) => <path key={i} id={`${idFita}-${i}`} d={d} />)}</defs>
             <path className="previa-fita__borda" d={fita.d} pathLength={1} />
             <path className="previa-fita__faixa" d={fita.d} pathLength={1} />
-            {fita.trechos.map((_, i) => <text key={i} className="previa-fita__texto" dy="4.5" textAnchor="middle"><textPath href={`#${idFita}-${i}`} startOffset="50%">{nos[i]?.titulo.toLocaleUpperCase('pt-BR')}</textPath></text>)}
+            {fita.trechos.map(({ titulo }, i) => <text key={i} className="previa-fita__texto" dy="4.5" textAnchor="middle"><textPath href={`#${idFita}-${i}`} startOffset="50%">{titulo}</textPath></text>)}
           </svg>
         )}
         <ol className="previa-percurso" aria-label={t.contexto} ref={percurso}>

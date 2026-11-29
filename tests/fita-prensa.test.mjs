@@ -136,10 +136,16 @@ test('prévia na web: a impressora só dá lugar ao mapa depois da última linha
 
 test('cada inscrição se lê da esquerda para a direita, inclusive no trecho de volta', () => {
   const nos = [{ x: 10, y: 30 }, { x: 70, y: 130 }, { x: 15, y: 230 }];
-  assert.deepEqual(trechosDoLetreiro(nos, { x: 45, y: 330 }), [
+  assert.deepEqual(trechosDoLetreiro(nos, { x: 45, y: 330 }, []).map(t => t.d), [
     'M10 30C10 80 70 80 70 130',
     'M15 230C15 180 70 180 70 130',
     'M15 230C15 280 45 280 45 330',
   ]);
-  assert.deepEqual(trechosDoLetreiro([nos[0]], null), []);
+  assert.deepEqual(trechosDoLetreiro([nos[0]], null, []), []);
+});
+
+test('o letreiro conserva o início e reserva espaço para os dois nós', () => {
+  const pontos = [{ x: 0, y: 0 }, { x: 160, y: 120 }, { x: 0, y: 240 }];
+  const trechos = trechosDoLetreiro(pontos, null, ['Porcentagem como partes de 100', 'Fração']);
+  assert.deepEqual(trechos.map(t => t.titulo), ['PORCENTAG…', 'FRAÇÃO']);
 });

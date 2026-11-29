@@ -76,6 +76,8 @@ const esperaEmPalavras = (segundos: number) => {
     return `${horas} ${horas === 1 ? 'hora' : 'horas'}`;
 };
 
+const contagemDeCaracteres = (n: number) => `${n} ${n === 1 ? 'caractere' : 'caracteres'}`;
+
 export const mensagens = {
     estudio: {
       titulo: 'Seu material vira uma jornada', subtitulo: 'Traga uma foto, documento ou tabela. O Stu transforma suas ideias em uma trilha com referências.',
@@ -680,7 +682,8 @@ export const mensagens = {
         resumoRotulo: 'Resumo (opcional)',
         resumoDica: 'Uma frase sobre você e o que gosta de estudar.',
         resumoContador: (usados: number, maximo: number) => `${usados} de ${maximo}`,
-        resumoContadorLeitor: (restam: number) => (restam >= 0 ? `Restam ${restam} caracteres` : `${-restam} caracteres além do limite`),
+        resumoContadorLeitor: (restam: number) =>
+            restam < 0 ? `${contagemDeCaracteres(-restam)} além do limite` : `${restam === 1 ? 'Resta' : 'Restam'} ${contagemDeCaracteres(restam)}`,
         resumoErros: {
             longo: 'Use até 160 caracteres.',
             caracteres: 'Use letras, números e pontuação simples.',
@@ -994,7 +997,7 @@ export const mensagens = {
         marcoVencido: (numero: number) => `Marco ${numero}, alcançado`,
         chegada: 'Fim da trilha',
         chegadaFeita: 'Trilha concluída',
-        chegadaMeta: (total: number) => `Conclua as ${total} lições para conquistar o troféu`,
+        chegadaMeta: (total: number) => `Conclua ${total === 1 ? 'a lição' : `as ${total} lições`} para conquistar o troféu`,
         faltamTrofeu: (faltam: number) => faltam === 1 ? 'Falta 1 lição para o troféu!' : `Faltam ${faltam} lições para o troféu!`,
         trofeuConquistado: 'Troféu conquistado!',
         trofeuProgresso: (feitas: number, total: number) => feitas === 0 ? 'Bora? A primeira lição já está liberada!' : `Você já fez ${feitas} de ${total}. Continue!`,
@@ -1043,8 +1046,8 @@ export const mensagens = {
         objetivo: 'Seu objetivo de estudo',
         dica: 'Dica: diga o tema, o que você já sabe e aonde quer chegar.',
         privacidade: 'Descreva só o que quer estudar, sem incluir dados pessoais.',
-        curto: (minimo: number) => `Escreva pelo menos ${minimo} caracteres para a IA entender o que você quer estudar.`,
-        contador: (usados: number, maximo: number) => `${usados} de ${maximo} caracteres`,
+        curto: (minimo: number) => `Escreva pelo menos ${contagemDeCaracteres(minimo)} para a IA entender o que você quer estudar.`,
+        contador: (usados: number, maximo: number) => `${usados} de ${contagemDeCaracteres(maximo)}`,
         sugestoes: 'Ideias para começar',
         areas: 'Áreas de interesse',
         temas: [
@@ -1275,7 +1278,7 @@ export const mensagens = {
             if (!estatisticas) return `${base}.`;
             const minutos = Math.round(estatisticas.segundos / 60);
             const tempo = minutos < 1 ? 'menos de 1 min' : minutos < 60 ? `${minutos} min` : `${Math.floor(minutos / 60)} h ${String(minutos % 60).padStart(2, '0')} min`;
-            return `${base}, em ${tempo}, com ${estatisticas.acertosDePrimeira} de ${estatisticas.exercicios} exercícios de primeira.`;
+            return `${base}, em ${tempo}, com ${estatisticas.acertosDePrimeira} de ${estatisticas.exercicios} ${estatisticas.exercicios === 1 ? 'exercício' : 'exercícios'} de primeira.`;
         },
         trilhaConcluidaTexto: (titulo: string) => `Você completou todas as lições de “${titulo}”. Reveja quando quiser ou comece um assunto novo.`,
         stuEstado: {
@@ -1352,7 +1355,7 @@ export const mensagens = {
             ouvindo: 'Ouvindo… toque para parar',
             falarFrase: (texto: string) => `Falar “${texto}” e conferir a pronúncia`,
             voceDisse: (texto: string) => `Você disse: “${texto}”`,
-            acertosFala: (acertos: number, total: number) => `${acertos} de ${total} palavras`,
+            acertosFala: (acertos: number, total: number) => `${acertos} de ${total} ${total === 1 ? 'palavra' : 'palavras'}`,
             falaOtima: 'Ótimo! Deu para entender tudo.',
             falaQuase: (palavras: string) => `Quase! Confira: ${palavras}.`,
             falaTente: (palavras: string) => `Tente de novo, mais devagar. Faltou: ${palavras}.`,
@@ -1441,7 +1444,7 @@ export const mensagens = {
             travado: (esquerda: string, direita: string) => `“${esquerda}” ligado a “${direita}”: já está certo`,
             par: (numero: number) => `Par ${numero}`,
             recomecar: 'Recomeçar',
-            certos: (certos: number, total: number) => `${certos} de ${total} pares certos.`
+            certos: (certos: number, total: number) => `${certos} de ${total} ${total === 1 ? 'par certo' : 'pares certos'}.`
         },
         verdadeiroFalso: {
             afirmacao: 'Afirmação',
@@ -1454,8 +1457,8 @@ export const mensagens = {
             rotulo: 'Sua resposta',
             dica: 'Escreva com as suas palavras.',
             contador: (usados: number, minimo: number) => usados < minimo
-                ? `Faltam ${minimo - usados} ${minimo - usados === 1 ? 'letra' : 'letras'}`
-                : `${usados} letras`,
+                ? minimo - usados === 1 ? 'Falta 1 letra' : `Faltam ${minimo - usados} letras`
+                : `${usados} ${usados === 1 ? 'letra' : 'letras'}`,
             criterios: 'O que a correção procurou',
             atendido: 'Tem',
             faltou: 'Faltou',

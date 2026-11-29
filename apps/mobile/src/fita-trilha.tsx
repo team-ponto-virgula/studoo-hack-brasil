@@ -128,19 +128,19 @@ export function FitaDoMapa({ pontos: naLista, fim: fimNaLista, largura, altura, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduzir]);
   const d = tracadoDaFita(pontos, fim, inicio);
-  const trechos = trechosDoLetreiro(pontos, fim);
+  const trechos = trechosDoLetreiro(pontos, fim, titulos);
   const deslocamento = desenho.interpolate({ inputRange: [0, 1], outputRange: [comprimento, 0] });
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       style={{ position: 'absolute', left: 0, top: -acima, width: largura, height: altura + acima }}>
       <Svg width={largura} height={altura + acima}>
-        <Defs>{trechos.map((trecho, i) => <Path key={i} id={`texto-${i}`} d={trecho} />)}</Defs>
+        <Defs>{trechos.map(({ d }, i) => <Path key={i} id={`texto-${i}`} d={d} />)}</Defs>
         <PathAnimado d={d} fill="none" stroke={cores.tinta} strokeWidth={64} strokeLinecap="round"
           strokeDasharray={[comprimento, comprimento]} strokeDashoffset={deslocamento} />
         <PathAnimado d={d} fill="none" stroke={cores.acao} strokeWidth={56} strokeLinecap="round"
           strokeDasharray={[comprimento, comprimento]} strokeDashoffset={deslocamento} />
-        {trechos.map((_, i) => <SvgText key={i} textAnchor="middle" fill="#FFFFFF" fontFamily={fontes.mono} fontWeight="700" fontSize={12} letterSpacing={2.2} dy={4.5}>
-          <TextPath href={`#texto-${i}`} startOffset="50%">{titulos[i]}</TextPath>
+        {trechos.map(({ titulo }, i) => <SvgText key={i} textAnchor="middle" fill="#FFFFFF" fontFamily={fontes.mono} fontWeight="700" fontSize={12} letterSpacing={2.2} dy={4.5}>
+          <TextPath href={`#texto-${i}`} startOffset="50%">{titulo}</TextPath>
         </SvgText>)}
       </Svg>
     </View>
