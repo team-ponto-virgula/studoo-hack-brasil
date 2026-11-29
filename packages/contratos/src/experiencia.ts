@@ -284,7 +284,7 @@ export const mensagens = {
         entrar: 'Entrar',
         entrando: 'Entrando…',
         arteTitulo: 'Seu material vira prática. O erro abre outro caminho.',
-        arteTexto: 'Envie um PDF, foto ou pedido, entenda de outro jeito quando travar e explique com suas palavras o que aprendeu.',
+        arteTexto: 'Envie um PDF, foto ou pedido, entenda de outro jeito quando travar e ensine ao Stu o que aprendeu.',
         temas: ['Frações', 'Fotossíntese', 'Regra de três', 'História do Brasil', 'Geometria', 'Ecologia'],
     },
     apresentacao: {
@@ -301,7 +301,7 @@ export const mensagens = {
          */
         passos: [
             {
-                titulo: 'Seu material vira lição',
+                titulo: 'Seu caderno vira lição.',
                 texto: 'Mande um PDF ou uma foto. O Stu monta lições e mostra de onde tirou cada ideia.',
             },
             {
@@ -1013,7 +1013,7 @@ export const mensagens = {
         ideia: 'Tenho uma ideia', ideiaDica: 'Um assunto que quero explorar',
         material: 'Usar foto do caderno ou arquivo', materialDica: 'Envie uma foto, PDF, DOCX ou CSV',
         voltarIdeia: 'Prefiro escrever o assunto',
-        campo: 'Quero aprender…', exemplo: 'Ex.: tocar minha primeira música no violão',
+        campo: 'Quero aprender…', exemplo: 'Ex.: somar frações para a prova de matemática',
         ajuda: 'Pode começar com poucas palavras. Você confere a trilha antes de estudar.',
         criar: 'Montar minha trilha',
         mais: 'Explorar outras ideias', menos: 'Mostrar menos ideias',
@@ -1048,11 +1048,11 @@ export const mensagens = {
         sugestoes: 'Ideias para começar',
         areas: 'Áreas de interesse',
         temas: [
-            { id: 'populares', nome: 'Populares', exemplos: ['Violão do zero: primeiros acordes', 'Inglês para conversar em viagens', 'Culinária: receitas básicas', 'História do Brasil para a prova', 'Frações', 'Fotografia com o celular'] },
-            { id: 'idiomas', nome: 'Idiomas', exemplos: ['Inglês para conversar em viagens', 'Espanhol básico para o trabalho', 'Libras: primeiras conversas'] },
-            { id: 'musica', nome: 'Música', exemplos: ['Violão do zero: primeiros acordes', 'Ler partitura para piano', 'Teoria musical para iniciantes'] },
+            { id: 'populares', nome: 'Populares', exemplos: ['Frações', 'História do Brasil para a prova', 'Inglês para conversar em viagens', 'Violão do zero: primeiros acordes', 'Culinária: receitas básicas', 'Fotografia com o celular'] },
             { id: 'matematica', nome: 'Matemática', exemplos: ['Frações', 'Porcentagem no dia a dia', 'Equações do 1º grau para a prova'] },
             { id: 'ciencias', nome: 'Ciências', exemplos: ['Fotossíntese para a prova', 'Sistema solar', 'Leis de Newton com exemplos do dia a dia'] },
+            { id: 'idiomas', nome: 'Idiomas', exemplos: ['Inglês para conversar em viagens', 'Espanhol básico para o trabalho', 'Libras: primeiras conversas'] },
+            { id: 'musica', nome: 'Música', exemplos: ['Violão do zero: primeiros acordes', 'Ler partitura para piano', 'Teoria musical para iniciantes'] },
             { id: 'tecnologia', nome: 'Tecnologia', exemplos: ['SQL para a prova', 'Lógica de programação com Python', 'Excel: fórmulas essenciais'] },
             { id: 'artes', nome: 'Artes', exemplos: ['Desenho: luz e sombra', 'Fotografia com o celular', 'História da arte em cinco movimentos'] },
             { id: 'carreira', nome: 'Carreira', exemplos: ['Oratória para apresentações', 'Inglês para entrevista', 'Finanças pessoais: meu primeiro orçamento'] },
@@ -1654,12 +1654,12 @@ export const mensagens = {
         menuRotulo: (opcoes: number) => `Menu, ${opcoes} ${opcoes === 1 ? 'opção' : 'opções'}`,
     },
     boasVindas: {
-        titulo: 'Aprenda qualquer coisa, um passo de cada vez',
-        texto: 'Conte o que quer estudar e o Studoo monta uma trilha de lições curtas, com exercícios e feedback.',
+        titulo: 'Seu caderno vira lição.',
+        texto: 'Fotografe a página que você está estudando. O Studoo monta lições curtas e mostra o trecho que deu origem a cada ideia.',
         destaques: [
-            'Qualquer assunto: de violão a história do Brasil',
-            'A IA monta a trilha, lição por lição',
-            'Progresso salvo na web e no celular',
+            'Use suas anotações do caderno para praticar',
+            'Quando errar, tente por outro caminho',
+            'Ensine ao Stu o que aprendeu',
         ],
         entrar: 'Entrar no piloto',
     }

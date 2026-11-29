@@ -49,7 +49,7 @@ test('a faixa da proposta (spec 04, Retomada da criação): "Sua proposta tem N 
 
 test('o tour: os passos 1 a 4 da spec 17, sem palavras de dentro do produto; o 5º (só com sessão) não mudou', () => {
   assert.deepEqual(passos.slice(0, 4), [
-    { titulo: 'Seu material vira lição', texto: 'Mande um PDF ou uma foto. O Stu monta lições e mostra de onde tirou cada ideia.' },
+    { titulo: 'Seu caderno vira lição.', texto: 'Mande um PDF ou uma foto. O Stu monta lições e mostra de onde tirou cada ideia.' },
     { titulo: 'Errou? Tem outro jeito', texto: 'O Stu explica a mesma ideia por outro caminho, em 3 passos curtos, e você tenta de novo.' },
     { titulo: 'Ensine ao Stu', texto: 'Conte ao Stu o que entendeu. Ele mostra o que fez sentido e o que revisar.' },
     { titulo: 'Seu caminho fica no mapa', texto: 'Cada lição concluída fica marcada, e você continua de onde parou.' },

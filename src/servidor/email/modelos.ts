@@ -43,7 +43,7 @@ export const CORES_EMAIL = {
   },
 } as const;
 const C = CORES_EMAIL.claro;
-const FRASE_RODAPE = 'Aprenda qualquer coisa, um passo de cada vez.';
+const FRASE_RODAPE = 'Seu caderno vira lição.';
 const E = CORES_EMAIL.escuro;
 
 /** Nunito no corpo e Quicksand nos títulos, como no produto. Sem elas, a letra arredondada do sistema (Apple) e depois as fontes seguras de e-mail. */

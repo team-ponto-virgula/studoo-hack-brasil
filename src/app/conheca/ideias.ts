@@ -6,11 +6,11 @@ import type { NomeDesenho } from '../../ui/mundo-desenhos';
  * estúdio inteiro); `tests/conheca-pagina.test.mjs` confere que são as mesmas do contrato e que os ícones batem com os do app.
  */
 export const IDEIAS_DO_S3 = [
-  'Violão do zero: primeiros acordes',
-  'Inglês para conversar em viagens',
-  'Culinária: receitas básicas',
-  'História do Brasil para a prova',
   'Frações',
+  'História do Brasil para a prova',
+  'Inglês para conversar em viagens',
+  'Violão do zero: primeiros acordes',
+  'Culinária: receitas básicas',
   'Fotografia com o celular',
 ] as const;
 

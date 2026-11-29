@@ -155,7 +155,7 @@ test('cada mensagem diz por que chegou e o que fazer a seguir', () => {
       onde = achado + frase.length;
     }
     // O rodapé é o mesmo: a marca, a ajuda e o motivo do envio.
-    assert.ok(corpo.endsWith('Studoo Aprenda qualquer coisa, um passo de cada vez. Precisa de ajuda? Fale com o suporte Você recebeu este e-mail porque este endereço foi informado no Studoo.'), nome);
+    assert.ok(corpo.endsWith('Studoo Seu caderno vira lição. Precisa de ajuda? Fale com o suporte Você recebeu este e-mail porque este endereço foi informado no Studoo.'), nome);
   }
   // O texto simples diz as mesmas coisas, linha a linha (lá a tela vem entre aspas, e os links, por extenso).
   const noTexto = {
@@ -400,7 +400,7 @@ test('o texto simples é legível sozinho: sem marcação, sem caractere invisí
     assert.ok(blocos.length >= 5, nome);
     for (const linha of texto.split('\n')) assert.ok(linha.length <= 130, `${nome}: “${linha}”`);
     assert.equal(blocos.at(-1), [
-      'Studoo · Aprenda qualquer coisa, um passo de cada vez.', 'Precisa de ajuda? Fale com o suporte:', enderecos.suporte,
+      'Studoo · Seu caderno vira lição.', 'Precisa de ajuda? Fale com o suporte:', enderecos.suporte,
       'Você recebeu este e-mail porque este endereço foi informado no Studoo.',
     ].join('\n'), nome);
   }
