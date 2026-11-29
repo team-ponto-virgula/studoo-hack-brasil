@@ -1,0 +1,119 @@
+# Build de loja nas máquinas do GitHub, com `eas build --local`: a mesma assinatura guardada na Expo (certificado,
+# perfil de provisionamento e keystore), sem gastar a cota de builds do plano da Expo. O repositório é público, então os
+# minutos de macOS não custam. Precisa do segredo EXPO_TOKEN (token de acesso da Expo com acesso à organização studoo).
+# Só roda à mão. O .ipa sai como artefato e o envio ao TestFlight continua com quem tem a chave da Apple:
+#   npx eas-cli@latest submit --platform ios --profile testflight --path studoo.ipa --non-interactive --no-auto-testflight-setup
+name: Build de loja (fora da cota da Expo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plataforma:
+        description: Qual build gerar
+        type: choice
+        options: [as-duas, ios, android]
+        default: as-duas
+
+permissions:
+  contents: read
+
+# Uma build por vez: as duas pedem o número seguinte à Expo (appVersionSource remote, autoIncrement).
+concurrency:
+  group: build-loja
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: iOS (TestFlight)
+    if: ${{ inputs.plataforma != 'android' }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+    steps:
+      - name: Conferir o token da Expo
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Falta o segredo EXPO_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # O build local do iOS usa o fastlane e o CocoaPods da máquina.
+      - name: Ferramentas do build local
+        run: |
+          xcodebuild -version
+          command -v fastlane >/dev/null || brew install fastlane
+          command -v pod >/dev/null || brew install cocoapods
+          fastlane --version | tail -1
+          pod --version
+
+      - name: Build (perfil testflight)
+        working-directory: apps/mobile
+        run: npx eas-cli@latest build --local --platform ios --profile testflight --non-interactive --output "$RUNNER_TEMP/studoo.ipa"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studoo-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/studoo.ipa
+          retention-days: 3
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    if: ${{ inputs.plataforma != 'ios' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Conferir o token da Expo
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Falta o segredo EXPO_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # O APK que o /conheca oferece (perfil preview), assinado com a keystore guardada na Expo.
+      - name: Build (perfil preview)
+        working-directory: apps/mobile
+        run: npx eas-cli@latest build --local --platform android --profile preview --non-interactive --output "$RUNNER_TEMP/studoo.apk"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studoo-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/studoo.apk
+          retention-days: 3
+          if-no-files-found: error
