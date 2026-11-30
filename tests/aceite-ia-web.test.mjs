@@ -54,7 +54,7 @@ test('B3: o cartão do aceite tem o título no alto, o texto numa área própria
 
 test('B3: o texto do aceite não mudou (decisão do dono sobre a mudança 5: o texto mais curto fica para depois)', () => {
   assert.equal(t.aceiteTitulo, 'Usar a IA para montar e corrigir seus estudos?');
-  assert.equal(t.aceiteTexto, 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados a um serviço de IA de outra empresa. Nada é enviado sem a sua permissão.');
+  assert.equal(t.aceiteTexto, 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados à OpenAI, um serviço de IA nos Estados Unidos. Nada é enviado sem a sua permissão.');
   assert.equal(t.agoraNao, 'Agora não');
   assert.equal(t.permitir, 'Permitir e continuar');
 });

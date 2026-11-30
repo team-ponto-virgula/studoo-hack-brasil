@@ -55,22 +55,22 @@ export default async function PaginaPrivacidade() {
       <table>
         <thead><tr><th>Dado</th><th>Para quê</th><th>Base legal</th><th>Por quanto tempo</th></tr></thead>
         <tbody>
-          <tr><td>E-mail e senha (guardada só como hash), ou a identificação da conta Google</td><td>Entrar na conta e recuperar o acesso</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
-          <tr><td>Identificador da conta Apple, e-mail compartilhado (que pode ser um endereço privado da Apple) e autorização de acesso</td><td>Reconhecer sua conta quando você voltar e revogar o acesso na Apple. Guardamos o token de renovação cifrado. O nome recebido da Apple não é guardado.</td><td>Execução de contrato (LGPD art. 7, V)</td><td>O identificador fica até a exclusão da conta. O token é removido quando recebemos a revogação ou quando você exclui a conta.</td></tr>
-          <tr><td>Verificação por código no e-mail</td><td>Confirmar que o endereço é seu no cadastro ou na troca de senha</td><td>Execução de contrato (LGPD art. 7, V)</td><td>O código vale por 15 minutos e só pode ser usado uma vez.</td></tr>
-          <tr><td>Sessões de login (web e app)</td><td>Manter você conectado</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você sair, a sessão vencer ou a conta ser excluída</td></tr>
-          <tr><td>Datas com lições concluídas</td><td>Mostrar seus dias de estudo, sem guardar respostas nesse indicador</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
-          <tr><td>Fuso horário</td><td>Contar seus dias de estudo</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
-          <tr><td>O que você pede para aprender, trilhas, lições, respostas, progresso e tempo de estudo</td><td>Montar e acompanhar seus estudos</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
-          <tr><td>Diagnóstico opcional da trilha</td><td>Adaptar o começo e o escopo do estudo</td><td>Execução de contrato (LGPD art. 7, V)</td><td>A sessão de perguntas vale por 30 minutos. O resumo permanece com a trilha salva.</td></tr>
-          <tr><td>Materiais enviados (texto lido de fotos, PDFs, DOCX ou CSV)</td><td>Verificar a segurança e montar uma trilha a partir do material</td><td>Consentimento (art. 7, I): o texto vai à IA de terceiro</td><td>24 horas, ou até você excluir</td></tr>
-          <tr><td>Gravação da sua explicação por voz</td><td>Transformar a fala em texto</td><td>Consentimento (art. 7, I)</td><td>Não é guardada: só o texto resultante, quando você o envia</td></tr>
-          <tr><td>Perfil público opcional: nome, cor, foto, resumo e interesses</td><td>Mostrar quem compartilhou uma trilha</td><td>Consentimento (art. 7, I)</td><td>Até você mudar ou excluir a conta</td></tr>
-          <tr><td>Links compartilhados, publicações no Explorar, quem você segue, "valeus" e bloqueios</td><td>Compartilhar trilhas e moderar a comunidade</td><td>Execução de contrato (LGPD art. 7, V); moderação e bloqueios: legítimo interesse e exercício regular de direitos (art. 7, ix e vi)</td><td>Até você parar de compartilhar ou excluir a conta</td></tr>
-          <tr><td>Conversa por voz ao vivo (quando a lição oferece)</td><td>Conversar com o Stu em tempo real. O áudio vai do seu aparelho direto à OpenAI (WebRTC), com um identificador pseudonimizado da conta (sem e-mail nem nome)</td><td>Consentimento (art. 7, I)</td><td>Não guardamos o áudio nem a transcrição. A conversa é encerrada pelo servidor aos 3 min 15 s.</td></tr>
-          <tr><td>Identificador de rede (HMAC do endereço IP, sem o IP legível) e contadores de tentativas</td><td>Limitar abusos: tentativas de login, criação de visitantes, gerações e voz</td><td>Legítimo interesse e exercício regular de direitos (art. 7, IX e VI)</td><td>Só a janela do limite (de 1 minuto a 24 horas); o contador é reaproveitado ou apagado</td></tr>
-          <tr><td>Mensagens de suporte, denúncias e decisões de moderação</td><td>Responder pedidos, analisar denúncias e manter a comunidade segura</td><td>Legítimo interesse e exercício regular de direitos (art. 7, IX e VI)</td><td>Enquanto o caso estiver em acompanhamento; na exclusão da conta, a denúncia perde o vínculo com ela</td></tr>
-          <tr><td>Registro do seu aceite do uso de IA (data e versão)</td><td>Saber se podemos enviar dados à IA</td><td>Consentimento (art. 7, I) (prova do aceite)</td><td>Até você parar de permitir ou excluir a conta</td></tr>
+          <tr><td>E-mail e senha (guardada só como hash), ou a identificação da conta Google</td><td>Entrar na conta e recuperar o acesso</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>Identificador da conta Apple, e-mail compartilhado (que pode ser um endereço privado da Apple) e autorização de acesso</td><td>Reconhecer sua conta quando você voltar e revogar o acesso na Apple. Guardamos o token de renovação cifrado. O nome recebido da Apple não é guardado.</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>O identificador fica até a exclusão da conta. O token é removido quando recebemos a revogação ou quando você exclui a conta.</td></tr>
+          <tr><td>Verificação por código no e-mail</td><td>Confirmar que o endereço é seu no cadastro ou na troca de senha</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>O código vale por 15 minutos e só pode ser usado uma vez.</td></tr>
+          <tr><td>Sessões de login (web e app)</td><td>Manter você conectado</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você sair, a sessão vencer ou a conta ser excluída</td></tr>
+          <tr><td>Datas com lições concluídas</td><td>Mostrar seus dias de estudo, sem guardar respostas nesse indicador</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>Fuso horário</td><td>Contar seus dias de estudo</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>O que você pede para aprender, trilhas, lições, respostas, progresso e tempo de estudo</td><td>Montar e acompanhar seus estudos</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
+          <tr><td>Diagnóstico opcional da trilha</td><td>Adaptar o começo e o escopo do estudo</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>A sessão de perguntas vale por 30 minutos. O resumo permanece com a trilha salva.</td></tr>
+          <tr><td>Materiais enviados (texto lido de fotos, PDFs, DOCX ou CSV)</td><td>Verificar a segurança e montar uma trilha a partir do material</td><td>Consentimento (art. 7º, I): o texto vai à IA de terceiro</td><td>24 horas, ou até você excluir</td></tr>
+          <tr><td>Gravação da sua explicação por voz</td><td>Transformar a fala em texto</td><td>Consentimento (art. 7º, I)</td><td>Não é guardada: só o texto resultante, quando você o envia</td></tr>
+          <tr><td>Perfil público opcional: nome, cor, foto, resumo e interesses</td><td>Mostrar quem compartilhou uma trilha</td><td>Consentimento (art. 7º, I)</td><td>Até você mudar ou excluir a conta</td></tr>
+          <tr><td>Links compartilhados, publicações no Explorar, quem você segue, "valeus" e bloqueios</td><td>Compartilhar trilhas e moderar a comunidade</td><td>Execução de contrato (LGPD art. 7º, V); moderação e bloqueios: legítimo interesse e exercício regular de direitos (art. 7º, IX e VI)</td><td>Até você parar de compartilhar ou excluir a conta</td></tr>
+          <tr><td>Conversa por voz ao vivo (quando a lição oferece)</td><td>Conversar com o Stu em tempo real. O áudio vai do seu aparelho direto à OpenAI (WebRTC), com um identificador pseudonimizado da conta (sem e-mail nem nome)</td><td>Consentimento (art. 7º, I)</td><td>Não guardamos o áudio nem a transcrição. A conversa é encerrada pelo servidor aos 3 min 15 s.</td></tr>
+          <tr><td>Identificador de rede (HMAC do endereço IP, sem o IP legível) e contadores de tentativas</td><td>Limitar abusos: tentativas de login, criação de visitantes, gerações e voz</td><td>Legítimo interesse e exercício regular de direitos (art. 7º, IX e VI)</td><td>Guardados enquanto forem necessários para segurança, atendimento e moderação</td></tr>
+          <tr><td>Mensagens de suporte, denúncias e decisões de moderação</td><td>Responder pedidos, analisar denúncias e manter a comunidade segura</td><td>Legítimo interesse e exercício regular de direitos (art. 7º, IX e VI)</td><td>Guardados enquanto forem necessários para segurança, atendimento e moderação. Na exclusão da conta, a denúncia perde o vínculo com ela</td></tr>
+          <tr><td>Registro do seu aceite do uso de IA (data e versão)</td><td>Saber se podemos enviar dados à IA</td><td>Consentimento (art. 7º, I) (prova do aceite)</td><td>Até você parar de permitir ou excluir a conta</td></tr>
         </tbody>
       </table>
       <p>
@@ -114,7 +114,7 @@ export default async function PaginaPrivacidade() {
         <li>
           <strong>Google e Apple</strong>, se você escolher entrar com eles; o <strong>provedor de e-mail</strong> (Resend
           ou MillionSend) no cadastro e na recuperação. Nesses casos, a transferência é a necessária para executar o serviço que você pediu (art. 33, IX, combinado com
-          o art. 7, V).
+          o art. 7º, V).
         </li>
       </ul>
       <p>

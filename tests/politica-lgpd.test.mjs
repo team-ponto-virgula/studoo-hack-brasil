@@ -30,9 +30,9 @@ test('#261: a tabela tem a coluna Base legal e cada linha diz a sua', () => {
   const linhas = pagina.match(/^\s*<tr><td>.*<\/tr>$/gm) ?? [];
   assert.ok(linhas.length >= 15);
   for (const linha of linhas) assert.equal((linha.match(/<td>/g) ?? []).length, 4, `quatro colunas: ${linha.slice(0, 60)}`);
-  assert.match(pagina, /E-mail e senha[^\n]*CONTRATO|E-mail e senha[^\n]*Execução de contrato \(LGPD art\. 7, V\)/);
-  assert.match(pagina, /Perfil público opcional[^\n]*Consentimento \(art\. 7, I\)/);
-  assert.match(pagina, /Identificador de rede[^\n]*Legítimo interesse e exercício regular de direitos \(art\. 7, IX e VI\)/);
+  assert.match(pagina, /E-mail e senha[^\n]*CONTRATO|E-mail e senha[^\n]*Execução de contrato \(LGPD art\. 7º, V\)/);
+  assert.match(pagina, /Perfil público opcional[^\n]*Consentimento \(art\. 7º, I\)/);
+  assert.match(pagina, /Identificador de rede[^\n]*Legítimo interesse e exercício regular de direitos \(art\. 7º, IX e VI\)/);
 });
 
 test('#261: o cadastro avisa da política sem pedir concordância genérica (web e app usam o mesmo texto)', () => {
@@ -41,6 +41,21 @@ test('#261: o cadastro avisa da política sem pedir concordância genérica (web
   assert.doesNotMatch(experiencia, /concorda com a Política/);
   assert.match(ler('src/app/cadastro/cadastro.tsx'), /\{m\.politica\}/);
   assert.match(ler('apps/mobile/src/cadastro.tsx'), /rotulo=\{m\.politica\}/);
+});
+
+test('#261: incisos em maiúsculas e "art. 7º"; sem prometer descarte que o código ainda não faz (#264)', () => {
+  assert.doesNotMatch(pagina, /art\. 7,|ix e vi/);
+  for (const inicio of ['Identificador de rede', 'Mensagens de suporte']) {
+    const linha = pagina.split('\n').find((l) => l.trim().startsWith(`<tr><td>${inicio}`));
+    assert.match(linha, /<td>Guardados enquanto forem necessários para segurança, atendimento e moderação[^<]*<\/td><\/tr>$/, inicio);
+    assert.doesNotMatch(linha.slice(linha.lastIndexOf('<td>')), /\d+ (dias|horas|minutos?)|apagado/, `${inicio}: sem prazo nem descarte prometido`);
+  }
+});
+
+test('#263: o aceite de IA (web e app, texto do contrato) diz que os dados vão à OpenAI, nos Estados Unidos', () => {
+  assert.match(ler('packages/contratos/src/experiencia.ts'), /aceiteTexto: '[^']*à OpenAI, um serviço de IA nos Estados Unidos\./);
+  assert.match(ler('src/app/aceite-ia.tsx'), /\{t\.aceiteTexto\}/);
+  assert.match(ler('apps/mobile/src/consentimento-ia.tsx'), /texto=\{k\.aceiteTexto\}/);
 });
 
 test('#263: transferência internacional com OpenAI (EUA), Google, Apple e e-mail, mecanismo e retenção; hospedagem no Brasil', () => {
