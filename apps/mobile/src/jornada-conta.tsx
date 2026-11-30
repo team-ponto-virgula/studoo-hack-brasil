@@ -1,4 +1,4 @@
-import type { EstadoOnboarding, MetaLicoesDia, ResumoRetencao } from '@studoo/contratos/onboarding';
+import { objetivoParaMaterialOnboarding, type EstadoOnboarding, type MetaLicoesDia, type ResumoRetencao } from '@studoo/contratos/onboarding';
 import { LIMITES_GERACAO } from '@studoo/contratos';
 import { METAS_VISUAIS_ONBOARDING, VISUAL_ONBOARDING } from '@studoo/contratos/onboarding-visual';
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
@@ -10,7 +10,6 @@ import { mensagemDeErro } from './mensagens';
 import { cores, fontes, raios } from './tema';
 import { ouvirVoltar } from './voltar';
 
-export const OBJETIVO_MATERIAL_ONBOARDING = 'Quero estudar a partir de um material';
 export type ModoPrimeiroEstudo = 'assunto' | 'material';
 const METAS = METAS_VISUAIS_ONBOARDING;
 const MARGEM_VERTICAL_PAGINA = 24;
@@ -77,7 +76,7 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
     if (ocupado || emCurso.current) return;
     emCurso.current = true;
     try {
-      await preparar(modo === 'material' ? objetivo.trim() || OBJETIVO_MATERIAL_ONBOARDING : objetivo.trim(), meta, modo);
+      await preparar(modo === 'material' ? objetivoParaMaterialOnboarding(objetivo) : objetivo.trim(), meta, modo);
     } finally { emCurso.current = false; }
   }
 
