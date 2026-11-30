@@ -3,7 +3,7 @@ export const linhasDoTitulo = ['Seu caderno', 'vira lição.'] as const;
 export const textos = {
   pagina: {
     titulo: `Studoo — ${linhasDoTitulo.join(' ')}`,
-    descricao: 'Transforme uma foto, um PDF ou um assunto em lições curtas. Resolva uma questão com o Stu e descubra como ele ajuda quando você erra.',
+    descricao: 'Transforme uma foto, um PDF ou um assunto em lições curtas. Resolva uma questão com o Stu e descubra como ele ajuda quando você erra. Projeto do Hack Brasil 2026, trilha Acesso à educação.',
   },
   pular: 'Pular para o conteúdo',
   cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar' },
