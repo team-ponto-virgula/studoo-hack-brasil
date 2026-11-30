@@ -109,3 +109,34 @@ test('Falar descreve o possível envio remoto e mostra o link da política antes
   assert.equal(politica.props.children, mensagens.privacidade.politica);
   assert.equal(tela.instancias.length, 0);
 });
+
+test('a prévia web do app associa o mesmo aviso ao botão e liga à política pública', () => {
+  const app = readFileSync(new URL('../apps/mobile/src/aula-formatos.tsx', import.meta.url), 'utf8');
+  const trechos = ['Chip', 'politicaDaPrevia', 'FalarNoNavegador'].map(nome =>
+    app.match(new RegExp(`function ${nome}\\([\\s\\S]*?\\n\\}(?=\\n)`))[0]);
+  const codigo = ts.transpileModule(`${trechos.join('\n')}\nexports.Falar = FalarNoNavegador;`, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  let abriuMicrofone = false;
+  const jsx = (type, props) => ({ type, props });
+  const contexto = {
+    exports: {}, require: () => ({ jsx, jsxs: jsx, Fragment: 'Fragment' }),
+    useState: v => [v, () => {}], useRef: v => ({ current: v }), useEffect() {}, useId: () => 'aviso-previsao',
+    t: mensagens.licao, mensagens, CAMINHO_POLITICA: '/privacidade', URL,
+    origemConfigurada: () => new URL('https://app.example.test'),
+    classeDoReconhecimento: () => class { start() { abriuMicrofone = true; } },
+    Text: 'Text', Pressable: 'Pressable', Link: 'Link', ResultadoDaFala: 'ResultadoDaFala',
+    formatos: {}, estilos: {}, setTimeout() {}, clearTimeout() {},
+  };
+  vm.runInNewContext(codigo, contexto);
+  const tela = contexto.exports.Falar({ fala: { texto: 'Hello', idioma: 'en-US' } });
+  const [chip, aviso] = tela.props.children;
+  const [texto, , politica] = aviso.props.children;
+  const botao = chip.type(chip.props);
+  assert.equal(botao.props['aria-describedby'], texto.props.nativeID);
+  assert.equal(texto.props.children, mensagens.licao.audio.avisoReconhecimento);
+  assert.equal(politica.props.href, 'https://app.example.test/privacidade');
+  assert.equal(abriuMicrofone, false);
+  botao.props.onPress();
+  assert.equal(abriuMicrofone, true);
+});
