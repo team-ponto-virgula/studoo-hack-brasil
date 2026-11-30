@@ -43,7 +43,7 @@ const esperar = async () => {
 };
 
 // Exercita handlers e efeitos reais dos componentes, sem câmera ou permissão física.
-function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false }, largura = 390, ponteConcluida = false } = {}) {
+function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false }, largura = 390, ponteConcluida = false, extras = {} } = {}) {
   let cursor = 0;
   const slots = [];
   let efeitos = [];
@@ -277,6 +277,7 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
     pedidoPonte: 0,
     ...(nativo && { ensinoEmEtapa: true, ultimaResposta: 'A', definirRodapeEnsino: valor => { rodapeEnsino = valor; },
       definirRodapePonte: valor => { rodapePonte = valor; } }),
+    ...extras,
   };
   function render() {
     cursor = 0;
@@ -360,6 +361,30 @@ test('web: a ponte aberta ocupa a etapa inteira e esconde o ensino opcional', as
   ui.render();
   assert.ok(ui.tipo('PonteReforco'));
   assert.equal(ui.tipo('summary'), null);
+});
+
+test('web (#206): o rascunho do Ensine ao Stu vem da lição e volta para ela a cada mudança; remontar (voltar uma etapa e avançar) não o apaga', async () => {
+  const guardado = [];
+  const extras = { avaliacao: null, ensinoDireto: true, rascunhoEnsino: 'WHERE seleciona linhas', aoMudarRascunhoEnsino: (texto) => guardado.push(texto) };
+  const ui = montar(false, { extras });
+  await esperar();
+  ui.render();
+  assert.equal(ui.tipo('textarea').props.value, 'WHERE seleciona linhas', 'o campo abre com o rascunho guardado pela lição');
+  ui.tipo('textarea').props.onChange({ target: { value: 'WHERE seleciona linhas e >= inclui o limite' } });
+  ui.render();
+  assert.equal(guardado.at(-1), 'WHERE seleciona linhas e >= inclui o limite', 'cada mudança volta para a lição');
+  ui.desmontar();
+  const deNovo = montar(false, { extras: { ...extras, rascunhoEnsino: guardado.at(-1) } });
+  await esperar();
+  deNovo.render();
+  assert.equal(deNovo.tipo('textarea').props.value, 'WHERE seleciona linhas e >= inclui o limite');
+});
+
+test('web (#206): a aula guarda o rascunho do Ensine ao Stu, passa ao apoio da etapa e o leva no andamento da lição', async () => {
+  const aula = await readFile(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
+  assert.match(aula, /<ApoioDaLicao key="ensino" [^>]*rascunhoEnsino=\{rascunhoEnsino\} aoMudarRascunhoEnsino=\{setRascunhoEnsino\}/);
+  assert.match(aula, /useState\(\(\) => retomada\?\.rascunhoEnsino \?\? ''\)/);
+  assert.match(aula, /\.\.\.\(rascunhoEnsino \? \{ rascunhoEnsino \} : \{\}\)/);
 });
 
 test('web: o reforço em preparação, falho, pronto ou reaberto tem um só indicador e a ação do estado', async () => {

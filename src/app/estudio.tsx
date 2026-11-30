@@ -368,6 +368,8 @@ export function ApoioDaLicao({
   ultimo = true,
   ensinoDireto = false,
   ultimaResposta = '',
+  rascunhoEnsino = '',
+  aoMudarRascunhoEnsino,
   aoVoltarExercicio,
   aoConcluirPonte,
   aoEnsinar,
@@ -383,6 +385,9 @@ export function ApoioDaLicao({
   ensinoDireto?: boolean;
   /** Resposta que gerou o erro, exibida na 1ª tábua da ponte. */
   ultimaResposta?: string;
+  /** O texto do "Ensine ao Stu" ainda não enviado, guardado pela lição (como no app): voltar uma etapa desmonta o apoio, mas não apaga o rascunho. */
+  rascunhoEnsino?: string;
+  aoMudarRascunhoEnsino?: (texto: string) => void;
   /** Volta ao exercício recolhido quando a ponte está em tela cheia. */
   aoVoltarExercicio?: () => void;
   /** A pessoa acertou a pergunta do reforço: a lição troca o "Quase lá!" do painel pelo convite a tentar de novo. */
@@ -420,8 +425,9 @@ export function ApoioDaLicao({
     revisaoApoio.current += 1;
     setApoio(valor);
   }
-  const [texto, setTexto] = useState('');
-  const textoRef = useRef('');
+  const [texto, setTexto] = useState(rascunhoEnsino);
+  useEffect(() => { aoMudarRascunhoEnsino?.(texto); }, [texto, aoMudarRascunhoEnsino]);
+  const textoRef = useRef(rascunhoEnsino);
   textoRef.current = texto;
   const [vozAoVivoDisponivel, setVozAoVivoDisponivel] = useState(false);
   const [provedorTextoVoz, setProvedorTextoVoz] = useState<'openai'>('openai');
