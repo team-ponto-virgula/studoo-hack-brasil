@@ -13,7 +13,9 @@ transforma o erro em ponte e termina com você ensinando ao Stu.
 
 [![Verificação](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/workflows/verificacao.yml/badge.svg)](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/workflows/verificacao.yml)
 
-**Hack Brasil 2026** · trilha **Acesso à educação** · time **Ponto e Vírgula**
+![Hack Brasil 2026](https://img.shields.io/badge/Hack%20Brasil-2026-1E3A8A) ![Trilha: Acesso à educação](https://img.shields.io/badge/trilha-Acesso%20%C3%A0%20educa%C3%A7%C3%A3o-2563EB)
+
+Projeto do **Hack Brasil 2026** (HackBrasil) · Trilha **Acesso à educação** · time **Ponto e Vírgula**
 
 </div>
 
