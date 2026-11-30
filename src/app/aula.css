@@ -1013,6 +1013,7 @@
   font-weight: 800;
 }
 .aula-citacao-marcador {
+  position: relative;
   display: inline-grid;
   min-width: 30px;
   min-height: 28px;
@@ -1025,6 +1026,17 @@
   font-size: 0.8125rem;
   font-weight: 900;
   cursor: pointer;
+}
+/* X1: o desenho fica em 38 × 28 px; o toque vale numa área invisível de 44 × 44 px centrada no marcador (alvo de 44 px do projeto).
+   Com o vão de 8 px entre marcadores, as áreas vizinhas não se sobrepõem. */
+.aula-citacao-marcador::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 .aula-citacao-marcador[aria-expanded='true'],
 .aula-citacao-marcador[aria-current='true'] {
