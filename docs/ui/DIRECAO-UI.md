@@ -73,7 +73,7 @@ Referências de mercado avaliadas em `docs/ui/REFERENCIAS-UI.md`.
 ## 4. Momentos-Assinatura (Padrões de `REFERENCIAS-UI.md`)
 
 ### Momento 1 — Seu próprio material → Trilha → Citação
-- **Adotado:** **Perplexity** (marcador numerado `[1] [2]` ao nível do bloco — ex.: "Baseado no seu material [1] [2]" ao fim da explicação ou do exemplo, pois `ReferenciaMaterial` é por lição e não tem âncora por frase) + **NotebookLM** (ao tocar no marcador ou no cartão de fonte, abre/destaca a citação exata com `nome`, `página / parágrafo / linha`, trecho literal em destaque e miniatura quando for foto; lista "Fontes desta lição" recolhível no pé).
+- **Adotado:** **Perplexity** (marcador numerado `[1] [2]` ao nível do bloco — ex.: "Baseado no seu material [1] [2]" ao fim da explicação ou do exemplo, pois `ReferenciaMaterial` é por lição e não tem âncora por frase) + **NotebookLM** (ao tocar no marcador ou no cartão de fonte, abre/destaca a citação exata com `nome`, `página / parágrafo / linha`, trecho literal em destaque e miniatura quando for foto; lista "Fontes desta lição" recolhível no pé). O marcador mantém o desenho pequeno, mas o toque vale em 44 × 44 px: na web, por uma área invisível (`::after`); no app, por `hitSlop`.
 - **Descartado:** painel lateral fixo 50/50 do material inteiro (quebra em 360 px e no mobile) e marcadores por frase (o dado não garante apoio por frase).
 - **Estados:** carregando prévia, prévia por parágrafo (DOCX) / tabela rolável (CSV) / miniatura (foto), citação aberta com destaque, selo "Modo demonstração" quando `leitura === 'demonstracao'`.
 

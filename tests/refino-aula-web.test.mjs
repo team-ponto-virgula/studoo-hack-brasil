@@ -16,6 +16,19 @@ const regra = (folha, seletor) => {
   return folha.slice(inicio, folha.indexOf('}', inicio));
 };
 
+test('X1: o marcador [1] da fonte tem alvo de toque de 44 × 44 px sem mudar o desenho (área invisível centrada)', () => {
+  const marcador = regra(css, '.aula-citacao-marcador');
+  assert.match(marcador, /position: relative;/);
+  assert.match(marcador, /min-height: 28px;/, 'o desenho continua com 28 px de altura');
+  const area = regra(css, '.aula-citacao-marcador::after');
+  assert.match(area, /content: '';/);
+  assert.match(area, /position: absolute;/);
+  assert.match(area, /width: max\(100%, 44px\);/);
+  assert.match(area, /height: max\(100%, 44px\);/);
+  assert.match(area, /transform: translate\(-50%, -50%\);/);
+  assert.doesNotMatch(area, /background|border|box-shadow/, 'a área não aparece');
+});
+
 test('item 4: o Conceito e o Exemplo (fora do "Resolva comigo") medem a folga; o miolo recebe data-folga; o Stu só entra no Exemplo, acima do cartão, decorativo', () => {
   assert.match(aula, /useFolgaDaEtapa\(etapa\.tipo === 'conceito' \|\| \(etapa\.tipo === 'exemplo' && !resolva\.ativo\)\)/);
   assert.match(aula, /<div className="aula-miolo" key=\{`\$\{passo\}-\$\{rodadaDeOpcoes\}`\} ref=\{refDoMiolo\} data-folga=\{folga \|\| undefined\}(?: data-voltando=\{etapaVista\.voltando \|\| undefined\})?>/);
