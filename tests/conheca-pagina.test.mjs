@@ -796,7 +796,8 @@ test('o endereço /baixar abre a parada do app: o id baixar na região e o id ip
 
 test('rodapé e metadados: logo, a linha do HackBrasil e os três links; o título e a descrição da spec', () => {
   const html = desenhar({ aparelho: 'android' });
-  assert.ok(texto(html).includes('Feito para o HackBrasil 2026.'));
+  assert.ok(texto(html).includes('Feito para o Hack Brasil 2026, trilha Acesso à educação.'));
+  assert.match(html, /<a href="https:\/\/github\.com\/team-ponto-virgula\/studoo-hack-brasil" rel="noopener">Código no GitHub<\/a>/);
   assert.match(html, /<a href="\/privacidade">Política de privacidade<\/a>/);
   assert.match(html, /<a href="\/suporte">Suporte<\/a>/);
   // O logo do rodapé é a versão clara, direto no marinho (sem a caixa branca): só branco e o azul claro dos óculos.

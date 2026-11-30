@@ -11,15 +11,19 @@ transforma o erro em ponte e termina com você ensinando ao Stu.
 
 **[Experimentar sem conta](https://app.hellostudoo.com.br)** · [Conhecer o Studoo](https://hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [Rodar localmente](#rodar-localmente)
 
-<!-- VÍDEO: quando o vídeo estiver publicado, troque URL_DO_VIDEO pelo endereço e apague esta linha e a linha "FIM DO VÍDEO".
-**[Assistir ao vídeo](URL_DO_VIDEO)**
-FIM DO VÍDEO -->
-
 [![Verificação](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/workflows/verificacao.yml/badge.svg)](https://github.com/team-ponto-virgula/studoo-hack-brasil/actions/workflows/verificacao.yml)
 
 **Hack Brasil 2026** · trilha **Acesso à educação** · time **Ponto e Vírgula**
 
 </div>
+
+## Em 30 segundos
+
+- **O que é:** um app de estudo que transforma a foto do caderno, um PDF ou um assunto em lições curtas com exercícios. Cada lição cita o trecho e a página do material de onde saiu.
+- **Para quem:** quem estuda sozinho, sobretudo pelo celular. É grátis, em português, abre sem cadastro e roda na web, no Android (7 ou mais novo) e no iPhone.
+- **O que o diferencia:** quando o estudante erra, a IA acha onde o raciocínio desviou e monta uma ponte de três passos por outro caminho, e ele volta ao exercício. No fim, ele explica a lição ao Stu com as próprias palavras e descobre o que revisar.
+- **Prova de que funciona:** está no ar com IA real nas três plataformas, com mais de 1.500 testes automatizados no CI e a citação conferida no servidor.
+- **Conferir agora:** [demo sem conta](https://app.hellostudoo.com.br) · [página com lição de exemplo](https://hellostudoo.com.br) · [teste em dois minutos](#teste-em-dois-minutos) · [resumo para assistentes de IA](https://hellostudoo.com.br/llms.txt)
 
 ## Para quem avalia
 
@@ -27,8 +31,8 @@ FIM DO VÍDEO -->
 |---|---|---|
 | **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, ensinar ao Stu e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
 | **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
-| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular. Funciona sem cadastro, em português, com leitura de foto e voz. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
-| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código e uma especificação por recurso. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) |
+| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular, para um país onde 87% dos usuários de internet das classes D e E só acessam pelo celular e 86% dos estudantes que usam a internet já procuram nela o que não entenderam. É grátis, funciona sem cadastro, em português, com leitura de foto e voz, e roda em Android 7 ou mais novo. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
+| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código, uma especificação por recurso e um resumo em `llms.txt` para assistentes de IA. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) · [llms.txt](https://hellostudoo.com.br/llms.txt) |
 
 ## O Studoo em quatro telas
 
@@ -72,10 +76,12 @@ Quem estuda sozinho encontra vídeos, PDFs e cursos de sobra. O que falta vem de
 - **Falta quem explique o erro.** O gabarito diz que está errado, mas não diz por quê.
 - **Falta partir do que a pessoa já tem.** O caderno, a apostila da escola e o celular.
 
-Três dados públicos dão a medida:
+Cinco dados públicos dão a medida:
 
 - **Só 5,2% aprendem o esperado em matemática.** No Saeb 2023, essa foi a parcela dos estudantes do 3º ano do ensino médio da rede pública com aprendizagem adequada em matemática. Eram 5,8% em 2003: o estudo fala em desempenho estagnado há duas décadas. [Estudo do Todos Pela Educação, p. 9 (PDF)](https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf) · [G1](https://g1.globo.com/educacao/noticia/2025/04/28/so-52percent-sabem-o-esperado-desempenho-adequado-em-matematica-todos-pela-educacao-iede.ghtml)
 - **73% ficam abaixo do mínimo.** No PISA 2022, 73% dos estudantes brasileiros ficaram abaixo do nível 2 em matemática, que a OCDE considera o padrão mínimo. Entre os países membros da OCDE, foram 31%. [Inep, na Agência Gov](https://agenciagov.ebc.com.br/noticias/202312/divulgados-os-resultados-do-pisa-2022)
+- **86% já procuram na internet o que não entenderam.** Entre os estudantes do ensino fundamental e médio que usam a internet, 86% buscaram informações sobre uma matéria ou tarefa que não entenderam bem, e 78% usaram a internet ou aplicativos de celular para praticar o que estão aprendendo. A procura existe; falta quem explique o erro. [TIC Educação 2024, Cetic.br, principais resultados (PDF)](https://cetic.br/media/analises/tic_educacao_2024_principais_resultados.pdf)
+- **7,8 milhões de estudantes no ensino médio.** É o total de matrículas registrado pelo Censo Escolar 2024. [Agência Brasil](https://agenciabrasil.ebc.com.br/radioagencia-nacional/educacao/audio/2025-04/em-2024-78-milhoes-de-alunos-estavam-matriculados-no-ensino-medio)
 - **87% acessam só pelo celular.** Nas classes D e E, 87% dos usuários de internet acessam a rede apenas pelo telefone celular. Na classe A, são 5%. [TIC Domicílios 2025, Cetic.br, tabela C16A](https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/)
 
 Por isso o Studoo funciona inteiro no celular, começa sem cadastro e lê a foto do caderno.
@@ -303,24 +309,11 @@ Sem as flags, nada disso aparece e as rotas respondem 404. Os detalhes estão no
 
 ## Resultado do piloto
 
-<!-- PILOTO: quando houver coleta, troque "ainda não medido" pelos números medidos, ajuste o parágrafo abaixo e a primeira linha de "Limites conhecidos", e apague esta linha e a linha "FIM DO PILOTO". Sem coleta, não preencha.
-FIM DO PILOTO -->
-
-**Ainda não há resultado.** O piloto com estudantes não foi feito, e esta tabela fica sem números até a coleta. O [protocolo](docs/DEMO-HACKATHON.md#piloto-com-510-estudantes-reais) prevê de 5 a 10 estudantes, três questões antes, dez minutos de Studoo e três questões equivalentes depois.
-
-| O que o piloto mede | Resultado |
-|---|---|
-| Estudantes que participaram | ainda não medido |
-| Quantos terminaram a sessão sem ajuda | ainda não medido |
-| Acertos antes e depois, de 0 a 3 | ainda não medido |
-| Erros de conteúdo encontrados nas lições | ainda não medido |
-| Dificuldades observadas e o que mudamos por causa delas | ainda não medido |
-
-Uma amostra pequena e sem grupo de comparação não prova eficácia geral. Vamos publicar o número real de participantes e o resultado, qualquer que seja.
+**O piloto com estudantes ainda não foi feito, e não publicamos número que não medimos.** O [protocolo](docs/DEMO-HACKATHON.md#piloto-com-510-estudantes-reais) está pronto: de 5 a 10 estudantes, três questões antes, dez minutos de Studoo e três questões equivalentes depois. Ele mede quantos terminam a sessão sem ajuda, os acertos antes e depois (de 0 a 3) e os erros de conteúdo encontrados nas lições. O resultado entra aqui, qualquer que seja.
 
 ## Limites conhecidos
 
-- **Ainda não fizemos um piloto com estudantes.** Não temos medida de aprendizagem com o Studoo. A base de [Por que funciona](#por-que-funciona) é pesquisa de terceiros, e a tabela de [Resultado do piloto](#resultado-do-piloto) fica vazia até a coleta. Não publicamos percentual nem depoimento que não medimos.
+- **Ainda não fizemos um piloto com estudantes.** Não temos medida de aprendizagem com o Studoo. A base de [Por que funciona](#por-que-funciona) é pesquisa de terceiros, e o [Resultado do piloto](#resultado-do-piloto) só recebe números depois da coleta. Não publicamos percentual nem depoimento que não medimos.
 - **A citação prova a fonte, não a interpretação.** O servidor garante que o trecho existe no material. Não garante que a explicação da IA está certa.
 - **A IA real leva tempo e depende da OpenAI.** Montar a trilha e abrir a primeira lição pode levar algumas dezenas de segundos. Se a OpenAI falhar ao montar a trilha por assunto de um visitante, o Studoo oferece uma trilha pronta do catálogo com o rótulo Modo demonstração.
 - **O material tem limite.** Arquivos de até 5 MB e PDF de até seis páginas.

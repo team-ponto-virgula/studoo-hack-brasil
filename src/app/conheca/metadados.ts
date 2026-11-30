@@ -22,7 +22,8 @@ export function metadadosDaApresentacao({ imagem = false, dominioProprio = false
   const imagens = imagem ? [{ url: IMAGEM_DE_COMPARTILHAR, width: 1200, height: 630, alt: textos.pagina.titulo }] : undefined;
   return {
     ...(base ? { metadataBase: base } : {}),
-    ...(dominioProprio ? { alternates: { canonical: ORIGEM_APRESENTACAO } } : {}),
+    // No domínio da apresentação a página é pública e indexável (buscadores e buscas por IA); o app e o resto seguem com o noindex do layout raiz.
+    ...(dominioProprio ? { alternates: { canonical: ORIGEM_APRESENTACAO }, robots: { index: true, follow: true } } : {}),
     title: textos.pagina.titulo,
     description: textos.pagina.descricao,
     openGraph: { title: textos.pagina.titulo, description: textos.pagina.descricao, type: 'website', locale: 'pt_BR', siteName: 'Studoo', ...(imagens ? { images: imagens } : {}) },
