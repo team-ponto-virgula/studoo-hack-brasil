@@ -14,9 +14,14 @@ const diaAnterior = (dia: string) => new Date(Date.parse(dia + 'T00:00:00Z') - 8
 
 export const dataLocalDoEstudo = (data: Date, fuso: string) => calendario(fuso).format(data);
 
+/**
+ * Os dias gravados ficam no fuso de quando a lição foi concluída. Se a conta passa a um fuso com a data local anterior (#210), um dia
+ * gravado pode estar "depois de hoje": ele é um estudo real, então conta no total (Dias de estudo, spec 17) e, na sequência e nos dias
+ * recentes, vale como hoje. Nenhum dia confirmado some por troca de fuso; cada data gravada conta uma vez.
+ */
 export function indicadoresDosDias(datas: string[], fuso: string, agora = new Date()): Omit<EstudoNoPerfil, 'trilhasConcluidas'> {
   const hoje = dataLocalDoEstudo(agora, fuso);
-  const dias = new Set(datas.filter(data => data <= hoje));
+  const dias = new Set(datas.map(data => (data > hoje ? hoje : data)));
   let proximo = dias.has(hoje) ? hoje : diaAnterior(hoje);
   let diasSeguidos = 0;
   while (dias.has(proximo)) {
@@ -25,7 +30,7 @@ export function indicadoresDosDias(datas: string[], fuso: string, agora = new Da
   }
   return {
     diasSeguidos,
-    diasDeEstudo: dias.size,
+    diasDeEstudo: new Set(datas).size,
     diasRecentes: [...dias].sort().reverse().slice(0, 7),
   };
 }
