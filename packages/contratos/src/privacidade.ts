@@ -13,6 +13,14 @@ export const VERSAO_CONSENTIMENTO_IA = "2026-11-25";
 /** Endereço público da política (web, sem login). O app abre `${origem}${CAMINHO_POLITICA}` no navegador do sistema. */
 export const CAMINHO_POLITICA = "/privacidade";
 
+/**
+ * Controlador dos dados (LGPD art. 5 VI, #260): pessoas físicas, ainda sem CNPJ. O nome fica só aqui; CPF nunca é publicado.
+ */
+export const CONTROLADOR_NOME = "Julio Akamine e Miguel Vaz de Souza (pessoas físicas, time Ponto e Vírgula)";
+
+/** Canal fixo de privacidade e de pedidos do titular (art. 18 e 41). `STUDOO_CONTATO_PRIVACIDADE` pode trocar; sem ela, vale este. */
+export const EMAIL_PRIVACIDADE = "hellostudoo@gmail.com";
+
 /** O texto que a pessoa digita para confirmar a exclusão da conta. */
 export const CONFIRMACAO_EXCLUSAO = "EXCLUIR";
 

@@ -256,7 +256,7 @@ export const mensagens = {
         trocarEmail: 'Usar outro e-mail',
         validade: 'O código vale por 15 minutos e só pode ser usado uma vez.',
         aguarde: (segundos: number) => `Enviar outro código em ${segundos}s`,
-        politica: 'Ao criar a conta, você concorda com a Política de privacidade.'
+        politica: 'Leia a Política de privacidade.'
     },
     retomada: {
         titulo: 'Seu próximo passo',

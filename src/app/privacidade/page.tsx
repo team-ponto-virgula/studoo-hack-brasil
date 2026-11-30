@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { VERSAO_CONSENTIMENTO_IA } from '@studoo/contratos/privacidade';
+import { CONTROLADOR_NOME, EMAIL_PRIVACIDADE, VERSAO_CONSENTIMENTO_IA } from '@studoo/contratos/privacidade';
 import { provedoresConfiguradosIa } from '@/servidor/privacidade/consentimento';
 import { VoltarDaPagina } from '../comunidade';
 import { PaginaPublica, usuarioDaPagina } from '../publico';
@@ -17,12 +17,13 @@ export const metadata: Metadata = {
  * Política pública (sem login), aberta pela web, pelo login e pelo Perfil, e pelo app no navegador do sistema
  * (App Review 5.1.1(i)). Diz o que o Studoo guarda e o que vai a cada provedor; o que cada provedor faz com os dados é
  * dito pela política dele (link), sem afirmar retenção que não controlamos.
- * O contato vem de `STUDOO_CONTATO_PRIVACIDADE` (e-mail ou endereço), configurado no servidor.
+ * O contato vem de `STUDOO_CONTATO_PRIVACIDADE` (e-mail ou endereço); sem ela, o e-mail fixo de privacidade (`EMAIL_PRIVACIDADE`).
  */
 export default async function PaginaPrivacidade() {
   const provedores = provedoresConfiguradosIa();
-  const contato = process.env.STUDOO_CONTATO_PRIVACIDADE?.trim();
-  const contatoHref = contato && (contato.includes('@') && !contato.includes('://') ? `mailto:${contato}` : contato);
+  const contato = process.env.STUDOO_CONTATO_PRIVACIDADE?.trim() || EMAIL_PRIVACIDADE;
+  const contatoHref = contato.includes('@') && !contato.includes('://') ? `mailto:${contato}` : contato;
+  const email = <a href={contatoHref}>{contato}</a>;
   const logado = Boolean(await usuarioDaPagina());
 
   return (
@@ -36,27 +37,40 @@ export default async function PaginaPrivacidade() {
       <p>
         O Studoo monta trilhas de estudo com lições curtas. Guardamos só o que precisamos para isso funcionar. Para gerar
         trilhas, ler materiais, ouvir sua voz e comentar respostas, usamos serviços de IA de outras empresas, e só
-        enviamos seus dados a eles depois que você permite, dentro do app. Você pode parar de permitir e excluir sua conta
-        a qualquer momento em Perfil, Privacidade e dados.
+        enviamos seus dados a eles depois que você permite, dentro do app. Você pode parar de permitir a qualquer momento
+        em Perfil, Privacidade e dados, e excluir sua conta em Perfil, Conta.
+      </p>
+
+      <h2 id="controlador">Controlador e contato</h2>
+      <p>
+        O controlador dos seus dados é {CONTROLADOR_NOME}. O canal para dúvidas e pedidos sobre seus dados é o e-mail{' '}
+        {email}.
+      </p>
+      <p>
+        Como agente de tratamento de pequeno porte, o Studoo está dispensado de indicar um encarregado (Resolução CD/ANPD
+        nº 2/2022, art. 11). O e-mail acima é o canal de comunicação com titulares e com a ANPD.
       </p>
 
       <h2>O que o Studoo guarda</h2>
       <table>
-        <thead><tr><th>Dado</th><th>Para quê</th><th>Por quanto tempo</th></tr></thead>
+        <thead><tr><th>Dado</th><th>Para quê</th><th>Base legal</th><th>Por quanto tempo</th></tr></thead>
         <tbody>
-          <tr><td>E-mail e senha (guardada só como hash), ou a identificação da conta Google</td><td>Entrar na conta e recuperar o acesso</td><td>Até você excluir a conta</td></tr>
-          <tr><td>Identificador da conta Apple, e-mail compartilhado (que pode ser um endereço privado da Apple) e autorização de acesso</td><td>Reconhecer sua conta quando você voltar e revogar o acesso na Apple. Guardamos o token de renovação cifrado. O nome recebido da Apple não é guardado.</td><td>O identificador fica até a exclusão da conta. O token é removido quando recebemos a revogação ou quando você exclui a conta.</td></tr>
-          <tr><td>Verificação por código no e-mail</td><td>Confirmar que o endereço é seu no cadastro ou na troca de senha</td><td>O código vale por 15 minutos e só pode ser usado uma vez.</td></tr>
-          <tr><td>Sessões de login (web e app)</td><td>Manter você conectado</td><td>Até você sair, a sessão vencer ou a conta ser excluída</td></tr>
-          <tr><td>Datas com lições concluídas</td><td>Mostrar seus dias de estudo, sem guardar respostas nesse indicador</td><td>Até você excluir a conta</td></tr>
-          <tr><td>Fuso horário</td><td>Contar seus dias de estudo</td><td>Até você excluir a conta</td></tr>
-          <tr><td>O que você pede para aprender, trilhas, lições, respostas, progresso e tempo de estudo</td><td>Montar e acompanhar seus estudos</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
-          <tr><td>Diagnóstico opcional da trilha</td><td>Adaptar o começo e o escopo do estudo</td><td>A sessão de perguntas vale por 30 minutos. O resumo permanece com a trilha salva.</td></tr>
-          <tr><td>Materiais enviados (texto lido de fotos, PDFs, DOCX ou CSV)</td><td>Verificar a segurança e montar uma trilha a partir do material</td><td>24 horas, ou até você excluir</td></tr>
-          <tr><td>Gravação da sua explicação por voz</td><td>Transformar a fala em texto</td><td>Não é guardada: só o texto resultante, quando você o envia</td></tr>
-          <tr><td>Perfil público opcional: nome, cor, foto, resumo e interesses</td><td>Mostrar quem compartilhou uma trilha</td><td>Até você mudar ou excluir a conta</td></tr>
-          <tr><td>Links compartilhados, publicações no Explorar, quem você segue, "valeus" e bloqueios</td><td>Compartilhar trilhas e moderar a comunidade</td><td>Até você parar de compartilhar ou excluir a conta</td></tr>
-          <tr><td>Registro do seu aceite do uso de IA (data e versão)</td><td>Saber se podemos enviar dados à IA</td><td>Até você parar de permitir ou excluir a conta</td></tr>
+          <tr><td>E-mail e senha (guardada só como hash), ou a identificação da conta Google</td><td>Entrar na conta e recuperar o acesso</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>Identificador da conta Apple, e-mail compartilhado (que pode ser um endereço privado da Apple) e autorização de acesso</td><td>Reconhecer sua conta quando você voltar e revogar o acesso na Apple. Guardamos o token de renovação cifrado. O nome recebido da Apple não é guardado.</td><td>Execução de contrato (LGPD art. 7, V)</td><td>O identificador fica até a exclusão da conta. O token é removido quando recebemos a revogação ou quando você exclui a conta.</td></tr>
+          <tr><td>Verificação por código no e-mail</td><td>Confirmar que o endereço é seu no cadastro ou na troca de senha</td><td>Execução de contrato (LGPD art. 7, V)</td><td>O código vale por 15 minutos e só pode ser usado uma vez.</td></tr>
+          <tr><td>Sessões de login (web e app)</td><td>Manter você conectado</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você sair, a sessão vencer ou a conta ser excluída</td></tr>
+          <tr><td>Datas com lições concluídas</td><td>Mostrar seus dias de estudo, sem guardar respostas nesse indicador</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>Fuso horário</td><td>Contar seus dias de estudo</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você excluir a conta</td></tr>
+          <tr><td>O que você pede para aprender, trilhas, lições, respostas, progresso e tempo de estudo</td><td>Montar e acompanhar seus estudos</td><td>Execução de contrato (LGPD art. 7, V)</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
+          <tr><td>Diagnóstico opcional da trilha</td><td>Adaptar o começo e o escopo do estudo</td><td>Execução de contrato (LGPD art. 7, V)</td><td>A sessão de perguntas vale por 30 minutos. O resumo permanece com a trilha salva.</td></tr>
+          <tr><td>Materiais enviados (texto lido de fotos, PDFs, DOCX ou CSV)</td><td>Verificar a segurança e montar uma trilha a partir do material</td><td>Consentimento (art. 7, I): o texto vai à IA de terceiro</td><td>24 horas, ou até você excluir</td></tr>
+          <tr><td>Gravação da sua explicação por voz</td><td>Transformar a fala em texto</td><td>Consentimento (art. 7, I)</td><td>Não é guardada: só o texto resultante, quando você o envia</td></tr>
+          <tr><td>Perfil público opcional: nome, cor, foto, resumo e interesses</td><td>Mostrar quem compartilhou uma trilha</td><td>Consentimento (art. 7, I)</td><td>Até você mudar ou excluir a conta</td></tr>
+          <tr><td>Links compartilhados, publicações no Explorar, quem você segue, "valeus" e bloqueios</td><td>Compartilhar trilhas e moderar a comunidade</td><td>Execução de contrato (LGPD art. 7, V); moderação e bloqueios: legítimo interesse e exercício regular de direitos (art. 7, ix e vi)</td><td>Até você parar de compartilhar ou excluir a conta</td></tr>
+          <tr><td>Conversa por voz ao vivo (quando a lição oferece)</td><td>Conversar com o Stu em tempo real. O áudio vai do seu aparelho direto à OpenAI (WebRTC), com um identificador pseudonimizado da conta (sem e-mail nem nome)</td><td>Consentimento (art. 7, I)</td><td>Não guardamos o áudio nem a transcrição. A conversa é encerrada pelo servidor aos 3 min 15 s.</td></tr>
+          <tr><td>Identificador de rede (HMAC do endereço IP, sem o IP legível) e contadores de tentativas</td><td>Limitar abusos: tentativas de login, criação de visitantes, gerações e voz</td><td>Legítimo interesse e exercício regular de direitos (art. 7, IX e VI)</td><td>Só a janela do limite (de 1 minuto a 24 horas); o contador é reaproveitado ou apagado</td></tr>
+          <tr><td>Mensagens de suporte, denúncias e decisões de moderação</td><td>Responder pedidos, analisar denúncias e manter a comunidade segura</td><td>Legítimo interesse e exercício regular de direitos (art. 7, IX e VI)</td><td>Enquanto o caso estiver em acompanhamento; na exclusão da conta, a denúncia perde o vínculo com ela</td></tr>
+          <tr><td>Registro do seu aceite do uso de IA (data e versão)</td><td>Saber se podemos enviar dados à IA</td><td>Consentimento (art. 7, I) (prova do aceite)</td><td>Até você parar de permitir ou excluir a conta</td></tr>
         </tbody>
       </table>
       <p>
@@ -82,10 +96,28 @@ export default async function PaginaPrivacidade() {
       <p>
         {provedores.length > 0 && 'Os provedores de IA listados tratam dados fora do Brasil. '}
         Sem a permissão, nada vai para esses serviços: as respostas são corrigidas no próprio Studoo e as funções que
-        dependem da IA pedem a permissão antes. No cadastro e na recuperação, o serviço de e-mail recebe o endereço e a
-        mensagem com o código ou o aviso sobre uma conta existente. Se escolher entrar com Google ou Apple, o provedor
+        dependem da IA pedem a permissão antes. No cadastro e na recuperação, o serviço de e-mail (Resend ou MillionSend,
+        conforme a configuração do servidor) recebe o endereço e a mensagem com o código ou o aviso sobre uma conta
+        existente. Se escolher entrar com Google ou Apple, o provedor
         participa da autenticação. Com a Apple, você pode ocultar seu e-mail.
       </p>
+
+      <h3 id="transferencia-internacional">Transferência internacional</h3>
+      <p>Alguns serviços que o Studoo usa tratam dados fora do Brasil:</p>
+      <ul>
+        <li>
+          <strong>OpenAI (Estados Unidos)</strong>: geração de trilhas, leitura de materiais, transcrição e voz ao vivo.
+          A transferência se apoia no seu consentimento específico, pedido no app antes do primeiro envio (LGPD art. 33,
+          VIII) e revogável a qualquer momento. As chamadas de texto usam a opção de não armazenar (<code>store: false</code>);
+          ainda assim, a OpenAI pode manter os dados por até 30 dias para monitorar abuso, conforme a política dela.
+        </li>
+        <li>
+          <strong>Google e Apple</strong>, se você escolher entrar com eles; o <strong>provedor de e-mail</strong> (Resend
+          ou MillionSend) no cadastro e na recuperação; e a <strong>hospedagem</strong> do servidor e do banco de dados.
+          Nesses casos, a transferência é a necessária para executar o serviço que você pediu (art. 33, IX, combinado com
+          o art. 7, V).
+        </li>
+      </ul>
 
       <h2>Comunidade</h2>
       <p>Ao compartilhar, você escolhe quem pode descobrir a trilha pelo link, pelo perfil ou pelo Explorar. Quem recebe vê o nome do perfil, os dados públicos da trilha e as imagens aprovadas. Seu e-mail, suas respostas e seu progresso são privados.</p>
@@ -95,18 +127,35 @@ export default async function PaginaPrivacidade() {
       <p>Publique conteúdo que ajude outras pessoas a estudar. São proibidos spam, propaganda, ofensas, ódio, assédio, ameaças, conteúdo sexual e divulgação de dados pessoais de terceiros. Respeite os direitos autorais. As mesmas regras valem para textos e trilhas gerados por IA. A equipe pode retirar conteúdo que viole essas regras.</p>
       <p>O suporte guarda sua mensagem, o protocolo e a resposta. As denúncias e decisões ficam na caixa restrita da equipe para acompanhar os casos. Na exclusão da conta, o registro da denúncia perde o vínculo com sua conta. Guarde o protocolo com você: quem o possui pode consultar a resposta.</p>
 
-      <h2>Seus direitos e a exclusão da conta</h2>
+      <h2 id="direitos">Seus direitos e a exclusão da conta</h2>
+      <p>Pela LGPD (art. 18), você pode pedir a qualquer momento:</p>
+      <ul>
+        <li>a confirmação de que tratamos seus dados;</li>
+        <li>o acesso aos seus dados;</li>
+        <li>a correção de dados incompletos, inexatos ou desatualizados;</li>
+        <li>a anonimização, o bloqueio ou a eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a lei;</li>
+        <li>a portabilidade dos dados a outro fornecedor;</li>
+        <li>a eliminação dos dados tratados com o seu consentimento;</li>
+        <li>a informação sobre com quem compartilhamos seus dados;</li>
+        <li>a informação sobre a possibilidade de não dar o consentimento e o que acontece se não der;</li>
+        <li>a revogação do consentimento;</li>
+        <li>a revisão de decisões tomadas só com base em tratamento automatizado (art. 20).</li>
+      </ul>
       <p>
-        Você pode ver e corrigir seus dados no app, parar de permitir o uso de IA e excluir sua conta em Perfil,
-        Privacidade e dados, Excluir conta. A exclusão é imediata e apaga a conta, as trilhas, o progresso, os materiais,
-        a foto, o perfil, os links e o que você segue. Cópias de trilhas que outras pessoas já adicionaram continuam com
-        elas, sem o seu nome. Se você entrou com a Apple, o Studoo também solicita a revogação da autorização na Apple. Pedidos já enviados aos serviços de IA seguem a política de cada um.
+        Para pedir, escreva para {email} usando o e-mail da sua conta. Respondemos em até 15 dias (art. 19). Você também
+        pode apresentar petição à Autoridade Nacional de Proteção de Dados (ANPD) em{' '}
+        <a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">gov.br/anpd</a>.
+      </p>
+      <p>
+        No próprio app, você pode ver e corrigir seus dados, parar de permitir o uso de IA em Perfil, Privacidade e
+        dados, e excluir sua conta em Perfil, Conta, Excluir conta. A exclusão é imediata e apaga a conta, as trilhas, o
+        progresso, os materiais, a foto, o perfil, os links e o que você segue. Cópias de trilhas que outras pessoas já
+        adicionaram continuam com elas, sem o seu nome. Se você entrou com a Apple, o Studoo também solicita a revogação
+        da autorização na Apple. Pedidos já enviados aos serviços de IA seguem a política de cada um.
       </p>
 
       <h2>Contato</h2>
-      {contato && contatoHref
-        ? <p>Dúvidas ou pedidos sobre seus dados: <a href={contatoHref}>{contato}</a>.</p>
-        : <p>Para dúvidas ou pedidos sobre seus dados, <a href="/suporte">fale com o suporte do Studoo</a>.</p>}
+      <p>Dúvidas ou pedidos sobre seus dados: {email}.</p>
       </div>
     </PaginaPublica>
   );
