@@ -503,7 +503,7 @@ function AcoesDaFolha({ children, empilhadas = false }: { children: ReactNode; e
 }
 
 /**
- * "Quem pode ver" (com a comunidade): Só com o link, No meu perfil, No Explorar. Os dois primeiros salvam na hora; o Explorar
+ * "Quem pode ver" (com a comunidade): Qualquer pessoa com o link, No meu perfil, No Explorar. Os dois primeiros salvam na hora; o Explorar
  * abre a publicação (tema sugerido pelo título, que a pessoa confirma, e legenda opcional de até 140). Trilha feita de material
  * não vai para o Explorar. Como `VisibilidadeDaTrilha` da web.
  */
@@ -603,7 +603,7 @@ function VisibilidadeDaTrilha({ cliente, link, temaSugerido, deMaterial, demonst
           );
         })}
       </View>
-      {/* Spec 14: acima da ação que publica no perfil ou no Explorar; "Só com o link" não mostra a linha. */}
+      {/* Spec 14: acima da ação que publica no perfil ou no Explorar; o acesso por link não mostra a linha. */}
       {escolhido !== 'link' && <LinhaDasRegras />}
       {escolhido === 'explorar' && !deMaterial && (
         <View style={socialEstilos.publicacao}>
@@ -837,6 +837,7 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
                   )}
                 </View>
                 <Text style={socialEstilos.folhaTexto}>{m.doZero}</Text>
+                <Text style={socialEstilos.folhaTexto}>{m.avisoLink}</Text>
                 {previa.deMaterial && (
                   <View style={socialEstilos.aviso} accessibilityRole="text">
                     <Text style={socialEstilos.avisoTexto}>{previa.tituloTemNomeDoArquivo ? m.avisoMaterialComTitulo : m.avisoMaterial}</Text>
@@ -869,6 +870,8 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
                 </View>
                 </>}
                 <Status texto={status} />
+                <Text style={[socialEstilos.folhaTexto, socialEstilos.folhaTextoMiudo]}>{m.doZero}</Text>
+                <Text style={[socialEstilos.folhaTexto, socialEstilos.folhaTextoMiudo]}>{m.avisoLink}</Text>
                 {comunidade && previa.temaSugerido ? (
                   <VisibilidadeDaTrilha cliente={cliente} link={link} temaSugerido={previa.temaSugerido} deMaterial={previa.deMaterial}
                     demonstracao={Boolean(previa.demonstracao)} aoMudar={(novo) => { setLink(novo); aoMudarLink(planoId, novo); }} />
@@ -878,7 +881,6 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
                     <Text style={socialEstilos.dica}>{m.noPerfilDica}</Text>
                   </>
                 )}
-                <Text style={[socialEstilos.folhaTexto, socialEstilos.folhaTextoMiudo]}>{m.doZero}</Text>
                 {erro && <Text accessibilityRole="alert" style={socialEstilos.erro}>{textoDoErro(erro)}</Text>}
                 <BotaoParar rotulo={m.parar} testID="folha-parar" desativado={ocupado} acao={() => setEtapa('parar')} />
               </>
