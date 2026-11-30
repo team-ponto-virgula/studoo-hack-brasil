@@ -87,7 +87,7 @@ export const textos = {
       'No TestFlight, toque em Instalar e abra o Studoo.',
     ],
     iphoneNoComputador: [
-      'Leia o código abaixo com a câmera do iPhone. No Safari, toque em “Abrir o app para adicionar”.',
+      'Leia o código abaixo com a câmera do iPhone. Na página que abrir no Safari, toque em “Usar no iPhone agora”.',
       'Toque em Compartilhar e escolha “Adicionar à Tela de Início”.',
       'Toque em Adicionar. O Studoo fica com os seus apps.',
     ],

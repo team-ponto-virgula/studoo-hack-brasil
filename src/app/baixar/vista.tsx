@@ -76,7 +76,7 @@ export function PaginaBaixar({ aparelho, links, origem }: ContextoDoBaixar) {
     <Cartao key="iphone" id="iphone" titulo={ipad ? t.ipad : t.iphone} destaque={aparelho === 'iphone' || ipad}>
       {testflight ? (
         <>
-          <a className="botao botao--primario baixar-cartao__botao" href={testflight} aria-label={textos.acoes.iphoneTestflight.rotuloLeitor}>
+          <a className="botao botao--primario baixar-cartao__botao" href={testflight}>
             {textos.qr.conviteIphone}
           </a>
           <p className="baixar-cartao__apoio">{textos.acoes.iphoneTestflight.apoio}</p>

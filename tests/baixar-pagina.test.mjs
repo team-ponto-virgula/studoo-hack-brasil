@@ -61,6 +61,8 @@ test('iPhone: "Abrir convite do TestFlight" e os passos do TestFlight; sem convi
   const iphone = secao(pagina('iphone', linksDoSite({})), 'iphone');
   assert.match(iphone, new RegExp(`href="${TESTFLIGHT_PADRAO.replace(/[.?]/g, '\\$&')}"[^>]*>Abrir convite do TestFlight</a>`));
   for (const passo of textos.baixar.testflightPassos) assert.ok(texto(iphone).includes(passo), passo);
+  // WCAG 2.5.3: o nome acessível é o texto visível (sem aria-label diferente).
+  assert.match(iphone, /<a class="botao botao--primario baixar-cartao__botao" href="[^"]+">Abrir convite do TestFlight<\/a>/);
   assert.ok(texto(iphone).includes('Toque em “Abrir convite do TestFlight”, nesta página.'), 'o passo cita o botão que existe nesta página');
   const semConvite = secao(pagina('iphone', linksDoSite({ STUDOO_TESTFLIGHT_URL: '' })), 'iphone');
   assert.doesNotMatch(semConvite, /testflight\.apple\.com/);
@@ -87,6 +89,9 @@ test('QR de cada cartão só no computador: Android para o APK, iPhone para o co
   assert.doesNotMatch(texto(html), /ao lado/, 'aqui o código fica abaixo dos passos');
   const semConvite = pagina('computador', linksDoSite({ STUDOO_TESTFLIGHT_URL: '' }));
   assert.ok(secao(semConvite, 'iphone').includes(svgDoQr(`${ORIGEM}/baixar`)));
+  // O passo 1 cita o botão que a /baixar mostra ao iPhone sem convite (o QR leva para cá).
+  assert.ok(texto(secao(semConvite, 'iphone')).includes(`toque em “${textos.acoes.iphoneEmBreve.rotulo}”`));
+  assert.doesNotMatch(semConvite, /Abrir o app para adicionar/);
   for (const aparelho of ['android', 'iphone', 'ipad']) assert.doesNotMatch(pagina(aparelho), /baixar-qr/, `sem QR no ${aparelho}`);
 });
 
