@@ -43,13 +43,17 @@ test('#261: o cadastro avisa da política sem pedir concordância genérica (web
   assert.match(ler('apps/mobile/src/cadastro.tsx'), /rotulo=\{m\.politica\}/);
 });
 
-test('#263: transferência internacional com OpenAI (EUA), Google, Apple, e-mail e hospedagem, mecanismo e retenção', () => {
+test('#263: transferência internacional com OpenAI (EUA), Google, Apple e e-mail, mecanismo e retenção; hospedagem no Brasil', () => {
   assert.match(pagina, /Transferência internacional/);
   assert.match(pagina, /OpenAI \(Estados Unidos\)/);
   assert.match(pagina, /art\. 33,\s+VIII/);
   assert.match(pagina, /art\. 33, IX/);
   assert.match(pagina, /até 30 dias para monitorar abuso/);
-  for (const nome of ['Google e Apple', 'provedor de e-mail', 'hospedagem']) assert.ok(pagina.includes(nome), nome);
+  for (const nome of ['Google e Apple', 'provedor de e-mail']) assert.ok(pagina.includes(nome), nome);
+  const transferencia = pagina.slice(pagina.indexOf('Transferência internacional'), pagina.indexOf('</ul>', pagina.indexOf('Transferência internacional')));
+  assert.doesNotMatch(transferencia, /hospedagem/i, 'a hospedagem fica no Brasil: fora da lista de transferência');
+  assert.match(pagina, /Hostinger \(VPS no Brasil\)<\/strong>, operadora de hospedagem/);
+  assert.doesNotMatch(pagina, /\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/, 'sem o IP do servidor na política');
 });
 
 test('#262 (texto): todos os direitos do art. 18, pedido por e-mail em 15 dias, ANPD e o caminho certo da exclusão', () => {

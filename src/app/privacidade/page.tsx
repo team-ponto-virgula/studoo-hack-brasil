@@ -113,11 +113,14 @@ export default async function PaginaPrivacidade() {
         </li>
         <li>
           <strong>Google e Apple</strong>, se você escolher entrar com eles; o <strong>provedor de e-mail</strong> (Resend
-          ou MillionSend) no cadastro e na recuperação; e a <strong>hospedagem</strong> do servidor e do banco de dados.
-          Nesses casos, a transferência é a necessária para executar o serviço que você pediu (art. 33, IX, combinado com
+          ou MillionSend) no cadastro e na recuperação. Nesses casos, a transferência é a necessária para executar o serviço que você pediu (art. 33, IX, combinado com
           o art. 7, V).
         </li>
       </ul>
+      <p>
+        O servidor e o banco de dados ficam na <strong>Hostinger (VPS no Brasil)</strong>, operadora de hospedagem: esses
+        dados são guardados no país e não entram na transferência internacional.
+      </p>
 
       <h2>Comunidade</h2>
       <p>Ao compartilhar, você escolhe quem pode descobrir a trilha pelo link, pelo perfil ou pelo Explorar. Quem recebe vê o nome do perfil, os dados públicos da trilha e as imagens aprovadas. Seu e-mail, suas respostas e seu progresso são privados.</p>
