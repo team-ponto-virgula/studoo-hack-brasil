@@ -26,12 +26,16 @@ name: feedback-aluno
     id: diagnostico-iniciar
     waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
-    visible: 'Pergunta 2 · até 4'
+    visible: '(?iu)^Pergunta 1 · até 4$'
     timeout: 30000
 - runFlow:
     when:
       true: ${PERFIL == 'inicial'}
     commands:
+      - scrollUntilVisible:
+          element: '^Ainda não sei$'
+          direction: DOWN
+          centerElement: true
       - tapOn:
           text: '^Ainda não sei$'
           waitToSettleTimeoutMs: 1500
@@ -45,7 +49,7 @@ name: feedback-aluno
           text: '^4$'
           waitToSettleTimeoutMs: 1500
       - extendedWaitUntil:
-          visible: 'Pergunta 3 · até 4'
+          visible: '(?iu)^Pergunta 2 · até 4$'
           timeout: 30000
       - tapOn:
           text: '^4$'
