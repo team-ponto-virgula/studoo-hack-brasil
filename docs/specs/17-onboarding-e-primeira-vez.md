@@ -207,6 +207,7 @@ Já decidido na spec 16, item 14, e ainda não publicado.
 
 **B5 (P1). No exercício de lacuna, a dica depois do erro mostra a resposta** (web, produção; por exemplo "6 sobre 10"; a spec 16 não cobre)
 - **Correção** (Web & API, no gerador e no validador): a dica aponta o caminho, nunca o valor da resposta, como a regra da frase do "Sua vez" (spec 15).
+- **X10 (P1, produção, 30/11), a mesma regra acima do espaço:** na lição de perspectiva, o texto acima da lacuna dizia "uma linha horizontal chamada horizonte" e a lacuna pedia "horizonte". Ao mostrar a lacuna (`apresentarExercicio`, o mesmo para a web e o app, e para as lições já guardadas), sai a frase do enunciado, do contexto ou do trecho que escreve uma resposta aceita de palavra. A frase com o espaço fica. Se o enunciado ficar vazio, vira "Complete a frase."; se o contexto ficar vazio, ele some. Respostas de número, de até 2 letras ou no plural do que se pede ("o plural de box") ficam de fora, porque aparecem no texto por outros motivos.
 - O exercício também não mostrou "Pular por agora". Isso não é regra pedagógica: depois de um erro, todo tipo de exercício oferece "Pular por agora" (`licao.pular`), como a múltipla escolha já faz (iPhone `96`). Na lacuna, ele tem de aparecer.
 
 **B2, ampliado (P1; a spec 16, item 14, já cobre):** em 390, o aviso de música também cobre o rodapé e o botão principal dos passos 1 e 2 do tour (medição do Mobile & QA). É a mesma correção da spec 16, item 14.
