@@ -27,6 +27,7 @@ import { SaidaDoApp } from './ilhas/saida-do-app';
 import { temCookieDeSessao } from './inicio';
 import { linksDoSite, tamanhoDoApk, type LinksDoSite } from './links';
 import { origemPublica } from './origem-publica';
+import { jsonLdDoStudoo, REPOSITORIO_PUBLICO } from './dados-estruturados';
 import { svgDoQr } from './qr';
 import { linhasDoTitulo, textos } from './textos';
 import './conheca.css';
@@ -287,6 +288,8 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
         </section>
       </main>
 
+      {/* Dados estruturados (schema.org): o que buscadores e buscas por IA leem para entender o produto sem rodar a página. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdDoStudoo() }} />
       <footer className="cn-rodape">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="cn-rodape__logo" src="/marca/logo-com-sorriso-claro.png" width={140} height={46} alt="Studoo" loading="lazy" decoding="async" />
@@ -294,6 +297,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
         <nav className="cn-rodape__links" aria-label="Links do rodapé">
           <Link href="/privacidade">{textos.s6.privacidade}</Link>
           <Link href="/suporte">{textos.s6.suporte}</Link>
+          <a href={REPOSITORIO_PUBLICO} rel="noopener">{textos.s6.codigo}</a>
           <Link href={entrar.href}>{entrar.rotulo}</Link>
         </nav>
       </footer>

@@ -21,14 +21,22 @@ FIM DO VÍDEO -->
 
 </div>
 
+## Em 30 segundos
+
+- **O que é:** um app de estudo que transforma a foto do caderno, um PDF ou um assunto em lições curtas com exercícios. Cada lição cita o trecho e a página do material de onde saiu.
+- **Para quem:** quem estuda sozinho, sobretudo pelo celular. É grátis, em português, abre sem cadastro e roda na web, no Android (7 ou mais novo) e no iPhone.
+- **O que o diferencia:** quando o estudante erra, a IA acha onde o raciocínio desviou e monta uma ponte de três passos por outro caminho, e ele volta ao exercício. No fim, ele explica a lição ao Stu com as próprias palavras e descobre o que revisar.
+- **Prova de que funciona:** está no ar com IA real nas três plataformas, com mais de 1.500 testes automatizados no CI e a citação conferida no servidor.
+- **Conferir agora:** [demo sem conta](https://app.hellostudoo.com.br) · [página com lição de exemplo](https://hellostudoo.com.br) · [teste em dois minutos](#teste-em-dois-minutos) · [resumo para assistentes de IA](https://hellostudoo.com.br/llms.txt)
+
 ## Para quem avalia
 
 | Critério | O que o Studoo mostra | Onde conferir |
 |---|---|---|
 | **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, ensinar ao Stu e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
 | **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
-| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular. Funciona sem cadastro, em português, com leitura de foto e voz. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
-| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código e uma especificação por recurso. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) |
+| **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular, para um país onde 87% dos usuários de internet das classes D e E só acessam pelo celular. É grátis, funciona sem cadastro, em português, com leitura de foto e voz, e roda em Android 7 ou mais novo. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
+| **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código, uma especificação por recurso e um resumo em `llms.txt` para assistentes de IA. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) · [llms.txt](https://hellostudoo.com.br/llms.txt) |
 
 ## O Studoo em quatro telas
 

@@ -258,7 +258,8 @@ export const textos = {
   },
   s5: { lugar: 'Chegada', titulo: 'Qual vai ser a sua primeira lição?' },
   s6: {
-    linha: 'Feito para o HackBrasil 2026.',
+    linha: 'Feito para o Hack Brasil 2026, trilha Acesso à educação.',
+    codigo: 'Código no GitHub',
     privacidade: 'Política de privacidade',
     suporte: 'Suporte',
   },
