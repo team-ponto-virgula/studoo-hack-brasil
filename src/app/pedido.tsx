@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { LIMITES_GERACAO } from '@studoo/contratos';
 import { clienteStudooWeb as cliente } from '../contratos/cliente-web';
 import { mensagens } from '../mensagens/pt-BR';
@@ -35,6 +35,21 @@ function iconeDoExemplo(tema: Tema, exemplo: string): NomeDesenho {
 }
 
 const todosOsExemplos = Array.from(new Set(mensagens.pedido.temas.flatMap((tema) => tema.exemplos as readonly string[])));
+
+/** Na volta inerte, o navegador entrega o toque ao trilho. Aciona a ideia na mesma posição da primeira volta. */
+function tocarVoltaDaFita(evento: MouseEvent<HTMLDivElement>) {
+  const trilho = evento.currentTarget;
+  if (evento.target !== trilho) return;
+  const volta = trilho.querySelector<HTMLElement>('.pedido-fita__volta');
+  if (!volta) return;
+  const x = evento.nativeEvent.offsetX - volta.offsetWidth;
+  for (const ideia of volta.querySelectorAll('button')) {
+    if (x >= ideia.offsetLeft && x < ideia.offsetLeft + ideia.offsetWidth) {
+      ideia.click();
+      return;
+    }
+  }
+}
 
 /**
  * Pedido da trilha: a pessoa escreve o que quer aprender, ou escolhe uma ideia, e gera a trilha ao vivo.
@@ -262,9 +277,9 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
         <div className="pedido-ideias" role="group" aria-label={mensagens.pedido.sugestoes}>
           {[0, 1].map(faixa => (
             <div key={faixa} className="pedido-fita" data-cor={faixa ? 'azul' : 'amarela'}>
-              <div className="pedido-fita__trilho">
+              <div className="pedido-fita__trilho" onClick={tocarVoltaDaFita}>
                 {[0, 1].map(volta => (
-                  <div key={volta} className="pedido-fita__volta" aria-hidden={volta ? true : undefined}>
+                  <div key={volta} className="pedido-fita__volta" aria-hidden={volta ? true : undefined} inert={volta ? true : undefined}>
                     {tema.exemplos.map((exemplo, indice) => indice % 2 === faixa && (
                       <button key={exemplo} type="button" className="pedido-ideia" tabIndex={volta ? -1 : undefined} aria-pressed={texto === exemplo} disabled={ocupado} onClick={() => sugerir(exemplo)}>
                         <Desenho nome={iconeDoExemplo(tema, exemplo)} />{exemplo}

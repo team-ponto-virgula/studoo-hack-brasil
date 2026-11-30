@@ -98,11 +98,13 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
   const ideias = controles.slice(2, -1);
   assert.ok(ideias.length >= 3 && ideias.every((classe) => /pedido-ideia/.test(classe)), 'depois, só as ideias');
   assert.match(ideias.at(-1), /pedido-ideia--surpresa/, 'Surpreenda-me fecha a fita azul');
-  assert.equal((formulario.match(/class="pedido-fita__volta" aria-hidden="true"/g) ?? []).length, 2, 'a segunda volta de cada fita é só visual');
+  assert.equal((formulario.match(/class="pedido-fita__volta" aria-hidden="true" inert=""/g) ?? []).length, 2, 'a cópia inteira é inerte e fica fora da leitura e do foco');
   assert.doesNotMatch(html, /pedido-alternar__selo/);
   const estilo = readFileSync(join(raiz, 'src/app/fita-pedido.css'), 'utf8');
   assert.match(estilo, /\.pedido-fita__trilho \{[^}]*animation: pedido-letreiro/);
   assert.match(estilo, /\.pedido-fita:is\(:hover, :focus-within, :active\) \.pedido-fita__trilho \{ animation-play-state: paused; \}/);
+  assert.match(estilo, /\.pedido-ideias:has\(:focus-visible\)[\s\S]*?\.pedido-fita__trilho\s*\{[^}]*animation: none/);
+  assert.match(estilo, /\.pedido-ideias:has\(:focus-visible\)[\s\S]*?\.pedido-fita__volta\s*\{[^}]*flex-wrap: wrap/);
   assert.match(estilo, /prefers-reduced-motion: reduce\) \{[^@]*\.pedido-fita \{ overflow-x: auto;/);
   assert.match(estilo, /\.pedido-ideia \{[^}]*min-height: 44px/);
 });

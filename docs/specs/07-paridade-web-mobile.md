@@ -82,6 +82,8 @@ A anatomia, as medidas e o movimento do menu de ações, da confirmação, do av
 
 ## O que não é diferença de tela
 
+- Nas fitas do pedido (P38), o teclado percorre a amarela e depois a azul, com cada sugestão visível uma única vez no percurso. A web dispõe os botões em linhas enquanto há foco de teclado. O app mantém o mesmo botão nativo focado e traz a fita até ele, inclusive na rolagem manual com movimento reduzido.
+
 - No Android, só o toque em **Gravar** no Ensine ao Stu ou em **Falar** numa frase cria o gravador. Se a Activity estiver indisponível, a ação mostra o aviso de microfone e a lição continua disponível por texto.
 - "Esqueci minha senha" e "Experimentar sem conta" aparecem conforme `/api/auth/config`, com a mesma regra nos dois. No site, recuperação e visitante estão desligados.
 - Trilhas da conta e textos gerados pela IA mudam de um ambiente para outro. A ordem das opções não muda entre a web e o app: ela vem do contrato (`embaralharExercicioDaRodada`, com a semente do id da lição, do índice do exercício e da rodada; a revisão rápida sobe a rodada e a ordem nunca repete a anterior), então a mesma tentativa tem a mesma ordem nos dois (spec 16, item 23).
