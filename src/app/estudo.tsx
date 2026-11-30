@@ -43,6 +43,7 @@ import {
 } from '../ui';
 import { Apresentacao, marcarApresentacaoVista } from './apresentacao';
 import { aplicarEvento, gerarTrilhaAoVivo, type TrilhaEmGeracao } from './geracao-ao-vivo';
+import { ultimoEncerramentoLocal } from './dados-da-sessao';
 import { FrasesDaLicao, Licao, formatarTempo, temAndamento, temAndamentoNoPlano, type ResumoLicao } from './aula';
 import { TextoComFormulas } from './texto-com-formulas';
 import { medirPassagem, PreviaTrilha, type EstadoAceite, type PassagemCriada } from './previa-trilha';
@@ -151,6 +152,7 @@ function rotaDaTela(tela: Tela, filtroExplorar: FiltroExplorarUrl): EstadoRotaWe
 }
 
 export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciarOnboarding = false }: { abrirNoExplorar?: boolean; filtroExplorarInicial?: FiltroExplorarUrl; iniciarOnboarding?: boolean }) {
+  const [encerramentoAoAbrir] = useState(ultimoEncerramentoLocal);
   const [inicio, setInicio] = useState<'carregando' | 'pronto' | 'falha'>('carregando');
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
@@ -1603,7 +1605,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
               aoAdicionado={(id, nome, ja) => void aoAdicionarPorLink(id, nome, ja)} />
           )}
           {visivel && tela.tipo === 'licao' && (
-            <Licao key={tela.licao.id} licao={tela.licao} pendente={pendente} erro={erro}
+            <Licao key={tela.licao.id} licao={tela.licao} pendente={pendente} erro={erro} encerramentoAoAbrir={encerramentoAoAbrir}
               aoDesconectar={() => irParaLogin(true)}
               avaliar={async (resposta, indice) => {
                 const resultado = await executar('avaliar', () => cliente.avaliarLicao(tela.licao.id, resposta, indice));

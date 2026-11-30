@@ -257,14 +257,17 @@ test('web: ler o e-mail lembrado vencido também remove a chave', () => {
 });
 
 test('logout web confirmado apaga rascunhos e e-mails da sessão, preservando preferências', async () => {
-  const funcao = ler('src/app/dados-da-sessao.ts').split('\n').slice(1).join('\n').replace('export ', '');
+  const funcao = ler('src/app/dados-da-sessao.ts').split('\n').slice(1).join('\n').replaceAll('export ', '');
   const fonte = ler('src/contratos/cliente-web.ts');
   const logout = fonte.match(/  async logout\(\) \{[\s\S]*?\n  \},/)[0];
   const codigo = ts.transpileModule(`${funcao}\nexports.sair = ({ ${logout} }).logout;`, {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const chaves = { 'studoo.aula.um': 'rascunho', 'studoo.aula.dois': 'resposta', 'studoo.plano.um': '123', 'studoo.email-do-codigo': 'email', 'studoo.som': 'ligado' };
-  const localStorage = Object.defineProperty(chaves, 'removeItem', { value: chave => { delete chaves[chave]; } });
+  const localStorage = Object.defineProperties(chaves, {
+    removeItem: { value: chave => { delete chaves[chave]; } },
+    setItem: { value: (chave, valor) => { chaves[chave] = valor; } },
+  });
   const aba = new Map([['studoo.recuperar.email', 'email']]);
   const sessao = Promise.withResolvers();
   const exports = {};
@@ -277,6 +280,6 @@ test('logout web confirmado apaga rascunhos e e-mails da sessão, preservando pr
   assert.equal(Object.keys(chaves).length, 5);
   sessao.resolve({ ok: true });
   await saindo;
-  assert.deepEqual(Object.keys(chaves), ['studoo.som']);
+  assert.deepEqual(Object.keys(chaves), ['studoo.som', 'studoo.sessao.encerramento']);
   assert.equal(aba.size, 0);
 });
