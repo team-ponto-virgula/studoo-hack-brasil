@@ -70,6 +70,12 @@ export function consentimentoVigente(estado: EstadoPrivacidade): boolean {
   return !estado.consentimentoIa.necessario || estado.consentimentoIa.aceitoEm !== null;
 }
 
+/** O navegador pode enviar áudio mesmo com a IA do Studoo simulada. Só um aceite gravado autoriza a escuta. */
+export async function permiteReconhecimentoNoNavegador(consultar: () => Promise<EstadoPrivacidade>): Promise<boolean> {
+  const estado = interpretarEstadoPrivacidade(await consultar().catch(() => null));
+  return Boolean(estado?.consentimentoIa.aceitoEm);
+}
+
 /** Confere o texto digitado na confirmação da exclusão (sem diferenciar maiúsculas e espaços nas pontas). */
 export function confirmacaoExclusaoValida(texto: string): boolean {
   return texto.trim().toUpperCase() === CONFIRMACAO_EXCLUSAO;

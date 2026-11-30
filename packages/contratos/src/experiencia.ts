@@ -1359,6 +1359,7 @@ export const mensagens = {
             semVozFrase: 'Este aparelho não tem voz para esta frase. Leia o texto.',
             falar: 'Falar',
             avisoReconhecimento: 'O reconhecimento de voz é do navegador. Ele pode enviar o áudio ao fabricante do navegador.',
+            semAceiteReconhecimento: 'O microfone ficou desligado. Confira sua permissão de IA em Perfil, Privacidade e dados, ou continue a lição sem falar.',
             ouvindo: 'Ouvindo… toque para parar',
             falarFrase: (texto: string) => `Falar “${texto}” e conferir a pronúncia`,
             voceDisse: (texto: string) => `Você disse: “${texto}”`,

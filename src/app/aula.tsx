@@ -43,6 +43,8 @@ import {
   type TipoTrecho,
 } from '@studoo/contratos';
 import { mensagens, textoDaFalta } from '../mensagens/pt-BR';
+import { permiteReconhecimentoNoNavegador } from '@studoo/contratos/privacidade';
+import { clienteStudooWeb } from '../contratos/cliente-web';
 import { Botao, Confete, EstadoErro, Icone, Mascote, Stu, precarregarAnimacoesStu, type NomeIcone } from '../ui';
 import { FiguraDoExercicio, VisuaisDaLicao, alturaDoDesenhoDaFigura, caixaDaFigura, descricaoDaFiguraRevelada } from './desenho';
 import { ApoioDaLicao } from './estudio';
@@ -1405,7 +1407,7 @@ function useTocando(fala: Fala) {
   return [tocando, tocar, semVoz] as const;
 }
 
-/** Reconhecimento de voz do navegador (Chrome, Edge, Safari): ouve a pessoa sem precisar da IA nem de rede própria. */
+/** Reconhecimento de voz do navegador, que pode enviar o áudio ao fabricante. */
 type Reconhecimento = {
   lang: string;
   interimResults: boolean;
@@ -1448,15 +1450,11 @@ function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar
   const reconhecimento = useRef<Reconhecimento | null>(null);
   const prazo = useRef<number | undefined>(undefined);
   const recebeu = useRef(false);
-  /** Montado: sair da lição durante a consulta aos microfones cancela a escuta que ainda não começou. */
-  const vivo = useRef(true);
-  useEffect(() => {
-    vivo.current = true;
-    return () => {
-      vivo.current = false;
-      reconhecimento.current?.abort();
-      window.clearTimeout(prazo.current);
-    };
+  const tentativa = useRef(0);
+  useEffect(() => () => {
+    tentativa.current++;
+    reconhecimento.current?.abort();
+    window.clearTimeout(prazo.current);
   }, []);
 
   /** Termina a escuta; sem nada ouvido, avisa (o reconhecimento às vezes não devolve nada, nem erro). */
@@ -1469,12 +1467,20 @@ function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar
   async function ouvir() {
     const Classe = classeDoReconhecimento();
     if (!Classe) return;
+    const atual = ++tentativa.current;
     aoFalar?.();
     const dispositivos = await navigator.mediaDevices?.enumerateDevices?.().catch(() => null);
-    if (!vivo.current) return;
+    if (atual !== tentativa.current) return;
     if (dispositivos && !dispositivos.some(({ kind }) => kind === 'audioinput')) {
       setResultado(null);
       setErro(t.audio.semMicrofone);
+      return;
+    }
+    const permitido = await permiteReconhecimentoNoNavegador(clienteStudooWeb.privacidade);
+    if (atual !== tentativa.current) return;
+    if (!permitido) {
+      setResultado(null);
+      setErro(t.audio.semAceiteReconhecimento);
       return;
     }
     recebeu.current = false;
