@@ -71,3 +71,31 @@ test('Curtir: o número antigo fica na tela enquanto sai, para o lado oposto ao 
   assert.match(corpo, /testID=\{`\$\{testID\}-n-antigo`\}/);
   assert.match(corpo, /outputRange: \[0, -distancia\]/);
 });
+
+test('o cartão público usa foto aprovada sem sessão e conserva as capas desenhadas', async () => {
+  const { ehCapaFoto, enderecoCapa, svgCapa, marcacaoCapa } = await import('@studoo/contratos');
+  const fonte = await readFile(new URL('../apps/mobile/src/comunidade.tsx', import.meta.url), 'utf8');
+  const trecho = fonte.match(/export function CapaTrilha\([\s\S]*?\n\}/)[0].replace('export ', '');
+  const { outputText } = ts.transpileModule(trecho, { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 } });
+  let falhou = null;
+  const contexto = {
+    React: { createElement: (tipo, props, ...filhos) => ({ tipo, props, filhos }), Fragment: 'fragmento' },
+    View: 'View', Image: 'Image', SvgXml: 'SvgXml', StyleSheet: { absoluteFill: {} }, degrade: () => ({}),
+    useState: () => [falhou, valor => { falhou = valor; }], ehCapaFoto, enderecoCapa, svgCapa,
+    origemConfigurada: () => new URL('https://api.example.test'),
+  };
+  const render = new Function(...Object.keys(contexto), outputText + '; return CapaTrilha;')(...Object.values(contexto));
+  const cartao = { codigo: 'trilha-publica', tema: 'matematica', capa: 'foto:1234567890abcdef' };
+  const imagem = render(cartao).filhos[0].filhos[0];
+  const caminho = '/api/capas/1234567890abcdef/480';
+  assert.equal(imagem.tipo, 'Image');
+  assert.deepEqual(imagem.props.source, { uri: 'https://api.example.test' + caminho });
+  assert.ok(marcacaoCapa(cartao).includes(caminho));
+  imagem.props.onError();
+  const padrao = render({ ...cartao, capa: null }).filhos[0];
+  assert.equal(padrao.tipo, 'SvgXml');
+  assert.deepEqual(render(cartao).filhos[0], padrao);
+  const galeria = { ...cartao, capa: 'oceano' };
+  assert.equal(render(galeria).filhos[0].props.xml, svgCapa(galeria));
+  assert.notEqual(render(galeria).filhos[0].props.xml, padrao.props.xml);
+});
