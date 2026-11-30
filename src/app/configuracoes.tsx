@@ -69,6 +69,10 @@ export function TelaConfiguracoes({ planoId, recebidaDe, compartilhar, voltar, a
   const [galeria, setGaleria] = useState(false);
   const [arquivo, setArquivo] = useState<string | null>(null);
   const tituloTela = useRef<HTMLHeadingElement>(null);
+  const fila = useRef<Promise<void>>(Promise.resolve());
+  const ultimoEnvio = useRef(0);
+  const ultimoDoCampo = useRef<Partial<Record<Campo, number>>>({});
+  const confirmado = useRef<ConfiguracoesTrilha | null>(null);
   const ids = { titulo: useId(), tituloDica: useId(), tituloErro: useId(), descricao: useId(), descricaoDica: useId(), descricaoErro: useId(), descricaoContador: useId(), tema: useId(), estado: useId() };
 
   useEffect(() => { tituloTela.current?.focus(); }, []);
@@ -76,6 +80,7 @@ export function TelaConfiguracoes({ planoId, recebidaDe, compartilhar, voltar, a
     let ativo = true;
     cliente.obterConfiguracoes(planoId).then((dados) => {
       if (!ativo) return;
+      confirmado.current = dados;
       setConf(dados);
       setTitulo((atual) => (conf ? atual : dados.titulo));
       setDescricao((atual) => (conf ? atual : dados.descricao ?? ''));
@@ -85,19 +90,33 @@ export function TelaConfiguracoes({ planoId, recebidaDe, compartilhar, voltar, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planoId, versao]);
 
-  async function salvar(campo: Campo, mudanca: MudancaConfiguracoes) {
+  // Salvamentos em fila (#209): um PATCH por vez, na ordem das edições; só a resposta do último atualiza a tela, a lista e o
+  // mapa, e "Salvo" só aparece quando a última edição foi confirmada. A edição aparece na hora (otimista); se a última falhar,
+  // a tela volta ao que o servidor confirmou por último. A fila segue mesmo depois de sair da tela: nada é descartado.
+  function salvar(campo: Campo, mudanca: MudancaConfiguracoes) {
+    const envio = ++ultimoEnvio.current;
+    ultimoDoCampo.current[campo] = envio;
+    setConf((atual) => (atual ? { ...atual, ...mudanca } : atual));
     setEstado('salvando');
     setErros((atual) => ({ ...atual, [campo]: undefined }));
-    try {
-      const novo = await cliente.salvarConfiguracoes(planoId, mudanca);
-      setConf(novo);
-      setEstado('salvo');
-      void tocaSons.tocarEfeito('salvo');
-      aoMudar(novo);
-    } catch (falha) {
-      setErros((atual) => ({ ...atual, [campo]: textoErro(codigoDoErro(falha)) }));
-      setEstado('livre');
-    }
+    fila.current = fila.current.then(async () => {
+      try {
+        const novo = await cliente.salvarConfiguracoes(planoId, mudanca);
+        confirmado.current = novo;
+        if (envio !== ultimoEnvio.current) return;
+        setConf(novo);
+        setEstado('salvo');
+        void tocaSons.tocarEfeito('salvo');
+        aoMudar(novo);
+      } catch (falha) {
+        // O erro fica no campo só se não houve edição mais nova dele (essa leva o valor de agora).
+        if (ultimoDoCampo.current[campo] === envio) setErros((atual) => ({ ...atual, [campo]: textoErro(codigoDoErro(falha)) }));
+        if (envio !== ultimoEnvio.current) return;
+        if (confirmado.current) { setConf(confirmado.current); aoMudar(confirmado.current); }
+        setEstado('livre');
+      }
+    });
+    return fila.current;
   }
 
   function sairDoTitulo() {
@@ -235,6 +254,7 @@ export function TelaConfiguracoes({ planoId, recebidaDe, compartilhar, voltar, a
           enviar={async (base64) => {
             const novo = await cliente.enviarCapa(planoId, base64);
             setArquivo(null);
+            confirmado.current = novo;
             setConf(novo);
             setEstado('salvo');
             void tocaSons.tocarEfeito('salvo');
