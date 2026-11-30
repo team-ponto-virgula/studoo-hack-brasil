@@ -126,6 +126,7 @@ function FolhaPostar({ planos, perfil, progresso, alterar, fechar, editar, criar
       <div className="folha-topo"><h2 className="folha-titulo" id={tituloId} ref={titulo} tabIndex={-1}>{p.titulo}</h2>
         <button className="folha-fechar" type="button" aria-label={mensagens.compartilhar.fechar} onClick={fechar}><Icone nome="fechar" /></button></div>
       <p id={textoId} className="folha-texto">{p.texto}</p>
+      <p className="folha-texto">{mensagens.compartilhar.doZero} {mensagens.compartilhar.avisoLink}</p>
       <p className="campo-dica regras-publicacao">{s.regrasAoPublicar.antes}<Link href={s.rotas.regras}>{s.regrasAoPublicar.link}</Link>{s.regrasAoPublicar.depois}</p>
       {!perfil.nome ? <>
         <p className="folha-texto">{p.semNome}</p><Botao variante="secundario" onClick={editar}>{p.editarPerfil}</Botao>

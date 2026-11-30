@@ -355,7 +355,8 @@ export const mensagens = {
         oQueVai: 'O que vai junto',
         contagem: (licoes: number, partes: number) =>
             `${licoes} ${licoes === 1 ? 'lição' : 'lições'} em ${partes} ${partes === 1 ? 'parte' : 'partes'}`,
-        doZero: 'Quem abrir vê seu nome, sua foto e seu resumo. Suas respostas e seu progresso não vão junto.',
+        doZero: 'Seu nome, sua foto aprovada e seu resumo ficam visíveis. Respostas e progresso ficam privados.',
+        avisoLink: 'Qualquer pessoa com o link pode abrir, inclusive se ele for encaminhado. Retirar o link mantém as cópias já feitas.',
         /** Na folha "Compartilhar perfil": o que o perfil público mostra. */
         perfilMostra: `Quem abrir vê seu nome, sua foto, seu resumo, seus interesses e as trilhas que você mostra no perfil. Seu ${EMAIL} nunca aparece.`,
         avisoMaterial: 'Esta trilha veio de um material seu. Vão junto os trechos citados nas lições e as páginas de onde vieram. O arquivo, o nome dele e as fotos das páginas não vão.',
@@ -785,7 +786,7 @@ export const mensagens = {
         // Folha de compartilhar: os três níveis e a publicação
         visibilidadeTitulo: 'Quem pode ver',
         niveis: {
-            link: { titulo: 'Só com o link', texto: 'Só quem receber o link abre a trilha.' },
+            link: { titulo: 'Qualquer pessoa com o link', texto: 'O link pode ser encaminhado e abre sem entrar em uma conta.' },
             perfil: { titulo: 'No meu perfil', texto: 'Aparece no seu perfil, para quem tiver o endereço dele.' },
             explorar: { titulo: 'No Explorar', texto: 'Qualquer pessoa encontra no Explorar. Também aparece no seu perfil.' },
         },
@@ -1616,7 +1617,7 @@ export const mensagens = {
         regras: 'Regras da comunidade',
         politica: 'Política de privacidade',
         precisaDeAjuda: 'Precisa de ajuda? Fale com o suporte',
-        // A linha da folha de compartilhar (acima da ação que publica no perfil ou no Explorar; não em "Só com o link")
+        // A linha da folha de compartilhar (acima da ação que publica no perfil ou no Explorar; não no acesso por link)
         regrasAoPublicar: { antes: 'Ao publicar, você concorda com as ', link: 'Regras da comunidade', depois: '.' },
     },
     /**
