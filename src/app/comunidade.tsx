@@ -195,7 +195,11 @@ export function useAcoesDeCartao({ logado, setCartoes, aoAdicionado, aoAbrir, an
     if (!envio) return;
     try {
       const r = await cliente.valeu(codigo, envio.desejado);
-      if (envio.desejado !== r.valeuMeu) return enviarCurtida(codigo, nomeDono);
+      if (envio.desejado !== r.valeuMeu) {
+        // O servidor confirmou este estado: se o reenvio falhar, é a ele que a tela volta (não ao de antes do primeiro toque).
+        envio.antes = { valeuMeu: r.valeuMeu, valeus: r.valeus };
+        return enviarCurtida(codigo, nomeDono);
+      }
       envios.current.delete(codigo);
       setCartoes((atual) => (atual.codigo === codigo ? { ...atual, valeuMeu: r.valeuMeu, valeus: r.valeus } : atual));
       // Toda vez, o aviso do próprio app (com papel de status: o leitor de tela também ouve), com o estado confirmado.

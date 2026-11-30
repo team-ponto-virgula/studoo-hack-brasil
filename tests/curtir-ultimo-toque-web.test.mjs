@@ -115,7 +115,7 @@ test('#203: três toques rápidos que voltam ao estado do primeiro não mandam u
   assert.equal(s.pedidos.length, 1);
 });
 
-test('#203: falha de rede no meio dos toques volta ao estado confirmado de antes e avisa', async () => {
+test('#203: o reenvio que falha volta ao último estado que o servidor confirmou e avisa', async () => {
   const s = servidor();
   const ui = montar(s.valeu, { valeuMeu: false, valeus: 4 });
   const primeiro = ui.render().acoes.valeu(ui.cartao());
@@ -124,17 +124,30 @@ test('#203: falha de rede no meio dos toques volta ao estado confirmado de antes
   await folga();
   s.pedidos[1].erro(Object.assign(new Error('rede'), { codigo: 'rede' }));
   await primeiro;
-  assert.deepEqual(estado(ui), [false, 4]);
+  assert.deepEqual(estado(ui), [true, 5], 'o servidor ficou com a curtida do primeiro pedido: a tela não diverge dele');
   assert.equal(textoDoAviso(ui.render().dialogo), c.valeuErroRede);
   // Depois da falha, um toque novo começa um envio novo.
   const outro = ui.render().acoes.valeu(ui.cartao());
-  s.pedidos[2].ok({ valeuMeu: true, valeus: 5 });
+  s.pedidos[2].ok({ valeuMeu: false, valeus: 4 });
   await outro;
-  assert.deepEqual(estado(ui), [true, 5]);
+  assert.deepEqual(estado(ui), [false, 4]);
+});
+
+test('#203: a falha do primeiro pedido, com toques no meio, volta ao estado de antes do primeiro toque', async () => {
+  const s = servidor();
+  const ui = montar(s.valeu, { valeuMeu: false, valeus: 4 });
+  const primeiro = ui.render().acoes.valeu(ui.cartao());
+  await ui.render().acoes.valeu(ui.cartao());
+  await ui.render().acoes.valeu(ui.cartao());
+  s.pedidos[0].erro(Object.assign(new Error('rede'), { codigo: 'rede' }));
+  await primeiro;
+  assert.deepEqual(estado(ui), [false, 4]);
+  assert.equal(s.pedidos.length, 1, 'sem reenvio depois da falha');
+  assert.equal(textoDoAviso(ui.render().dialogo), c.valeuErroRede);
 });
 
 test('#203: paridade, o app também guarda o desejado por cartão e reenvia se a resposta for diferente', async () => {
   const app = await readFile(new URL('../apps/mobile/src/comunidade.tsx', import.meta.url), 'utf8');
   assert.match(app, /if \(envio\) \{ envio\.desejado = ativo; return; \}/);
-  assert.match(app, /if \(envio\.desejado !== r\.valeuMeu\)/);
+  assert.match(app, /if \(envio\.desejado !== r\.valeuMeu\) \{\s*\/\/[^\n]*\n\s*envio\.antes = \{ valeuMeu: r\.valeuMeu, valeus: r\.valeus \};/, 'o reenvio parte do estado confirmado');
 });
