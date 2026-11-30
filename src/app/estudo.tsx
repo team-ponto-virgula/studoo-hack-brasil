@@ -43,7 +43,7 @@ import {
 } from '../ui';
 import { Apresentacao, marcarApresentacaoVista } from './apresentacao';
 import { aplicarEvento, gerarTrilhaAoVivo, type TrilhaEmGeracao } from './geracao-ao-vivo';
-import { ultimoEncerramentoLocal } from './dados-da-sessao';
+import { apagarAndamentosVencidos, ultimoEncerramentoLocal } from './dados-da-sessao';
 import { FrasesDaLicao, Licao, formatarTempo, temAndamento, temAndamentoNoPlano, type ResumoLicao } from './aula';
 import { TextoComFormulas } from './texto-com-formulas';
 import { medirPassagem, PreviaTrilha, type EstadoAceite, type PassagemCriada } from './previa-trilha';
@@ -153,6 +153,8 @@ function rotaDaTela(tela: Tela, filtroExplorar: FiltroExplorarUrl): EstadoRotaWe
 
 export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciarOnboarding = false }: { abrirNoExplorar?: boolean; filtroExplorarInicial?: FiltroExplorarUrl; iniciarOnboarding?: boolean }) {
   const [encerramentoAoAbrir] = useState(ultimoEncerramentoLocal);
+  // Ao abrir o Studoo, o andamento vencido de qualquer lição sai do navegador (#266).
+  useEffect(() => { apagarAndamentosVencidos(); }, []);
   const [inicio, setInicio] = useState<'carregando' | 'pronto' | 'falha'>('carregando');
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);

@@ -171,3 +171,15 @@ test('#270 item 4: o envio de material avisa, à vista, para não mandar documen
   const aviso = estudio.indexOf('<p className="estudio-legenda">{mensagens.inicio.enviarSeguro}</p>');
   assert.ok(aviso > 0 && aviso < estudio.indexOf('<details><summary>{mensagens.inicio.detalhes}</summary>', aviso), 'o aviso vem antes e fora do "Saiba mais"');
 });
+
+test('#266 (texto): cada cookie e item do aparelho com o nome, a finalidade e o prazo que o código usa', () => {
+  const secao = pagina.slice(pagina.indexOf('id="cookies"'), pagina.indexOf('id="direitos"'));
+  assert.match(secao, /<code>__Host-studoo-sessao<\/code>\): mantém você conectado por até 8 horas/);
+  assert.match(ler('src/servidor/acesso/origem.ts'), /duracaoSessao = 8 \* 60 \* 60;[\s\S]*"__Host-studoo-sessao"/);
+  assert.match(secao, /<code>__Host-studoo-google<\/code>\)[^\n]*10 minutos/);
+  assert.match(secao, /<strong>E-mail lembrado<\/strong>[^\n]*15 minutos/);
+  assert.match(ler('packages/contratos/src/autenticacao.ts'), /VALIDADE_CODIGO_MIN = 15;[\s\S]*VALIDADE_EMAIL_LEMBRADO_MS = VALIDADE_CODIGO_MIN \* 60_000/);
+  assert.match(secao, /rascunho do "Ensine ao Stu"[^\n]*por 1 dia\. Depois disso, o Studoo apaga sozinho, e sair apaga antes/);
+  assert.match(ler('src/app/dados-da-sessao.ts'), /VALIDADE_ANDAMENTO_MS = 86_400_000;/);
+  assert.match(secao, /<strong>No app<\/strong>[^\n]*e-mail lembrado do código, pelos mesmos 15 minutos/);
+});

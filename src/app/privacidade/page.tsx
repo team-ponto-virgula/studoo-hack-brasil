@@ -160,11 +160,12 @@ export default async function PaginaPrivacidade() {
       <h2 id="cookies">Cookies e armazenamento no aparelho</h2>
       <p>O Studoo não usa cookies de publicidade nem de rastreamento. Guarda no seu navegador ou no seu celular só o necessário:</p>
       <ul>
-        <li><strong>Cookie de sessão</strong>: mantém você conectado até sair ou a sessão vencer.</li>
-        <li><strong>Cookie do login com Google</strong>: liga a volta do Google ao navegador que começou o login e vale por 10 minutos.</li>
+        <li><strong>Cookie de sessão</strong> (<code>__Host-studoo-sessao</code>): mantém você conectado por até 8 horas. Sair apaga antes.</li>
+        <li><strong>Cookie do login com Google</strong> (<code>__Host-studoo-google</code>): liga a volta do Google ao navegador que começou o login e vale por 10 minutos.</li>
         <li><strong>Cookie <code>studoo-relatos</code></strong>: guarda os protocolos das denúncias feitas sem conta neste navegador, para você acompanhar a resposta, por 30 dias.</li>
-        <li><strong>Armazenamento local do navegador</strong>: o andamento das lições (para continuar de onde parou), rascunhos e avisos que você já viu.</li>
-        <li><strong>No app</strong>: a sessão fica no armazenamento seguro do aparelho (SecureStore), junto com algumas preferências.</li>
+        <li><strong>E-mail lembrado</strong>: quando você pede um código de cadastro ou de nova senha, o e-mail fica neste navegador por 15 minutos, o tempo que o código vale, para o link do e-mail abrir a tela já preenchida. Sair apaga antes.</li>
+        <li><strong>Armazenamento local do navegador</strong>: o andamento de cada lição (respostas, o rascunho do "Ensine ao Stu" e o tempo da prática), para continuar de onde parou, por 1 dia. Depois disso, o Studoo apaga sozinho, e sair apaga antes. O objetivo que você digitou antes de entrar fica até fechar a aba. Também ficam preferências, como os sons, e os avisos que você já viu.</li>
+        <li><strong>No app</strong>: a sessão fica no armazenamento seguro do aparelho (SecureStore), junto com algumas preferências e o e-mail lembrado do código, pelos mesmos 15 minutos.</li>
       </ul>
 
       <h2 id="direitos">Seus direitos e a exclusão da conta</h2>
