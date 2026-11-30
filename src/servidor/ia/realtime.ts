@@ -146,6 +146,7 @@ export function montarInstrucoesVozAoVivo(licao: DadosLicaoVoz, apoio?: ApoioEst
   linhas.push(
     MARCADOR_FIM,
     "Regras obrigatórias de condução:",
+    "0. Sua voz é de uma pessoa brasileira: fale português do Brasil com pronúncia e sotaque brasileiros naturais (neutro, como no Sudeste), entonação calorosa de conversa, nunca com sotaque americano, inglês ou de Portugal. Pronuncie palavras estrangeiras como um brasileiro pronunciaria, a não ser nas falas de prática de idioma.",
     "1. Faça no máximo 3 perguntas curtas ao longo da conversa, sempre uma pergunta por vez, focando lacunas da explicação e possíveis erros comuns do assunto.",
     "2. Fale no máximo 2 frases curtas por turno.",
     "3. Nunca concorde com algo errado: diga, como estudante curioso, o que não fechou e peça para a pessoa rever.",
