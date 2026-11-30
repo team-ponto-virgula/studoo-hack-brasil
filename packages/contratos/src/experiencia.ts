@@ -731,6 +731,8 @@ export const mensagens = {
         vazioAcao: 'Ir para minhas trilhas',
         vazioTema: (tema: string) => `Ainda não tem trilha de ${tema} por aqui.`,
         vazioTemaTexto: 'Que tal ser a primeira pessoa a publicar uma? Ou veja os outros temas.',
+        /** Sem conta não dá para publicar: o convite fica só com os outros temas. */
+        vazioTemaTextoVisitante: 'Veja as trilhas dos outros temas.',
         vazioTemaAcao: 'Ver todos os temas',
         contagem: (licoes: number, partes: number) => `${licoes} ${licoes === 1 ? 'lição' : 'lições'} · ${partes} ${partes === 1 ? 'parte' : 'partes'}`,
         estudando: (n: number) => `${n} estudando`,
@@ -842,6 +844,7 @@ export const mensagens = {
         buscaPlaceholder: 'Buscar por assunto, título ou pessoa',
         buscaLimpar: 'Limpar busca',
         buscaVazio: (termo: string) => `Nenhuma trilha encontrada para “${termo}”.`,
+        buscaVazioTexto: 'Tente outra palavra ou limpe a busca para ver todas as trilhas.',
         buscaResultados: (total: number, termo: string) => `${total === 1 ? '1 trilha' : `${total} trilhas`} para “${termo}”`,
         seguidosSemTrilhas: 'Quem você segue ainda não publicou trilhas no Explorar.',
         // Novidades (etapa C2)

@@ -391,6 +391,8 @@ export function Explorar({
   const [carregando, setCarregando] = useState(!inicial && !(visitante && abaInicial === 'seguindo'));
   const [maisCarregando, setMaisCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  /** X13: "Tentar novamente" refaz a consulta do filtro atual depois de uma falha. */
+  const [tentativa, setTentativa] = useState(0);
   const [anuncio, setAnuncio] = useState('');
   const titulo = useRef<HTMLHeadingElement>(null);
   const { versao, confirmarLeitura } = useAtualizacaoComunidade();
@@ -531,7 +533,7 @@ export function Explorar({
       ativo = false;
       if (consultaAtual.current === geracao) consultaAtual.current += 1;
     };
-  }, [tema, aba, buscaAtiva, versao, confirmarLeitura, seguindoVisitante]);
+  }, [tema, aba, buscaAtiva, versao, confirmarLeitura, seguindoVisitante, tentativa]);
 
   useEffect(() => {
     if (carregando || !pagina) return;
@@ -648,7 +650,12 @@ export function Explorar({
         </div>
       )}
 
-      {erro && <p className="campo-erro" role="alert">{erro}</p>}
+      {erro && (
+        <div className="explorar__erro">
+          <p className="campo-erro" role="alert">{erro}</p>
+          <Botao variante="secundario" disabled={carregando} onClick={() => setTentativa((n) => n + 1)}>{mensagens.tentarNovamente}</Botao>
+        </div>
+      )}
       {carregando && !pagina && <div className="explorar__esqueleto" aria-hidden="true"><span /><span /><span /></div>}
 
       {seguindoVisitante && (
@@ -682,7 +689,8 @@ export function Explorar({
           <Stu expressao="stu-curioso" tamanho={96} animado="uma-vez" />
           <div>
             <h2 className="explorar__secao">{buscaAtiva ? c.buscaVazio(buscaAtiva) : tema ? c.vazioTema(temas[tema]) : c.vazioTitulo}</h2>
-            <p className="folha-texto">{buscaAtiva || tema ? c.vazioTemaTexto : c.vazioTexto}</p>
+            {/* X9: a busca vazia sugere mudar ou limpar a busca; sem conta, ninguém é convidado a publicar. */}
+            <p className="folha-texto">{buscaAtiva ? c.buscaVazioTexto : tema ? (logado ? c.vazioTemaTexto : c.vazioTemaTextoVisitante) : c.vazioTexto}</p>
             {buscaAtiva
               ? <Botao variante="secundario" onClick={() => { setBuscaTexto(''); setBuscaAtiva(''); }}>{c.buscaLimpar}</Botao>
               : tema
