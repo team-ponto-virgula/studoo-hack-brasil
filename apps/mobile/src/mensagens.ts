@@ -41,7 +41,7 @@ export const mensagens = {
   },
   buscaExplorar: {
     campo: comunidade.buscaRotulo ?? 'Buscar trilhas no Explorar',
-    placeholder: comunidade.buscaPlaceholder ?? 'Buscar por assunto, título ou pessoa',
+    placeholder: comunidade.buscaPlaceholder ?? 'Assunto, título ou pessoa',
     buscar: 'Buscar',
     limpar: comunidade.buscaLimpar ?? 'Limpar busca',
     resultados: 'Resultados da busca',

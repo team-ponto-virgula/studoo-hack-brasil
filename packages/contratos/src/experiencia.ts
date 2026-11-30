@@ -841,7 +841,8 @@ export const mensagens = {
         seguindoVisitanteTexto: 'Como visitante, você pode explorar e estudar qualquer trilha. Para seguir quem publica trilhas, entre ou crie uma conta — as trilhas desta sessão não passam para a conta.',
         seguirVisitanteAviso: 'Para seguir este perfil, entre ou crie uma conta. As trilhas desta sessão de visitante não passam para a conta.',
         buscaRotulo: 'Buscar trilhas no Explorar',
-        buscaPlaceholder: 'Buscar por assunto, título ou pessoa',
+        // X14: curta o bastante para caber inteira a 360 px (o rótulo do leitor de tela diz que é a busca).
+        buscaPlaceholder: 'Assunto, título ou pessoa',
         buscaLimpar: 'Limpar busca',
         buscaVazio: (termo: string) => `Nenhuma trilha encontrada para “${termo}”.`,
         buscaVazioTexto: 'Tente outra palavra ou limpe a busca para ver todas as trilhas.',

@@ -253,6 +253,8 @@ h2.previa-trilha__titulo { font-size: 1.25rem; }
   border-bottom: 2px solid var(--nevoa);
 }
 .pagina-publica__topo .logo { width: 112px; }
+/* X15: o link da marca no topo das páginas públicas tem alvo de 44 px de altura (o logo mede 37). */
+.pagina-publica__topo > a { display: inline-flex; align-items: center; min-height: 44px; }
 .pagina-publica__corpo { width: min(100%, 44rem); margin: 0 auto; padding: 24px var(--espaco-pagina) calc(40px + env(safe-area-inset-bottom)); }
 @media (max-width: 767px) { .pagina-publica__corpo { padding: 16px 20px calc(40px + env(safe-area-inset-bottom)); } }
 .pagina-publica__vazio { display: grid; gap: 12px; justify-items: start; }
