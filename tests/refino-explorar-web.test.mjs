@@ -122,8 +122,14 @@ test('X8, X9 e X13: busca sem o × nativo, estado vazio da busca e do visitante,
   // X9: busca vazia sugere mudar ou limpar a busca; tema vazio sem conta não convida a publicar.
   assert.match(c.buscaVazioTexto, /outra palavra|limpe a busca/);
   assert.doesNotMatch(c.vazioTemaTextoVisitante, /publicar/);
-  assert.match(tela, /buscaAtiva \? c\.buscaVazioTexto : tema \? \(logado \? c\.vazioTemaTexto : c\.vazioTemaTextoVisitante\)/);
+  assert.match(tela, /buscaAtiva \? c\.buscaVazioTexto : tema \? \(logado && !visitante \? c\.vazioTemaTexto : c\.vazioTemaTextoVisitante\)/);
   // X13: o erro da consulta vem com a ação, e a ação refaz a consulta do filtro atual.
   assert.match(tela, /setTentativa\(\(n\) => n \+ 1\)\}>\{mensagens\.tentarNovamente\}/);
   assert.match(tela, /\[tema, aba, buscaAtiva, versao, confirmarLeitura, seguindoVisitante, tentativa\]/);
+});
+
+test('X14 e X15: a dica da busca cabe a 360 px e o link da marca no topo das páginas públicas tem 44 px', () => {
+  // A 360 px, o campo deixa cerca de 270 px para o texto: a dica antiga ("Buscar por assunto, título ou pessoa") cortava "pessoa".
+  assert.ok(mensagens.comunidade.buscaPlaceholder.length <= 26, mensagens.comunidade.buscaPlaceholder);
+  assert.match(readFileSync(resolve('src/app/compartilhar.css'), 'utf8'), /\.pagina-publica__topo > a \{[^}]*min-height: 44px/);
 });

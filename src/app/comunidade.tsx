@@ -689,8 +689,9 @@ export function Explorar({
           <Stu expressao="stu-curioso" tamanho={96} animado="uma-vez" />
           <div>
             <h2 className="explorar__secao">{buscaAtiva ? c.buscaVazio(buscaAtiva) : tema ? c.vazioTema(temas[tema]) : c.vazioTitulo}</h2>
-            {/* X9: a busca vazia sugere mudar ou limpar a busca; sem conta, ninguém é convidado a publicar. */}
-            <p className="folha-texto">{buscaAtiva ? c.buscaVazioTexto : tema ? (logado ? c.vazioTemaTexto : c.vazioTemaTextoVisitante) : c.vazioTexto}</p>
+            {/* X9: a busca vazia sugere mudar ou limpar a busca; sem conta, ninguém é convidado a publicar. A sessão de visitante
+                também chega com logado=true, por isso o visitante é checado à parte. */}
+            <p className="folha-texto">{buscaAtiva ? c.buscaVazioTexto : tema ? (logado && !visitante ? c.vazioTemaTexto : c.vazioTemaTextoVisitante) : c.vazioTexto}</p>
             {buscaAtiva
               ? <Botao variante="secundario" onClick={() => { setBuscaTexto(''); setBuscaAtiva(''); }}>{c.buscaLimpar}</Botao>
               : tema
