@@ -35,7 +35,7 @@ test('o navegador corrige só o que o servidor não vê: iPad no modo "site para
 
 test('os links: APK e convite público por padrão, só HTTPS e opção de desativar o TestFlight', () => {
   assert.deepEqual(linksDoSite({}), { apk: APK_PADRAO, testflight: 'https://testflight.apple.com/join/3zqhGSbD' });
-  assert.equal(APK_PADRAO, 'https://github.com/team-ponto-virgula/studoo-hack-brasil/releases/download/android-v0.1.0-2026-11-30/studoo-0.1.0-2026-11-30.apk');
+  assert.equal(APK_PADRAO, 'https://github.com/team-ponto-virgula/studoo-hack-brasil/releases/download/android-v0.1.0-2026-11-30-final/studoo-0.1.0-2026-11-30-final.apk');
   assert.deepEqual(linksDoSite({ STUDOO_APK_URL: '  ', STUDOO_TESTFLIGHT_URL: '' }), { apk: APK_PADRAO, testflight: null });
   const novo = linksDoSite({ STUDOO_APK_URL: 'https://exemplo.test/studoo.apk', STUDOO_TESTFLIGHT_URL: ' https://testflight.apple.com/join/ABC123 ' });
   assert.deepEqual(novo, { apk: 'https://exemplo.test/studoo.apk', testflight: 'https://testflight.apple.com/join/ABC123' });
@@ -45,7 +45,7 @@ test('os links: APK e convite público por padrão, só HTTPS e opção de desat
 });
 
 test('o tamanho do APK padrão vem da medição e usa uma casa decimal sem arredondar para cima', () => {
-  assert.equal(APK_PADRAO_BYTES, 65_816_514);
+  assert.equal(APK_PADRAO_BYTES, 65_822_850);
   assert.equal(tamanhoEmMb(APK_PADRAO_BYTES), '65,8 MB');
   assert.equal(tamanhoEmMb(114_957_083), '114,9 MB', '114,957 MB vira 114,9 e não 115,0');
   assert.equal(tamanhoEmMb(99_999_999), '99,9 MB');
