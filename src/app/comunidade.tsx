@@ -227,7 +227,8 @@ export function useAcoesDeCartao({ logado, setCartoes, aoAdicionado, aoAbrir, an
       } catch (falha) {
         const codigo = codigoDoErro(falha);
         if (codigo === 'nao_autenticado') return entrarEVoltar(`/t/${cartao.codigo}?adicionar=1`);
-        anunciar(textoErro(codigo));
+        // #225: o motivo (link retirado, rede, limite) vai no aviso do app, visível e com papel de status, não só ao leitor de tela.
+        avisar(textoErro(codigo));
       } finally {
         setOcupado(null);
       }
