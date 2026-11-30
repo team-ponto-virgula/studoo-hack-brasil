@@ -20,6 +20,7 @@ import { cookieSessao } from '../src/servidor/acesso/origem.ts';
 import { aceitarConsentimentoIa, provedoresConfiguradosIa } from '../src/servidor/privacidade/consentimento.ts';
 import { VERSAO_CONSENTIMENTO_IA } from '@studoo/contratos/privacidade';
 import { banco } from '../src/servidor/banco/cliente.ts';
+import { Prisma } from '../src/servidor/banco/gerado/client.ts';
 import { dataLocalDoEstudo, indicadoresDosDias } from '../src/servidor/aprendizado/progresso-perfil.ts';
 import { etapasDaLicao, migrarPassoAula, VERSAO_ETAPAS_AULA } from '@studoo/contratos';
 
@@ -159,6 +160,26 @@ test('primeiras conclusões agregam uma data, repetições não duplicam, e o fu
   }
   const obtido = await ok(progresso(req('perfil/estudo', cookie)));
   assert.equal(obtido.trilhasConcluidas, 1);
+
+  // #198: no preparo progressivo, uma lição prevista ainda não gravada (gerando ou interrompido) segura a trilha, como no mapa.
+  const { usuarioId } = await banco.planoAprendizado.findFirstOrThrow({ where: { id: reaberto.id }, select: { usuarioId: true } });
+  const chave = { usuarioId_id: { usuarioId, id: reaberto.id } };
+  const gravado = await banco.planoAprendizado.findUniqueOrThrow({ where: chave, select: { titulo: true, objetivo: true, origem: true,
+    fluxos: { orderBy: { ordem: 'asc' }, select: { titulo: true, licoes: { orderBy: { ordem: 'asc' }, select: { titulo: true } } } } } });
+  const esqueleto = { gerador: 'teste', titulo: gravado.titulo, objetivo: gravado.objetivo, origem: gravado.origem,
+    fluxos: gravado.fluxos.map((fluxo, i) => ({ titulo: fluxo.titulo, licoes: [...fluxo.licoes, ...(i === gravado.fluxos.length - 1 ? [{ titulo: 'Lição ainda em preparo' }] : [])] })) };
+  for (const preparoAte of [new Date(Date.now() + 60_000), null]) {
+    await banco.planoAprendizado.update({ where: chave, data: { preparo: esqueleto, preparoAte } });
+    const mapa = await ok(plano(req('aprendizado/planos/' + reaberto.id, cookie), ctx(reaberto.id)));
+    assert.equal(mapa.preparo, preparoAte ? 'gerando' : 'interrompido');
+    assert.equal(mapa.progresso.concluidas, mapa.progresso.total - 1, 'o mapa mostra a lição prevista que falta');
+    assert.equal((await ok(progresso(req('perfil/estudo', cookie)))).trilhasConcluidas, 0, `perfil e mapa concordam (${mapa.preparo})`);
+  }
+  // Com o esqueleto igual ao gravado (a última lição saiu, falta só limpar o preparo), ou sem esqueleto, a trilha conta uma vez.
+  await banco.planoAprendizado.update({ where: chave, data: { preparo: { ...esqueleto, fluxos: gravado.fluxos.map((fluxo) => ({ titulo: fluxo.titulo, licoes: fluxo.licoes })) } } });
+  assert.equal((await ok(progresso(req('perfil/estudo', cookie)))).trilhasConcluidas, 1);
+  await banco.planoAprendizado.update({ where: chave, data: { preparo: Prisma.DbNull, preparoAte: null } });
+  assert.equal((await ok(progresso(req('perfil/estudo', cookie)))).trilhasConcluidas, 1);
   assert.equal(obtido.diasDeEstudo, 1);
   assert.equal(obtido.diasSeguidos, 1);
   const removida = await apagarPlano(req('aprendizado/planos/' + reaberto.id, cookie, undefined, 'DELETE'), ctx(reaberto.id));
