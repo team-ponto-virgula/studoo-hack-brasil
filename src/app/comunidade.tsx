@@ -222,7 +222,8 @@ export function useAcoesDeCartao({ logado, setCartoes, aoAdicionado, aoAbrir, an
         setCartoes((atual) => (atual.codigo === cartao.codigo ? { ...atual, valeuMeu: cartao.valeuMeu, valeus: cartao.valeus } : atual));
         const codigo = codigoDoErro(falha);
         if (codigo === 'nao_autenticado') return entrarEVoltar('/explorar');
-        anunciar(textoErro(codigo));
+        // Spec 10, Curtir (#204): o motivo vai no aviso do app, visível e com papel de status, com o texto da curtida, como no app.
+        avisar(codigo === 'limite_comunidade' ? c.valeuLimite : codigo === 'compartilhar_visitante' ? c.valeuContaTemporaria : c.valeuErroRede);
       }
     },
     async compartilhar(cartao) {
