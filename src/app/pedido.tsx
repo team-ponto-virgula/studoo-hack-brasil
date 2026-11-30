@@ -234,7 +234,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
       )}
       <div hidden={modo !== 'material'} className="pedido-material">
         <MaterialParaTrilha objetivo={objetivo} onProposta={onProposta} mostrarCabeca={false} aoDesconectar={aoDesconectar}
-          aoMudarLeitura={setLendoMaterial} />
+          aoMudarLeitura={setLendoMaterial} ativo={modo === 'material'} />
       </div>
       <form hidden={modo !== 'ideia'} className="formulario pedido-formulario" method="post" noValidate onSubmit={enviar}>
         {/* Fita: o campo é um ingresso, com o assunto em cima e, depois do picote, "Tenho um material". */}
