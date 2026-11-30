@@ -53,7 +53,7 @@ Não há lista nem carrossel de climas e não há prévia. É a folha da spec 11
    - **Erro:** se o som não chega em 8 s ou falha, "Não deu para tocar a música. Desligue e ligue de novo para tentar." (Nunito 800 de 14/20, `#C23B4E`, em até duas linhas). A chave continua ligada; o próximo toque no app também tenta de novo.
 3. Uma linha de 1 px `#E1E7FA`.
 4. **"Efeitos sonoros"**, com "Toques, acertos, erros e conquistas" embaixo, e a chave à direita.
-   - As duas chaves são do Studoo nas três plataformas, não o `Switch` do sistema: 52 × 32, raio de 16; desligada, trilho `#C9D1EA`; ligada, trilho `#3858D6`; o botão branco de 26 px, com sombra `0 2px 4px rgba(27, 42, 94, .25)`, anda 20 px em 160 ms.
+   - As duas chaves são do Studoo nas três plataformas, não o `Switch` do sistema: 52 × 32, raio de 16; desligada, trilho `#7B8AAF` (`--borda-campo`, 3,4:1 no branco, WCAG 1.4.11); ligada, trilho `#3858D6`; o botão branco de 26 px, com sombra `0 2px 4px rgba(27, 42, 94, .25)`, anda 20 px em 160 ms.
    - Ligar os efeitos toca uma vez o efeito `salvo`, para a pessoa ouvir como soa. Desligar não toca nada. Ligar a música não toca efeito: a própria música entra.
 5. Rodapé em Nunito 400 de 14/20, `#5E6A85`, com o ícone de informação de 16 px: "Os efeitos tocam por cima da música. Ela fica mais baixa quando o Studoo fala e para enquanto você grava." No iPhone, vem mais uma linha: "No modo silencioso do iPhone, nenhum som do Studoo toca." (P24 da spec 07).
 
