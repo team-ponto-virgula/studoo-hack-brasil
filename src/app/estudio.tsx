@@ -431,6 +431,8 @@ export function ApoioDaLicao({
     setApoio(valor);
   }
   const [texto, setTexto] = useState(rascunhoEnsino);
+  /** A explicação ainda não tem os 20 caracteres que o servidor exige (`ensinarStu`): o "Enviar" fica desativado e o campo diz o mínimo (X22). */
+  const abaixoDoMinimo = texto.trim().length < 20;
   useEffect(() => { aoMudarRascunhoEnsino?.(texto); }, [texto, aoMudarRascunhoEnsino]);
   const textoRef = useRef(rascunhoEnsino);
   textoRef.current = texto;
@@ -1021,7 +1023,10 @@ export function ApoioDaLicao({
           onFocus={garantirAcoesEnsinoVisiveis}
           onChange={(e) => setTexto(e.target.value)}
           disabled={ocupado || gravando || etapaVoz === 'ativa'}
+          aria-describedby={abaixoDoMinimo ? 'ensino-minimo' : undefined}
         />
+        {/* X22: o "Enviar" fica desativado abaixo de 20 caracteres; enquanto isso, o campo diz qual é o mínimo. */}
+        {abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">{m.minimoExplicacao}</p>}
         <div ref={acoesEnsinoRef} className="estudio-acoes">
           <Botao
             variante="secundario"
@@ -1045,7 +1050,7 @@ export function ApoioDaLicao({
             </div>
           )}
           <Botao
-            disabled={ocupado || gravando || etapaVoz === 'ativa' || texto.trim().length < 20}
+            disabled={ocupado || gravando || etapaVoz === 'ativa' || abaixoDoMinimo}
             aria-busy={ocupado || undefined}
             onClick={() =>
               void executar(async () => {

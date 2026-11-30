@@ -100,6 +100,8 @@ export const mensagens = {
       ensinoIdeia: (objetivo: string) => `A ideia desta lição: ${objetivo}`,
       ensinoAutomatico: 'Retorno automático: o Stu procura na sua explicação as ideias-chave desta lição.',
       explicacao: 'Sua explicação', enviar: 'Enviar minha explicação', gravar: 'Gravar explicação', parar: 'Parar e transcrever',
+      /** X22: perto do campo, ligado por aria-describedby, só enquanto a explicação não chega ao mínimo que libera o "Enviar". */
+      minimoExplicacao: 'Escreva pelo menos 20 caracteres.',
       vozDica: 'Escreva ou, se preferir, grave até 60 segundos: a gravação vira texto, e você confere antes de enviar.',
       vozErro: 'Não foi possível usar o microfone. Você pode digitar sua explicação.',
       /** Quem recebe a gravação, mostrado junto da dica quando a gravação está disponível (`transcricao` no config). */

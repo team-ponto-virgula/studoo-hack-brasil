@@ -762,3 +762,15 @@ test('desafio da ponte: depois de Verificar, a cor do retorno (errada e certa) v
   assert.deepEqual(especificidade(":is(.aula-quadro, .estudio-desafio) .opcoes label:has(input:checked)"), [0, 3, 2]);
   assert.deepEqual(especificidade(":is(.aula-quadro, .estudio-desafio) .opcoes label[data-retorno='errada']"), [0, 3, 1]);
 });
+
+test('X22: no Ensine ao Stu, abaixo de 20 caracteres o campo diz o mínimo (aria-describedby) e o "Enviar" fica desativado; no mínimo, o aviso some', async () => {
+  const fonte = await readFile(new URL('../src/app/estudio.tsx', import.meta.url), 'utf8');
+  const { mensagens } = await import('@studoo/contratos/experiencia');
+  assert.equal(mensagens.estudio.minimoExplicacao, 'Escreva pelo menos 20 caracteres.');
+  assert.match(fonte, /const abaixoDoMinimo = texto\.trim\(\)\.length < 20;/);
+  assert.match(fonte, /id="ensino-texto"[\s\S]{0,400}?aria-describedby=\{abaixoDoMinimo \? 'ensino-minimo' : undefined\}/s, 'o campo aponta o aviso só enquanto ele aparece');
+  assert.match(fonte, /\{abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">\{m\.minimoExplicacao\}<\/p>\}/);
+  assert.match(fonte, /disabled=\{ocupado \|\| gravando \|\| etapaVoz === 'ativa' \|\| abaixoDoMinimo\}/, 'o mesmo limite desativa o "Enviar"');
+  // O mesmo mínimo do servidor: 19 caracteres não passam, 20 passam.
+  assert.match(await readFile(new URL('../src/servidor/estudio/apoio.ts', import.meta.url), 'utf8'), /explicacao\.trim\(\)\.length < 20/);
+});
