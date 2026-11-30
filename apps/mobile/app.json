@@ -8,7 +8,7 @@
       "android",
       "ios"
     ],
-    "icon": "./assets/marca/icone-1024.png",
+    "icon": "./assets/marca/icone-app-1024.png",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
@@ -52,6 +52,10 @@
     ],
     "android": {
       "package": "com.studoo.mobile.dev",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/marca/icone-app-android-frente-1024.png",
+        "backgroundColor": "#E9E7FF"
+      },
       "intentFilters": [
         {
           "action": "VIEW",
@@ -88,7 +92,6 @@
       ],
       "buildNumber": "1",
       "supportsTablet": false,
-      "icon": "./assets/marca/icone-ios-1024.png",
       "config": {
         "usesNonExemptEncryption": false
       },
