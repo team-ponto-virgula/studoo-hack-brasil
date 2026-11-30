@@ -1,11 +1,11 @@
 /*
  * Os dois endereços de instalação, lidos no servidor a CADA pedido (nunca no build): trocar a variável no Dokploy muda a página e o
  * /baixar sem publicar de novo.
- *  - STUDOO_APK_URL: o APK do Android. Padrão: o do build 15 (pacote com.studoo.mobile.dev, versão 0.1.0 (15), Android 7 ou mais novo).
+ *  - STUDOO_APK_URL: o APK do Android. Padrão: versão 0.1.0 (18), pacote com.studoo.mobile.dev, para Android 7 ou mais novo.
  *  - STUDOO_TESTFLIGHT_URL: substitui o convite público do TestFlight. Vazia ou inválida desativa o convite no iPhone.
  * Só endereço https, sem usuário nem senha: qualquer outra coisa (http, javascript:, texto solto) é ignorada.
  */
-export const APK_PADRAO = 'https://expo.dev/artifacts/eas/FHz7LnNrvfRkd1TrBLzzBoylamebV-g6_lM5jNAN4s4.apk';
+export const APK_PADRAO = 'https://github.com/team-ponto-virgula/studoo-hack-brasil/releases/download/android-v0.1.0-18/studoo-0.1.0-18.apk';
 export const TESTFLIGHT_PADRAO = 'https://testflight.apple.com/join/3zqhGSbD';
 
 export interface LinksDoSite {
@@ -33,14 +33,13 @@ export function linksDoSite(env: Record<string, string | undefined> = process.en
 }
 
 /*
- * O tamanho do APK do link padrão, medido uma vez (29/11/2026, cabeçalho `content-length` de HEAD no link padrão, que passa por
- * api.expo.dev e termina em wf-artifacts.eascdn.net): 118 653 146 bytes. Só vale para o link
- * padrão: se a variável trocar o link, o tamanho não é conhecido e a linha de apoio sai sem o número. Quando o build mudar, medir de
- * novo (`curl -sIL <link>`) e trocar este número.
+ * O tamanho do APK padrão foi conferido no cabeçalho `content-length` do download em 30/11/2026.
+ * Quando o link vem da variável, a linha de apoio sai sem o tamanho. Ao trocar o build padrão, medir de
+ * novo (`curl -sIL <link>`) e atualizar este número.
  */
-export const APK_PADRAO_BYTES = 118_653_146;
+export const APK_PADRAO_BYTES = 118_903_119;
 
-/** "118,6 MB": megabytes decimais (como o Android mostra), com uma casa, cortando em vez de arredondar para cima. */
+/** Megabytes decimais com uma casa, cortando em vez de arredondar para cima. */
 export function tamanhoEmMb(bytes: number): string {
   const decimos = Math.floor(bytes / 100_000);
   return `${Math.floor(decimos / 10)},${decimos % 10} MB`;
