@@ -2,7 +2,7 @@
 
 import { ultimoEncerramentoLocal } from './dados-da-sessao';
 import { avisoDemonstracao } from '@studoo/contratos';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import {
   AUTOAVALIACOES,
   acertouParte,
@@ -1441,6 +1441,7 @@ function textoDaConferencia(conferencia: ConferenciaDaFala): string {
  * por palavra (números por extenso, contrações, uma letra trocada). Das alternativas do reconhecimento, fica a mais perto.
  */
 function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar: o aviso de voz do "Ouvir" sai. */ aoFalar?: () => void }) {
+  const avisoId = useId();
   const [ouvindo, setOuvindo] = useState(false);
   const [resultado, setResultado] = useState<{ dito: string; conferencia: ConferenciaDaFala } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -1522,9 +1523,13 @@ function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar
   return (
     <>
       <button type="button" className="ouvir__botao ouvir__botao--falar" aria-label={t.audio.falarFrase(fala.texto)}
-        data-tocando={ouvindo || undefined} onClick={() => (ouvindo ? parar() : ouvir())}>
+        aria-describedby={avisoId} data-tocando={ouvindo || undefined} onClick={() => (ouvindo ? parar() : ouvir())}>
         <span aria-hidden="true">{ouvindo ? t.audio.ouvindo : t.audio.falar}</span>
       </button>
+      <span className="falar__privacidade">
+        <span id={avisoId}>{t.audio.avisoReconhecimento}</span>{' '}
+        <a href="/privacidade" target="_blank" rel="noopener noreferrer">{mensagens.privacidade.politica}</a>
+      </span>
       {(resultado || erro) && (
         <span className="falar__resultado" role="status" data-nota={resultado?.conferencia.nota ?? 'erro'}>
           {resultado
