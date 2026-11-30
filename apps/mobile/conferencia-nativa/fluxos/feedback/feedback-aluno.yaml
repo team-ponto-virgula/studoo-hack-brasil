@@ -35,7 +35,8 @@ name: feedback-aluno
       - scrollUntilVisible:
           element: '^Ainda não sei$'
           direction: DOWN
-          centerElement: true
+          centerElement: false
+          waitToSettleTimeoutMs: 500
       - tapOn:
           text: '^Ainda não sei$'
           waitToSettleTimeoutMs: 1500
