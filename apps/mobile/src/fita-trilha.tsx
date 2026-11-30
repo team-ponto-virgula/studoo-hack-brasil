@@ -46,7 +46,9 @@ export function espacoNaFita(no: NoCaminho, seguinte: NoCaminho | undefined, fim
   const atual = no.estado === 'atual';
   const antesDaAtual = seguinte?.estado === 'atual';
   let espaco = 64;
-  if (fimDoTrecho) espaco = atual ? 84 : antesDaAtual ? 100 : 84;
+  // X16: a etiqueta da atual (Stu e título em até três linhas) desce abaixo do nó; no fim de uma parte, 116 a separa do
+  // "PARTE N" da lição seguinte, como na web (com 84, a sombra cobria o fio).
+  if (fimDoTrecho) espaco = atual ? 116 : antesDaAtual ? 100 : 84;
   else if (antesDaAtual) espaco = 80;
   else if (atual) espaco = 76;
   // A linha com o Stu embaixo da legenda (150; 176 no fim de uma parte), como .caminho-no:has(> .caminho-stu-fita) da web.
