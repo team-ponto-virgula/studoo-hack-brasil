@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutRectangle } from 'react-native';
 import { focoVisivel } from './foco';
 import { Sobe } from './fita-contas';
 import { Icone } from './icone';
@@ -45,22 +45,31 @@ export function FitasDeIdeias({ amarela, azul, stu, desativada, rotulo }: {
 function Fita({ cor, ideias, desativada, topo }: { cor: 'amarela' | 'azul'; ideias: IdeiaNaFita[]; desativada: boolean; topo: number }) {
   const reduzir = useMovimentoReduzido();
   const azul = cor === 'azul';
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [largura, setLargura] = useState(0);
+  const [foco, setFoco] = useState<LayoutRectangle | null>(null);
+  const deslocamento = foco ? Math.max(0, foco.x + (foco.width - largura) / 2) : null;
+  useEffect(() => {
+    if (deslocamento !== null) rolagem.current?.scrollTo({ x: deslocamento, animated: false });
+  }, [deslocamento]);
   const volta = (oculta: boolean) => (
     <View style={fitaEstilos.volta} importantForAccessibility={oculta ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={oculta}>
-      {ideias.map((ideia) => <IdeiaDaFita key={ideia.texto} ideia={ideia} azul={azul} desativada={desativada} oculta={oculta} />)}
+      {ideias.map((ideia) => <IdeiaDaFita key={ideia.texto} ideia={ideia} azul={azul} desativada={desativada} oculta={oculta} aoFocar={setFoco} />)}
     </View>
   );
   return (
-    <View style={[fitaEstilos.fita, { top: topo, zIndex: azul ? 1 : 2, backgroundColor: azul ? cores.acao : cores.ouro, transform: [{ rotate: azul ? '-6deg' : '4deg' }] }]}>
+    <View onLayout={e => setLargura(e.nativeEvent.layout.width)} style={[fitaEstilos.fita,
+      { top: topo, zIndex: azul ? 1 : 2, backgroundColor: azul ? cores.acao : cores.ouro, transform: [{ rotate: azul ? '-6deg' : '4deg' }] },
+      foco && { left: 0, right: 0, zIndex: 4, transform: [] }]}>
       {/* Com movimento reduzido, a fita para e rola com o dedo; a segunda volta, que só emendava o letreiro, sai. */}
-      {reduzir === false ? <Letreiro reverso={azul} duas={volta(false)} copia={volta(true)} />
-        : <ScrollView horizontal showsHorizontalScrollIndicator={false}>{volta(false)}</ScrollView>}
+      {reduzir === false ? <Letreiro reverso={azul} foco={deslocamento} duas={volta(false)} copia={volta(true)} />
+        : <ScrollView ref={rolagem} horizontal showsHorizontalScrollIndicator={false}>{volta(false)}</ScrollView>}
     </View>
   );
 }
 
 /** Duas voltas iguais andam uma largura e recomeçam sem emenda; a azul vai ao contrário. O toque para a fita. */
-function Letreiro({ reverso, duas, copia }: { reverso: boolean; duas: ReactNode; copia: ReactNode }) {
+function Letreiro({ reverso, foco, duas, copia }: { reverso: boolean; foco: number | null; duas: ReactNode; copia: ReactNode }) {
   const [largura, setLargura] = useState(0);
   const [x] = useState(() => new Animated.Value(0));
   const posicao = useRef(0);
@@ -68,7 +77,7 @@ function Letreiro({ reverso, duas, copia }: { reverso: boolean; duas: ReactNode;
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const andar = useRef(() => {});
   andar.current = () => {
-    if (!largura || parada.current) return;
+    if (!largura || parada.current || foco !== null) return;
     const alvo = reverso ? 0 : -largura;
     const resta = Math.abs(alvo - posicao.current);
     Animated.timing(x, { toValue: alvo, duration: (resta / VELOCIDADE) * 1000, easing: Easing.linear, useNativeDriver: true }).start(({ finished }) => {
@@ -80,14 +89,16 @@ function Letreiro({ reverso, duas, copia }: { reverso: boolean; duas: ReactNode;
   };
   useEffect(() => {
     if (!largura) return;
-    posicao.current = reverso ? -largura : 0;
+    const inicio = reverso ? -largura : 0;
+    posicao.current = foco === null ? inicio : -foco;
     x.setValue(posicao.current);
     andar.current();
     return () => {
       x.stopAnimation();
+      parada.current = false;
       if (relogio.current) clearTimeout(relogio.current);
     };
-  }, [largura, reverso, x]);
+  }, [largura, reverso, x, foco]);
 
   function parar() {
     parada.current = true;
@@ -109,13 +120,25 @@ function Letreiro({ reverso, duas, copia }: { reverso: boolean; duas: ReactNode;
 }
 
 /** Cada ideia é um botão de 44 impresso na fita, em mono, com a estrela entre uma e outra. A escolhida ganha o fundo branco. */
-function IdeiaDaFita({ ideia, azul, desativada, oculta }: { ideia: IdeiaNaFita; azul: boolean; desativada: boolean; oculta: boolean }) {
+function IdeiaDaFita({ ideia, azul, desativada, oculta, aoFocar }: {
+  ideia: IdeiaNaFita; azul: boolean; desativada: boolean; oculta: boolean; aoFocar: (layout: LayoutRectangle | null) => void;
+}) {
   const [focado, setFocado] = useState(false);
+  const medida = useRef<LayoutRectangle | null>(null);
   const cor = ideia.escolhida ? cores.tinta : azul ? cores.fundo : cores.tinta;
   return (
-    <View style={fitaEstilos.item}>
+    <View style={fitaEstilos.item} onLayout={e => {
+      medida.current = e.nativeEvent.layout;
+      if (focado) aoFocar(medida.current);
+    }}>
       <Pressable testID={oculta ? undefined : ideia.testID} accessibilityRole="button" accessibilityState={{ selected: Boolean(ideia.escolhida), disabled: desativada }}
-        accessible={!oculta} disabled={desativada} onPress={ideia.acao} onFocus={() => setFocado(focoVisivel())} onBlur={() => setFocado(false)}
+        accessible={!oculta} focusable={!oculta && !desativada} tabIndex={oculta || desativada ? -1 : 0} disabled={desativada} onPress={ideia.acao}
+        onFocus={() => {
+          if (oculta || !focoVisivel()) return;
+          setFocado(true);
+          aoFocar(medida.current);
+        }}
+        onBlur={() => { setFocado(false); aoFocar(null); }}
         style={({ pressed }) => [fitaEstilos.ideia, ideia.escolhida && { backgroundColor: cores.fundo }, desativada && { opacity: 0.6 },
           pressed && { transform: [{ translateY: 1 }] }, focado && estilos.foco]}>
         <Text numberOfLines={1} style={[fitaEstilos.ideiaTexto, { color: cor }]}>{ideia.texto}</Text>

@@ -75,7 +75,7 @@
 .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__trilho { display: flex; flex: none; width: max-content; animation: pedido-letreiro 40s linear infinite; }
 .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita[data-cor='azul'] .pedido-fita__trilho { animation-duration: 48s; animation-direction: reverse; }
 .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita:is(:hover, :focus-within, :active) .pedido-fita__trilho { animation-play-state: paused; }
-.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__volta { display: flex; flex: none; align-items: center; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__volta { position: relative; display: flex; flex: none; align-items: center; }
 @keyframes pedido-letreiro { to { transform: translateX(-50%); } }
 
 /* Cada ideia é um botão de 44 px impresso na fita, em mono, com a estrela entre uma e outra. */
@@ -129,6 +129,18 @@
   .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita::-webkit-scrollbar { display: none; }
   .estudo[data-direcao='clareza'] .pedido-novo .pedido-fita__volta[aria-hidden] { display: none; }
 }
+
+/* Com teclado, as duas fitas mostram uma única volta, na ordem do Tab e sem recorte. */
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) {
+  display: grid; gap: 4px; height: auto; margin-inline: 0; overflow: visible;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) .pedido-fita {
+  position: static; height: auto; overflow: visible; transform: none;
+}
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) .pedido-fita__trilho { width: 100%; animation: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) .pedido-fita__volta { width: 100%; flex-wrap: wrap; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) :is([inert], .pedido-fitas__stu) { display: none; }
+.estudo[data-direcao='clareza'] .pedido-novo .pedido-ideias:has(:focus-visible) .pedido-ideia { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 /*
  * Criação ao vivo (protótipo B, s2): a impressora. Fenda na tinta com a luz verde e o olho "Imprimindo · lição N"; o papel

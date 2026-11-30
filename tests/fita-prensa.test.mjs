@@ -122,6 +122,9 @@ test('pedido no app: a fita amarela vem antes da azul (ordem de leitura da web),
   const azul = fitas.indexOf('<Fita cor="azul"');
   assert.ok(amarela > 0 && azul > amarela);
   assert.match(fitas, /zIndex: azul \? 1 : 2/);
+  assert.match(fitas, /focusable=\{!oculta && !desativada\} tabIndex=\{oculta \|\| desativada \? -1 : 0\}/);
+  assert.match(fitas, /if \(!largura \|\| parada\.current \|\| foco !== null\) return;/, 'a fita não anda enquanto a ideia tem foco');
+  assert.match(fitas, /scrollTo\(\{ x: deslocamento, animated: false \}\)/, 'na fita com movimento reduzido a ideia entra sem animação');
 });
 
 test('prévia na web: a impressora só dá lugar ao mapa depois da última linha e de quem está lendo retomar; "Começar" já vem com a proposta', () => {
