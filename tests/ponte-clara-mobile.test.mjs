@@ -17,6 +17,22 @@ test('os textos novos vêm do contrato (e021550)', () => {
   assert.deepEqual([m.pontePassoExplicacao, m.pontePassoExemplo, m.pontePassoDesafio, m.ponteMargemVolta], ['Outro caminho', 'Um exemplo', 'Desafio', 'Exercício']);
 });
 
+test('X19: a resposta que termina em . ! ou ? não deixa dois pontos finais em volta das aspas (web e app usam o contrato)', () => {
+  const frase = (trecho) => `Você respondeu “${trecho}”. Em 3 passos curtos, você vê a ideia por outro caminho e volta ao exercício.`;
+  assert.equal(m.ponteMotivoResposta('É a metade.'), frase('É a metade'));
+  assert.equal(m.ponteMotivoResposta('  Será que é 3?  '), frase('Será que é 3'));
+  assert.equal(m.ponteMotivoResposta('Acertei!?'), frase('Acertei'));
+  assert.equal(m.ponteMotivoResposta('acho que é 3 ...'), frase('acho que é 3'));
+  assert.equal(m.ponteMotivoResposta('Bom... é 0.5'), frase('Bom... é 0.5'), 'reticências e ponto no meio ficam');
+  assert.equal(m.ponteMotivoResposta('talvez…'), frase('talvez…'), 'o caractere de reticências não é ponto final');
+  assert.equal(m.ponteMotivoResposta('?'), frase('?'), 'só pontuação: fica como veio');
+  // O corte de 60 letras continua valendo, e o ponto do fim sai antes de contar.
+  assert.equal(m.ponteMotivoResposta('a'.repeat(60) + '.'), frase('a'.repeat(60)));
+  assert.equal(m.ponteMotivoResposta('a'.repeat(70) + '.'), frase('a'.repeat(59) + '…'));
+  const ponto = /[.!?]”\./;
+  for (const resposta of ['Fim.', 'Sim!', 'Não?']) assert.doesNotMatch(m.ponteMotivoResposta(resposta), ponto, resposta);
+});
+
 test('a ordem na tela: selo, título, porquê, indicador, cartão do passo e só então "Voltar ao exercício"', async () => {
   const fonte = await ler('apps/mobile/src/estudio-adaptativo.tsx');
   const bloco = fonte.slice(fonte.indexOf('testID="ponte-clara"'), fonte.indexOf('{ponteAberta && cartaoOrigem}'));

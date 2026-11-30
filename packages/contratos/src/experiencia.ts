@@ -116,7 +116,9 @@ export const mensagens = {
       trechoNaoLocalizado: 'Trecho não localizado nesta página.',
       ponteMotivo: 'Em 3 passos curtos, você vê a ideia por outro caminho e volta ao exercício.',
       ponteMotivoResposta: (resposta: string) => {
-        const letras = Array.from(resposta.trim());
+        // X19: o ponto, a exclamação ou a interrogação do fim da resposta sai, porque a frase já fecha com ponto depois das aspas.
+        const texto = resposta.trim();
+        const letras = Array.from(texto.replace(/[.!?]+$/, '').trimEnd() || texto);
         const trecho = letras.length > 60 ? letras.slice(0, 59).join('').trimEnd() + '…' : letras.join('');
         return `Você respondeu “${trecho}”. Em 3 passos curtos, você vê a ideia por outro caminho e volta ao exercício.`;
       },
