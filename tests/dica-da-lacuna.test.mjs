@@ -14,7 +14,7 @@ const { criarGeradorFalso } = await import('../src/servidor/ia/falsa.ts');
 const { exemploDeMatematica } = await import('../src/servidor/ia/matematica.ts');
 const { PYTHON, SOCORROS, FISICA, ORATORIA } = await import('../src/servidor/compartilhar/demonstracao-trilhas.ts');
 const {
-  DICA_PADRAO_DA_LACUNA, avaliarResposta, avisoDaLacunaSemAResposta, conteudoValido, dicaDaLacunaSemAResposta, exercicioValido, textoDizARespostaDaLacuna,
+  DICA_PADRAO_DA_LACUNA, ENUNCIADO_PADRAO_DA_LACUNA, apresentarExercicio, avaliarResposta, avisoDaLacunaSemAResposta, conteudoValido, dicaDaLacunaSemAResposta, exercicioValido, textoDizARespostaDaLacuna,
 } = await import('../src/dominio/aprendizado/plano.ts');
 
 const diz = textoDizARespostaDaLacuna;
@@ -370,4 +370,57 @@ test('as trilhas prontas (demonstração, compartilhar e IA falsa): nenhuma dica
     }
   }
   assert.ok(total >= 25, `varreu as lacunas das trilhas prontas (${total})`);
+});
+
+// X10 (Garimpo, produção, 30/11): na lição de perspectiva, o texto acima da lacuna dizia "uma linha horizontal chamada horizonte" e a lacuna pedia "horizonte". Ao mostrar a lacuna (web e
+// app recebem pela mesma função), sai a frase do enunciado, do contexto ou do trecho que diz a resposta; a frase com o espaço fica. Vale para as lições já guardadas.
+const perspectiva = {
+  tipo: 'lacuna', enunciado: 'Complete a frase.', contexto: 'No desenho em perspectiva, o olho enxerga uma linha horizontal chamada horizonte. Tudo some num ponto dela.',
+  trecho: 'As linhas paralelas se encontram no ponto de fuga, que fica sobre a linha do ___.', trechoTipo: 'frase', gabarito: ['horizonte', 'Horizonte'],
+  feedbackCorreto: 'Isso! O ponto de fuga fica no horizonte.', feedbackIncorreto: 'Pense na linha da altura dos olhos.',
+};
+
+test('X10: a lacuna mostrada não diz a resposta acima do espaço (contexto, enunciado ou outra frase do trecho); a frase com o espaço fica', () => {
+  const vista = apresentarExercicio(perspectiva);
+  assert.equal(vista.contexto, 'Tudo some num ponto dela.', 'sai só a frase que diz "horizonte"');
+  assert.equal(vista.trecho, perspectiva.trecho);
+  assert.equal(vista.enunciado, 'Complete a frase.');
+  const visivel = (exercicio) => [exercicio.enunciado, exercicio.contexto ?? '', (exercicio.trecho ?? '').replace(/_{3,}/g, '')].join(' ');
+  assert.equal(diz(visivel(vista), perspectiva.gabarito), false);
+
+  const noEnunciado = apresentarExercicio({ ...perspectiva, contexto: undefined, enunciado: 'Complete a frase: no desenho, há uma linha horizontal chamada horizonte.' });
+  assert.equal(noEnunciado.enunciado, ENUNCIADO_PADRAO_DA_LACUNA, 'o enunciado que só dizia a resposta vira o padrão');
+  assert.equal('contexto' in noEnunciado, false);
+
+  const noTrecho = apresentarExercicio({ ...perspectiva, contexto: undefined, trecho: `Há uma linha horizontal chamada Horizonte. ${perspectiva.trecho}` });
+  assert.equal(noTrecho.trecho, perspectiva.trecho, 'a frase do trecho sem o espaço que diz a resposta sai');
+
+  const soResposta = apresentarExercicio({ ...perspectiva, contexto: 'O nome dela é horizonte.' });
+  assert.equal('contexto' in soResposta, false, 'o contexto que só dizia a resposta sai');
+});
+
+test('X10: a lacuna que não diz a resposta acima do espaço é mostrada como veio (número da conta, plural pedido, palavra curta, outras lições)', () => {
+  const igual = (exercicio) => {
+    const vista = apresentarExercicio(exercicio);
+    for (const campo of ['enunciado', 'contexto', 'trecho']) assert.equal(vista[campo], exercicio[campo], `${campo}: ${exercicio[campo]}`);
+  };
+  igual({ ...perspectiva, contexto: 'No desenho em perspectiva, as linhas se encontram longe.' });
+  // Lição real do violão: o "2" da casa não é a resposta 2.
+  igual({ tipo: 'lacuna', enunciado: 'Complete a posição do acorde de Lá menor: o indicador fica na ___ corda, casa 2.', trecho: 'Indicador na ___ corda, casa 2.', gabarito: ['2', 'segunda'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Conte a partir da mais fina.' });
+  igual({ tipo: 'lacuna', enunciado: 'Write the plural of box.', contexto: 'Words ending in x take -es.', trecho: 'Two ___.', gabarito: ['boxes'], feedbackCorreto: 'Yes!', feedbackIncorreto: 'Add -es.' });
+  igual({ tipo: 'lacuna', enunciado: 'Complete com in, on ou at.', trecho: 'The book is ___ the table.', gabarito: ['on'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Em cima da mesa.' });
+  // A resposta repetida na frase do próprio espaço fica (ali não há o que aparar sem quebrar a frase).
+  igual({ tipo: 'lacuna', enunciado: 'Complete a frase.', trecho: 'A carne ganhou uma casquinha dourada: estava ficando ___.', gabarito: ['dourada'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Pense na cor.' });
+  // Os outros tipos de exercício não mudam.
+  const multipla = { tipo: 'multipla_escolha', enunciado: 'O horizonte é uma linha horizontal chamada horizonte?', opcoes: [{ id: 'a', texto: 'Sim' }, { id: 'b', texto: 'Não' }], gabarito: ['a'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Não.' };
+  assert.equal(apresentarExercicio(multipla).enunciado, multipla.enunciado);
+});
+
+test('X10: as trilhas prontas (demonstração e compartilhar) já mostram as lacunas sem a resposta acima do espaço', () => {
+  const lacunas = [...DEMOS.map((demo) => demo.plano), PYTHON, SOCORROS, FISICA, ORATORIA].flatMap(lacunasDaTrilha);
+  assert.ok(lacunas.length >= 15, `varreu as lacunas (${lacunas.length})`);
+  for (const lacuna of lacunas) {
+    const vista = apresentarExercicio(lacuna);
+    for (const campo of ['enunciado', 'contexto', 'trecho']) assert.equal(vista[campo], lacuna[campo] ?? undefined, `${campo} mudou em ${JSON.stringify(lacuna.gabarito)}: ${lacuna[campo]}`);
+  }
 });

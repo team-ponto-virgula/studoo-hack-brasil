@@ -289,7 +289,7 @@ function embaralhar<T extends Opcao>(itens: readonly T[], certa: readonly string
 
 /** O exercício como a pessoa vê: sem gabarito nem retornos, com os itens embaralhados e o tipo do trecho definido. */
 export function apresentarExercicio(exercicio: ExercicioInterno): ExercicioPublico {
-  const { enunciado, contexto, trecho, fala } = exercicio;
+  const { enunciado, contexto, trecho, fala } = exercicio.tipo === "lacuna" ? visivelDaLacunaSemAResposta(exercicio) : exercicio;
   const trechoTipo = trecho ? exercicio.trechoTipo ?? inferirTipoTrecho(trecho) : undefined;
   const base = {
     enunciado,
@@ -568,6 +568,8 @@ function conferirAberta(exercicio: Extract<ExercicioInterno, { tipo: "aberta" }>
 
 /** O que a lacuna mostra no lugar de uma dica que só entregava a resposta: manda a pessoa de volta ao conceito e ao exemplo da lição. */
 export const DICA_PADRAO_DA_LACUNA = "Releia o conceito e o exemplo desta lição: eles mostram o caminho.";
+/** O enunciado da lacuna quando todas as frases do enunciado diziam a resposta (ver `visivelDaLacunaSemAResposta`). */
+export const ENUNCIADO_PADRAO_DA_LACUNA = "Complete a frase.";
 
 /** O texto sem acento e em minúsculas, para comparar. */
 function semAcentoEmMinusculas(texto: string): string {
@@ -699,6 +701,26 @@ export function dicaDaLacunaSemAResposta(dica: string, gabarito: readonly string
   if (!textoDizARespostaDaLacuna(dica, gabarito)) return dica;
   const sobra = frasesDoConceito(dica).filter((frase) => !textoDizARespostaDaLacuna(frase, gabarito)).join(" ");
   return sobra !== "" && !textoDizARespostaDaLacuna(sobra, gabarito) ? sobra : DICA_PADRAO_DA_LACUNA;
+}
+
+/**
+ * O que a lacuna mostra em volta do espaço (enunciado, contexto e as frases do trecho sem o `___`) sem as frases que dizem uma resposta aceita (X10, 30/11: "uma linha horizontal chamada
+ * horizonte" acima da lacuna que pede "horizonte"). Vale ao mostrar o exercício, então cobre as lições já guardadas, a web e o app. A frase com o espaço fica; o enunciado que sobra vazio vira
+ * `ENUNCIADO_PADRAO_DA_LACUNA` e o contexto vazio sai.
+ * ponytail: conta só a resposta de palavra (3 letras ou mais, sem número) escrita igual, sem diferença de acento ou maiúscula. Número aparece na conta por outros motivos ("casa 2" na lacuna
+ * que pede 2), a palavra curta é de ligação e o plural é o que se pede ("o plural de box"); nesses casos o texto fica como veio.
+ */
+function visivelDaLacunaSemAResposta(exercicio: ExercicioInterno): Pick<ExercicioInterno, "enunciado" | "contexto" | "trecho" | "fala"> {
+  const respostas = exercicio.gabarito.filter((resposta) => !/\d/.test(resposta) && (resposta.match(/\p{L}/gu)?.length ?? 0) >= 3)
+    .map((resposta) => new RegExp(`(?<![\\p{L}\\d])${semAcentoEmMinusculas(resposta).match(/\p{L}+/gu)!.join("[^\\p{L}\\d]+")}(?![\\p{L}\\d])`, "u"));
+  const diz = (texto: string) => respostas.some((resposta) => resposta.test(semAcentoEmMinusculas(texto)));
+  const aparar = (texto: string | undefined) => {
+    if (!texto || !diz(texto)) return texto;
+    const frases = frasesDoConceito(texto);
+    const ficam = frases.filter((frase) => /_{3,}/.test(frase) || !diz(frase));
+    return ficam.length === frases.length ? texto : ficam.join(" ") || undefined;
+  };
+  return { enunciado: aparar(exercicio.enunciado) ?? ENUNCIADO_PADRAO_DA_LACUNA, contexto: aparar(exercicio.contexto), trecho: aparar(exercicio.trecho), fala: exercicio.fala };
 }
 
 /** O aviso de uma armadilha da lacuna (o nome popular, o falso cognato) que diz a resposta certa não serve: sem texto no lugar, o retorno fica com a dica da lição. */
