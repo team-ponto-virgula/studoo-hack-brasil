@@ -34,10 +34,10 @@ FIM DO VÍDEO -->
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/img/celular-1-pedido.webp" alt="Studoo no celular: a tela O que você quer aprender, com o pedido Porcentagem para a prova de matemática escrito num bilhete, a opção Usar foto do caderno ou arquivo, que aceita foto, PDF, DOCX ou CSV, as fitas de ideias e o botão Montar minha trilha" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-2-licao-com-fonte.webp" alt="Studoo no celular: a lição O que é porcentagem, na etapa 1 de 4. O Stu explica, a lição indica Baseado no seu material, e o cartão Fonte do seu material mostra o trecho da página 1 do caderno enviado: Porcentagem é uma fração com denominador 100" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-3-ponte.webp" alt="Studoo no celular: o reforço Outro jeito de entender, que parte da resposta errada 0,04 e abre o passo 1 de 3, Outro caminho, numa ponte de três tábuas que leva de volta ao exercício" width="210"></td>
-    <td align="center" width="25%"><img src="docs/img/celular-4-ensine-ao-stu.webp" alt="Studoo no celular: o retorno da etapa Ensine ao Stu, com os cartões O que fez sentido, O que revisar, Leve a ideia adiante e Próximo passo, e o botão Concluir lição" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-1-pedido.webp" alt="Studoo no celular: a tela O que você quer aprender, com o pedido Porcentagem para a prova de matemática escrito num bilhete, a opção Usar foto do caderno ou arquivo, que aceita foto, PDF, DOCX ou CSV, as fitas de ideias com o Stu e o botão Montar minha trilha" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-2-licao-com-fonte.webp" alt="Studoo no celular: a lição Porcentagem e fração, na etapa 1 de 4. O Stu explica que porcentagem é uma fração com denominador 100, a lição indica Baseado no seu material, e o cartão Fonte do seu material mostra o trecho da página 1 do caderno enviado: Porcentagem é uma fração com denominador 100" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-3-ponte.webp" alt="Studoo no celular: o reforço Outro jeito de entender, que parte da resposta errada 0,06 e abre o passo 1 de 3, Outro caminho, numa ponte de três tábuas entre Onde travou e Exercício" width="210"></td>
+    <td align="center" width="25%"><img src="docs/img/celular-4-ensine-ao-stu.webp" alt="Studoo no celular: o retorno da etapa Ensine ao Stu, com os cartões O que fez sentido, O que revisar e Leve a ideia adiante, e o botão Concluir lição" width="210"></td>
   </tr>
   <tr>
     <td align="center" valign="top"><b>1. Peça ou envie</b><br>Um assunto, uma foto do caderno, um PDF, DOCX ou CSV.</td>
@@ -96,8 +96,8 @@ Por isso o Studoo funciona inteiro no celular, começa sem cadastro e lê a foto
 
 <table>
   <tr>
-    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Web, em tela de computador: o mapa da trilha Porcentagem, uma fita azul com uma de cinco lições concluídas, as marcas Ponte construída e Vale rever, e o bilhete da lição 2 com o botão Começar"></td>
-    <td width="29%"><img src="docs/img/celular-5-mapa.webp" alt="Web, em tela de celular: o mapa da mesma trilha, com uma de cinco lições concluídas, o bilhete da lição 2 e a barra de abas"></td>
+    <td width="71%"><img src="docs/img/web-mapa.webp" alt="Web, em tela de computador: o mapa da trilha Porcentagem, uma fita azul com uma de quatro lições concluídas, as marcas Ponte construída e Vale rever, e o bilhete da lição 2 com o botão Começar"></td>
+    <td width="29%"><img src="docs/img/celular-5-mapa.webp" alt="Web, em tela de celular: o mapa da mesma trilha, com uma de quatro lições concluídas, o bilhete da lição 2 e a barra de abas"></td>
   </tr>
 </table>
 <p align="center"><sub>O mapa da mesma trilha na demo pública, em tela de computador e de celular. O progresso fica no servidor, então a conta continua de onde parou em qualquer aparelho.</sub></p>
