@@ -101,17 +101,17 @@ test('Mídia da própria pessoa: o token só para o host da API e só nas imagen
   const comunidade = await ler('apps/mobile/src/comunidade.tsx');
   assert.doesNotMatch(comunidade, /daDona/, 'cartões e perfis de outras pessoas vão sem o token');
   const conf = await ler('apps/mobile/src/configuracoes.tsx');
-  // Recebida continua recebida mesmo sem o nome de quem compartilhou (banca P0-3): só a trilha própria (null) é da dona.
-  assert.match(conf, /daDona=\{recebidaDe == null\}/);
+  // A capa pertence à dona da cópia, inclusive nas trilhas recebidas.
+  assert.match(conf, /<CapaDaTrilha [^>]*capa=\{conf\.capa\}[^>]* daDona \/>/);
+  assert.match(conf, /source=\{daDona \? fonteDaMidiaDaDona\(foto\) : \{ uri: foto \}\}/);
   // Minhas trilhas e o alto do mapa: a capa com foto da própria trilha vai com a sessão (em revisão, sem ela sobrava o bloco
-  // liso na cor do tema). As três capas da trilha em estudo.tsx; a recebida vai sem o token.
+  // liso na cor do tema). As três capas de estudo.tsx ficam nas telas da própria conta.
   const estudo = await ler('apps/mobile/src/estudo.tsx');
   const capasDaTrilha = estudo.match(/<CapaDaTrilha [^>]*\/>/g) ?? [];
   assert.equal(capasDaTrilha.length, 3, 'destaque, cartão e alto do mapa');
-  for (const capa of capasDaTrilha) assert.match(capa, /daDona=\{!plano\.recebida\}/);
+  for (const capa of capasDaTrilha) assert.match(capa, / daDona \/>/);
   // O "Sua foto" da galeria de capas, como a prévia das configurações.
-  assert.match(conf, /<GaleriaDeCapas [^>]*daDona=\{recebidaDe == null\}/);
-  assert.match(conf, /<CapaDaTrilha semente=\{semente\} tema=\{tema\} capa=\{opcao\.id\} estilo=\{confEstilos\.opcaoCapa\} daDona=\{daDona\} \/>/);
+  assert.match(conf, /<CapaDaTrilha semente=\{semente\} tema=\{tema\} capa=\{opcao\.id\} estilo=\{confEstilos\.opcaoCapa\} daDona \/>/);
   // A foto que não abre dá lugar à capa padrão do tema, e não ao fundo liso.
   assert.match(conf, /onError=\{\(\) => setFalhou\(tentativa\)\}/);
   assert.match(conf, /\{foto && falhou !== tentativa \? \(/);

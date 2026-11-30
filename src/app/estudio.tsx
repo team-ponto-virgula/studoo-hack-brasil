@@ -96,9 +96,12 @@ export function MaterialParaTrilha({
   mostrarCabeca = true,
   aoDesconectar,
   aoMudarLeitura,
+  ativo = true,
 }: {
   objetivo: string;
   onProposta: (p: PropostaPlano) => void;
+  /** O modo material está à vista no pedido: uma proposta que chega com ele oculto não assume a tela (como no app). */
+  ativo?: boolean;
   mostrarCabeca?: boolean;
   aoDesconectar?: () => void;
   aoMudarLeitura?: (lendo: boolean) => void;
@@ -112,6 +115,10 @@ export function MaterialParaTrilha({
   const emExecucao = useRef(false);
   const [erro, setErro] = useState('');
   const vivo = useRef(true);
+  // A proposta só navega se o pedido ainda é o mesmo de quando foi pedida: mesmo modo e mesmo objetivo (paridade com o app).
+  const objetivoDoMaterial = objetivo.trim() || m.objetivo;
+  const pedidoAtual = useRef({ objetivoDoMaterial, ativo });
+  pedidoAtual.current = { objetivoDoMaterial, ativo };
   const inputArquivoRef = useRef<HTMLInputElement>(null);
   const inputCameraRef = useRef<HTMLInputElement>(null);
   const acoesMaterialRef = useRef<HTMLDivElement>(null);
@@ -329,11 +336,9 @@ export function MaterialParaTrilha({
                 disabled={ocupado}
                 onClick={() =>
                   void executar(async () => {
-                    const p = await cliente.proporMaterial(
-                      material.id,
-                      objetivo.trim() || m.objetivo,
-                    );
-                    if (vivo.current) onProposta(p);
+                    const pedido = objetivoDoMaterial;
+                    const p = await cliente.proporMaterial(material.id, pedido);
+                    if (vivo.current && pedidoAtual.current.ativo && pedidoAtual.current.objetivoDoMaterial === pedido) onProposta(p);
                   }, false, 'proposta', true)
                 }
               >

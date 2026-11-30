@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LIMITES_GERACAO } from '@studoo/contratos';
-import { METAS_LICOES_DIA, type EstadoOnboarding, type MetaLicoesDia, type ResumoRetencao } from '@studoo/contratos/onboarding';
+import { METAS_LICOES_DIA, objetivoParaMaterialOnboarding, type EstadoOnboarding, type MetaLicoesDia, type ResumoRetencao } from '@studoo/contratos/onboarding';
 import { METAS_VISUAIS_ONBOARDING } from '@studoo/contratos/onboarding-visual';
 import { Icone } from '../../ui';
 import { SemMusica } from '../conheca/ilhas/sem-musica';
@@ -11,7 +11,6 @@ import { estiloVisualOnboarding } from './visual';
 import './jornada.css';
 
 const metas = METAS_VISUAIS_ONBOARDING;
-export const OBJETIVO_MATERIAL_ONBOARDING = 'Quero estudar a partir de um material';
 export type PreparacaoPrimeiroEstudo = { objetivo: string; metaLicoesDia: MetaLicoesDia; material: boolean };
 
 export function MetasDoEstudo({ valor, mudar, desativado = false, prefixo = 'onboarding' }: {
@@ -47,7 +46,7 @@ export function PrepararPrimeiroEstudo({ estado, ocupado, erro, preparar, adiar 
     if (passo === 'objetivo') {
       if (objetivo.trim().length < LIMITES_GERACAO.objetivoMin) { setInvalido(true); campo.current?.focus(); return; }
       setMaterial(false); setInvalido(false); setPasso('meta');
-    } else preparar({ objetivo: material ? objetivo.trim() || OBJETIVO_MATERIAL_ONBOARDING : objetivo.trim(), metaLicoesDia: meta, material });
+    } else preparar({ objetivo: material ? objetivoParaMaterialOnboarding(objetivo) : objetivo.trim(), metaLicoesDia: meta, material });
   }
 
   return <main className="jornada-preparo" id="conteudo-principal" aria-busy={ocupado} data-sem-musica style={estiloVisualOnboarding}>

@@ -199,6 +199,23 @@ test('primeiras conclusões agregam uma data, repetições não duplicam, e o fu
   assert.equal(indicadoresDosDias(datas, fuso, new Date('2026-11-27T04:00:00Z')).diasDeEstudo, 3);
 });
 
+test('#210: trocar o fuso não apaga dia de estudo confirmado, nem para trás nem para frente', () => {
+  // Concluída em Kiritimati (UTC+14) às 13h08 UTC de 30/11: o dia gravado é 01/12. Em São Paulo, ainda é 30/11.
+  const agora = new Date('2026-11-30T13:08:00Z');
+  assert.equal(dataLocalDoEstudo(agora, 'Pacific/Kiritimati'), '2026-12-01');
+  const recuando = indicadoresDosDias(['2026-12-01'], 'America/Sao_Paulo', agora);
+  assert.deepEqual(recuando, { diasSeguidos: 1, diasDeEstudo: 1, diasRecentes: ['2026-11-30'] }, 'a conclusão de hoje não convive com zero dias');
+  // Com um dia gravado ontem e o "futuro" valendo como hoje, a sequência segue.
+  assert.equal(indicadoresDosDias(['2026-11-29', '2026-12-01'], 'America/Sao_Paulo', agora).diasSeguidos, 2);
+  // Dois dias gravados diferentes continuam dois no total, mesmo caindo no mesmo dia do novo fuso; o dia repetido conta uma vez.
+  const doisDias = indicadoresDosDias(['2026-11-30', '2026-12-01', '2026-12-01'], 'America/Sao_Paulo', agora);
+  assert.equal(doisDias.diasDeEstudo, 2);
+  assert.equal(doisDias.diasSeguidos, 1);
+  assert.deepEqual(doisDias.diasRecentes, ['2026-11-30']);
+  // Avançando o fuso (São Paulo → Kiritimati), nada muda de lugar.
+  assert.deepEqual(indicadoresDosDias(['2026-11-29', '2026-11-30'], 'Pacific/Kiritimati', agora), { diasSeguidos: 2, diasDeEstudo: 2, diasRecentes: ['2026-11-30', '2026-11-29'] });
+});
+
 test('nova ordem de etapas e retomada numérica antiga da prática', () => {
   const etapas = etapasDaLicao({ exercicio: { tipo: 'lacuna' }, pratica: {} });
   assert.deepEqual(etapas.map(x => x.tipo), ['conceito', 'exemplo', 'exercicio', 'ensino', 'pratica']);
