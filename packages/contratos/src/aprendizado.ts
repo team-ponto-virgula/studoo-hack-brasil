@@ -182,7 +182,8 @@ interface Enunciado {
  * - `aberta`: a explicação, com pelo menos `minimo` caracteres.
  */
 export type ExercicioPublico = Enunciado & (
-  | { tipo: "lacuna" }
+  /** `tituloEntrega`: o título da lição diz a resposta da lacuna, e a tela não mostra o título durante ela (X10). */
+  | { tipo: "lacuna"; tituloEntrega?: true }
   | { tipo: "multipla_escolha"; opcoes: Opcao[] }
   | { tipo: "ordenar"; itens: Opcao[] }
   | { tipo: "associar"; esquerda: Opcao[]; direita: Opcao[] }

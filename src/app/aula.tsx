@@ -861,7 +861,8 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
             </div>
             <span className="aula-posicao" aria-hidden="true">{andamento}</span>
           </div>
-          <p className="aula-titulo-topo">{semQuebrarHifen(textoSemFormulas(licao.titulo))}</p>
+          {/* X10: na lacuna cuja resposta está no título da lição, o topo diz só "Exercício". */}
+          <p className="aula-titulo-topo">{exercicio?.tipo === 'lacuna' && exercicio.tituloEntrega ? t.exercicio : semQuebrarHifen(textoSemFormulas(licao.titulo))}</p>
           {aviso && <p className="estudio-selo">{aviso}</p>}
         </div>
         {/* O som, sempre à vista no alto da aula (spec 12): abre a folha por cima da lição. */}

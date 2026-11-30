@@ -3,6 +3,7 @@
 // lição já guardada. Este teste cobre a conta, o gerador, o retorno do erro, o pedido à IA e as trilhas prontas (demonstração e IA falsa).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 // Os erros HTTP carregam o cliente do banco ao importar; este teste não toca no banco, então um endereço fictício basta.
 process.env.DATABASE_URL ??= 'postgresql://teste:teste@127.0.0.1:5432/teste';
@@ -423,4 +424,23 @@ test('X10: as trilhas prontas (demonstração e compartilhar) já mostram as lac
     const vista = apresentarExercicio(lacuna);
     for (const campo of ['enunciado', 'contexto', 'trecho']) assert.equal(vista[campo], lacuna[campo] ?? undefined, `${campo} mudou em ${JSON.stringify(lacuna.gabarito)}: ${lacuna[campo]}`);
   }
+});
+
+// X10, outro caminho (Garimpo, 30/11): na mesma lição, o topo da aula mostrava o título "Marque a linha do horizonte" durante a lacuna "linha do ___". O servidor conhece o título e o gabarito:
+// a lacuna cujo título diz a resposta (mesma conta do texto acima do espaço) vem marcada, e a web troca o título do topo por "Exercício" durante ela.
+test('X10: a lacuna cujo título da lição diz a resposta vem com tituloEntrega; sem título, com título que não diz, ou noutro tipo, não', () => {
+  const lacuna = { ...perspectiva, contexto: undefined, trecho: 'A altura dos olhos fica na linha do ___.' };
+  assert.equal(apresentarExercicio(lacuna, 'Marque a linha do horizonte').tituloEntrega, true, 'o caso da produção');
+  assert.equal(apresentarExercicio(lacuna, 'HORIZONTE e ponto de fuga').tituloEntrega, true, 'sem diferença de maiúscula');
+  assert.equal('tituloEntrega' in apresentarExercicio(lacuna, 'Desenhe um cubo em perspectiva'), false);
+  assert.equal('tituloEntrega' in apresentarExercicio(lacuna), false, 'sem título (a ponte), nada muda');
+  assert.equal('tituloEntrega' in apresentarExercicio({ tipo: 'lacuna', enunciado: 'Complete.', trecho: 'Indicador na ___ corda.', gabarito: ['2', 'segunda'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Conte.' }, 'Acorde de Lá menor: casa 2'), false, 'número no título não conta');
+  const multipla = { tipo: 'multipla_escolha', enunciado: 'Onde fica o ponto de fuga?', opcoes: [{ id: 'a', texto: 'No horizonte' }, { id: 'b', texto: 'No chão' }], gabarito: ['a'], feedbackCorreto: 'Isso!', feedbackIncorreto: 'Não.' };
+  assert.equal('tituloEntrega' in apresentarExercicio(multipla, 'Marque a linha do horizonte'), false, 'só a lacuna');
+
+  const raiz = new URL('../', import.meta.url);
+  const servico = readFileSync(new URL('src/servidor/aprendizado/servico.ts', raiz), 'utf8');
+  assert.match(servico, /apresentarExercicio\(item, licao\.titulo\)/, 'a lição apresentada passa o título');
+  const aula = readFileSync(new URL('src/app/aula.tsx', raiz), 'utf8');
+  assert.match(aula, /className="aula-titulo-topo">\{exercicio\?\.tipo === 'lacuna' && exercicio\.tituloEntrega \? t\.exercicio : /, 'a web troca o título do topo por "Exercício"');
 });
