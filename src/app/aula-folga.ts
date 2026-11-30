@@ -35,7 +35,9 @@ export function useFolgaDaEtapa(ativo: boolean) {
     const observador = new ResizeObserver(conferir);
     observador.observe(el);
     for (const filho of el.children) observador.observe(filho);
-    return () => observador.disconnect();
+    // No computador a área livre vem da altura da janela (medirEtapa): mudar só a altura não muda o tamanho do miolo nem dos filhos.
+    window.addEventListener('resize', conferir);
+    return () => { observador.disconnect(); window.removeEventListener('resize', conferir); };
   });
   return { miolo, folga };
 }

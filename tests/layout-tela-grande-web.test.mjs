@@ -37,4 +37,27 @@ test('a folga mede a área até o rodapé na tela: o Stu do Exemplo continua apa
   assert.match(hook, /querySelector<HTMLElement>\('\.aula-rodape'\)/);
   assert.match(hook, /window\.innerHeight - miolo\.getBoundingClientRect\(\)\.top - rodape/);
   assert.match(hook, /livre: Math\.max\(miolo\.clientHeight, naTela\)/, 'no celular o miolo já vai até o rodapé: a conta não muda');
+  // A área vem da altura da janela: mudar só a altura (sem mudar o miolo) também confere de novo, e a limpeza tira o ouvinte.
+  assert.match(hook, /window\.addEventListener\('resize', conferir\);/);
+  assert.match(hook, /window\.removeEventListener\('resize', conferir\);/);
+});
+
+test('medirEtapa real: mudar só a altura da janela muda a área livre, com o miolo e os filhos do mesmo tamanho', async () => {
+  const ts = (await import('typescript')).default;
+  const vm = await import('node:vm');
+  const fonte = ts.transpileModule(ler('src/app/aula-folga.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  class HTMLElement {}
+  const filho = Object.assign(new HTMLElement(), { dataset: {}, getBoundingClientRect: () => ({ height: 300 }) });
+  const rodape = { getBoundingClientRect: () => ({ height: 80 }) };
+  // No computador o miolo não cresce: a altura dele é a do conteúdo.
+  const miolo = { children: [filho], clientHeight: 300, getBoundingClientRect: () => ({ top: 120 }), parentElement: { querySelector: () => rodape } };
+  const janela = { innerHeight: 1080 };
+  const contexto = { exports: {}, require: () => ({}), window: janela, HTMLElement, getComputedStyle: () => ({ display: 'block', position: 'static', rowGap: '18px' }) };
+  vm.runInNewContext(fonte, contexto);
+  const { medirEtapa } = contexto.exports;
+  assert.deepEqual({ ...medirEtapa(miolo) }, { livre: 1080 - 120 - 80, usado: 300 });
+  janela.innerHeight = 560;
+  assert.deepEqual({ ...medirEtapa(miolo) }, { livre: 560 - 120 - 80, usado: 300 }, 'a área acompanha a janela, sem o conteúdo mudar de tamanho');
+  // No celular o miolo já vai até o rodapé: a medida é a de sempre (a maior das duas).
+  assert.equal(medirEtapa({ ...miolo, clientHeight: 700 }).livre, 700);
 });
