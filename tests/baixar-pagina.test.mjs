@@ -20,6 +20,7 @@ const { APK_PADRAO, TESTFLIGHT_PADRAO, linksDoSite, tamanhoDoApk } = await impor
 const { svgDoQr } = await import('../src/app/conheca/qr.ts');
 const { textos } = await import('../src/app/conheca/textos.ts');
 const { ORIGEM_APP_STUDOO } = await import('../src/enderecos-publicos.ts');
+const { enderecoParaExperimentar } = await import('../src/app/conheca/continuacao.ts');
 
 const ORIGEM = 'https://hellostudoo.com.br';
 const pagina = (aparelho, links = linksDoSite({}), origem = ORIGEM) => renderToStaticMarkup(createElement(PaginaBaixar, { aparelho, links, origem }));
@@ -97,7 +98,9 @@ test('QR de cada cartão só no computador: Android para o APK, iPhone para o co
 
 test('embaixo: "Prefere não instalar? Experimentar sem conta" (app) e o link da política', () => {
   const html = pagina('android');
-  assert.match(html, new RegExp(`Prefere não instalar\\? <a class="baixar__visitante" href="${ORIGEM_APP_STUDOO}">Experimentar sem conta</a>`));
+  // X6: o link abre a sessão de visitante direto (/conheca/continuar#iniciar=1), como no /conheca; a raiz do app mandava ao /login.
+  assert.equal(enderecoParaExperimentar(), `${ORIGEM_APP_STUDOO}/conheca/continuar#iniciar=1`);
+  assert.ok(html.includes(`Prefere não instalar? <a class="baixar__visitante" href="${enderecoParaExperimentar()}">Experimentar sem conta</a>`));
   assert.match(html, /<a href="\/privacidade">Política de privacidade<\/a>/);
   assert.match(html, /<h1 class="baixar__titulo">Baixe o Studoo<\/h1>/);
 });
