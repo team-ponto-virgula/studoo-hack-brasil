@@ -28,38 +28,38 @@
     {
       "id": "heroi-1-iphone",
       "plataforma": "iphone",
-      "arquivo": "heroi-1-iphone-pedido-fotografia.png",
-      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go com o JS do build 4, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "iphone-80-ilha-nova-trilha.png",
+      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go 58.0.7 com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): tela Nova trilha, com as fitas das ideias e sem teclado"
     },
     {
       "id": "heroi-1-android",
       "plataforma": "android",
-      "arquivo": "heroi-1-android-pedido-fotografia.png",
-      "origem": "Android, emulador Pixel 6 (Android 15), build de debug do projeto, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "android-80-ilha-nova-trilha.png",
+      "origem": "Android, emulador Pixel (Android 15, API 35, 720×1560), build de debug do projeto com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): tela Nova trilha, com as fitas das ideias e sem teclado"
     },
     {
       "id": "heroi-2-iphone",
       "plataforma": "iphone",
-      "arquivo": "heroi-2-iphone-proposta-pronta.png",
-      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go com o JS do build 4, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "iphone-94-criacao-mapa-ao-voltar.png",
+      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go 58.0.7 com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): trilha \"Frações: do inteiro à soma\" recém-criada, mapa com a lição 1 como a próxima (0 de 6)"
     },
     {
       "id": "heroi-2-android",
       "plataforma": "android",
-      "arquivo": "heroi-2-android-proposta-pronta.png",
-      "origem": "Android, emulador Pixel 6 (Android 15), build de debug do projeto, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "android-94-criacao-mapa-ao-voltar.png",
+      "origem": "Android, emulador Pixel (Android 15, API 35, 720×1560), build de debug do projeto com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): trilha \"Frações: do inteiro à soma\" recém-criada, mapa com a lição 1 como a próxima (0 de 6)"
     },
     {
       "id": "heroi-3-iphone",
       "plataforma": "iphone",
-      "arquivo": "heroi-3-iphone-licao-acerto.png",
-      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go com o JS do build 4, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "iphone-97-resposta-certa.png",
+      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go 58.0.7 com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): lição \"O que o numerador e o denominador contam\", resposta certa e o Stu comemorando"
     },
     {
       "id": "heroi-3-android",
       "plataforma": "android",
-      "arquivo": "heroi-3-android-licao-acerto.png",
-      "origem": "Android, emulador Pixel 6 (Android 15), build de debug do projeto, rodada 45277267126 (teste/landing-heroi), trilha \"Fotografia com o celular\""
+      "arquivo": "android-97-resposta-certa.png",
+      "origem": "Android, emulador Pixel (Android 15, API 35, 720×1560), build de debug do projeto com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): lição \"O que o numerador e o denominador contam\", resposta certa e o Stu comemorando"
     },
     {
       "id": "momento-1",
@@ -70,26 +70,26 @@
     {
       "id": "momento-2",
       "plataforma": "iphone",
-      "arquivo": "05b-iphone-ponte.png",
-      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go com o JS do build 4, rodada 45137054494 (teste/final-n2)"
+      "arquivo": "iphone-98-ponte-passo-1.png",
+      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go 58.0.7 com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): ponte da lição \"O que o numerador e o denominador contam\", passo 1 de 3 (\"Outro caminho\")"
     },
     {
       "id": "momento-3",
       "plataforma": "android",
-      "arquivo": "06-android-ensine-ao-stu.png",
-      "origem": "Android, emulador Pixel 6 (Android 15), build de debug do projeto, rodada 45137054494 (teste/final-n2)"
+      "arquivo": "android-99-ensine-retorno-do-stu.png",
+      "origem": "Android, emulador Pixel (Android 15, API 35, 720×1560), build de debug do projeto com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): retorno do Stu à explicação escrita no \"Ensine ao Stu\" (\"O que fez sentido\" e \"O que revisar\")"
     },
     {
       "id": "momento-4",
       "plataforma": "iphone",
-      "arquivo": "03-iphone-mapa-da-trilha.png",
-      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go com o JS do build 4, rodada 45124218880 (teste/final-wk4)"
+      "arquivo": "iphone-10-mapa-da-trilha.png",
+      "origem": "iPhone, simulador iPhone 17 Pro (iOS 26.5), Expo Go 58.0.7 com o JS da main (21d01c97), rodada 46294251035 (capturas nativas, IA simulada, conta sintética): mapa da trilha \"Inglês para viagem\", 2 de 7 lições feitas e a lição 3 como a próxima"
     },
     {
       "id": "janela-4",
       "plataforma": "web",
-      "arquivo": "mapa-1024x684.png",
-      "origem": "Web, Chromium em 1024 × 684 a 2×, servidor de ensaio da worktree web-landing (IA falsa): a trilha \"Inglês para viagem\" (a mesma da captura do iPhone) com 2 de 7 lições feitas, conta de visitante nova, mapa no alto"
+      "arquivo": "mapa-web-ingles-1024x684.png",
+      "origem": "Web, Chromium 159 (Playwright) em 1024 × 684 a 2×, build de produção local da main (711dc396) com IA falsa e a conta sintética no mesmo preparo da rodada nativa 46294251035: a trilha \"Inglês para viagem\" (a mesma da captura do iPhone) com 2 de 7 lições feitas, mapa no alto"
     }
   ],
   "avif": {

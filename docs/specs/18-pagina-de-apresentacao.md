@@ -325,6 +325,13 @@ Capturas nativas do build 4 (simulador do iPhone ou emulador do Android, com a o
 | S2, momento 3 | `06-android-ensine-ao-stu.png` | Final: abre em "O que fez sentido", com os vistos |
 | S2, momento 4 | `03-iphone-mapa-da-trilha.png`, ao lado da mesma trilha no site, numa janela de navegador desenhada pelo Studoo (a captura da web é real) | Aceita. Um mapa com "Compartilhar" no lugar de "Em revisão" seria melhor, mas não bloqueia |
 
+**Troca de 30/11 (visual Fita, a pedido do dono).** As capturas do herói, dos momentos 2, 3 e 4 e a janela do momento 4 passam a ser as da conferência nativa da `main` (`21d01c97`, rodada 46294251035: simulador de iPhone 17 Pro e emulador de Android, IA simulada e conta sintética; por isso as telas de lição levam o aviso "Modo demonstração"). O arquivo e a origem de cada uma estão em `scripts/capturas-landing.json`:
+- Herói 1: a tela Nova trilha, sem teclado (`80-ilha-nova-trilha`). Herói 3: a resposta certa (`97-resposta-certa`).
+- Herói 2: o mapa da trilha recém-criada, "Frações: do inteiro à soma" (`94-criacao-mapa-ao-voltar`), no lugar da proposta, que traz o aviso de trilha repetida.
+- Momento 2: a ponte, passo 1 de 3 (`98-ponte-passo-1`, iPhone). Momento 3: o retorno do Stu (`99-ensine-retorno-do-stu`, Android). Momento 4: o mapa "Inglês para viagem", 2 de 7 (`10-mapa-da-trilha`, iPhone).
+- Janela do momento 4: captura da web feita num build local da `main` (`711dc396`), com o mesmo preparo de dados da rodada nativa: é a mesma trilha da captura do iPhone.
+- **Momento 1 continua a captura de 23/11** (rodada 45307040390, anterior à Fita): a conferência nativa não cobre a lição feita a partir de um material. Uma captura nova, com IA real e sem o aviso, é só troca de arquivo.
+
 **Regras de uso:**
 - **As capturas nativas não são recortadas** (decisão do Lead). A barra de status de cada sistema fica.
 - **Cada celular mostra capturas de uma plataforma só.** No herói, quem abre no Android vê as três do Android, e os outros veem as três do iPhone.
