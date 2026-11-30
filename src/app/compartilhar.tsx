@@ -549,8 +549,7 @@ export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = fal
                 <p className="folha-trilha__por"><Avatar nome={previa.perfil.nome} cor={previa.perfil.cor} foto={previa.perfil.foto} />{m.compartilhadaPor(previa.perfil.nome)}</p>
               )}
             </div>
-            <p className="folha-texto">{m.doZero}</p>
-            <p className="folha-texto">{m.avisoLink}</p>
+            <p className="folha-texto">{m.doZero} {m.avisoLink}</p>
             {previa.deMaterial && (
               <div className="folha-aviso" role="note">
                 <p>{previa.tituloTemNomeDoArquivo ? m.avisoMaterialComTitulo : m.avisoMaterial}</p>

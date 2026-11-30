@@ -147,7 +147,7 @@ test('web e app explicam o link e os dados públicos antes de criar ou publicar'
   assert.equal(comunidade.niveis.link.titulo, 'Qualquer pessoa com o link');
   assert.match(comunidade.niveis.link.texto, /encaminhado.*sem entrar/);
   assert.match(compartilhar.doZero, /nome.*foto aprovada.*resumo/);
-  assert.match(compartilhar.avisoLink, /encaminhado.*retirar o link.*cópias.*continuam/);
+  assert.match(compartilhar.avisoLink, /encaminhado.*retirar o link.*cópias/i);
   for (const caminho of ['src/app/compartilhar.tsx', 'apps/mobile/src/social.tsx']) {
     const fonte = await ler(caminho);
     assert.match(fonte, /\{m\.doZero\}[\s\S]*?\{m\.avisoLink\}[\s\S]*?void criarLink\(\)/, caminho);

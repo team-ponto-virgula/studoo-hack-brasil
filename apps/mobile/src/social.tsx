@@ -686,6 +686,7 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
   const [status, setStatus] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const titulo = useRef<ComponentRef<typeof Text>>(null);
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduzir = useMovimentoReduzido();
   const sistema = temFolhaDoSistema();
@@ -836,8 +837,7 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
                     </View>
                   )}
                 </View>
-                <Text style={socialEstilos.folhaTexto}>{m.doZero}</Text>
-                <Text style={socialEstilos.folhaTexto}>{m.avisoLink}</Text>
+                <Text style={socialEstilos.folhaTexto}>{m.doZero} {m.avisoLink}</Text>
                 {previa.deMaterial && (
                   <View style={socialEstilos.aviso} accessibilityRole="text">
                     <Text style={socialEstilos.avisoTexto}>{previa.tituloTemNomeDoArquivo ? m.avisoMaterialComTitulo : m.avisoMaterial}</Text>
@@ -846,7 +846,8 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
                 )}
                 {erro && <Text accessibilityRole="alert" style={socialEstilos.erro}>{textoDoErro(erro)}</Text>}
                 <AcoesDaFolha>
-                  <Botao rotulo={ocupado ? m.criando : m.criarLink} testID="criar-link" ocupado={ocupado} acao={() => void criarLink()} />
+                  <Botao rotulo={ocupado ? m.criando : m.criarLink} testID="criar-link" ocupado={ocupado} estilo={width <= 600 ? { width: '100%' } : undefined}
+                    acao={() => void criarLink()} />
                 </AcoesDaFolha>
               </>
             )}

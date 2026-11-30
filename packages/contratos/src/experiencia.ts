@@ -355,8 +355,8 @@ export const mensagens = {
         oQueVai: 'O que vai junto',
         contagem: (licoes: number, partes: number) =>
             `${licoes} ${licoes === 1 ? 'lição' : 'lições'} em ${partes} ${partes === 1 ? 'parte' : 'partes'}`,
-        doZero: 'Quem abrir vê seu nome, sua foto aprovada e seu resumo, se você tiver preenchido. Suas respostas e seu progresso ficam privados.',
-        avisoLink: 'Qualquer pessoa com o link pode abrir a trilha, inclusive se ele for encaminhado. Se você retirar o link, as cópias que outras pessoas já fizeram continuam com elas.',
+        doZero: 'Seu nome, sua foto aprovada e seu resumo ficam visíveis. Respostas e progresso ficam privados.',
+        avisoLink: 'Qualquer pessoa com o link pode abrir, inclusive se ele for encaminhado. Retirar o link mantém as cópias já feitas.',
         /** Na folha "Compartilhar perfil": o que o perfil público mostra. */
         perfilMostra: `Quem abrir vê seu nome, sua foto, seu resumo, seus interesses e as trilhas que você mostra no perfil. Seu ${EMAIL} nunca aparece.`,
         avisoMaterial: 'Esta trilha veio de um material seu. Vão junto os trechos citados nas lições e as páginas de onde vieram. O arquivo, o nome dele e as fotos das páginas não vão.',
