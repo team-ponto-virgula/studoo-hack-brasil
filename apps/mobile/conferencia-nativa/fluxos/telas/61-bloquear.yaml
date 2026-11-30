@@ -88,6 +88,9 @@ name: 61-bloquear
     speed: 50
     centerElement: true
     waitToSettleTimeoutMs: 500
+# O botão pelo nome acessível, "Desbloquear <nome>", como o "Bloquear .*" acima: no iPhone, o Maestro só lê esse nome, que o
+# texto "Desbloquear" não cobre inteiro (execuções 46247838384 e 46294251035: "Element not found: Text matching regex:
+# Desbloquear").
 - runFlow:
     when:
       visible:
@@ -95,7 +98,7 @@ name: 61-bloquear
     commands:
       - tapOn:
           waitToSettleTimeoutMs: 1000
-          text: "Desbloquear"
+          text: "Desbloquear .*"
 - extendedWaitUntil:
     visible:
       id: bloqueadas-vazia

@@ -230,6 +230,10 @@ preparar_aparelho() {
   adb -s "$id" shell settings put secure anr_show_background 0 || true
   adb -s "$id" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
   echo "Janelas de erro do sistema: hide_error_dialogs=$(adb -s "$id" shell settings get global hide_error_dialogs | tr -d '\r'), anr_show_background=$(adb -s "$id" shell settings get secure anr_show_background | tr -d '\r')"
+  # "Tempo para agir" (Acessibilidade) em 1 minuto: o aviso com ação o respeita (interface.tsx, useAvisoDoAppRaiz). O toque
+  # em "Bloquear" e em "Enviar" espera a tela assentar, e cada leitura dela leva de 7 a 20 s aqui: na execução 46294251035,
+  # o toque levou 10,9 s, e o aviso de 7 s ("Pessoa bloqueada.", "Denúncia enviada") já tinha saído (fluxos 61 e 62).
+  adb -s "$id" shell settings put secure accessibility_interactive_ui_timeout_ms 60000 || true
 
   # A API (HTTPS) e a cache do Metro chegam ao emulador como 127.0.0.1, como no iPhone.
   adb -s "$id" reverse "tcp:$PORTA_API" "tcp:$PORTA_API" > /dev/null

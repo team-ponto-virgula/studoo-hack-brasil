@@ -70,7 +70,7 @@ O contraste, foco, teclado, leitor de tela, texto ampliado e as áreas seguras p
 
 **Ação.** No máximo uma, em texto à direita, `#AFC2FF` em 15 px 800, com área de toque de 44 px: “Tentar de novo”, “Desfazer” ou “Ver”. Nunca uma ação que destrói algo.
 
-**Tempo.** Some em 4,5 s, ou em 7 s quando tem ação. O tempo para enquanto o mouse está em cima ou o foco está no aviso. No toque, arrastar para baixo dispensa. Só há um aviso por vez: o novo entra no lugar do antigo na hora.
+**Tempo.** Some em 4,5 s, ou em 7 s quando tem ação. No Android, o aviso com ação fica o "Tempo para agir" das opções de acessibilidade, quando ele passa de 7 s. O tempo para enquanto o mouse está em cima ou o foco está no aviso. No toque, arrastar para baixo dispensa. Só há um aviso por vez: o novo entra no lugar do antigo na hora.
 
 **Movimento.** Sobe 10 px com a opacidade em 220 ms e sai em 160 ms. Com movimento reduzido, só a opacidade.
 
