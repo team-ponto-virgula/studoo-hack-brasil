@@ -2,7 +2,7 @@
 
 import { trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CATALOGO_STU, type AssuntoDoStu, type MotivoRever, type NomeStu } from '@studoo/contratos';
+import { CATALOGO_STU, textosPreparo, type AssuntoDoStu, type MotivoRever, type NomeStu } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Botao } from './componentes';
 import { Mascote } from './mascote';
@@ -174,8 +174,8 @@ function FaixaParte({ numero, resumo, trecho }: { numero: number; trecho: number
 }
 
 /** O que falta para liberar um nó: as lições pendentes antes dele, a começar pela atual. */
-function explicar(nos: readonly NoCaminho[], indice: number) {
-  if (nos[indice].emPreparo) return "Esta lição está em preparo.";
+function explicar(nos: readonly NoCaminho[], indice: number, preparoParado = false) {
+  if (nos[indice].emPreparo) return preparoParado ? textosPreparo.licaoParada : textosPreparo.licaoEmPreparo;
   // Na prévia, a lição ainda não existe: o balão diz como abri-la (antes, o toque não fazia nada).
   if (nos[indice].estado === 'previa') {
     const { resumo } = nos[indice];
@@ -244,7 +244,7 @@ export function tracadoDaFita(pontos: readonly { x: number; y: number }[], fimX:
  * a linha até o próximo se desenha e só então o próximo nó se abre.
  */
 export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false, ocupado = false, abrindo = null, liberadas = [],
-  rolarPara = null, recemConcluida = null, aoAbrir }: {
+  rolarPara = null, recemConcluida = null, aoAbrir, aoRetomarPreparo }: {
   nos: readonly NoCaminho[];
   stu?: string;
   dicas?: readonly string[];
@@ -256,6 +256,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   liberadas?: readonly string[];
   rolarPara?: string | null;
   aoAbrir?: (no: NoCaminho) => void;
+  /** Só com o preparo das próximas lições interrompido: o balão da lição em preparo diz que parou e oferece a mesma retomada do topo (X21). */
+  aoRetomarPreparo?: () => void;
 }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState('');
@@ -641,7 +643,10 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                         <Icone nome="fechar" />
                       </button>
                     </div>
-                    {!atual && <p className="caminho-balao__texto" id={`${idBalao}-texto`}>{explicar(nos, indice)}</p>}
+                    {!atual && <p className="caminho-balao__texto" id={`${idBalao}-texto`}>{explicar(nos, indice, Boolean(aoRetomarPreparo))}</p>}
+                    {no.emPreparo && aoRetomarPreparo && (
+                      <Botao disabled={ocupado} onClick={() => { setAberto(null); aoRetomarPreparo(); }}>{textosPreparo.retomar}</Botao>
+                    )}
                     {(atual || no.estado === 'concluida') && aoAbrir && (
                       <Botao variante={atual ? "primario" : "secundario"} onClick={() => {
                         setAberto(null);
