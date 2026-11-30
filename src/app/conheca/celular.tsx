@@ -97,7 +97,7 @@ export function JanelaDoNavegador({ captura, alt, className = '' }: { captura: C
         <span className="cn-janela__pontos"><span /><span /><span /></span>
         <span className="cn-janela__aba">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/icone.svg" width={14} height={14} alt="" loading="lazy" decoding="async" />
+          <img src="/marca/favicon-32.png" width={14} height={14} alt="" loading="lazy" decoding="async" />
           {textos.sincronia.janelaAba}
         </span>
       </div>

@@ -425,11 +425,11 @@ test('as imagens: largura e altura declaradas, só do site, o Stu do alto com pr
   const semScript = [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((m) => m[1]).filter((miolo) => miolo.includes('/landing/'));
   assert.equal(semScript.length, 6, 'cada captura adiada tem o seu <noscript>');
   for (const miolo of semScript) assert.match(miolo, /<picture><source type="image\/avif" srcSet="[^"]+" sizes="[^"]+"\/><img [^>]*src="\/landing\/[^"]+\.webp" srcSet="[^"]+"/);
-  // Os dois SVG que não são do alto da página (o ícone da aba da janela e o logo do rodapé) não são buscados na carga.
-  for (const svg of ['/marca/icone.svg', '/marca/logo-com-sorriso.svg']) {
-    const achada = imagens.find((img) => img.includes(`src="${svg}"`));
-    assert.ok(achada, svg);
-    assert.match(achada, /loading="lazy"/, `${svg}: preguiçoso`);
+  // As duas imagens que não são do alto da página (o ícone da aba da janela, o mesmo favicon do site, e o logo do rodapé) não são buscadas na carga.
+  for (const imagem of ['/marca/favicon-32.png', '/marca/logo-com-sorriso.svg']) {
+    const achada = imagens.find((img) => img.includes(`src="${imagem}"`));
+    assert.ok(achada, imagem);
+    assert.match(achada, /loading="lazy"/, `${imagem}: preguiçoso`);
   }
   // Nenhuma captura passa de 120 KB em 2x.
   for (const id of Object.keys(CAPTURAS)) {

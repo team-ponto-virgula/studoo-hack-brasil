@@ -15,9 +15,14 @@ export const metadata: Metadata = {
   // passa por baixo dela); as áreas seguras laterais e de baixo ficam no CSS.
   appleWebApp: { capable: true, title: 'Studoo', statusBarStyle: 'default' },
   formatDetection: { telephone: false, email: false, address: false },
+  // O ícone do Studoo é o rosto do Stu (arte do dono, 30/11): a aba lê o ICO (16, 32 e 48 px, que também é o que se pede em /favicon.ico) e o PNG de
+  // 32 px; o da tela de início do iPhone é quadrado e opaco, porque o iOS arredonda sozinho. Tudo sai de scripts/gerar-icones-web.mjs.
   icons: {
-    icon: '/marca/icone.svg',
-    apple: '/marca/icone-180.png',
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/marca/favicon-32.png', type: 'image/png', sizes: '32x32' },
+    ],
+    apple: { url: '/marca/icone-180.png', type: 'image/png', sizes: '180x180' },
   },
 };
 
