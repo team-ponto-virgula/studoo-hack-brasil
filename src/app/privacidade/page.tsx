@@ -113,9 +113,10 @@ export default async function PaginaPrivacidade() {
         participa da autenticação. Com a Apple, você pode ocultar seu e-mail.
       </p>
       <p>
-        No site, o botão <strong>Falar</strong> (conferir a pronúncia de uma frase) usa o reconhecimento de voz do próprio
+        No site e na prévia web do app, o botão <strong>Falar</strong> (conferir a pronúncia de uma frase) usa o reconhecimento de voz do próprio
         navegador, não o do Studoo. Dependendo do navegador, o áudio pode ser enviado ao fabricante dele (Google, Apple ou
         Microsoft) para virar texto, conforme a política de cada um. O Studoo não recebe nem guarda esse áudio.
+        Antes de iniciar a escuta, o Studoo verifica se a sua permissão de IA está ativa.
       </p>
 
       <h3 id="transferencia-internacional">Transferência internacional</h3>

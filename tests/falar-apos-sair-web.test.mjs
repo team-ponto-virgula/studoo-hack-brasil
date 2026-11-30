@@ -7,15 +7,18 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { mensagens } from '@studoo/contratos/experiencia';
+import * as privacidade from '@studoo/contratos/privacidade';
 
-const aula = readFileSync(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
+const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const aula = ler('../src/app/aula.tsx');
 const inicio = aula.indexOf('function classeDoReconhecimento');
 const fimBotao = aula.indexOf('\n}\n', aula.indexOf('function BotaoFalar')) + 3;
 assert.ok(inicio > 0 && fimBotao > inicio, 'BotaoFalar e classeDoReconhecimento continuam em aula.tsx');
 const trecho = `${aula.slice(inicio, fimBotao)}\nexports.BotaoFalar = BotaoFalar;`;
 const fonte = ts.transpileModule(trecho, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 
-function montar() {
+const estadoIa = (aceitoEm, necessario = true) => ({ politica: '/privacidade', consentimentoIa: { aceitoEm, necessario, versao: '1', provedores: [] } });
+function montar(consultar = async () => estadoIa('2026-11-30')) {
   let cursor = 0;
   const slots = [];
   const limpezas = [];
@@ -52,6 +55,7 @@ function montar() {
     window: janela,
     navigator: navegador,
     t: mensagens.licao, mensagens,
+    permiteReconhecimentoNoNavegador: privacidade.permiteReconhecimentoNoNavegador, clienteStudooWeb: { privacidade: consultar },
     conferirFala: () => ({ nota: 'otima', acertos: 1, total: 1, faltaram: [] }),
     useState, useRef, useEffect, useId: () => "privacidade-voz",
   };
@@ -63,6 +67,7 @@ function montar() {
   const [botao, aviso] = arvore.props.children;
   return {
     botao, aviso,
+    resultado: () => render().props.children[2]?.props.children,
     tocarFalar: () => botao.props.onClick(),
     sair: () => { for (const limpar of limpezas) limpar(); },
     responderDispositivos: (lista) => responderDispositivos(lista),
@@ -75,6 +80,19 @@ function montar() {
 const microfone = [{ kind: 'audioinput' }];
 const folga = () => new Promise((r) => setImmediate(r));
 
+test('#258: sem aceite, em modo simulado ou em falha de rede, Falar explica e não abre o microfone', async () => {
+  for (const consultar of [async () => estadoIa(null), async () => estadoIa(null, false), async () => { throw new Error('rede'); }]) {
+    const tela = montar(consultar);
+    try {
+      const escuta = tela.tocarFalar();
+      tela.responderDispositivos(microfone);
+      await escuta;
+      assert.equal(tela.instancias.length, 0);
+      assert.equal(tela.resultado(), mensagens.licao.audio.semAceiteReconhecimento);
+    } finally { tela.limparTudo(); }
+  }
+});
+
 test('#223: sair com a consulta aos microfones pendente não cria nem inicia o reconhecimento', async () => {
   const tela = montar();
   const escuta = tela.tocarFalar();
@@ -84,6 +102,18 @@ test('#223: sair com a consulta aos microfones pendente não cria nem inicia o r
   await folga();
   assert.equal(tela.instancias.length, 0, 'nenhum SpeechRecognition depois da saída');
   assert.equal(tela.temporizadores.size, 0, 'nenhum prazo de 8 s nasce depois da saída');
+});
+
+test('#258: sair enquanto o aceite é consultado descarta até uma resposta positiva', async () => {
+  const leitura = Promise.withResolvers();
+  const tela = montar(() => leitura.promise);
+  const escuta = tela.tocarFalar();
+  tela.responderDispositivos(microfone);
+  await folga();
+  tela.sair();
+  leitura.resolve(estadoIa('2026-11-30'));
+  await escuta;
+  assert.equal(tela.instancias.length, 0);
 });
 
 test('#223: sair depois do início aborta a escuta e cancela o prazo', async () => {
@@ -110,8 +140,8 @@ test('Falar descreve o possível envio remoto e mostra o link da política antes
   assert.equal(tela.instancias.length, 0);
 });
 
-test('a prévia web do app associa o mesmo aviso ao botão e liga à política pública', () => {
-  const app = readFileSync(new URL('../apps/mobile/src/aula-formatos.tsx', import.meta.url), 'utf8');
+test('#258: a prévia web do app mostra o aviso e consulta o aceite antes de iniciar a escuta', async () => {
+  const app = ler('../apps/mobile/src/aula-formatos.tsx');
   assert.match(app, /function BotoesOuvir[\s\S]*?<View style=\{formatos\.ouvir\}>[\s\S]*?t\.audio\.ouvirDevagar[^\n]*\n\s*\{falarNaPrevia && <BotaoFalar fala=\{fala\} \/>\}\s*<\/View>/);
   const trechos = ['Chip', 'politicaDaPrevia', 'FalarNoNavegador'].map(nome =>
     app.match(new RegExp(`function ${nome}\\([\\s\\S]*?\\n\\}(?=\\n)`))[0]);
@@ -119,12 +149,15 @@ test('a prévia web do app associa o mesmo aviso ao botão e liga à política p
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   let abriuMicrofone = false;
+  let aceitoEm = null;
   const jsx = (type, props) => ({ type, props });
   const contexto = {
     exports: {}, require: () => ({ jsx, jsxs: jsx, Fragment: 'Fragment' }),
     useState: v => [v, () => {}], useRef: v => ({ current: v }), useEffect() {}, useId: () => 'aviso-previsao',
     t: mensagens.licao, mensagens, CAMINHO_POLITICA: '/privacidade', URL,
     origemConfigurada: () => new URL('https://app.example.test'),
+    permiteReconhecimentoNoNavegador: privacidade.permiteReconhecimentoNoNavegador,
+    useConsentimentoIa: () => ({ recarregar: async () => estadoIa(aceitoEm) }),
     classeDoReconhecimento: () => class { start() { abriuMicrofone = true; } },
     Text: 'Text', Pressable: 'Pressable', Link: 'Link', ResultadoDaFala: 'ResultadoDaFala',
     formatos: {}, estilos: {}, setTimeout() {}, clearTimeout() {},
@@ -138,6 +171,9 @@ test('a prévia web do app associa o mesmo aviso ao botão e liga à política p
   assert.equal(texto.props.children, mensagens.licao.audio.avisoReconhecimento);
   assert.equal(politica.props.href, 'https://app.example.test/privacidade');
   assert.equal(abriuMicrofone, false);
-  botao.props.onPress();
+  await botao.props.onPress();
+  assert.equal(abriuMicrofone, false, 'a recusa impede start()');
+  aceitoEm = '2026-11-30';
+  await botao.props.onPress();
   assert.equal(abriuMicrofone, true);
 });

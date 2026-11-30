@@ -3,7 +3,8 @@ import { TextoComFormulas } from './texto-com-formulas';
 import { AccessibilityInfo, AppState, Image, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Speech from 'expo-speech';
 import { Link } from 'expo-router';
-import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
+import { CAMINHO_POLITICA, permiteReconhecimentoNoNavegador } from '@studoo/contratos/privacidade';
+import { useConsentimentoIa } from './consentimento-ia';
 import { origemConfigurada } from './api-nativa';
 import { createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
 import { useGravacaoDaLicao } from './gravacao-da-licao';
@@ -308,6 +309,8 @@ function politicaDaPrevia() {
 
 /** Na prévia no navegador: o reconhecimento de voz do navegador, como na web. */
 function FalarNoNavegador({ fala }: { fala: Fala }) {
+  const { recarregar } = useConsentimentoIa();
+  const tentativa = useRef(0);
   const avisoId = useId();
   const [ouvindo, setOuvindo] = useState(false);
   const [resultado, setResultado] = useState<Conferido>(null);
@@ -316,6 +319,7 @@ function FalarNoNavegador({ fala }: { fala: Fala }) {
   const prazo = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const recebeu = useRef(false);
   useEffect(() => () => {
+    tentativa.current++;
     reconhecimento.current?.abort();
     clearTimeout(prazo.current);
   }, []);
@@ -327,8 +331,16 @@ function FalarNoNavegador({ fala }: { fala: Fala }) {
     setOuvindo(false);
     if (!recebeu.current) setErro((atual) => atual ?? t.audio.naoOuviu);
   }
-  function ouvir() {
+  async function ouvir() {
     if (!Classe) return;
+    const atual = ++tentativa.current;
+    const permitido = await permiteReconhecimentoNoNavegador(recarregar);
+    if (atual !== tentativa.current) return;
+    if (!permitido) {
+      setResultado(null);
+      setErro(t.audio.semAceiteReconhecimento);
+      return;
+    }
     recebeu.current = false;
     const novo = new Classe();
     novo.lang = fala.idioma;
