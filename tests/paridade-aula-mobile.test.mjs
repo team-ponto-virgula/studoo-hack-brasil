@@ -93,3 +93,30 @@ test('a conclusão no app preserva o último acerto e pode ser reenviada após u
   const estudo = await ler('estudo.tsx');
   assert.match(estudo, /async function concluir\(plano:[\s\S]*?return resultado\.codigo;\n  \}/);
 });
+
+test('ao sair e reabrir a prática, o app retoma o último segundo salvo', async () => {
+  const fonte = await ler('licao.tsx');
+  const callback = fonte.match(/aoMudarRestante=\{(\(valor\) => \{[\s\S]*?\n              \})\}/)[1];
+  const lerAndamento = fonte.match(/function lerAndamento\([\s\S]*?\n\}/)[0];
+  const { outputText } = ts.transpileModule(`${lerAndamento}\nreturn { atualizar: ${callback}, lerAndamento };`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  });
+  const licao = { id: 'licao', concluida: false };
+  const salvo = { passo: 3, respostas: ['a'], avaliacoes: [null], primeiras: [true], praticaRestante: 120, salvoEm: 10 };
+  const andamentos = new Map([[licao.id, salvo]]);
+  const praticaRestante = { current: 120 };
+  const contexto = { licao, andamentos, praticaRestante, Date: { now: () => 20 }, migrarPassoAula: (_, passo) => passo };
+  const funcoes = new Function(...Object.keys(contexto), outputText)(...Object.values(contexto));
+  for (let restante = 119; restante >= 85; restante--) funcoes.atualizar(restante);
+  assert.equal(praticaRestante.current, 85);
+  const retomado = funcoes.lerAndamento(licao, Array(4), 1);
+  assert.deepEqual(retomado, { ...salvo, praticaRestante: 85, salvoEm: 20 });
+
+  const etapa = await ler('aula-formatos.tsx');
+  const inicializacao = etapa.match(/const \[praticadoTotal, setPraticadoTotal\] = useState\(\(\) =>\s*([^;]+)\);/)[1];
+  const tempoPraticado = new Function('total', 'restanteInicial', 'return ' + inicializacao);
+  assert.equal(tempoPraticado(120, retomado.praticaRestante), 35);
+  andamentos.delete(licao.id);
+  funcoes.atualizar(84);
+  assert.equal(andamentos.has(licao.id), false, 'um tick tardio não recria andamento apagado');
+});
