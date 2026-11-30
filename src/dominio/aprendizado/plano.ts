@@ -288,10 +288,10 @@ function embaralhar<T extends Opcao>(itens: readonly T[], certa: readonly string
 }
 
 /**
- * O exercício como a pessoa vê: sem gabarito nem retornos, com os itens embaralhados e o tipo do trecho definido. Com o `titulo` da lição, a lacuna cujo título diz a resposta vem com
+ * O exercício como a pessoa vê: sem gabarito nem retornos, com os itens embaralhados e o tipo do trecho definido. Com o `titulo` da lição (num objeto, porque `.map(apresentarExercicio)` passa o índice em segundo), a lacuna cujo título diz a resposta vem com
  * `tituloEntrega` (X10: "Marque a linha do horizonte" no topo da lacuna "linha do ___"), e a tela não mostra o título durante ela.
  */
-export function apresentarExercicio(exercicio: ExercicioInterno, titulo?: string): ExercicioPublico {
+export function apresentarExercicio(exercicio: ExercicioInterno, { titulo }: { titulo?: string } = {}): ExercicioPublico {
   const { enunciado, contexto, trecho, fala, tituloEntrega } = exercicio.tipo === "lacuna" ? visivelDaLacunaSemAResposta(exercicio, titulo) : { ...exercicio, tituloEntrega: false };
   const trechoTipo = trecho ? exercicio.trechoTipo ?? inferirTipoTrecho(trecho) : undefined;
   const base = {

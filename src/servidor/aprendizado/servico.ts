@@ -534,7 +534,7 @@ export async function buscarLicao(
       ? licaoViolaoCatalogo.recurso
       : undefined
   );
-  const exercicios = [exercicio, ...(extras ?? [])].map((item) => apresentarExercicio(item, licao.titulo));
+  const exercicios = [exercicio, ...(extras ?? [])].map((item) => apresentarExercicio(item, { titulo: licao.titulo }));
   const detalhe: LicaoDetalhe = {
     id: licao.id,
     planoId: licao.fluxo.planoId,
