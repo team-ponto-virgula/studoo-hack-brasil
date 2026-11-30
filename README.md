@@ -177,31 +177,43 @@ As duas implementam a mesma interface ([`GeradorTrilha`](src/servidor/ia/gerador
 
 ```mermaid
 flowchart TB
-  web["Web<br/>Next.js 16 · React 19"]
-  app["App Android e iPhone<br/>Expo 58 · React Native"]
-  contratos["packages/contratos<br/>tipos, cliente HTTP, textos, regras e motor de desenho"]
+  web["<b>Web</b><br/>Next.js 16 · React 19"]
+  app["<b>App Android e iPhone</b><br/>Expo 58 · React Native"]
+  contratos["<b>packages/contratos</b><br/>tipos, cliente HTTP, textos,<br/>regras e motor de desenho"]
 
   subgraph api["Servidor · API Next.js"]
     direction LR
-    acesso["Acesso<br/>sessão, visitante,<br/>Google, limites"]
-    aprendizado["Aprendizado<br/>trilha ao vivo,<br/>correção, progresso"]
-    estudio["Estúdio<br/>material, ponte,<br/>Ensine ao Stu, voz"]
-    comunidade["Comunidade<br/>compartilhar,<br/>Explorar, moderação"]
-    acesso ~~~ aprendizado ~~~ estudio ~~~ comunidade
+    acesso["<b>Acesso</b><br/>sessão, visitante,<br/>Google, limites"]
+    aprendizado["<b>Aprendizado</b><br/>trilha ao vivo,<br/>correção, progresso"]
+    estudio["<b>Estúdio</b><br/>material, ponte,<br/>Ensine ao Stu, voz"]
+    comunidade["<b>Comunidade</b><br/>compartilhar,<br/>Explorar, moderação"]
+    %% Só alinham os módulos lado a lado; o linkStyle abaixo as esconde (a ligação invisível quebra no mermaid 9).
+    acesso --- aprendizado --- estudio --- comunidade
   end
 
-  banco[("PostgreSQL<br/>Prisma 7")]
-  ia["Fronteira da IA<br/>triagem, esquema estrito, cotas"]
-  openai["OpenAI<br/>Responses e Realtime"]
-  falsa["IA falsa determinística<br/>CI e demo local"]
+  banco[("<b>PostgreSQL</b><br/>Prisma 7")]
+  ia["<b>Fronteira da IA</b><br/>triagem, esquema estrito, cotas"]
+  openai["<b>OpenAI</b><br/>Responses e Realtime"]
+  falsa["<b>IA falsa determinística</b><br/>CI e demo local"]
 
   web --> contratos
   app --> contratos
   contratos -- "HTTPS · JSON e NDJSON" --> api
   api --> banco
   api --> ia
-  ia --> openai
-  ia -.-> falsa
+  ia -- "produção" --> openai
+  ia -. "CI e local" .-> falsa
+
+  classDef cliente fill:#2563FF,stroke:#0B1B5C,color:#FFFFFF
+  classDef comum fill:#0B1B5C,stroke:#0B1B5C,color:#FFFFFF
+  classDef modulo fill:#FFFFFF,stroke:#2563FF,color:#0B1B5C
+  classDef dado fill:#EAF0FF,stroke:#0B1B5C,color:#0B1B5C
+  class web,app cliente
+  class contratos comum
+  class acesso,aprendizado,estudio,comunidade modulo
+  class banco,ia,openai,falsa dado
+  linkStyle 0,1,2 stroke:transparent
+  style api fill:#EAF0FF,stroke:#2563FF,color:#0B1B5C
 ```
 
 | Pasta | O que tem |
