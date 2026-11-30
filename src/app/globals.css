@@ -474,7 +474,10 @@ button, input, textarea { font: inherit; }
 .estudo-principal {
   display: grid;
   gap: 16px;
+  /* Em tela larga, a coluna fica no centro do espaço à direita da barra lateral (antes encostava à esquerda e sobrava um vão à direita). */
+  width: 100%;
   max-width: 1120px;
+  margin-inline: auto;
   padding: 36px var(--espaco-pagina) 64px;
 }
 

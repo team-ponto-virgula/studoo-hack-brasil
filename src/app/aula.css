@@ -131,6 +131,18 @@
 .aula-miolo[data-folga] .aula-folga-stu .stu { width: 72px; }
 .aula-miolo[data-folga] > .aula-quadro[data-etapa='exemplo'] { margin-bottom: auto; }
 
+/* Tela grande (computador): a etapa flui logo abaixo do cabeçalho (rótulo, Stu, cartão) e a ação fica logo depois do conteúdo, na mesma coluna.
+   A folga do Refino 4 (centralizar na vertical o que sobra) e a sobra entre o miolo e o rodapé abriam um vão enorme numa tela de 1080 px de altura.
+   No celular nada muda: o rodapé continua preso embaixo e a folga continua valendo. */
+@media (min-width: 1024px) {
+  .aula-miolo, .aula-miolo:has(> .aula-etapa--titulo) + .estudio-apoio { flex-grow: 0; }
+  .aula-miolo[data-folga] .aula-explicacao { margin-block: 0; }
+  .aula-miolo[data-folga] .aula-folga-stu { margin-top: 0; }
+  .aula-miolo[data-folga] > .aula-quadro[data-etapa='exemplo'] { margin-bottom: 0; }
+  /* Com a folga o miolo vira flex: "Etapa anterior" volta ao começo da linha, como na grade. */
+  .aula-miolo[data-folga] > .aula-voltar-etapa { align-self: flex-start; }
+}
+
 /* Conceito: o Stu explica, num balão. */
 .aula-explicacao { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; }
 .aula-explicacao .stu { width: 76px; margin-top: 6px; transform-origin: 50% 100%; animation: aula-stu 3400ms ease-in-out 700ms infinite; }

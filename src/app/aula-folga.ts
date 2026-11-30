@@ -13,7 +13,11 @@ export function medirEtapa(miolo: HTMLElement): { livre: number; usado: number }
   // As margens não entram: as automáticas, que centralizam o conjunto, valem o que sobra e inflariam a conta.
   const vao = parseFloat(getComputedStyle(miolo).rowGap) || 0;
   const usado = conteudo.reduce((soma, filho) => soma + filho.getBoundingClientRect().height, 0) + vao * Math.max(0, conteudo.length - 1);
-  return { livre: miolo.clientHeight, usado };
+  // No celular o miolo cresce até o rodapé, e a altura dele é a área livre. No computador ele não cresce (o rodapé vem logo depois do conteúdo,
+  // aula.css): a área livre é então o que vai do alto do miolo até o rodapé na tela, a mesma conta que o celular faz.
+  const rodape = miolo.parentElement?.querySelector<HTMLElement>('.aula-rodape')?.getBoundingClientRect().height ?? 0;
+  const naTela = window.innerHeight - miolo.getBoundingClientRect().top - rodape;
+  return { livre: Math.max(miolo.clientHeight, naTela), usado };
 }
 
 /**
@@ -31,7 +35,9 @@ export function useFolgaDaEtapa(ativo: boolean) {
     const observador = new ResizeObserver(conferir);
     observador.observe(el);
     for (const filho of el.children) observador.observe(filho);
-    return () => observador.disconnect();
+    // No computador a área livre vem da altura da janela (medirEtapa): mudar só a altura não muda o tamanho do miolo nem dos filhos.
+    window.addEventListener('resize', conferir);
+    return () => { observador.disconnect(); window.removeEventListener('resize', conferir); };
   });
   return { miolo, folga };
 }
