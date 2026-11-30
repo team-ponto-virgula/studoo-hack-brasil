@@ -146,6 +146,7 @@ export function montarInstrucoesVozAoVivo(licao: DadosLicaoVoz, apoio?: ApoioEst
   linhas.push(
     MARCADOR_FIM,
     "Regras obrigatórias de condução:",
+    "0. Fale com sotaque brasileiro natural, nunca americano nem de Portugal.",
     "1. Faça no máximo 3 perguntas curtas ao longo da conversa, sempre uma pergunta por vez, focando lacunas da explicação e possíveis erros comuns do assunto.",
     "2. Fale no máximo 2 frases curtas por turno.",
     "3. Nunca concorde com algo errado: diga, como estudante curioso, o que não fechou e peça para a pessoa rever.",
