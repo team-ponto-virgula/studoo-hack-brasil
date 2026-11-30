@@ -6,9 +6,27 @@ import {
   timestampEmailVisitante,
 } from "../acesso/visitante";
 
+const UM_DIA_MS = 24 * 60 * 60_000;
+
+/**
+ * A maior janela de limite em uso (#264): 24 h (voz e gerações por dia), ou mais, se a janela das gerações ou dos visitantes for
+ * configurada maior. Um contador (`TentativaLogin`) cuja janela começou antes disso já venceu em qualquer escopo: apagá-lo não muda
+ * nenhum limite, porque o próximo pedido abriria uma janela nova de qualquer jeito.
+ */
+export function janelaMaximaDosLimitesMs(env: Record<string, string | undefined> = process.env): number {
+  const minutos = [env.STUDOO_JANELA_GERACOES_MIN, env.STUDOO_JANELA_VISITANTES_MIN].map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  return Math.max(UM_DIA_MS, ...minutos.map((m) => m * 60_000));
+}
+
 export async function limparExpirados(agora = new Date(), prazoVisitanteMs = PRAZO_VISITANTE_MS) {
   const materiais = await banco.materialEstudo.deleteMany({
     where: { expiraEm: { lte: agora } },
+  });
+  // Sessões vencidas (#264): antes só saíam quando a mesma conta entrava de novo.
+  const sessoes = await banco.sessao.deleteMany({ where: { expiraEm: { lte: agora } } });
+  // Contadores de limite com a janela velha (#264): guardam só um HMAC do escopo, mas não precisam ficar para sempre.
+  const contadores = await banco.tentativaLogin.deleteMany({
+    where: { janelaInicio: { lt: new Date(agora.getTime() - janelaMaximaDosLimitesMs()) } },
   });
 
   const candidatos = await banco.usuario.findMany({
@@ -42,6 +60,8 @@ export async function limparExpirados(agora = new Date(), prazoVisitanteMs = PRA
 
   return {
     materiaisExpiradosRemovidos: materiais.count,
+    sessoesVencidasRemovidas: sessoes.count,
+    contadoresVelhosRemovidos: contadores.count,
     visitantesExpiradosRemovidos,
   };
 }

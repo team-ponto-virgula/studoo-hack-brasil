@@ -284,7 +284,7 @@ Um produto de estudo recebe material e voz de quem estuda. O Studoo guarda só o
 
 - **Consentimento antes de qualquer envio à IA**, com revogação em Perfil, Privacidade e dados.
 - **Exclusão da conta dentro do app**, numa transação, com tudo o que é dela.
-- **O arquivo enviado não é gravado.** O texto lido do material expira em 24 horas, e a gravação de voz não é guardada.
+- **O arquivo enviado não é gravado.** O texto lido do material expira em 24 horas, e a gravação de voz não é guardada. Das fotos, fica só uma imagem reduzida da página, sem os metadados da câmera, na lição que a usa, até a pessoa apagar a trilha ou a conta.
 - **Senhas com `scrypt`**, limite de tentativas de login e CSP com `nonce` em produção.
 - **Comunidade com denúncia, bloqueio e moderação.** Fotos e capas passam por análise antes de aparecer para outras pessoas. Não há ranking de pessoas.
 

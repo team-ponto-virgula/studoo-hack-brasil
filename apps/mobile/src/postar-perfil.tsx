@@ -175,6 +175,7 @@ export function FolhaPostarNoPerfil({ cliente, perfil, aoFechar, aoMudarLink, ed
               </Pressable>
             </View>
             <Text style={estilosPostar.texto}>{t.texto}</Text>
+            <Text style={estilosPostar.texto}>{mensagens.compartilhar.doZero} {mensagens.compartilhar.avisoLink}</Text>
             <LinhaDasRegras />
             {semNome ? (
               <View testID="postar-sem-nome" style={estilosPostar.bloco}>

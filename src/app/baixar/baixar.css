@@ -28,6 +28,7 @@
 .baixar-qr .cn-qr__codigo svg { display: block; width: 100%; height: 100%; }
 .baixar-qr .cn-qr__legenda { margin: 0; font-size: 0.875rem; font-weight: 700; }
 
-.baixar__rodape { display: grid; gap: 8px; margin-top: 32px; text-align: center; }
+.baixar__rodape { display: grid; gap: 0; margin-top: 32px; text-align: center; }
 .baixar__rodape p { margin: 0; }
-.baixar__rodape a { color: var(--acao-escura, var(--acao)); font-weight: 700; text-underline-offset: 3px; }
+/* X2: alvo de toque de 44 px de altura (o texto mede 22). O vão entre as linhas sai da própria altura dos links. */
+.baixar__rodape a { display: inline-flex; align-items: center; min-height: 44px; color: var(--acao-escura, var(--acao)); font-weight: 700; text-underline-offset: 3px; }

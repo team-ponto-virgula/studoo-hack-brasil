@@ -141,3 +141,19 @@ test('em revisão ou não publicada, sem "Copiar link" nem compartilhar o link; 
   assert.match(social, /etapa === 'pronto' \? \(linkForaDoAr \? estadoForaDoAr : m\.linkPronto\)/, 'o título é o estado da trilha, como a web');
   assert.match(social, /\{linkForaDoAr \? \(\s*<Text testID="folha-em-revisao"[^>]*>\s*\{link\.moderacao === 'pendente' \? seg\.enviadaParaRevisao : seg\.naoPublicada\}/);
 });
+
+test('web e app explicam o link e os dados públicos antes de criar ou publicar', async () => {
+  const { compartilhar, comunidade } = mensagens;
+  assert.equal(comunidade.niveis.link.titulo, 'Qualquer pessoa com o link');
+  assert.match(comunidade.niveis.link.texto, /encaminhado.*sem entrar/);
+  assert.match(compartilhar.doZero, /nome.*foto aprovada.*resumo/);
+  assert.match(compartilhar.avisoLink, /encaminhado.*retirar o link.*cópias/i);
+  for (const caminho of ['src/app/compartilhar.tsx', 'apps/mobile/src/social.tsx']) {
+    const fonte = await ler(caminho);
+    assert.match(fonte, /\{m\.doZero\}[\s\S]*?\{m\.avisoLink\}[\s\S]*?void criarLink\(\)/, caminho);
+    assert.match(fonte, /void criarLink\(\)[\s\S]*?\{m\.doZero\}[\s\S]*?\{m\.avisoLink\}[\s\S]*?<VisibilidadeDaTrilha/, caminho);
+  }
+  for (const caminho of ['src/app/postar-no-perfil.tsx', 'apps/mobile/src/postar-perfil.tsx']) {
+    assert.match(await ler(caminho), /\{mensagens\.compartilhar\.doZero\} \{mensagens\.compartilhar\.avisoLink\}/, caminho);
+  }
+});

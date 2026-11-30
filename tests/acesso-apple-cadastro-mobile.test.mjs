@@ -52,8 +52,8 @@ test('Apple: o hash do nonce vai para a Apple, o bruto e o token voltam ao servi
   assert.equal(await a.api.entrarComApple(), a.token);
   assert.equal(a.chamadas.nonce, 1);
   assert.equal(a.chamadas.pedidoApple.nonce, createHash('sha256').update(a.nonce).digest('hex'), 'SHA-256 em hex minúsculo do nonce bruto');
-  assert.equal(JSON.stringify(a.chamadas.pedidoApple.requestedScopes), '[0,1]', 'FULL_NAME e EMAIL');
-  assert.deepEqual(JSON.parse(JSON.stringify(a.chamadas.entrada)), { identityToken: 'jwt.da.apple', authorizationCode: 'codigo-apple', nonce: a.nonce, nome: { givenName: 'Ana', familyName: 'Lima' } });
+  assert.equal(JSON.stringify(a.chamadas.pedidoApple.requestedScopes), '[1]', 'só EMAIL');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.chamadas.entrada)), { identityToken: 'jwt.da.apple', authorizationCode: 'codigo-apple', nonce: a.nonce });
   assert.equal(a.chamadas.salvo, a.token);
 });
 
@@ -107,5 +107,13 @@ test('criar conta: código para o e-mail normalizado, regras do contrato e os te
   for (const chave of ['titulo', 'enviado', 'criar', 'politica']) assert.ok(mensagens.cadastro[chave], `mensagens.cadastro.${chave}`);
   for (const codigo of ['cadastro_indisponivel', 'limite_cadastro', 'email_nao_permitido', 'apple_indisponivel', 'apple_invalido', 'apple_conta_existente']) {
     assert.ok(mensagens.erros[codigo], `mensagens.erros.${codigo}`);
+  }
+});
+
+test('cadastro apresenta o mesmo aviso para menores de 12 anos perto da política nas duas plataformas', async () => {
+  const { mensagens } = await import('@studoo/contratos/experiencia');
+  assert.equal(mensagens.cadastro.avisoIdade, 'Menores de 12 anos: só com autorização de um dos pais ou responsável.');
+  for (const caminho of ['src/app/cadastro/cadastro.tsx', 'apps/mobile/src/cadastro.tsx']) {
+    assert.match(await ler(caminho), /\{m\.avisoIdade\}[\s\S]*?m\.politica/, caminho);
   }
 });

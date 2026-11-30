@@ -256,6 +256,7 @@ export const mensagens = {
         trocarEmail: 'Usar outro e-mail',
         validade: 'O código vale por 15 minutos e só pode ser usado uma vez.',
         aguarde: (segundos: number) => `Enviar outro código em ${segundos}s`,
+        avisoIdade: 'Menores de 12 anos: só com autorização de um dos pais ou responsável.',
         politica: 'Leia a Política de privacidade.'
     },
     retomada: {
@@ -355,7 +356,8 @@ export const mensagens = {
         oQueVai: 'O que vai junto',
         contagem: (licoes: number, partes: number) =>
             `${licoes} ${licoes === 1 ? 'lição' : 'lições'} em ${partes} ${partes === 1 ? 'parte' : 'partes'}`,
-        doZero: 'Quem abrir vê seu nome, sua foto e seu resumo. Suas respostas e seu progresso não vão junto.',
+        doZero: 'Seu nome, sua foto aprovada e seu resumo ficam visíveis. Respostas e progresso ficam privados.',
+        avisoLink: 'Qualquer pessoa com o link pode abrir, inclusive se ele for encaminhado. Retirar o link mantém as cópias já feitas.',
         /** Na folha "Compartilhar perfil": o que o perfil público mostra. */
         perfilMostra: `Quem abrir vê seu nome, sua foto, seu resumo, seus interesses e as trilhas que você mostra no perfil. Seu ${EMAIL} nunca aparece.`,
         avisoMaterial: 'Esta trilha veio de um material seu. Vão junto os trechos citados nas lições e as páginas de onde vieram. O arquivo, o nome dele e as fotos das páginas não vão.',
@@ -729,6 +731,8 @@ export const mensagens = {
         vazioAcao: 'Ir para minhas trilhas',
         vazioTema: (tema: string) => `Ainda não tem trilha de ${tema} por aqui.`,
         vazioTemaTexto: 'Que tal ser a primeira pessoa a publicar uma? Ou veja os outros temas.',
+        /** Sem conta não dá para publicar: o convite fica só com os outros temas. */
+        vazioTemaTextoVisitante: 'Veja as trilhas dos outros temas.',
         vazioTemaAcao: 'Ver todos os temas',
         contagem: (licoes: number, partes: number) => `${licoes} ${licoes === 1 ? 'lição' : 'lições'} · ${partes} ${partes === 1 ? 'parte' : 'partes'}`,
         estudando: (n: number) => `${n} estudando`,
@@ -785,7 +789,7 @@ export const mensagens = {
         // Folha de compartilhar: os três níveis e a publicação
         visibilidadeTitulo: 'Quem pode ver',
         niveis: {
-            link: { titulo: 'Só com o link', texto: 'Só quem receber o link abre a trilha.' },
+            link: { titulo: 'Qualquer pessoa com o link', texto: 'O link pode ser encaminhado e abre sem entrar em uma conta.' },
             perfil: { titulo: 'No meu perfil', texto: 'Aparece no seu perfil, para quem tiver o endereço dele.' },
             explorar: { titulo: 'No Explorar', texto: 'Qualquer pessoa encontra no Explorar. Também aparece no seu perfil.' },
         },
@@ -840,6 +844,7 @@ export const mensagens = {
         buscaPlaceholder: 'Buscar por assunto, título ou pessoa',
         buscaLimpar: 'Limpar busca',
         buscaVazio: (termo: string) => `Nenhuma trilha encontrada para “${termo}”.`,
+        buscaVazioTexto: 'Tente outra palavra ou limpe a busca para ver todas as trilhas.',
         buscaResultados: (total: number, termo: string) => `${total === 1 ? '1 trilha' : `${total} trilhas`} para “${termo}”`,
         seguidosSemTrilhas: 'Quem você segue ainda não publicou trilhas no Explorar.',
         // Novidades (etapa C2)
@@ -1352,6 +1357,7 @@ export const mensagens = {
             tocando: 'Tocando…',
             semVozFrase: 'Este aparelho não tem voz para esta frase. Leia o texto.',
             falar: 'Falar',
+            avisoReconhecimento: 'O reconhecimento de voz é do navegador. Ele pode enviar o áudio ao fabricante do navegador.',
             ouvindo: 'Ouvindo… toque para parar',
             falarFrase: (texto: string) => `Falar “${texto}” e conferir a pronúncia`,
             voceDisse: (texto: string) => `Você disse: “${texto}”`,
@@ -1616,7 +1622,7 @@ export const mensagens = {
         regras: 'Regras da comunidade',
         politica: 'Política de privacidade',
         precisaDeAjuda: 'Precisa de ajuda? Fale com o suporte',
-        // A linha da folha de compartilhar (acima da ação que publica no perfil ou no Explorar; não em "Só com o link")
+        // A linha da folha de compartilhar (acima da ação que publica no perfil ou no Explorar; não no acesso por link)
         regrasAoPublicar: { antes: 'Ao publicar, você concorda com as ', link: 'Regras da comunidade', depois: '.' },
     },
     /**

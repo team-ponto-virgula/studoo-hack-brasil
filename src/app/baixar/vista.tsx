@@ -5,6 +5,7 @@ import { Logo } from '../../ui';
 import type { Aparelho } from '../conheca/aparelho';
 import { tamanhoDoApk, type LinksDoSite } from '../conheca/links';
 import { svgDoQr } from '../conheca/qr';
+import { enderecoParaExperimentar } from '../conheca/continuacao';
 import { textos } from '../conheca/textos';
 
 const t = textos.baixar;
@@ -108,7 +109,8 @@ export function PaginaBaixar({ aparelho, links, origem }: ContextoDoBaixar) {
         <footer className="baixar__rodape">
           <p>
             {t.semInstalar}{' '}
-            <a className="baixar__visitante" href={ORIGEM_APP_STUDOO}>{textos.visitante}</a>
+            {/* X6: o mesmo caminho do /conheca, que já abre a sessão de visitante. A raiz do app mandava o visitante novo ao /login. */}
+            <a className="baixar__visitante" href={enderecoParaExperimentar()}>{textos.visitante}</a>
           </p>
           <p><a href="/privacidade">{t.politica}</a></p>
         </footer>

@@ -243,7 +243,7 @@ export function FormPerfil({ inicial, enviarRotulo, aoSalvar, aoCancelar, titulo
 }
 
 /**
- * "Quem pode ver" (com a comunidade): Só com o link, No meu perfil, No Explorar. Os dois primeiros salvam na hora;
+ * "Quem pode ver" (com a comunidade): Qualquer pessoa com o link, No meu perfil, No Explorar. Os dois primeiros salvam na hora;
  * o Explorar abre a publicação (tema sugerido pelo título, que a pessoa confirma, e legenda opcional de até 140).
  * Trilha feita de material não vai para o Explorar.
  */
@@ -549,7 +549,7 @@ export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = fal
                 <p className="folha-trilha__por"><Avatar nome={previa.perfil.nome} cor={previa.perfil.cor} foto={previa.perfil.foto} />{m.compartilhadaPor(previa.perfil.nome)}</p>
               )}
             </div>
-            <p className="folha-texto">{m.doZero}</p>
+            <p className="folha-texto">{m.doZero} {m.avisoLink}</p>
             {previa.deMaterial && (
               <div className="folha-aviso" role="note">
                 <p>{previa.tituloTemNomeDoArquivo ? m.avisoMaterialComTitulo : m.avisoMaterial}</p>
@@ -582,6 +582,8 @@ export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = fal
                   cor={previa.perfil?.cor} comLink={false} nomeArquivo={`studoo-trilha-${link.codigo}`} demonstracao={Boolean(previa.demonstracao)} />
               </>
             )}
+            <p className="folha-texto folha-texto--miudo">{m.doZero}</p>
+            <p className="folha-texto folha-texto--miudo">{m.avisoLink}</p>
             {comunidade && previa.temaSugerido ? (
               <VisibilidadeDaTrilha link={link} temaSugerido={previa.temaSugerido} deMaterial={previa.deMaterial} demonstracao={Boolean(previa.demonstracao)}
                 aoMudar={(novo) => { setLink(novo); aoMudarLink(planoId, novo); }} />
@@ -596,7 +598,6 @@ export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = fal
                 <p className="campo-dica" id={dicaPerfilId}>{m.noPerfilDica}</p>
               </>
             )}
-            <p className="folha-texto folha-texto--miudo">{m.doZero}</p>
             {erro && <p className="campo-erro" role="alert">{textoErro(erro)}</p>}
             <Botao variante="texto" className="folha-parar" disabled={ocupado} onClick={() => setEtapa('parar')}>{m.parar}</Botao>
           </>

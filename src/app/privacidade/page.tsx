@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CONTROLADOR_NOME, EMAIL_PRIVACIDADE, VERSAO_CONSENTIMENTO_IA } from '@studoo/contratos/privacidade';
+import { CONTROLADOR_NOME, EMAIL_PRIVACIDADE, VERSAO_POLITICA_PRIVACIDADE } from '@studoo/contratos/privacidade';
 import { provedoresConfiguradosIa } from '@/servidor/privacidade/consentimento';
 import { VoltarDaPagina } from '../comunidade';
 import { PaginaPublica, usuarioDaPagina } from '../publico';
@@ -31,7 +31,11 @@ export default async function PaginaPrivacidade() {
       <div className="politica">
         <VoltarDaPagina destino={logado ? '/?tela=perfil' : '/login'} />
         <h1>Política de <span className="marca-texto">privacidade</span> do Studoo</h1>
-      <p className="politica__data">Versão de {VERSAO_CONSENTIMENTO_IA}. Vale para o site e para o app.</p>
+      <p className="politica__data">Versão de {VERSAO_POLITICA_PRIVACIDADE}. Vale para o site e para o app.</p>
+      <p>
+        Quando mudarmos algo relevante nesta política, atualizamos a data acima e avisamos no app ou por e-mail antes de a
+        mudança valer. Se a mudança for no que enviamos à IA, pedimos a sua permissão de novo.
+      </p>
 
       <h2>Em resumo</h2>
       <p>
@@ -64,6 +68,13 @@ export default async function PaginaPrivacidade() {
           <tr><td>O que você pede para aprender, trilhas, lições, respostas, progresso e tempo de estudo</td><td>Montar e acompanhar seus estudos</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
           <tr><td>Diagnóstico opcional da trilha</td><td>Adaptar o começo e o escopo do estudo</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>A sessão de perguntas vale por 30 minutos. O resumo permanece com a trilha salva.</td></tr>
           <tr><td>Materiais enviados (texto lido de fotos, PDFs, DOCX ou CSV)</td><td>Verificar a segurança e montar uma trilha a partir do material</td><td>Consentimento (art. 7º, I): o texto vai à IA de terceiro</td><td>24 horas, ou até você excluir</td></tr>
+          <tr><td>Imagem reduzida da página enviada por foto (sem os metadados da câmera, como local e data)</td><td>Mostrar na lição o trecho do seu material que ela usa</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Fica na lição até você apagar a trilha ou excluir a conta. Cópias da trilha compartilhadas com outras pessoas não levam essa imagem.</td></tr>
+          <tr><td>Capa da trilha com foto (recortada e sem metadados)</td><td>Ilustrar a trilha na sua lista e, se você compartilhar, no link e no Explorar</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você trocar a capa, apagar a trilha ou excluir a conta</td></tr>
+          <tr><td>Meta diária de lições e preferências (descrição, tema e capa de cada trilha, e a etapa da primeira visita)</td><td>Ajustar o estudo ao seu jeito</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você mudar ou excluir a conta</td></tr>
+          <tr><td>Histórico de reforço e de ensino de cada lição (erros, última resposta, explicação para o Stu)</td><td>Oferecer a ponte de reforço e o retorno do "Explique para o Stu"</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você apagar a trilha ou excluir a conta</td></tr>
+          <tr><td>Registro técnico da criação de cada trilha (estado, etapa, tempos e código de erro, sem o tema)</td><td>Recuperar o resultado se a conexão cair durante a criação</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>7 dias</td></tr>
+          <tr><td>Eventos da comunidade: quando você adiciona uma trilha ou dá um "valeu"</td><td>Contar quem está estudando e montar o "Em alta"</td><td>Execução de contrato (LGPD art. 7º, V)</td><td>Até você retirar o "valeu", apagar a trilha ou excluir a conta</td></tr>
+          <tr><td>Situação de moderação do perfil e suspensão na comunidade</td><td>Manter a comunidade segura</td><td>Legítimo interesse e exercício regular de direitos (art. 7º, IX e VI)</td><td>Guardados enquanto forem necessários para segurança, atendimento e moderação</td></tr>
           <tr><td>Gravação da sua explicação por voz</td><td>Transformar a fala em texto</td><td>Consentimento (art. 7º, I)</td><td>Não é guardada: só o texto resultante, quando você o envia</td></tr>
           <tr><td>Perfil público opcional: nome, cor, foto, resumo e interesses</td><td>Mostrar quem compartilhou uma trilha</td><td>Consentimento (art. 7º, I)</td><td>Até você mudar ou excluir a conta</td></tr>
           <tr><td>Links compartilhados, publicações no Explorar, quem você segue, "valeus" e bloqueios</td><td>Compartilhar trilhas e moderar a comunidade</td><td>Execução de contrato (LGPD art. 7º, V); moderação e bloqueios: legítimo interesse e exercício regular de direitos (art. 7º, IX e VI)</td><td>Até você parar de compartilhar ou excluir a conta</td></tr>
@@ -101,6 +112,11 @@ export default async function PaginaPrivacidade() {
         existente. Se escolher entrar com Google ou Apple, o provedor
         participa da autenticação. Com a Apple, você pode ocultar seu e-mail.
       </p>
+      <p>
+        No site, o botão <strong>Falar</strong> (conferir a pronúncia de uma frase) usa o reconhecimento de voz do próprio
+        navegador, não o do Studoo. Dependendo do navegador, o áudio pode ser enviado ao fabricante dele (Google, Apple ou
+        Microsoft) para virar texto, conforme a política de cada um. O Studoo não recebe nem guarda esse áudio.
+      </p>
 
       <h3 id="transferencia-internacional">Transferência internacional</h3>
       <p>Alguns serviços que o Studoo usa tratam dados fora do Brasil:</p>
@@ -129,6 +145,24 @@ export default async function PaginaPrivacidade() {
       <h2 id="regras-da-comunidade">Regras da comunidade</h2>
       <p>Publique conteúdo que ajude outras pessoas a estudar. São proibidos spam, propaganda, ofensas, ódio, assédio, ameaças, conteúdo sexual e divulgação de dados pessoais de terceiros. Respeite os direitos autorais. As mesmas regras valem para textos e trilhas gerados por IA. A equipe pode retirar conteúdo que viole essas regras.</p>
       <p>O suporte guarda sua mensagem, o protocolo e a resposta. As denúncias e decisões ficam na caixa restrita da equipe para acompanhar os casos. Na exclusão da conta, o registro da denúncia perde o vínculo com sua conta. Guarde o protocolo com você: quem o possui pode consultar a resposta.</p>
+
+      <h2 id="criancas-e-adolescentes">Crianças e adolescentes</h2>
+      <p>
+        O Studoo é feito para estudantes, e muitos têm menos de 18 anos. Quem tem menos de 18 anos deve usar o Studoo com
+        o conhecimento dos pais ou responsáveis. Quem tem menos de 12 anos só pode usar com a autorização de um dos pais
+        ou do responsável legal. Os pais e responsáveis podem pedir acesso aos dados ou a exclusão da conta pelo e-mail{' '}
+        {email}.
+      </p>
+
+      <h2 id="cookies">Cookies e armazenamento no aparelho</h2>
+      <p>O Studoo não usa cookies de publicidade nem de rastreamento. Guarda no seu navegador ou no seu celular só o necessário:</p>
+      <ul>
+        <li><strong>Cookie de sessão</strong>: mantém você conectado até sair ou a sessão vencer.</li>
+        <li><strong>Cookie do login com Google</strong>: liga a volta do Google ao navegador que começou o login e vale por 10 minutos.</li>
+        <li><strong>Cookie <code>studoo-relatos</code></strong>: guarda os protocolos das denúncias feitas sem conta neste navegador, para você acompanhar a resposta, por 30 dias.</li>
+        <li><strong>Armazenamento local do navegador</strong>: o andamento das lições (para continuar de onde parou), rascunhos e avisos que você já viu.</li>
+        <li><strong>No app</strong>: a sessão fica no armazenamento seguro do aparelho (SecureStore), junto com algumas preferências.</li>
+      </ul>
 
       <h2 id="direitos">Seus direitos e a exclusão da conta</h2>
       <p>Pela LGPD (art. 18), você pode pedir a qualquer momento:</p>

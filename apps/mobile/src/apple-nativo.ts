@@ -41,7 +41,7 @@ async function iniciar(): Promise<string | null> {
   let credencial: AppleAuthentication.AppleAuthenticationCredential;
   try {
     credencial = await AppleAuthentication.signInAsync({
-      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
       nonce: await sha256Hex(nonce),
     });
   } catch (falha) {
@@ -53,7 +53,6 @@ async function iniciar(): Promise<string | null> {
     identityToken: credencial.identityToken,
     authorizationCode: credencial.authorizationCode,
     nonce,
-    nome: credencial.fullName ? { givenName: credencial.fullName.givenName, familyName: credencial.fullName.familyName } : null,
   };
   const { token } = await cliente.entrarApple(pedido);
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw new ErroStudoo('falha');

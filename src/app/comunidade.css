@@ -114,6 +114,9 @@
   background: var(--fundo); color: var(--texto); font: inherit; font-weight: 700;
 }
 .explorar__busca input::placeholder { color: var(--texto2); font-weight: 600; }
+/* X8: o Studoo já tem o próprio botão de limpar; o "×" nativo do Chrome e do Safari ficava ao lado dele. */
+.explorar__busca input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.explorar__erro { display: grid; gap: 8px; justify-items: start; }
 .explorar__busca input:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; border-color: var(--acao); }
 .explorar__busca-limpar {
   position: absolute; right: 2px; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;

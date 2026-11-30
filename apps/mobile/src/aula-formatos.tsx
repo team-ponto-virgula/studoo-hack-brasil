@@ -1,7 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { TextoComFormulas } from './texto-com-formulas';
 import { AccessibilityInfo, AppState, Image, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Speech from 'expo-speech';
+import { Link } from 'expo-router';
+import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
+import { origemConfigurada } from './api-nativa';
 import { createAudioPlayer, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import {
@@ -176,16 +179,17 @@ async function tocarArquivo(som: 'acorde' | 'batida', bytes: Uint8Array, compass
 }
 
 /** Chip de ação pequeno, com relevo: ouvir, devagar, mostrar o texto. */
-function Chip({ rotulo, acao, icone, destaque = false, grande = false, nomeAcessivel }: {
+function Chip({ rotulo, acao, icone, destaque = false, grande = false, nomeAcessivel, descritoPor }: {
   rotulo: string;
   acao: () => void;
   icone?: 'som';
   destaque?: boolean;
   grande?: boolean;
   nomeAcessivel?: string;
+  descritoPor?: string;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={nomeAcessivel ?? rotulo} onPress={acao}
+    <Pressable accessibilityRole="button" accessibilityLabel={nomeAcessivel ?? rotulo} {...{ 'aria-describedby': descritoPor }} onPress={acao}
       style={({ pressed }) => [formatos.chip, destaque && formatos.chipDestaque, grande && formatos.chipGrande, pressed && formatos.chipAfundado]}>
       {icone && <Icone nome={icone} tamanho={grande ? 22 : 18} cor={destaque ? cores.acaoEscura : cores.textoSecundario} />}
       <Text style={[formatos.chipTexto, destaque && { color: cores.acaoEscura }, grande && { fontSize: 16 }]}>{rotulo}</Text>
@@ -193,7 +197,7 @@ function Chip({ rotulo, acao, icone, destaque = false, grande = false, nomeAcess
   );
 }
 
-export function BotoesOuvir({ fala }: { fala: Fala }) {
+export function BotoesOuvir({ fala, falarNaPrevia = false }: { fala: Fala; falarNaPrevia?: boolean }) {
   const [tocando, tocar, semVoz] = useTocando(fala);
   return (
     <View style={{ gap: 6 }}>
@@ -201,6 +205,7 @@ export function BotoesOuvir({ fala }: { fala: Fala }) {
         <Chip rotulo={tocando === 'normal' ? t.audio.tocando : t.audio.ouvir} icone="som" destaque nomeAcessivel={t.audio.ouvirFrase(fala.texto)}
           acao={() => tocar(false)} />
         <Chip rotulo={tocando === 'devagar' ? t.audio.tocando : t.audio.devagar} nomeAcessivel={t.audio.ouvirDevagar(fala.texto)} acao={() => tocar(true)} />
+        {falarNaPrevia && <BotaoFalar fala={fala} />}
       </View>
       {/* Como na web: sem voz para a frase no aparelho, o aviso aparece no lugar do silêncio. */}
       {semVoz && <Text accessibilityLiveRegion="polite" style={formatos.avisoSemVoz}>{t.audio.semVozFrase}</Text>}
@@ -292,8 +297,17 @@ const classeDoReconhecimento = () => {
   return janela.SpeechRecognition ?? janela.webkitSpeechRecognition ?? null;
 };
 
+function politicaDaPrevia() {
+  try {
+    return new URL(CAMINHO_POLITICA, origemConfigurada()).href;
+  } catch {
+    return new URL(CAMINHO_POLITICA, 'https://app.hellostudoo.com.br').href;
+  }
+}
+
 /** Na prévia no navegador: o reconhecimento de voz do navegador, como na web. */
 function FalarNoNavegador({ fala }: { fala: Fala }) {
+  const avisoId = useId();
   const [ouvindo, setOuvindo] = useState(false);
   const [resultado, setResultado] = useState<Conferido>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -351,8 +365,12 @@ function FalarNoNavegador({ fala }: { fala: Fala }) {
   }
   return (
     <>
-      <Chip rotulo={ouvindo ? t.audio.ouvindo : t.audio.falar} nomeAcessivel={t.audio.falarFrase(fala.texto)}
+      <Chip rotulo={ouvindo ? t.audio.ouvindo : t.audio.falar} nomeAcessivel={t.audio.falarFrase(fala.texto)} descritoPor={avisoId}
         acao={() => (ouvindo ? parar() : ouvir())} />
+      <Text style={[estilos.legenda, formatos.avisoReconhecimento]}>
+        <Text nativeID={avisoId}>{t.audio.avisoReconhecimento}</Text>{' '}
+        <Link href={politicaDaPrevia()} target="_blank" rel="noopener noreferrer" style={formatos.linkPrivacidade}>{mensagens.privacidade.politica}</Link>
+      </Text>
       <ResultadoDaFala resultado={resultado} erro={erro} />
     </>
   );
@@ -479,8 +497,8 @@ export function Falas({ falas }: { falas: Fala[] }) {
           <Text selectable style={formatos.falaTexto}>{fala.texto}</Text>
           {fala.pronuncia && <Text accessibilityLabel={`${t.audio.pronuncia}: ${fala.pronuncia}`} style={formatos.pronuncia}>{fala.pronuncia}</Text>}
           {fala.traducao && <Text style={estilos.legenda}>{fala.traducao}</Text>}
-          <BotoesOuvir fala={fala} />
-          <View style={formatos.ouvir}><BotaoFalar fala={fala} /></View>
+          <BotoesOuvir fala={fala} falarNaPrevia={Platform.OS === 'web'} />
+          {Platform.OS !== 'web' && <View style={formatos.ouvir}><BotaoFalar fala={fala} /></View>}
         </View>
       ))}
     </View>
@@ -1358,6 +1376,8 @@ const formatos = StyleSheet.create({
   chipGrande: { minHeight: 50, paddingHorizontal: 18 },
   chipAfundado: { borderBottomWidth: 2, marginTop: 2 },
   chipTexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 18 },
+  avisoReconhecimento: { flexBasis: '100%' },
+  linkPrivacidade: { color: cores.acaoEscura, textDecorationLine: 'underline' },
   ouvir: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   escuta: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: cores.ceu },
   fraseGrande: { color: cores.texto, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 19, lineHeight: 26 },
