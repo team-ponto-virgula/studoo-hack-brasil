@@ -13,12 +13,8 @@ import {
 import { File } from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import {
-  useAudioRecorder,
-  RecordingPresets,
-  requestRecordingPermissionsAsync,
-  setAudioModeAsync,
-} from 'expo-audio';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
+import { useGravacaoDaLicao } from './gravacao-da-licao';
 import {
   falarTextoComFormulas,
   ErroStudoo,
@@ -480,34 +476,27 @@ export function ApoioDaLicao({
   const [segundos, setSegundos] = useState(0);
   const [aviso, setAviso] = useState('');
   // Com o metering, as ondas da gravação sobem com o volume real do microfone (OndasDoVolume).
-  const gravador = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
+  const gravacao = useGravacaoDaLicao(true);
   const vivo = useRef(true);
-  const ativo = useRef(false);
   useEffect(() => {
     vivo.current = true;
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state !== 'active' && ativo.current) {
-        ativo.current = false;
-        void gravador
-          .stop()
-          .catch(() => {})
-          .finally(() => {
-            if (vivo.current) setGravando(false);
-            void setAudioModeAsync({ allowsRecording: false }).catch(() => {}).finally(() => sairDoSomDaGravacao(true));
-          });
+    async function descartar() {
+      const estavaGravando = !!gravacao.ativo.current;
+      await gravacao.parar().catch(() => {});
+      if (estavaGravando) {
+        if (vivo.current) setGravando(false);
+        sairDoSomDaGravacao(true);
       }
+    }
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') void descartar();
     });
     return () => {
       vivo.current = false;
       sub.remove();
-      const estavaGravando = ativo.current;
-      if (ativo.current) {
-        ativo.current = false;
-        void gravador.stop().catch(() => {});
-      }
-      void setAudioModeAsync({ allowsRecording: false }).catch(() => {}).finally(() => sairDoSomDaGravacao(estavaGravando));
+      void descartar();
     };
-  }, [gravador]);
+  }, []);
   useEffect(() => {
     let ok = true;
     const revisao = revisaoApoio.current;
@@ -534,7 +523,7 @@ export function ApoioDaLicao({
     return () => clearInterval(id);
   }, [gravando]);
   useEffect(() => {
-    if (segundos >= 60 && ativo.current) void parar();
+    if (segundos >= 60 && gravacao.ativo.current) void parar();
   }, [segundos]);
   async function executar(f: () => Promise<void>, mostrarErro = setErro, motivoDaEspera: MotivoDaEspera | null = null) {
     if (emExecucao.current) return;
@@ -559,53 +548,38 @@ export function ApoioDaLicao({
         setAviso(m.vozErro);
         return;
       }
-      const podeGravar = () =>
-        vivo.current && AppState.currentState === 'active';
-      if (!podeGravar()) return;
+      if (!vivo.current || AppState.currentState !== 'active') return;
       entrarNoSomDaGravacao();
       try {
-        await setAudioModeAsync({
-          allowsRecording: true,
-          playsInSilentMode: true,
-        });
-        if (!podeGravar()) return;
-        await gravador.prepareToRecordAsync();
-        if (!podeGravar()) return;
-        gravador.record();
-        ativo.current = true;
+        if (!await gravacao.iniciar()) return;
         setSegundos(0);
         setGravando(true);
         // Como na web (rodada 1.3): uma gravação nova começa limpa, sem o retorno anterior nem o aviso.
         setEnsino(null);
         setAviso('');
       } catch {
-        setAviso(m.vozErro);
+        if (vivo.current) setAviso(m.vozErro);
       } finally {
-        if (!ativo.current) {
-          await gravador.stop().catch(() => {});
-          await setAudioModeAsync({ allowsRecording: false }).catch(() => {});
-          // O microfone não chegou a abrir: sai sem o bipe de fim.
-          sairDoSomDaGravacao(false);
-        }
+        if (!gravacao.ativo.current) sairDoSomDaGravacao(false);
       }
     });
   }
   async function parar() {
-    if (!ativo.current) return;
-    ativo.current = false;
+    if (!gravacao.ativo.current) return;
     await executar(async () => {
+      let uri;
       try {
-        await gravador.stop();
+        uri = await gravacao.parar();
       } finally {
         if (vivo.current) setGravando(false);
-        await setAudioModeAsync({ allowsRecording: false }).catch(() => {});
         sairDoSomDaGravacao(true);
       }
-      if (!gravador.uri) throw new Error();
+      if (!vivo.current || AppState.currentState !== 'active') return;
+      if (!uri) throw new Error();
       const web = Platform.OS === 'web';
       const r = await cliente.transcrever(
         await arquivo(
-          gravador.uri,
+          uri,
           web ? 'explicacao.webm' : 'explicacao.m4a',
           web ? 'audio/webm' : 'audio/mp4',
         ),
@@ -1060,7 +1034,7 @@ export function ApoioDaLicao({
             />
             {gravando && (
               <View style={s.gravando}>
-                <OndasDoVolume gravador={gravador} />
+                <OndasDoVolume gravador={gravacao.ativo} />
                 <Text accessibilityLiveRegion="polite" style={[estilos.texto, { color: cores.acao, fontWeight: '800' }]}>
                   {m.gravando} {segundos}/60 s
                 </Text>

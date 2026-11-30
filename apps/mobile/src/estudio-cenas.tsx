@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { Animated, Easing, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useAudioRecorderState, type AudioRecorder } from 'expo-audio';
+import type { AudioRecorder } from 'expo-audio';
 import type { ApoioEstudo, PaginaMaterial } from '@studoo/contratos';
 import { Icone } from './icone';
 import { estilos, useMovimentoReduzido, LinhaAbrir, degrauFora } from './interface';
@@ -70,11 +70,18 @@ const PESOS_ONDA = [0.55, 0.85, 1, 0.8, 0.5];
  * (aparelho que não informa), as barras ficam cheias, como a web sem Web Audio. Como na web, o movimento reduzido só tira a
  * transição: as barras continuam seguindo a voz (aqui não há transição, a altura muda a cada leitura).
  */
-export function OndasDoVolume({ gravador }: { gravador: AudioRecorder }) {
-  const estado = useAudioRecorderState(gravador, 100);
+export function OndasDoVolume({ gravador }: { gravador: RefObject<AudioRecorder | null> }) {
   // Como a web: com movimento reduzido, ela nem liga o analisador e as cinco barras ficam paradas na altura cheia.
   const reduzir = useMovimentoReduzido();
-  const nivel = reduzir || typeof estado.metering !== 'number' ? null : Math.max(0, Math.min(1, (estado.metering + 60) / 60));
+  const [volume, setVolume] = useState<number>();
+  useEffect(() => {
+    if (reduzir) return;
+    const ler = () => setVolume(gravador.current?.getStatus().metering);
+    ler();
+    const intervalo = setInterval(ler, 100);
+    return () => clearInterval(intervalo);
+  }, [gravador, reduzir]);
+  const nivel = reduzir || typeof volume !== 'number' ? null : Math.max(0, Math.min(1, (volume + 60) / 60));
   return (
     <View testID="ondas-volume" style={aluno.ondas} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {PESOS_ONDA.map((peso, indice) => (

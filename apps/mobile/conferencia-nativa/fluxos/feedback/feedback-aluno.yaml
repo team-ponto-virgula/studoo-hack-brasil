@@ -195,6 +195,30 @@ name: feedback-aluno
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: 84-equacao-inicial-ensine-campo
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - scrollUntilVisible:
+                element: '^Gravar explicação$'
+                direction: DOWN
+            - tapOn: '^Gravar explicação$'
+            - tapOn:
+                text: '(?i)while using the app|durante o uso do app'
+                optional: true
+            - extendedWaitUntil:
+                visible: '^Parar e transcrever$'
+                timeout: 10000
+            - tapOn: '^Parar e transcrever$'
+            - extendedWaitUntil:
+                visible:
+                  text: '^Gravar explicação$'
+                  enabled: true
+                timeout: 10000
+            - scrollUntilVisible:
+                element:
+                  id: ensino-texto
+                direction: UP
       - tapOn:
           id: ensino-texto
       - inputText: Para chegar a x = 7, tiro cinco dos dois lados. Assim a igualdade continua valendo.
