@@ -15,7 +15,7 @@ test('indexável só no domínio da apresentação; o app segue com o noindex do
 
 test('robots.txt: a apresentação abre a página, o llms.txt e o sitemap; o app fecha tudo menos o llms.txt', () => {
   const robots = ler('src/app/robots.txt/route.ts');
-  assert.match(robots, /'Allow: \/\$', 'Allow: \/conheca', 'Allow: \/llms\.txt', 'Allow: \/_next\/static\/', 'Allow: \/marca\/', 'Allow: \/landing\/', 'Disallow: \/'/);
+  assert.match(robots, /'Allow: \/\$', 'Allow: \/conheca', 'Allow: \/llms\.txt', 'Allow: \/_next\/static\/', 'Allow: \/marca\/', 'Allow: \/landing\/', 'Allow: \/[0-9a-f]{32}\.txt', 'Disallow: \/'/);
   // O sitemap só lista o que é indexável: /privacidade herda o noindex do layout raiz.
   assert.doesNotMatch(ler('src/app/sitemap.xml/route.ts'), /privacidade/);
   assert.match(robots, /Sitemap: \$\{ORIGEM_APRESENTACAO\}\/sitemap\.xml/);
@@ -40,4 +40,12 @@ test('JSON-LD: SoftwareApplication grátis, em pt-BR, com o repositório; "<" es
   assert.deepEqual(JSON.parse(jsonLdDoStudoo()), dados);
   assert.doesNotMatch(jsonLdDoStudoo(), /</);
   assert.match(ler('src/app/conheca/pagina.tsx'), /<script type="application\/ld\+json" dangerouslySetInnerHTML=\{\{ __html: jsonLdDoStudoo\(\) \}\} \/>/);
+});
+
+test('IndexNow: a chave publicada em public/ é a mesma que o robots.txt libera', async () => {
+  const { readdirSync } = await import('node:fs');
+  const chaves = readdirSync(new URL('../public/', import.meta.url)).filter((nome) => /^[0-9a-f]{32}\.txt$/.test(nome));
+  assert.equal(chaves.length, 1);
+  assert.equal(ler(`public/${chaves[0]}`), chaves[0].slice(0, 32));
+  assert.ok(ler('src/app/robots.txt/route.ts').includes(`'Allow: /${chaves[0]}'`));
 });
