@@ -1,0 +1,102 @@
+// #223: na web, Falar espera a consulta aos microfones (enumerateDevices) antes de criar o reconhecimento de voz. Saindo
+// da lição nessa espera, a resposta tardia ainda criava o SpeechRecognition e chamava start() com a tela desmontada.
+// Executa o BotaoFalar real de src/app/aula.tsx, com hooks e APIs do navegador controlados (sem microfone de verdade).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+
+const aula = readFileSync(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
+const inicio = aula.indexOf('function classeDoReconhecimento');
+const fimBotao = aula.indexOf('\n}\n', aula.indexOf('function BotaoFalar')) + 3;
+assert.ok(inicio > 0 && fimBotao > inicio, 'BotaoFalar e classeDoReconhecimento continuam em aula.tsx');
+const trecho = `${aula.slice(inicio, fimBotao)}\nexports.BotaoFalar = BotaoFalar;`;
+const fonte = ts.transpileModule(trecho, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+
+// Os textos não importam aqui: qualquer t.audio.* vale como texto ou função que devolve texto.
+const textos = new Proxy(function () {}, { get: () => textos, apply: () => 'texto' });
+
+function montar() {
+  let cursor = 0;
+  const slots = [];
+  const limpezas = [];
+  const efeitos = [];
+  const useState = (inicial) => {
+    const i = cursor++;
+    slots[i] ??= { valor: inicial };
+    return [slots[i].valor, (v) => { slots[i].valor = typeof v === 'function' ? v(slots[i].valor) : v; }];
+  };
+  const useRef = (inicial) => { const i = cursor++; slots[i] ??= { current: inicial }; return slots[i]; };
+  const useEffect = (fn) => { const i = cursor++; if (!slots[i]) { slots[i] = {}; efeitos.push(fn); } };
+
+  const instancias = [];
+  class Reconhecimento {
+    constructor() { this.starts = 0; this.aborts = 0; instancias.push(this); }
+    start() { this.starts += 1; }
+    stop() {}
+    abort() { this.aborts += 1; }
+  }
+  let responderDispositivos;
+  const temporizadores = new Set();
+  const janela = {
+    SpeechRecognition: Reconhecimento,
+    setTimeout: (fn, ms) => { const id = setTimeout(fn, ms); temporizadores.add(id); return id; },
+    clearTimeout: (id) => { clearTimeout(id); temporizadores.delete(id); },
+  };
+  const navegador = {
+    mediaDevices: { enumerateDevices: () => new Promise((ok) => { responderDispositivos = ok; }) },
+  };
+  const jsx = (type, props) => ({ type, props });
+  const contexto = {
+    exports: {},
+    require: (nome) => ({ 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' } })[nome] ?? {},
+    window: janela,
+    navigator: navegador,
+    t: textos,
+    conferirFala: () => ({ nota: 'otima', acertos: 1, total: 1, faltaram: [] }),
+    useState, useRef, useEffect,
+  };
+  vm.runInNewContext(fonte, contexto);
+  const props = { fala: { texto: 'Hello', idioma: 'en-US' } };
+  const render = () => { cursor = 0; const no = contexto.exports.BotaoFalar(props); return no; };
+  const arvore = render();
+  for (const efeito of efeitos) { const limpar = efeito(); if (limpar) limpezas.push(limpar); }
+  const botao = arvore.props.children[0];
+  return {
+    tocarFalar: () => botao.props.onClick(),
+    sair: () => { for (const limpar of limpezas) limpar(); },
+    responderDispositivos: (lista) => responderDispositivos(lista),
+    instancias,
+    temporizadores,
+    limparTudo: () => { for (const id of temporizadores) clearTimeout(id); },
+  };
+}
+
+const microfone = [{ kind: 'audioinput' }];
+const folga = () => new Promise((r) => setImmediate(r));
+
+test('#223: sair com a consulta aos microfones pendente não cria nem inicia o reconhecimento', async () => {
+  const tela = montar();
+  const escuta = tela.tocarFalar();
+  tela.sair();
+  tela.responderDispositivos(microfone);
+  await escuta;
+  await folga();
+  assert.equal(tela.instancias.length, 0, 'nenhum SpeechRecognition depois da saída');
+  assert.equal(tela.temporizadores.size, 0, 'nenhum prazo de 8 s nasce depois da saída');
+});
+
+test('#223: sair depois do início aborta a escuta e cancela o prazo', async () => {
+  const tela = montar();
+  const escuta = tela.tocarFalar();
+  tela.responderDispositivos(microfone);
+  await escuta;
+  assert.equal(tela.instancias.length, 1);
+  assert.equal(tela.instancias[0].starts, 1, 'ainda montada, a escuta começa normalmente');
+  assert.equal(tela.temporizadores.size, 1, 'o prazo de 8 s está armado');
+  tela.sair();
+  assert.equal(tela.instancias[0].aborts, 1, 'a saída aborta a escuta em andamento');
+  assert.equal(tela.temporizadores.size, 0, 'e cancela o prazo');
+  tela.limparTudo();
+});
