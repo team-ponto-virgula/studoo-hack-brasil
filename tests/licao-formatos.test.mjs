@@ -74,6 +74,12 @@ test("a lacuna tolera maiúscula, acento, pontuação, artigo e um deslize em pa
   assert.equal(avaliarResposta(lacuna([">="]), ">=")?.correta, true);
   assert.equal(avaliarResposta(lacuna(["1888"]), "1889")?.correta, false);
   assert.equal(avaliarResposta(lacuna(["mapa"]), "mapo")?.correta, false);
+  // #207: o separador decimal no começo é parte do número: ".7" e ",7" valem 0,7, não 7. O ponto final continua tolerado.
+  assert.equal(avaliarResposta(lacuna(["7"]), ".7")?.correta, false);
+  assert.equal(avaliarResposta(lacuna(["7"]), ",7")?.correta, false);
+  assert.equal(avaliarResposta(lacuna(["7"]), "7.")?.correta, true);
+  assert.equal(avaliarResposta(lacuna(["0,7"]), "0,7")?.correta, true);
+  assert.equal(avaliarResposta(lacuna(["tarraxa"]), "...tarraxa")?.correta, true, "reticências antes de palavra seguem toleradas");
 
   // Quando a grafia é a lição (outro idioma), não há tolerância a deslize: "were" não vale por "where".
   const where = lacuna(["where"], { exata: true });
