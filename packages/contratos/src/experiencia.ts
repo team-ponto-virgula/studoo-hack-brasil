@@ -1032,7 +1032,7 @@ export const mensagens = {
         voltarExercicio: 'Voltar ao desafio',
         apoio: 'Um jeito novo de entender',
         ensino: 'Sua vez de explicar', ensinoDica: 'O Stu quer ouvir do seu jeito. Vale um exemplo do dia a dia.',
-        enviarSeguro: 'Uma IA vai ler seu material. Envie só o que pode compartilhar, sem dados pessoais.',
+        enviarSeguro: 'Uma IA vai ler seu material. Não envie documentos com dados pessoais (CPF, telefone, endereço).',
         detalhes: 'Saiba mais',
         materialTitulo: 'Transforme seu material em descobertas',
         materialTexto: 'Escolha um arquivo ou fotografe uma página. Depois, confira o que o Stu leu.',
