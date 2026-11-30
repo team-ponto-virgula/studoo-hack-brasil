@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { mensagens } from '@studoo/contratos/experiencia';
 
 const aula = readFileSync(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
 const inicio = aula.indexOf('function classeDoReconhecimento');
@@ -13,9 +14,6 @@ const fimBotao = aula.indexOf('\n}\n', aula.indexOf('function BotaoFalar')) + 3;
 assert.ok(inicio > 0 && fimBotao > inicio, 'BotaoFalar e classeDoReconhecimento continuam em aula.tsx');
 const trecho = `${aula.slice(inicio, fimBotao)}\nexports.BotaoFalar = BotaoFalar;`;
 const fonte = ts.transpileModule(trecho, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-
-// Os textos não importam aqui: qualquer t.audio.* vale como texto ou função que devolve texto.
-const textos = new Proxy(function () {}, { get: () => textos, apply: () => 'texto' });
 
 function montar() {
   let cursor = 0;
@@ -53,17 +51,18 @@ function montar() {
     require: (nome) => ({ 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' } })[nome] ?? {},
     window: janela,
     navigator: navegador,
-    t: textos,
+    t: mensagens.licao, mensagens,
     conferirFala: () => ({ nota: 'otima', acertos: 1, total: 1, faltaram: [] }),
-    useState, useRef, useEffect,
+    useState, useRef, useEffect, useId: () => "privacidade-voz",
   };
   vm.runInNewContext(fonte, contexto);
   const props = { fala: { texto: 'Hello', idioma: 'en-US' } };
   const render = () => { cursor = 0; const no = contexto.exports.BotaoFalar(props); return no; };
   const arvore = render();
   for (const efeito of efeitos) { const limpar = efeito(); if (limpar) limpezas.push(limpar); }
-  const botao = arvore.props.children[0];
+  const [botao, aviso] = arvore.props.children;
   return {
+    botao, aviso,
     tocarFalar: () => botao.props.onClick(),
     sair: () => { for (const limpar of limpezas) limpar(); },
     responderDispositivos: (lista) => responderDispositivos(lista),
@@ -99,4 +98,14 @@ test('#223: sair depois do início aborta a escuta e cancela o prazo', async () 
   assert.equal(tela.instancias[0].aborts, 1, 'a saída aborta a escuta em andamento');
   assert.equal(tela.temporizadores.size, 0, 'e cancela o prazo');
   tela.limparTudo();
+});
+
+test('Falar descreve o possível envio remoto e mostra o link da política antes do toque', () => {
+  const tela = montar();
+  const [texto, , politica] = tela.aviso.props.children;
+  assert.equal(tela.botao.props['aria-describedby'], texto.props.id);
+  assert.match(texto.props.children, /reconhecimento de voz é do navegador.*pode enviar o áudio ao fabricante do navegador/);
+  assert.equal(politica.props.href, '/privacidade');
+  assert.equal(politica.props.children, mensagens.privacidade.politica);
+  assert.equal(tela.instancias.length, 0);
 });

@@ -1352,6 +1352,7 @@ export const mensagens = {
             tocando: 'Tocando…',
             semVozFrase: 'Este aparelho não tem voz para esta frase. Leia o texto.',
             falar: 'Falar',
+            avisoReconhecimento: 'O reconhecimento de voz é do navegador. Ele pode enviar o áudio ao fabricante do navegador.',
             ouvindo: 'Ouvindo… toque para parar',
             falarFrase: (texto: string) => `Falar “${texto}” e conferir a pronúncia`,
             voceDisse: (texto: string) => `Você disse: “${texto}”`,
