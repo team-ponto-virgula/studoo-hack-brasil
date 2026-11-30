@@ -111,3 +111,19 @@ test('item 17: a capa leva só o selo do tema; o "Exemplo" vai para a linha de i
   // O cartão de verdade, sem conteúdo sintético, fica só com a contagem.
   assert.equal(visivel(`<p>${/<p class="cartao-trilha__meta">(.*?)<\/p>/.exec(desenhar(cartaoDe({ demonstracao: false })))?.[1]}</p>`).trim(), '6 lições · 3 partes');
 });
+
+test('X8, X9 e X13: busca sem o × nativo, estado vazio da busca e do visitante, e Tentar novamente depois da falha', () => {
+  const ler = (arquivo) => readFileSync(resolve(arquivo), 'utf8');
+  const css = ler('src/app/comunidade.css');
+  const tela = ler('src/app/comunidade.tsx');
+  const c = mensagens.comunidade;
+  // X8: o campo de busca tem o próprio "Limpar busca"; o × do navegador some.
+  assert.match(css, /\.explorar__busca input::-webkit-search-cancel-button \{[^}]*display: none/);
+  // X9: busca vazia sugere mudar ou limpar a busca; tema vazio sem conta não convida a publicar.
+  assert.match(c.buscaVazioTexto, /outra palavra|limpe a busca/);
+  assert.doesNotMatch(c.vazioTemaTextoVisitante, /publicar/);
+  assert.match(tela, /buscaAtiva \? c\.buscaVazioTexto : tema \? \(logado \? c\.vazioTemaTexto : c\.vazioTemaTextoVisitante\)/);
+  // X13: o erro da consulta vem com a ação, e a ação refaz a consulta do filtro atual.
+  assert.match(tela, /setTentativa\(\(n\) => n \+ 1\)\}>\{mensagens\.tentarNovamente\}/);
+  assert.match(tela, /\[tema, aba, buscaAtiva, versao, confirmarLeitura, seguindoVisitante, tentativa\]/);
+});
