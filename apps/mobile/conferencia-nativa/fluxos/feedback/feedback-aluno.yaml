@@ -14,6 +14,7 @@ name: feedback-aluno
 - tapOn:
     id: objetivo-estudo
 - inputText: Equacao do primeiro grau
+- runFlow: ../partes/mostrar-gerar-trilha.yaml
 - tapOn:
     id: gerar-trilha
     waitToSettleTimeoutMs: 1500
