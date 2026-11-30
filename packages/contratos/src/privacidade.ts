@@ -10,6 +10,12 @@
 /** Sobe quando o texto do aceite muda de forma relevante (novo provedor, novo uso): o aceite antigo deixa de valer. */
 export const VERSAO_CONSENTIMENTO_IA = "2026-11-25";
 
+/**
+ * Data da versão da política de privacidade (#270), separada da versão do aceite de IA: mudar o texto da política não obriga a aceitar
+ * a IA de novo; mudar o que vai à IA sobe VERSAO_CONSENTIMENTO_IA.
+ */
+export const VERSAO_POLITICA_PRIVACIDADE = "2026-11-30";
+
 /** Endereço público da política (web, sem login). O app abre `${origem}${CAMINHO_POLITICA}` no navegador do sistema. */
 export const CAMINHO_POLITICA = "/privacidade";
 

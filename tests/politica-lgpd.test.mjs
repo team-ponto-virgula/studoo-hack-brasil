@@ -87,3 +87,37 @@ test('#268 (texto): voz ao vivo, identificador de rede, provedor de e-mail e o s
   assert.match(pagina, /Resend ou MillionSend/);
   assert.match(ler('README.md'), /As chamadas à Responses API usam `store: false` \(a voz ao vivo e a transcrição seguem a retenção da OpenAI\)/);
 });
+
+test('#259: a imagem reduzida da página fica na lição até apagar a trilha ou a conta (política e README)', () => {
+  assert.match(pagina, /Imagem reduzida da página enviada por foto[^\n]*Fica na lição até você apagar a trilha ou excluir a conta/);
+  assert.match(ler('README.md'), /Das fotos, fica só uma imagem reduzida da página, sem os metadados da câmera, na lição que a usa, até a pessoa apagar a trilha ou a conta\./);
+});
+
+test('#270: as categorias que faltavam estão na tabela, e a versão da política é separada da do aceite de IA', () => {
+  for (const categoria of ['Capa da trilha com foto', 'Meta diária de lições e preferências', 'Histórico de reforço e de ensino',
+    'Registro técnico da criação de cada trilha', 'Eventos da comunidade', 'suspensão na comunidade']) assert.ok(pagina.includes(categoria), categoria);
+  assert.match(pagina, /Registro técnico da criação[^\n]*<td>7 dias<\/td>/);
+  assert.match(contratos, /export const VERSAO_POLITICA_PRIVACIDADE = "2026-11-30";/);
+  assert.match(pagina, /Versão de \{VERSAO_POLITICA_PRIVACIDADE\}/);
+  assert.doesNotMatch(pagina, /VERSAO_CONSENTIMENTO_IA/, 'a data da política não é a do aceite de IA');
+  assert.match(pagina, /Quando mudarmos algo relevante nesta política/);
+  assert.match(ler('src/servidor/aprendizado/pedidos.ts'), /GUARDA_DO_PEDIDO_MS = 7 \* 24 \* 60 \* 60 \* 1000/, 'os 7 dias são os do código');
+});
+
+test('#257 (texto): seção Crianças e adolescentes com 18 e 12 anos e o pedido dos responsáveis pelo e-mail', () => {
+  const secao = pagina.slice(pagina.indexOf('id="criancas-e-adolescentes"'), pagina.indexOf('id="cookies"'));
+  assert.match(secao, /menos de 18 anos deve usar o Studoo com\s+o conhecimento dos pais ou responsáveis/);
+  assert.match(secao, /menos de 12 anos só pode usar com a autorização de um dos pais\s+ou do responsável legal/);
+  assert.match(secao, /\{email\}/);
+});
+
+test('#258 (texto): na web, o Falar usa o reconhecimento de voz do navegador, que pode enviar o áudio ao fabricante', () => {
+  assert.match(pagina, /reconhecimento de voz do próprio\s+navegador[\s\S]*?\(Google, Apple ou\s+Microsoft\)/);
+});
+
+test('#266 (texto): seção Cookies e armazenamento no aparelho', () => {
+  const secao = pagina.slice(pagina.indexOf('id="cookies"'), pagina.indexOf('id="direitos"'));
+  for (const item of ['Cookie de sessão', 'Cookie do login com Google', 'studoo-relatos', 'por 30 dias', 'Armazenamento local do navegador', 'SecureStore']) assert.ok(secao.includes(item), item);
+  assert.match(ler('src/servidor/compartilhar/anonimo.ts'), /Max-Age=2592000/, '30 dias é o que o cookie dura');
+  assert.match(ler('src/servidor/acesso/google.ts'), /idade = 600/, '10 minutos é o que o cookie do Google dura');
+});
