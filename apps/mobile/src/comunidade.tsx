@@ -4,13 +4,13 @@ import {
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import {
-  LIMITES_COMUNIDADE, MOTIVOS_DENUNCIA, TEMAS, svgCapa,
+  LIMITES_COMUNIDADE, MOTIVOS_DENUNCIA, TEMAS, ehCapaFoto, enderecoCapa, svgCapa,
   type CartaoTrilha, type EstadoSeguir, type MotivoDenuncia, type Novidade, type PaginaExplorar, type PerfilPublico, type PessoaNovidade, type Tema,
   type TrilhaCompartilhada,
 } from '@studoo/contratos';
-import type { ClienteNativo } from './api-nativa';
+import { origemConfigurada, type ClienteNativo } from './api-nativa';
 import { Icone } from './icone';
-import { AvisoDoApp, Botao, Campo, CartaoConfirmacao, MenuDeAcoes, Tela, Titulo, degrauFora, estilos, useMovimentoReduzido } from './interface';
+import { AvisoDoApp, Botao, Campo, CartaoConfirmacao, MenuDeAcoes, Tela, Titulo, degrauFora, degrade, estilos, useMovimentoReduzido } from './interface';
 import { gestoJaExplicado, marcarGestoExplicado } from './preferencias';
 import { mensagens } from './mensagens';
 import {
@@ -37,14 +37,21 @@ function anunciar(texto: string) {
   setTimeout(() => AccessibilityInfo.announceForAccessibility(texto), 0);
 }
 
-/**
- * A capa do cartão (o SVG do contrato, desenhado com SvgXml): a da galeria, quando a dona escolheu uma nas configurações
- * da trilha; senão, a padrão, com a cor do tema e um padrão geométrico determinístico pelo código.
- */
+/** A foto pública vem sem sessão. Se não abrir, vale a mesma capa desenhada que o contrato fornece. */
 export function CapaTrilha({ codigo, tema, capa }: { codigo: string; tema: Tema | null; capa?: string | null }) {
+  const [falhou, setFalhou] = useState<string | null>(null);
+  let foto: string | null = null;
+  try {
+    if (ehCapaFoto(capa)) foto = `${origemConfigurada().origin}${enderecoCapa(capa)}`;
+  } catch {
+    // Sem origem configurada, continua com a capa desenhada.
+  }
   return (
     <View style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <SvgXml xml={svgCapa({ codigo, tema, capa })} width="100%" height="100%" />
+      {foto && foto !== falhou ? <>
+        <Image source={{ uri: foto }} accessible={false} resizeMode="cover" style={StyleSheet.absoluteFill} onError={() => setFalhou(foto)} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, degrade('linear-gradient(to bottom, rgba(15, 23, 42, 0.38) 0%, transparent 38%, transparent 52%, rgba(15, 23, 42, 0.42) 100%)')]} />
+      </> : <SvgXml xml={svgCapa({ codigo, tema, capa })} width="100%" height="100%" />}
     </View>
   );
 }
