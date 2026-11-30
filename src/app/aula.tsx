@@ -1,5 +1,6 @@
 'use client';
 
+import { ultimoEncerramentoLocal } from './dados-da-sessao';
 import { avisoDemonstracao } from '@studoo/contratos';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import {
@@ -102,12 +103,21 @@ type Andamento = {
 };
 const chaveDoAndamento = (id: string) => `studoo.aula.${id}`;
 
+function lerAndamentoGuardado(id: string): (Andamento & { salvoEm: number }) | null {
+  const chave = chaveDoAndamento(id);
+  const salvo = JSON.parse(window.localStorage.getItem(chave) ?? 'null') as (Andamento & { salvoEm: number }) | null;
+  if (salvo && (!Number.isFinite(salvo.salvoEm) || Date.now() - salvo.salvoEm >= 86_400_000)) {
+    window.localStorage.removeItem(chave);
+    return null;
+  }
+  return salvo;
+}
+
 /** Se a lição foi começada e tem andamento guardado neste navegador (menos de um dia): o mapa diz Continuar. */
 export function temAndamento(id: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(id)) ?? 'null') as { salvoEm?: number; passo?: number } | null;
-    return Boolean(salvo && (salvo.passo ?? 0) > 0 && Date.now() - (salvo.salvoEm ?? 0) < 86_400_000);
+    return (lerAndamentoGuardado(id)?.passo ?? 0) > 0;
   } catch {
     return false;
   }
@@ -117,8 +127,13 @@ export function temAndamento(id: string): boolean {
 export function temAndamentoNoPlano(planoId: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    const salvo = Number(window.localStorage.getItem(`studoo.plano.${planoId}`) ?? 0);
-    return salvo > 0 && Date.now() - salvo < 86_400_000;
+    const chave = `studoo.plano.${planoId}`;
+    const bruto = window.localStorage.getItem(chave);
+    if (bruto === null) return false;
+    const salvo = Number(bruto);
+    if (salvo > 0 && Date.now() - salvo < 86_400_000) return true;
+    window.localStorage.removeItem(chave);
+    return false;
   } catch {
     return false;
   }
@@ -141,8 +156,8 @@ function respostaRetomada(exercicio: ExercicioPublico, guardada: string): string
 function lerAndamento(licao: LicaoDetalhe, etapas: EtapaAula[], exercicios: number): Andamento | null {
   if (licao.concluida || typeof window === 'undefined') return null;
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(licao.id)) ?? 'null') as (Andamento & { salvoEm: number }) | null;
-    if (!salvo || Date.now() - salvo.salvoEm > 86_400_000 || salvo.passo <= 0 || salvo.passo >= etapas.length) return null;
+    const salvo = lerAndamentoGuardado(licao.id);
+    if (!salvo || salvo.passo <= 0 || salvo.passo >= etapas.length) return null;
     if ([salvo.respostas, salvo.avaliacoes, salvo.primeiras].some((lista) => !Array.isArray(lista) || lista.length !== exercicios)) return null;
     return { ...salvo, passo: migrarPassoAula(etapas, salvo.passo, salvo.versaoEtapas) };
   } catch {
@@ -156,7 +171,7 @@ function lerAndamento(licao: LicaoDetalhe, etapas: EtapaAula[], exercicios: numb
  */
 function guardarRestanteDaPratica(id: string, restante: number) {
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(id)) ?? 'null') as Andamento | null;
+    const salvo = lerAndamentoGuardado(id);
     if (salvo) window.localStorage.setItem(chaveDoAndamento(id), JSON.stringify({ ...salvo, praticaRestante: restante, salvoEm: Date.now() }));
   } catch {
     // Sem armazenamento: o cronômetro só não continua de onde parou.
@@ -235,7 +250,8 @@ export function respostaLegivel(exercicio: LicaoDetalhe['exercicio'], resposta: 
   }
 }
 
-export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSuaVez, aoDesconectar, erro }: {
+export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSuaVez, aoDesconectar, erro, encerramentoAoAbrir }: {
+  encerramentoAoAbrir: string | null;
   licao: LicaoDetalhe;
   pendente: string | null;
   avaliar: (resposta: string, indice: number) => Promise<Avaliacao | null>;
@@ -477,9 +493,10 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     if (retomada && passo !== retomada.passo) setAvisoRetomada(false);
   }, [passo, retomada]);
 
+  // Uma aba que ficou aberta após logout conserva a tela, mas não pode repor dados no armazenamento.
   // Guarda o andamento a cada passo; o começo intocado não precisa.
   useEffect(() => {
-    if (licao.concluida) return;
+    if (licao.concluida || ultimoEncerramentoLocal() !== encerramentoAoAbrir) return;
     if (passo === 0 && tentativas === 0) return;
     try {
       window.localStorage.setItem(`studoo.plano.${licao.planoId}`, String(Date.now()));
@@ -494,7 +511,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       ...(rascunhoEnsino ? { rascunhoEnsino } : {}),
       ...(praticaRestante.current !== undefined ? { praticaRestante: praticaRestante.current } : {}),
     });
-  }, [licao.id, licao.concluida, passo, respostas, avaliacoes, primeiras, tentativas, comprovante, autoAvaliacao, revisao, revisaoFeita, pontesPorExercicio, ensinou, rascunhoEnsino]);
+  }, [licao.id, licao.concluida, passo, respostas, avaliacoes, primeiras, tentativas, comprovante, autoAvaliacao, revisao, revisaoFeita, pontesPorExercicio, ensinou, rascunhoEnsino, encerramentoAoAbrir]);
 
   useEffect(() => {
     if (!avaliacao) return;
@@ -698,7 +715,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     ultimaOperacao.current = 'concluir';
     const conclusao = await concluir(comprovante, resumo, autoAvaliacao ?? undefined);
     if (conclusao === true) {
-      guardarAndamento(licao.id, null);
+      if (ultimoEncerramentoLocal() === encerramentoAoAbrir) guardarAndamento(licao.id, null);
       return;
     }
     // Rede ou servidor: a aula fica onde está, e o "Tentar novamente" conclui de novo com a mesma confirmação.
@@ -718,7 +735,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   /** Recomeçar do zero (quem voltou no meio e prefere começar de novo), depois de confirmar: as respostas se perdem. */
   function recomecar() {
     setConfirmandoRecomeco(false);
-    guardarAndamento(licao.id, null);
+    if (ultimoEncerramentoLocal() === encerramentoAoAbrir) guardarAndamento(licao.id, null);
     setPasso(0);
     setRespostas(exercicios.map(respostaDoComeco));
     setIniciais(exercicios.map(respostaDoComeco));
@@ -957,7 +974,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         })()}
         {etapa.tipo === 'pratica' && licao.pratica && (
           <EtapaPratica pratica={licao.pratica} titulo={tituloEtapa} escolha={autoAvaliacao} escolher={setAutoAvaliacao} reinicio={voltasPratica}
-            restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => { praticaRestante.current = valor; guardarRestanteDaPratica(licao.id, valor); }}
+            restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => { praticaRestante.current = valor; if (ultimoEncerramentoLocal() === encerramentoAoAbrir) guardarRestanteDaPratica(licao.id, valor); }}
             recurso={licao.recurso} passos={licao.passos} falas={licao.falas} />
         )}
       </div>

@@ -1,5 +1,6 @@
 import { CABECALHO_CAPACIDADES, criarClienteStudoo, ErroStudoo, interpretarEventoGeracao, type EscolhaNoSuaVez, type TransporteStudoo } from "@studoo/contratos";
 import { comAceiteIa } from "../app/aceite-ia";
+import { limparDadosLocaisDaSessao } from "../app/dados-da-sessao";
 import { tocaSons } from "../app/sons";
 import { CAPACIDADES_DO_SITE } from "./capacidades";
 import { criarClienteOnboarding } from "@studoo/contratos/onboarding";
@@ -21,7 +22,15 @@ const transporteDaWeb: TransporteStudoo = (caminho, opcoes) =>
     throw falha;
   });
 
-export const clienteStudooWeb = criarClienteStudoo(transporteDaWeb);
+const cliente = criarClienteStudoo(transporteDaWeb);
+export const clienteStudooWeb = {
+  ...cliente,
+  async logout() {
+    const resultado = await cliente.logout();
+    limparDadosLocaisDaSessao();
+    return resultado;
+  },
+};
 export const clienteOnboardingWeb = criarClienteOnboarding(transporteDaWeb);
 
 /**

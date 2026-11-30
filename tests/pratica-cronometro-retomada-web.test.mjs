@@ -15,10 +15,12 @@ const trechoDe = (marca) => {
 };
 const codigo = [
   aula.slice(aula.indexOf('const chaveDoAndamento'), aula.indexOf('\n', aula.indexOf('const chaveDoAndamento')) + 1),
-  trechoDe('function lerAndamento'),
+  trechoDe('function lerAndamentoGuardado'),
+  trechoDe('function lerAndamento('),
+  trechoDe('function temAndamentoNoPlano').replace('export ', ''),
   trechoDe('function guardarRestanteDaPratica'),
   trechoDe('function guardarAndamento'),
-  'exports.api = { lerAndamento, guardarRestanteDaPratica, guardarAndamento };',
+  'exports.api = { lerAndamento, temAndamentoNoPlano, guardarRestanteDaPratica, guardarAndamento };',
 ].join('\n');
 const fonte = ts.transpileModule(codigo, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
 
@@ -31,7 +33,7 @@ function montar() {
   };
   const contexto = { exports: {}, window: { localStorage }, migrarPassoAula: (_etapas, passo) => passo, JSON, Date, Array };
   vm.runInNewContext(fonte, contexto);
-  return contexto.exports.api;
+  return { ...contexto.exports.api, localStorage };
 }
 
 const licao = { id: 'l1', planoId: 'p1', concluida: false };
@@ -68,5 +70,67 @@ test('#224: sem andamento guardado (lição concluída ou começo intocado), o c
 });
 
 test('#224: a prática da lição avisa a cada segundo e grava no andamento', () => {
-  assert.match(aula, /aoMudarRestante=\{\(valor\) => \{ praticaRestante\.current = valor; guardarRestanteDaPratica\(licao\.id, valor\); \}\}/);
+  assert.match(aula, /aoMudarRestante=\{\(valor\) => \{ praticaRestante\.current = valor; if \(ultimoEncerramentoLocal\(\) === encerramentoAoAbrir\) guardarRestanteDaPratica\(licao\.id, valor\); \}\}/);
+});
+
+test('a leitura remove andamentos expirados da lição e da trilha', () => {
+  const api = montar();
+  api.localStorage.setItem('studoo.aula.l1', JSON.stringify(andamentoNaPratica({ salvoEm: Date.now() - 86_400_000 })));
+  api.localStorage.setItem('studoo.plano.p1', Date.now() - 86_400_000);
+  assert.equal(api.lerAndamento(licao, etapas, 1), null);
+  assert.equal(api.temAndamentoNoPlano('p1'), false);
+  assert.equal(api.localStorage.getItem('studoo.aula.l1'), null);
+  assert.equal(api.localStorage.getItem('studoo.plano.p1'), null);
+});
+
+test('logout em uma aba impede que outra regrave a aula ou a trilha', () => {
+  const dados = readFileSync(new URL('../src/app/dados-da-sessao.ts', import.meta.url), 'utf8')
+    .split('\n').slice(1).join('\n').replaceAll('export ', '');
+  const estudo = readFileSync(new URL('../src/app/estudo.tsx', import.meta.url), 'utf8');
+  assert.match(estudo, /useState\(ultimoEncerramentoLocal\)/);
+  assert.match(estudo, /<Licao [^>]*encerramentoAoAbrir=\{encerramentoAoAbrir\}/);
+
+  const efeito = aula.match(/\/\/ Guarda o andamento a cada passo[^\n]*\n([\s\S]*?\n  \}, \[[^\n]+\]\);)/)[1];
+  const tick = aula.match(/aoMudarRestante=\{(\(valor\) => \{[^\n]+\})\}/)[1];
+  const trechos = [
+    dados, codigo, 'const encerramentoAoAbrir = ultimoEncerramentoLocal();',
+    efeito, `exports.tick = ${tick}; exports.sair = limparDadosLocaisDaSessao;`,
+  ].join('\n');
+  const js = ts.transpileModule(trechos, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  const localStorage = Object.defineProperties({}, {
+    getItem: { value: chave => localStorage[chave] ?? null },
+    setItem: { value: (chave, valor) => { localStorage[chave] = valor; } },
+    removeItem: { value: chave => { delete localStorage[chave]; } },
+  });
+  function novaAba(resposta) {
+    const exports = {};
+    const contexto = {
+      exports, localStorage, window: { localStorage }, esquecerEmailDoCodigo() {},
+      sessionStorage: { removeItem() {} },
+      useEffect(fn) { exports.editar = fn; }, licao, ...andamentoNaPratica({ respostas: [resposta], rascunhoEnsino: resposta }),
+      VERSAO_ETAPAS_AULA: 1, inicio: Date.now(), praticaRestante: { current: 120 }, pontesPorExercicio: {},
+    };
+    vm.runInNewContext(js, contexto);
+    return exports;
+  }
+
+  const abaDaAula = novaAba('rascunho da sessão encerrada');
+  const abaDaConta = novaAba('logout');
+  abaDaAula.editar();
+  assert.ok(localStorage.getItem('studoo.aula.l1'));
+  assert.ok(localStorage.getItem('studoo.plano.p1'));
+
+  abaDaConta.sair();
+  abaDaAula.editar();
+  abaDaAula.tick(85);
+  assert.equal(localStorage.getItem('studoo.aula.l1'), null);
+  assert.equal(localStorage.getItem('studoo.plano.p1'), null);
+
+  const abaNova = novaAba('nova sessão');
+  abaNova.editar();
+  abaDaAula.editar();
+  abaDaAula.tick(84);
+  const atual = JSON.parse(localStorage.getItem('studoo.aula.l1'));
+  assert.equal(atual.rascunhoEnsino, 'nova sessão');
+  assert.equal(atual.praticaRestante, 120);
 });
