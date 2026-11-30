@@ -86,6 +86,15 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
   const corpo = useRef<HTMLDivElement>(null);
   const tituloId = useId();
   const textoId = useId();
+  const [largura] = useState(() => typeof window === 'undefined' ? null : window.matchMedia('(max-width: 600px)'));
+  const [empilhar, setEmpilhar] = useState(largura?.matches ?? false);
+  useEffect(() => {
+    if (!largura) return;
+    const atualizar = () => setEmpilhar(largura.matches);
+    atualizar();
+    largura.addEventListener('change', atualizar);
+    return () => largura.removeEventListener('change', atualizar);
+  }, [largura]);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   useDialogo(caixa, () => { if (!ocupado) aoResponder(false); });
@@ -106,6 +115,8 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
     }
   }
 
+  const confirmar = <Botao key="permitir" disabled={ocupado} onClick={() => void permitir()}>{ocupado ? t.permitindo : t.permitir}</Botao>;
+  const cancelar = <Botao key="cancelar" variante="secundario" disabled={ocupado} onClick={() => aoResponder(false)}>{t.agoraNao}</Botao>;
   return (
     <div className="folha-fundo folha-fundo--centro" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !ocupado) aoResponder(false); }}>
       <div className="folha folha--confirmar folha--aceite" role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-describedby={textoId} ref={caixa}>
@@ -118,9 +129,8 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
         </div>
         <div className="folha-aceite__rodape">
           {erro && <p className="campo-erro" role="alert">{erro}</p>}
-          <div className="folha-acoes folha-acoes--par">
-            <Botao variante="secundario" disabled={ocupado} onClick={() => aoResponder(false)}>{t.agoraNao}</Botao>
-            <Botao disabled={ocupado} onClick={() => void permitir()}>{ocupado ? t.permitindo : t.permitir}</Botao>
+          <div className="folha-acoes folha-aceite__acoes" data-empilhadas={empilhar}>
+            {empilhar ? [confirmar, cancelar] : [cancelar, confirmar]}
           </div>
         </div>
       </div>

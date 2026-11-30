@@ -31,6 +31,24 @@ const estado = {
 };
 const cartao = renderToStaticMarkup(createElement(FolhaAceite, { estado, aoResponder: () => {} }));
 
+test('X3: o DOM segue a ordem de leitura dos botões no celular e no desktop', () => {
+  for (const [largura, primeiro, segundo] of [[390, t.permitir, t.agoraNao], [1280, t.agoraNao, t.permitir]]) {
+    globalThis.window = { matchMedia: (consulta) => ({ matches: consulta === '(max-width: 600px)' && largura <= 600 }) };
+    try {
+      const html = renderToStaticMarkup(createElement(FolhaAceite, { estado, aoResponder: () => {} }));
+      const botoes = [...html.matchAll(/<button\b[^>]*>([^<]+)<\/button>/g)].map((b) => b[1]);
+      assert.deepEqual(botoes, [primeiro, segundo], `${largura} px`);
+    } finally {
+      delete globalThis.window;
+    }
+  }
+});
+
+test('X4: os dois links de política têm alvo de pelo menos 44 px', () => {
+  assert.equal((cartao.match(/<a href=/g) ?? []).length, 2);
+  assert.match(ler('src/app/privacidade.css'), /\.privacidade-provedores a\s*\{[^}]*min-height: 44px/);
+});
+
 test('B3: o cartão do aceite tem o título no alto, o texto numa área própria que rola e os botões numa faixa presa embaixo', () => {
   const titulo = cartao.indexOf('class="folha-titulo"');
   const corpo = cartao.indexOf('class="folha-aceite__corpo"');
