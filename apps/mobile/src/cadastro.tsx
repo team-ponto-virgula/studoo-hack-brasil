@@ -157,6 +157,7 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
       {erro && <EstadoErro mensagem={erro} foco />}
       {/* Fita: o picote separa o canhoto (política e "Já tenho conta"); a ação principal fica no rodapé fixo do app. */}
       <Picote recuo={20} />
+      <Text style={estilos.legenda}>{m.avisoIdade}</Text>
       {/* O canhoto junto e compacto (pedido do Miguel, 28/11): a política e "Já tenho conta" numa linha que quebra, como
           ações de texto comuns com o papel de link. */}
       <View style={estilos.acoesTexto}>
