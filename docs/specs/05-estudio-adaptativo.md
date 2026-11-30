@@ -4,7 +4,7 @@ A web e o app Android compartilham contrato, limites e textos. O servidor decide
 
 ## Material → trilha
 
-No pedido, selecione imagem JPG/PNG/WebP, PDF (até seis páginas), DOCX ou CSV, até 5 MB. O texto extraído é limitado a 24 mil caracteres; CSV a 200 registros e 20 colunas, em UTF-8. A câmera é opcional. Antes do envio, a interface informa que a OpenAI recebe o material para leitura, verificação de segurança e criação da trilha. Envie material sem dados pessoais.
+No pedido, selecione imagem JPG/PNG/WebP, PDF (até seis páginas), DOCX ou CSV, até 5 MB. O texto extraído é limitado a 24 mil caracteres; CSV a 200 registros e 20 colunas, em UTF-8. A câmera é opcional. Antes do envio, a interface informa que a OpenAI recebe o material para leitura, verificação de segurança e criação da trilha. O aviso à vista, acima das ações de envio, diz: “Uma IA vai ler seu material. Não envie documentos com dados pessoais (CPF, telefone, endereço).”
 
 O servidor confere tamanho, assinatura e formato. PDF com texto passa pelo PDF.js, sem executar scripts do documento; imagem é normalizada pelo Sharp, removendo metadados e limitando pixels. Imagens e páginas digitalizadas usam leitura pela OpenAI. A interface permite conferir o texto página a página e remover o material antes de gerar. Uma leitura incorreta deve ser substituída por uma imagem mais legível.
 

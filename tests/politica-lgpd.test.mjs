@@ -131,3 +131,12 @@ test('#266 (texto): seção Cookies e armazenamento no aparelho', () => {
   assert.match(ler('src/servidor/compartilhar/anonimo.ts'), /Max-Age=2592000/, '30 dias é o que o cookie dura');
   assert.match(ler('src/servidor/acesso/google.ts'), /idade = 600/, '10 minutos é o que o cookie do Google dura');
 });
+
+test('#270 item 4: o envio de material avisa, à vista, para não mandar documentos com dados pessoais', () => {
+  const experiencia = ler('packages/contratos/src/experiencia.ts');
+  assert.match(experiencia, /enviarSeguro: 'Uma IA vai ler seu material\. Não envie documentos com dados pessoais \(CPF, telefone, endereço\)\.'/);
+  // Na web, o aviso fica fora do "Saiba mais" (que abre recolhido), logo acima das ações de envio.
+  const estudio = ler('src/app/estudio.tsx');
+  const aviso = estudio.indexOf('<p className="estudio-legenda">{mensagens.inicio.enviarSeguro}</p>');
+  assert.ok(aviso > 0 && aviso < estudio.indexOf('<details><summary>{mensagens.inicio.detalhes}</summary>', aviso), 'o aviso vem antes e fora do "Saiba mais"');
+});
