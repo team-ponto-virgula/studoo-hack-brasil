@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { runInNewContext } from 'node:vm';
+import * as contratos from '@studoo/contratos';
 import { mensagens } from '../packages/contratos/src/experiencia.ts';
 
 // Configurações da trilha no app (apps/mobile/src/configuracoes.tsx), espelho de src/app/configuracoes.tsx com as
@@ -214,8 +216,8 @@ test('a engrenagem alinha pelo centro com "Compartilhar": com o botão, os 10 de
 });
 
 test('salvar um campo alterado toca "salvo" (spec 12); a capa toca pelo aviso "Capa salva."', () => {
-  const salvar = app.slice(app.indexOf('async function salvar('), app.indexOf('} catch (falha) {', app.indexOf('async function salvar(')));
-  assert.match(salvar, /marcar\(campo, 'salvo'\);[\s\S]*if \(campo !== 'capa'\) void tocaSons\.tocarEfeito\('salvo'\);/);
+  const salvar = app.slice(app.indexOf('function salvar('), app.indexOf('} catch (falha) {', app.indexOf('function salvar(')));
+  assert.match(salvar, /marcar\(campo, 'salvo'\);[\s\S]*if \(campo !== 'capa' && montada\.current\) \{[\s\S]*void tocaSons\.tocarEfeito\('salvo'\);/);
   // "Capa salva." toca "salvo" pelo aviso do app (o padrão do aviso seria o efeito "aviso").
   // A capa com foto pode ficar em revisão (spec 14): o mesmo aviso, com o texto da revisão no lugar de "Capa salva.".
   assert.equal((app.match(/avisar\(k\.capaSalva, \{ icone: 'check', som: 'salvo' \}\);/g) ?? []).length, 1);
@@ -224,7 +226,7 @@ test('salvar um campo alterado toca "salvo" (spec 12); a capa toca pelo aviso "C
   // Só chega ao salvar com mudança: o nome e a descrição comparam com o que está salvo; o tema, com o tema atual.
   assert.match(app, /if \(normal === salvo\.titulo\) \{/);
   assert.match(app, /if \(normal === \(salvo\.descricao \?\? ''\)\) return;/);
-  assert.match(app, /if \(!desativado && conf\.tema !== tema\) void salvar\('tema', \{ tema \}\);/);
+  assert.match(app, /if \(!desativado && atual\.current\.conf\?\.tema !== tema\) void salvar\('tema', \{ tema \}\);/);
 });
 
 test('o "Voltar" é a ação de texto comum, com a seta antes e alvo de 44 (spec 04, banca da noite §9)', () => {
@@ -233,4 +235,183 @@ test('o "Voltar" é a ação de texto comum, com a seta antes e alvo de 44 (spec
   const voltar = app.slice(app.indexOf('function Voltar('), app.indexOf('\n}\n', app.indexOf('function Voltar(')));
   assert.match(voltar, /<Botao plano variante="texto" testID="configuracoes-voltar" iconeAntes="setaVoltar" rotulo=\{k\.voltar\} acao=\{acao\}/);
   assert.match(app, /voltar: \{ alignSelf: 'flex-start', gap: 6, marginLeft: -8, paddingHorizontal: 10 \}/);
+});
+
+const base = { planoId: 'p1', titulo: 'Frações', descricao: null, tema: null, temaSugerido: 'menta', capa: null, semente: 's', compartilhamento: null };
+const fimDosEventos = () => new Promise(setImmediate);
+
+function configuracoesEmRedeLenta() {
+  const pedidos = [];
+  const publicacoes = [];
+  let confirmado = base;
+  let slots = [];
+  let cursor = 0;
+  let efeitos = [];
+  const jsx = (type, props) => ({ type, props });
+  const nativo = { Platform: { OS: 'android' }, StyleSheet: { create: estilo => estilo }, AccessibilityInfo: { announceForAccessibility() {} } };
+  const substitutos = {
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'react-native': nativo,
+    'react': {
+      useState(inicial) {
+        const i = cursor++;
+        slots[i] ??= { valor: inicial };
+        return [slots[i].valor, v => { slots[i].valor = typeof v === 'function' ? v(slots[i].valor) : v; }];
+      },
+      useRef(inicial) { const i = cursor++; return slots[i] ??= { current: inicial }; },
+      useEffect(fn) { const i = cursor++; if (!slots[i]) { slots[i] = {}; efeitos.push(() => { slots[i].limpar = fn(); }); } },
+      useContext: () => ({ avisar() {} }),
+    },
+    '@studoo/contratos': contratos,
+    './mensagens': { mensagens },
+    './tema': { cores: {}, fontes: {}, raios: {} },
+    './social': { socialEstilos: {}, Ficha: 'Ficha', codigoDoErro: erro => erro.message, textoDoErro: String },
+    './fita-contas': { estilosContas: {} },
+    './sons': { tocaSons: { tocarEfeito() {} } },
+  };
+  const tsx = ts.transpileModule(app, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const contexto = { exports: {}, require: nome => substitutos[nome] ?? {}, setTimeout() {}, clearTimeout() {} };
+  runInNewContext(tsx, contexto);
+  const cliente = {
+    obterConfiguracoes: async () => ({ ...confirmado }),
+    salvarConfiguracoes: (_id, mudanca) => new Promise((resolver, rejeitar) => {
+      pedidos.push({ mudanca, aceitar() { confirmado = { ...confirmado, ...mudanca }; resolver(confirmado); }, rejeitar });
+    }),
+  };
+  function render() {
+    cursor = 0;
+    const arvore = contexto.exports.TelaConfiguracoes({
+      cliente, planoId: base.planoId, compartilhar: false, versao: 0, aoMudar: dados => publicacoes.push(dados),
+    });
+    for (const efeito of efeitos.splice(0)) efeito();
+    return arvore;
+  }
+  function achar(no, teste) {
+    if (Array.isArray(no)) return no.map(item => achar(item, teste)).find(Boolean);
+    if (!no?.props) return undefined;
+    if (teste(no)) return no.props;
+    return achar(no.props.children, teste);
+  }
+  const campo = () => achar(render(), no => no.props.testID === 'configuracoes-nome');
+  return {
+    pedidos, publicacoes, render, campo,
+    escrever: (texto) => campo().onChangeText(texto),
+    desfocar: () => campo().onBlur(),
+    estado: () => achar(render(), no => no.type?.name === 'RotuloDoCampo' && no.props.rotulo === k.nomeRotulo).estado,
+    desmontar() { for (const slot of slots) slot.limpar?.(); slots = []; },
+  };
+}
+
+test('#209: o segundo título é enviado depois do primeiro e só ele recebe Salvo e chega à lista', async () => {
+  const tela = configuracoesEmRedeLenta();
+  tela.render();
+  await fimDosEventos();
+  tela.escrever('Primeiro título');
+  tela.desfocar();
+  tela.escrever('Último título');
+  tela.desfocar();
+  await fimDosEventos();
+  assert.deepEqual(tela.pedidos.map(({ mudanca }) => mudanca.titulo), ['Primeiro título']);
+  tela.pedidos[0].aceitar();
+  await fimDosEventos();
+  assert.equal(tela.campo().value, 'Último título');
+  assert.equal(tela.estado(), 'salvando');
+  assert.deepEqual(tela.publicacoes, []);
+  tela.pedidos[1].aceitar();
+  await fimDosEventos();
+  assert.equal(tela.estado(), 'salvo');
+  assert.deepEqual(tela.publicacoes.map(dados => dados.titulo), ['Último título']);
+});
+
+test('#209: uma falha reverte ao último título confirmado e não apaga um rascunho posterior', async () => {
+  for (const textoNovo of [null, 'Rascunho posterior']) {
+    const tela = configuracoesEmRedeLenta();
+    tela.render();
+    await fimDosEventos();
+    tela.escrever('Confirmado');
+    tela.desfocar();
+    tela.escrever('Envio que falha');
+    tela.desfocar();
+    await fimDosEventos();
+    tela.pedidos[0].aceitar();
+    await fimDosEventos();
+    if (textoNovo) tela.escrever(textoNovo);
+    tela.pedidos[1].rejeitar(new Error('rede'));
+    await fimDosEventos();
+    assert.equal(tela.campo().value, textoNovo ?? 'Confirmado');
+    assert.equal(tela.campo().erro, textoNovo ? undefined : 'rede');
+    assert.equal(tela.estado(), 'livre');
+    assert.deepEqual(tela.publicacoes.map(dados => dados.titulo), ['Confirmado']);
+  }
+});
+
+test('#209: sair salva o título que ainda tem foco e reabrir espera os envios anteriores', async () => {
+  const tela = configuracoesEmRedeLenta();
+  tela.render();
+  await fimDosEventos();
+  tela.escrever('Primeiro título');
+  tela.desfocar();
+  tela.escrever('Edição ao sair');
+  tela.desmontar();
+  tela.render();
+  await fimDosEventos();
+  assert.equal(tela.pedidos.length, 1);
+  tela.pedidos[0].aceitar();
+  await fimDosEventos();
+  assert.equal(tela.campo(), undefined, 'a nova tela aguarda as edições pendentes');
+  assert.equal(tela.pedidos[1].mudanca.titulo, 'Edição ao sair');
+  tela.pedidos[1].aceitar();
+  await fimDosEventos();
+  assert.equal(tela.campo().value, 'Edição ao sair');
+  assert.deepEqual(tela.publicacoes.map(dados => dados.titulo), ['Edição ao sair']);
+});
+
+test('#209: a falha do primeiro envio do mesmo campo não deixa erro por cima do segundo', async () => {
+  const tela = configuracoesEmRedeLenta();
+  tela.render();
+  await fimDosEventos();
+  tela.escrever('Primeiro título');
+  tela.desfocar();
+  tela.escrever('Último título');
+  tela.desfocar();
+  await fimDosEventos();
+  tela.pedidos[0].rejeitar(new Error('rede'));
+  await fimDosEventos();
+  assert.equal(tela.campo().value, 'Último título');
+  assert.equal(tela.campo().erro, undefined);
+  assert.equal(tela.estado(), 'salvando');
+  tela.pedidos[1].aceitar();
+  await fimDosEventos();
+  assert.equal(tela.estado(), 'salvo');
+  assert.deepEqual(tela.publicacoes.map(dados => dados.titulo), ['Último título']);
+});
+
+test('#209: abrir o mapa com um GET pendente preserva a configuração que acabou de ser confirmada', async () => {
+  const abertura = estudo.match(/  async function abrirPlano\([\s\S]*?\n  \}/)[0];
+  const mudar = estudo.match(/aoMudar=\{(\(conf\) => \{[\s\S]*?\n        \})\}/)[1];
+  const { outputText } = ts.transpileModule(`${abertura}\n({ abrirPlano, aoMudar: ${mudar} });`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  });
+  const pedido = Promise.withResolvers();
+  const planoAntigo = { id: 'p1', titulo: 'Primeiro título' };
+  let etapa = { tipo: 'configuracoes' };
+  let lista = [planoAntigo];
+  const { abrirPlano, aoMudar } = runInNewContext(outputText, {
+    configuracoesDuranteAbertura: { current: null }, versaoPlanos: { current: 0 },
+    cliente: { obterPlano: () => pedido.promise },
+    executar: async (_, operacao) => ({ ok: true, dados: await operacao() }),
+    atualizarPlano: plano => { lista = [plano]; }, navegar: destino => { etapa = destino; },
+    setPlanos: atualizar => { lista = atualizar(lista); }, setEtapa: atualizar => { etapa = atualizar(etapa); },
+  });
+  const abrindo = abrirPlano('p1');
+  aoMudar({ planoId: 'p1', titulo: 'Último título', capa: null, tema: null });
+  pedido.resolve(planoAntigo);
+  await abrindo;
+  assert.equal(etapa.plano.titulo, 'Último título');
+  assert.equal(lista[0].titulo, 'Último título');
+  aoMudar({ planoId: 'p1', titulo: 'Confirmado com mapa aberto', capa: null, tema: null });
+  assert.equal(etapa.plano.titulo, 'Confirmado com mapa aberto');
+  assert.equal(lista[0].titulo, 'Confirmado com mapa aberto');
 });
