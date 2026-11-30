@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import { ErroStudoo } from '@studoo/contratos';
+import { ACESSO_SEM_CONFIGURACAO, lerConfiguracaoAcesso } from '@studoo/contratos/autenticacao';
 import { clienteStudooWeb as cliente } from '../../contratos/cliente-web';
 import { mensagens } from '../../mensagens/pt-BR';
 import { Botao, EstadoErro, Icone, Mascote, Paisagem, Skeleton, Stu } from '../../ui';
@@ -80,15 +81,16 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
     const codigo = new URLSearchParams(window.location.search).get('erro');
     if (codigo && ['google_invalido', 'google_indisponivel', 'google_conta_existente', 'nao_autenticado'].includes(codigo)) setErro(codigo);
     if (!configInicial) {
-      void cliente.configuracaoAcesso().then(config => {
-        if (ativo) {
-          setGoogleDisponivel(config.google);
-          setRecuperacaoDisponivel(Boolean(config.recuperacao));
-          setVisitanteDisponivel(Boolean(config.visitante));
-          setCadastroDisponivel(Boolean(config.cadastro));
-        }
-      })
-        .catch(() => undefined).finally(() => { if (ativo) setConfiguracaoCarregada(true); });
+      // Como no app: novas tentativas e, sem resposta, ao menos "Criar conta" e "Experimentar sem conta".
+      void lerConfiguracaoAcesso(() => cliente.configuracaoAcesso(), { ativo: () => ativo }).then(lida => {
+        if (!ativo) return;
+        const config = lida ?? ACESSO_SEM_CONFIGURACAO;
+        setGoogleDisponivel(config.google);
+        setRecuperacaoDisponivel(Boolean(config.recuperacao));
+        setVisitanteDisponivel(Boolean(config.visitante));
+        setCadastroDisponivel(Boolean(config.cadastro));
+        setConfiguracaoCarregada(true);
+      });
     }
     if (!sessaoVerificada) void verificarSessao();
     return () => { ativo = false; };

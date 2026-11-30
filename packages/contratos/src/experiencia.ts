@@ -1514,6 +1514,7 @@ export const mensagens = {
     },
     erros: {
         material_invalido: 'Use imagem JPG/PNG/WebP, PDF, DOCX ou CSV de até 5 MB, respeitando os limites de páginas, texto e tabela.',
+        material_equacao: 'Este DOCX tem equações do Word, que o Studoo ainda não consegue ler. Envie o material como PDF ou foto das páginas.',
         material_ilegivel: 'Não consegui ler este material. Use uma foto mais nítida ou um PDF com texto.',
         reforco_indisponivel: 'Responda ao exercício para o Stu identificar onde ajudar.',
         limite_estudio: 'Você fez muitos pedidos. Aguarde um pouco e tente novamente.',

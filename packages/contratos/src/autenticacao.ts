@@ -127,3 +127,41 @@ export function emailDaLembranca(guardado: string | null | undefined, agora = Da
 export function emailPrivadoApple(email: string): boolean {
   return email.trim().toLowerCase().endsWith("@privaterelay.appleid.com");
 }
+
+/**
+ * As formas de entrar dependem de `GET /api/auth/config`. Uma falha só nessa leitura (rede oscilando, troca de Wi-Fi para
+ * 4G, app aberto antes de conectar) não pode deixar a entrada só com e-mail e senha, sem "Criar conta" nem "Experimentar
+ * sem conta": tenta de novo com estas esperas e, se o servidor seguir sem responder, quem chama mostra
+ * `ACESSO_SEM_CONFIGURACAO` (e o app volta a buscar quando a pessoa retorna a ele).
+ */
+export const ESPERAS_CONFIGURACAO_ACESSO_MS: readonly number[] = [800, 2500];
+
+/**
+ * Sem a configuração, só o que não depende de chave no aparelho: criar conta e experimentar sem conta. Se o servidor
+ * tiver um deles desligado, o pedido responde com erro na própria tela. Google, Apple e "Esqueci minha senha" ficam de
+ * fora: dependem de credenciais que só o servidor confirma.
+ */
+export const ACESSO_SEM_CONFIGURACAO = { google: false, recuperacao: false, cadastro: true, apple: false, visitante: true } as const;
+
+/** Lê a configuração com novas tentativas; devolve `null` quando todas falham ou quando `ativo()` deixa de valer. */
+export async function lerConfiguracaoAcesso<T>(
+  buscar: () => Promise<T>,
+  { esperas = ESPERAS_CONFIGURACAO_ACESSO_MS, esperar = (ms: number) => new Promise<void>((pronto) => setTimeout(pronto, ms)), ativo = () => true }: {
+    esperas?: readonly number[];
+    esperar?: (ms: number) => Promise<void>;
+    ativo?: () => boolean;
+  } = {},
+): Promise<T | null> {
+  for (let tentativa = 0; tentativa <= esperas.length; tentativa += 1) {
+    if (tentativa > 0) {
+      await esperar(esperas[tentativa - 1]);
+    }
+    if (!ativo()) return null;
+    try {
+      return await buscar();
+    } catch {
+      // Tenta de novo; a última falha devolve null.
+    }
+  }
+  return null;
+}

@@ -75,3 +75,59 @@ test('subir de nível zera a ilustração e o respiro; diferença de 1 pt na med
   assert.equal(proximo(700, conteudo(parado) + 1, parado), parado);
   assert.equal(proximo(700, conteudo(parado) - 1, parado), parado);
 });
+
+test('Sair invalida a restauração antes de o logout terminar; uma nova tentativa tem seu próprio ciclo', async () => {
+  const sessao = await readFile(new URL('../apps/mobile/src/sessao.tsx', import.meta.url), 'utf8');
+  const restaurar = sessao.match(/useEffect\(\(\) => \{\n    let ativo = true;[\s\S]*?\}, \[tentativa\]\);/)[0];
+  const sair = sessao.match(/testID="sair"[\s\S]*?acao=\{(\(\) => void \(async \(\) => \{[\s\S]*?\}\)\(\))\}/)[1];
+
+  for (const resposta of ['sucesso', 'erro', 'sessao_invalida']) {
+    const transicoes = [];
+    const cancelarRestauracao = { current: null };
+    let efeito;
+    let encerramentos = 0;
+    const consulta = Promise.withResolvers();
+    const logout = Promise.withResolvers();
+    let proximaConsulta = consulta.promise;
+    const contexto = {
+      useEffect: montar => { efeito = montar; }, tentativa: 0, cancelarRestauracao,
+      lerToken: async () => 'token',
+      criarClienteNativo: () => ({ sessao: () => proximaConsulta, logout: () => logout.promise }),
+      sessaoInvalida: erro => erro === 'sessao_invalida', mensagemDeErro: String,
+      mensagens: { erros: { nao_autenticado: 'Sessão expirada' } },
+      setSessao: nova => transicoes.push(nova.tipo), acesso: undefined,
+      telaDoLink: async (_, entrada) => entrada,
+      encerrarNoAparelho: async () => { encerramentos++; return { tipo: 'entrada' }; },
+    };
+    const acionarSaida = runInNewContext(`${restaurar}\n(${sair});`, contexto);
+    const limpar = efeito();
+    await new Promise(setImmediate);
+    acionarSaida();
+    if (resposta === 'sucesso') consulta.resolve({ visitante: false });
+    else consulta.reject(resposta);
+    await new Promise(setImmediate);
+    assert.deepEqual(transicoes, [], resposta);
+    assert.equal(encerramentos, 0, resposta);
+    logout.resolve();
+    await new Promise(setImmediate);
+    assert.deepEqual(transicoes, ['entrada'], resposta);
+
+    limpar();
+    const novaConsulta = Promise.withResolvers();
+    proximaConsulta = novaConsulta.promise;
+    efeito();
+    await new Promise(setImmediate);
+    novaConsulta.resolve({ visitante: false });
+    await new Promise(setImmediate);
+    assert.deepEqual(transicoes, ['entrada', 'ativa']);
+
+    const consultaAoDesmontar = Promise.withResolvers();
+    proximaConsulta = consultaAoDesmontar.promise;
+    const desmontar = efeito();
+    await new Promise(setImmediate);
+    desmontar();
+    consultaAoDesmontar.resolve({ visitante: false });
+    await new Promise(setImmediate);
+    assert.deepEqual(transicoes, ['entrada', 'ativa']);
+  }
+});

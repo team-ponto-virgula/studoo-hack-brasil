@@ -1,7 +1,8 @@
 import { limparAndamentosDaSessao } from './licao';
 import { ErroStudoo } from '@studoo/contratos';
+import { ACESSO_SEM_CONFIGURACAO, lerConfiguracaoAcesso } from '@studoo/contratos/autenticacao';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Animated, Keyboard, LayoutAnimation, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type TextInput } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Keyboard, LayoutAnimation, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type TextInput } from 'react-native';
 import { useTremor } from './animacoes';
 import { apagarToken, criarClienteNativo, guardarToken, lerToken, sessaoInvalida, type ClienteNativo } from './api-nativa';
 import { entrarComGoogle, googleNoAparelho } from './google-nativo';
@@ -64,6 +65,7 @@ async function telaDoLink(acesso?: AcessoPeloLink, entrada: EntradaDaSessao = { 
 export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acesso?: AcessoPeloLink } = {}) {
   const [sessao, setSessao] = useState<Sessao>({ tipo: 'verificando' });
   const [tentativa, setTentativa] = useState(0);
+  const cancelarRestauracao = useRef<(() => void) | null>(null);
   const [tinhaTrilhas, setTinhaTrilhas] = useState(false);
   useEffect(() => {
     void lerTinhaTrilhas().then(setTinhaTrilhas);
@@ -79,6 +81,8 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
 
   useEffect(() => {
     let ativo = true;
+    const cancelar = () => { ativo = false; };
+    cancelarRestauracao.current = cancelar;
 
     async function restaurarSessao() {
       try {
@@ -106,7 +110,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
     }
 
     void restaurarSessao();
-    return () => { ativo = false; };
+    return cancelar;
   }, [tentativa]);
 
   async function entrar(email: string, senha: string) {
@@ -220,6 +224,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
         <NavegacaoContexto.Provider value={tinhaTrilhas ? { atual: 'planos', ocupado: true, planos: () => undefined, criar: () => undefined } : null}>
           <Tela pagina="verificando" acoes={<Botao rotulo={mensagens.sair} testID="sair" compacto variante="texto"
             acao={() => void (async () => {
+              cancelarRestauracao.current?.();
               const token = await lerToken().catch(() => null);
               if (token) await criarClienteNativo(token).logout().catch(() => undefined);
               setSessao(await encerrarNoAparelho());
@@ -343,17 +348,30 @@ function Entrada({ boasVindas, erroInicial, emailInicial, entrar, google, apple,
     return () => clearTimeout(espera);
   }, [vendoApresentacao]);
   const [configuracaoCarregada, setConfiguracaoCarregada] = useState(false);
+  // Uma falha de rede ao abrir não pode esconder "Criar conta" e "Experimentar sem conta": tenta de novo e, sem resposta,
+  // mostra o mínimo (ACESSO_SEM_CONFIGURACAO) e volta a buscar quando o app retorna ao primeiro plano.
   useEffect(() => {
     let ativo = true;
-    void Promise.all([criarClienteNativo().configuracaoAcesso(), appleDisponivelNoAparelho()])
-      .then(([c, appleNoAparelho]) => {
-        if (!ativo) return;
-        setGoogleDisponivel(c.google && googleNoAparelho()); setRecuperacaoDisponivel(c.recuperacao); setVisitanteDisponivel(c.visitante === true);
-        setCadastroDisponivel(c.cadastro === true); setAppleDisponivel(c.apple === true && appleNoAparelho);
-      })
-      .catch(() => {})
-      .finally(() => { if (ativo) setConfiguracaoCarregada(true); });
-    return () => { ativo = false; };
+    let lida = false;
+    let buscando = false;
+    async function carregar() {
+      if (lida || buscando) return;
+      buscando = true;
+      const [doServidor, appleNoAparelho] = await Promise.all([
+        lerConfiguracaoAcesso(() => criarClienteNativo().configuracaoAcesso(), { ativo: () => ativo }),
+        appleDisponivelNoAparelho(),
+      ]);
+      buscando = false;
+      if (!ativo) return;
+      lida = doServidor !== null;
+      const c = doServidor ?? ACESSO_SEM_CONFIGURACAO;
+      setGoogleDisponivel(c.google && googleNoAparelho()); setRecuperacaoDisponivel(c.recuperacao); setVisitanteDisponivel(c.visitante === true);
+      setCadastroDisponivel(c.cadastro === true); setAppleDisponivel(c.apple === true && appleNoAparelho);
+      setConfiguracaoCarregada(true);
+    }
+    void carregar();
+    const retorno = AppState.addEventListener('change', (estado) => { if (estado === 'active') void carregar(); });
+    return () => { ativo = false; retorno.remove(); };
   }, []);
   const [email, setEmail] = useState(emailInicial ?? '');
   const [senha, setSenha] = useState('');
