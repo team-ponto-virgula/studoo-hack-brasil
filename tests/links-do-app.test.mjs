@@ -224,12 +224,12 @@ test('web: o código sai do endereço assim que é lido, e o e-mail lembrado som
   bloqueado.esquecerEmailDoCodigo();
 });
 
-test('#148: o build do TestFlight sai sem domínios associados enquanto o perfil da Apple não tem a capacidade', () => {
+test('#148: o build do TestFlight sai com os domínios associados (o perfil da Apple tem a capacidade desde 30/11), e o interruptor ainda funciona', () => {
   const plugin = createRequire(import.meta.url)('../apps/mobile/plugins/with-ios-sem-dominios-associados.cjs');
   assert.ok(appJson.plugins.includes('./plugins/with-ios-sem-dominios-associados.cjs'));
-  // Só o perfil da loja desliga; os outros (e o app.json, que o site espelha) continuam com o domínio.
+  // Nenhum perfil desliga: o TestFlight leva os domínios, e os links de cadastro e recuperação abrem o app no iPhone.
   for (const [nome, perfil] of Object.entries(easJson.build)) {
-    assert.equal(perfil.env?.STUDOO_IOS_DOMINIOS_ASSOCIADOS, nome === 'testflight' ? plugin.DESLIGADO : undefined, nome);
+    assert.equal(perfil.env?.STUDOO_IOS_DOMINIOS_ASSOCIADOS, undefined, nome);
   }
 
   const anterior = process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS;
