@@ -41,7 +41,7 @@ jobs:
       - name: Pedir o deploy
         run: |
           corpo=$(jq -n --arg sha "$SHA" --arg titulo "$TITULO" '{ref: "refs/heads/main", after: $sha, head_commit: {id: $sha, message: $titulo}}')
-          curl -fsS --max-time 60 -X POST "$DOKPLOY_DEPLOY_URL" \
+          curl -fsS --max-time 60 --retry 3 --retry-delay 15 --retry-all-errors -X POST "$DOKPLOY_DEPLOY_URL" \
             -H 'Content-Type: application/json' -H 'X-GitHub-Event: push' \
             --data "$corpo"
           echo
