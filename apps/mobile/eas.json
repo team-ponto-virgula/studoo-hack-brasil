@@ -31,7 +31,8 @@
       },
       "env": {
         "EXPO_PUBLIC_STUDOO_API_URL": "https://app.hellostudoo.com.br",
-        "EXPO_PUBLIC_STUDOO_GOOGLE_REDIRECT_URI": "studoo-dev://auth/google"
+        "EXPO_PUBLIC_STUDOO_GOOGLE_REDIRECT_URI": "studoo-dev://auth/google",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a,armeabi-v7a"
       }
     },
     "preview-ios-simulador": {
