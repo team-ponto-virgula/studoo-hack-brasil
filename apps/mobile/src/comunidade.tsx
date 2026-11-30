@@ -1192,13 +1192,13 @@ export function TelaPerfilPublico({ cliente, perfilId, visitante, entradaDaConta
             <CabecalhoPerfil demo={Boolean(perfil.demo)} nome={perfil.nome} cor={perfil.cor} foto={perfil.foto} resumo={perfil.resumo} interesses={perfil.interesses}
               alcance={{ ...perfil.alcance, ...(seguidores !== undefined ? { seguidores } : {}) }}
               acoes={<>
-                {comunidade && !visitante && !perfil.demo && <BotaoSeguir cliente={cliente} perfilId={perfilId} nome={perfil.nome} estado={perfil.seguir} aoMudar={setSeguidores} />}
+                {comunidade && !visitante && perfil.seguir?.podeSeguir && <BotaoSeguir cliente={cliente} perfilId={perfilId} nome={perfil.nome} estado={perfil.seguir} aoMudar={setSeguidores} />}
                 <CompartilharPerfil perfilId={perfilId} nome={perfil.nome} />
               </>} />
-            {comunidade && (perfil.demo || visitante) && (
+            {comunidade && visitante && (
               <View style={{ gap: 8, alignItems: 'flex-start' }}>
-                <Text style={estilos.texto}>{perfil.demo ? 'Este perfil é um exemplo e não pode ser seguido.' : mensagens.sessaoVisitante.seguir}</Text>
-                {visitante && <Botao rotulo={mensagens.sessaoVisitante.entrar} testID="perfil-publico-entrar" variante="secundario" acao={entradaDaConta} />}
+                <Text style={estilos.texto}>{mensagens.sessaoVisitante.seguir}</Text>
+                <Botao rotulo={mensagens.sessaoVisitante.entrar} testID="perfil-publico-entrar" variante="secundario" acao={entradaDaConta} />
               </View>
             )}
             {perfil.cartoes ? (
