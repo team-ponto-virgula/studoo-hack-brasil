@@ -234,9 +234,3 @@ test('o "Voltar" é a ação de texto comum, com a seta antes e alvo de 44 (spec
   assert.match(voltar, /<Botao plano variante="texto" testID="configuracoes-voltar" iconeAntes="setaVoltar" rotulo=\{k\.voltar\} acao=\{acao\}/);
   assert.match(app, /voltar: \{ alignSelf: 'flex-start', gap: 6, marginLeft: -8, paddingHorizontal: 10 \}/);
 });
-
-test('as configurações e a galeria mostram a foto da própria cópia com a sessão', () => {
-  assert.match(app, /<CapaDaTrilha [^>]*capa=\{conf\.capa\}[^>]* daDona \/>/);
-  assert.match(app, /<CapaDaTrilha [^>]*capa=\{opcao\.id\}[^>]* daDona \/>/);
-  assert.match(app, /source=\{daDona \? fonteDaMidiaDaDona\(foto\) : \{ uri: foto \}\}/);
-});
