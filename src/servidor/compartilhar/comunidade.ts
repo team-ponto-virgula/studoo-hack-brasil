@@ -294,16 +294,18 @@ export async function explorar(
     novas = pagina.slice(0, LIMITES_COMUNIDADE.porPagina);
   }
 
-  let emAlta: CartaoTrilha[] = [];
+  let linksEmAlta: LinkDoCartao[] = [];
   if (!cursor && !seguidos && termosBusca.length === 0) {
     const top = (await classificacaoDaSemana()).filter((item) => !tema || item.tema === tema);
     const linksTop = top.length === 0 ? [] : await banco.linkTrilha.findMany({ where: { AND: [publico], codigo: { in: top.map((item) => item.codigo) }, noExplorar: true, oculta: false }, select: camposLink });
     const porCodigo = new Map(linksTop.map((link) => [link.codigo, link]));
-    emAlta = await cartoesDe(top.map((item) => porCodigo.get(item.codigo)).filter((link): link is LinkDoCartao => Boolean(link)).slice(0, LIMITES_COMUNIDADE.emAlta), quem);
+    linksEmAlta = top.map((item) => porCodigo.get(item.codigo)).filter((link): link is LinkDoCartao => Boolean(link)).slice(0, LIMITES_COMUNIDADE.emAlta);
   }
+  // Os cartões de "Em alta" e de "Novas" só leem e não dependem um do outro: saem juntos (L9).
+  const [emAlta, cartoesNovas] = await Promise.all([cartoesDe(linksEmAlta, quem), cartoesDe(novas, quem)]);
   return {
     emAlta,
-    novas: await cartoesDe(novas, quem),
+    novas: cartoesNovas,
     cursor: temMais ? cursorDe(novas[novas.length - 1]) : null,
     ...(seguidos ? { seguindoAlguem: seguidos.length > 0 } : {}),
   };
