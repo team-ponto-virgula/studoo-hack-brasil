@@ -5,7 +5,8 @@ import * as Speech from 'expo-speech';
 import { Link } from 'expo-router';
 import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
 import { origemConfigurada } from './api-nativa';
-import { createAudioPlayer, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
+import { useGravacaoDaLicao } from './gravacao-da-licao';
 import { File, Paths } from 'expo-file-system';
 import {
   AUTOAVALIACOES,
@@ -382,24 +383,21 @@ function FalarNoNavegador({ fala }: { fala: Fala }) {
  * segundo plano ou sair da etapa para a gravação sem enviar e devolve o modo de áudio, como no "Explique".
  */
 function FalarNoAparelho({ fala, transcrever }: { fala: Fala; transcrever: Transcritor }) {
-  const gravador = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const gravacao = useGravacaoDaLicao();
   const [estado, setEstado] = useState<'parado' | 'ouvindo' | 'conferindo'>('parado');
   const [resultado, setResultado] = useState<Conferido>(null);
   const [erro, setErro] = useState<string | null>(null);
   const limite = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** Uma ação por vez: começar, terminar ou descartar (o estado só muda depois das esperas). */
   const emCurso = useRef(false);
-  const gravando = useRef(false);
   const vivo = useRef(true);
 
   /** Para a gravação sem enviar nada (segundo plano, fim da etapa) e devolve o modo de áudio. */
   async function descartar() {
     if (limite.current) clearTimeout(limite.current);
-    if (!gravando.current) return;
-    gravando.current = false;
-    await gravador.stop().catch(() => undefined);
-    await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-    if (vivo.current) setEstado('parado');
+    const estavaGravando = !!gravacao.ativo.current;
+    await gravacao.parar().catch(() => undefined);
+    if (estavaGravando && vivo.current) setEstado('parado');
   }
 
   useEffect(() => {
@@ -412,10 +410,10 @@ function FalarNoAparelho({ fala, transcrever }: { fala: Fala; transcrever: Trans
     };
     // descartar lê as referências do momento.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gravador]);
+  }, []);
 
   async function comecar() {
-    if (emCurso.current || gravando.current) return;
+    if (emCurso.current || gravacao.ativo.current) return;
     emCurso.current = true;
     setErro(null);
     setResultado(null);
@@ -430,19 +428,11 @@ function FalarNoAparelho({ fala, transcrever }: { fala: Fala; transcrever: Trans
       if (!vivo.current || AppState.currentState !== 'active') return;
       try {
         pararVoz();
-        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-        await gravador.prepareToRecordAsync();
-        if (!vivo.current || AppState.currentState !== 'active') {
-          await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-          return;
-        }
-        gravador.record();
-        gravando.current = true;
+        if (!await gravacao.iniciar()) return;
         setEstado('ouvindo');
         limite.current = setTimeout(() => void terminar(), 8_000);
       } catch {
-        setErro(t.audio.semMicrofone);
-        await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+        if (vivo.current) setErro(t.audio.semMicrofone);
       }
     } finally {
       emCurso.current = false;
@@ -451,16 +441,15 @@ function FalarNoAparelho({ fala, transcrever }: { fala: Fala; transcrever: Trans
 
   async function terminar() {
     if (limite.current) clearTimeout(limite.current);
-    if (emCurso.current || !gravando.current) return;
+    if (emCurso.current || !gravacao.ativo.current) return;
     emCurso.current = true;
-    gravando.current = false;
     setEstado('conferindo');
     try {
-      await gravador.stop();
-      await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-      if (!gravador.uri) throw new Error();
+      const uri = await gravacao.parar();
+      if (!vivo.current || AppState.currentState !== 'active') return;
+      if (!uri) throw new Error();
       // O idioma da frase (BCP 47, como en-US) evita que um inglês curto volte transcrito em português.
-      const { texto } = await transcrever({ ...await arquivo(gravador.uri, 'fala.m4a', 'audio/mp4'), idioma: fala.idioma });
+      const { texto } = await transcrever({ ...await arquivo(uri, 'fala.m4a', 'audio/mp4'), idioma: fala.idioma });
       if (vivo.current) setResultado({ dito: texto, conferencia: conferirFala(fala.texto, texto, fala.idioma) });
     } catch (falha) {
       if (vivo.current) setErro(avisoDaFala(falha));

@@ -82,6 +82,7 @@ A anatomia, as medidas e o movimento do menu de ações, da confirmação, do av
 
 ## O que não é diferença de tela
 
+- No Android, só o toque em **Gravar** no Ensine ao Stu ou em **Falar** numa frase cria o gravador. Se a Activity estiver indisponível, a ação mostra o aviso de microfone e a lição continua disponível por texto.
 - "Esqueci minha senha" e "Experimentar sem conta" aparecem conforme `/api/auth/config`, com a mesma regra nos dois. No site, recuperação e visitante estão desligados.
 - Trilhas da conta e textos gerados pela IA mudam de um ambiente para outro. A ordem das opções não muda entre a web e o app: ela vem do contrato (`embaralharExercicioDaRodada`, com a semente do id da lição, do índice do exercício e da rodada; a revisão rápida sobe a rodada e a ordem nunca repete a anterior), então a mesma tentativa tem a mesma ordem nos dois (spec 16, item 23).
 - As ondas do mapa (começo da trilha e fronteira entre partes) usam no app os mesmos caminhos SVG da web, com `react-native-svg` (pedido 6779fab3): não há mais o "V" sob a faixa "Parte N" nem nas colinas da geração. Ícones, olho de mostrar senha, colinas da entrada (elipses de CSS na web), morro do troféu e a estrada até ele seguem desenhados com Views, no mesmo desenho da web.

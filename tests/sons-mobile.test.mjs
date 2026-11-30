@@ -82,7 +82,7 @@ test('convivência: a fala e o acorde abaixam o fundo; a gravação e a voz ao v
   assert.equal((estudio.match(/tocaSons\.sairDeGravacaoOuVoz\(\)/g) ?? []).length, 2, 'gravação e voz ao vivo saem');
   // A gravação entra antes de trocar o modo de áudio para o microfone (o toca-sons não mexe no modo durante a gravação).
   const gravar = estudio.slice(estudio.indexOf('async function gravar()'));
-  assert.ok(gravar.indexOf('entrarNoSomDaGravacao();') < gravar.indexOf('allowsRecording: true'), 'entra antes do modo do microfone');
+  assert.match(gravar, /entrarNoSomDaGravacao\(\);[\s\S]*?await gravacao\.iniciar\(\)/, 'entra antes de abrir o microfone');
 });
 
 test('a música desde a entrada (login e visitante), as preferências ao abrir e o primeiro toque libera o som', () => {

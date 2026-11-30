@@ -31,6 +31,8 @@ const fontes = await Promise.all(
     compilar,
   ),
 );
+const fonteGravacao = await compilar('apps/mobile/src/gravacao-da-licao.ts');
+const fonteFormatos = await compilar('apps/mobile/src/aula-formatos.tsx');
 const adiado = () => {
   let resolve;
   const promise = new Promise((r) => {
@@ -43,7 +45,7 @@ const esperar = async () => {
 };
 
 // Exercita handlers e efeitos reais dos componentes, sem câmera ou permissão física.
-function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false }, largura = 390, ponteConcluida = false, extras = {} } = {}) {
+function montar(nativo, { carregar, permissao, preparar, atividade = () => true, plataforma = 'android', frase, voz = { liberada: false }, largura = 390, ponteConcluida = false, extras = {} } = {}) {
   let cursor = 0;
   const slots = [];
   let efeitos = [];
@@ -53,13 +55,16 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
     addEventListener() {},
     removeEventListener() {},
   };
+  const ouvintes = new Set();
   const appState = {
     currentState: 'active',
-    addEventListener() {
-      return { remove() {} };
+    addEventListener(_evento, ouvir) {
+      ouvintes.add(ouvir);
+      return { remove: () => ouvintes.delete(ouvir) };
     },
+    mudar(estado) { this.currentState = estado; ouvintes.forEach(ouvir => ouvir(estado)); },
   };
-  const contagem = { gravar: 0, parar: 0, liberar: 0, pontes: 0, ensinos: [] };
+  const contagem = { construir: 0, gravar: 0, parar: 0, liberar: 0, pontes: 0, ensinos: [] };
   const modos = [];
   const gravador = {
     prepareToRecordAsync: () => preparar?.promise ?? Promise.resolve(),
@@ -69,8 +74,14 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
     async stop() {
       contagem.parar++;
     },
-    uri: null,
+    release() { contagem.liberar++; },
+    uri: 'file:///fala.m4a',
   };
+  function construirGravador() {
+    contagem.construir++;
+    if (!atividade()) throw new Error('The current activity is no longer available');
+    return gravador;
+  }
   const midia = {
     getTracks: () => [
       {
@@ -144,6 +155,8 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
     react: hooks,
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     '@studoo/contratos': {
+      CORES_DO_CODIGO: {},
+      conferirFala: () => ({ acertos: 1 }),
       ErroStudoo: class extends Error {},
       LIMITES_ESTUDIO: { arquivoBytes: 5 * 1024 * 1024 },
       estadoInicialVozAoVivo: () => ({ estado: 'pedindo_mic', mudo: false, segundos: 0, limiteSegundos: 180, avisoTempo: false, legendas: [], anuncioSr: '', erro: null }),
@@ -173,7 +186,7 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
       AccessibilityInfo: { sendAccessibilityEvent() {}, announceForAccessibility() {} },
       Animated: { View: 'View', Value: class { setValue(v) { this.valor = v; } } },
       AppState: appState,
-      Platform: { OS: 'android' },
+      Platform: { OS: plataforma, select: opcoes => opcoes[plataforma] ?? opcoes.default },
       Text: 'Text',
       TextInput: 'TextInput',
       View: 'View',
@@ -182,11 +195,12 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
       StyleSheet: { create: (x) => x },
       useWindowDimensions: () => ({ width: largura, height: 800 }),
     },
-    'expo-file-system': { File: class {} },
+    'expo-file-system': { File: class { async base64() { return 'YQ=='; } } },
     'expo-document-picker': {},
     'expo-image-picker': {},
     'expo-audio': {
-      useAudioRecorder: () => gravador,
+      useAudioRecorder: () => hooks.useState(construirGravador)[0],
+      AudioModule: { AudioRecorder: construirGravador },
       RecordingPresets: { HIGH_QUALITY: {} },
       requestRecordingPermissionsAsync: () =>
         permissao?.promise ?? Promise.resolve({ granted: true }),
@@ -267,7 +281,16 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
     Blob,
     window: { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({ matches: true }) },
   };
+  const moduloGravacao = { ...contexto, exports: {} };
+  vm.runInNewContext(fonteGravacao, moduloGravacao);
+  imports['./gravacao-da-licao'] = moduloGravacao.exports;
   vm.runInNewContext(fontes[nativo ? 1 : 0], contexto);
+  let falarNoAparelho;
+  if (frase) {
+    Object.assign(imports, { './estudio-adaptativo': contexto.exports, './icone': {}, './mascote': {}, './fita-aula': { CORES_FITA_AULA: {} }, 'expo-speech': {}, 'expo-router': {}, './api-nativa': {} });
+    hooks.createContext = react.createContext;
+    falarNoAparelho = vm.runInNewContext(fonteFormatos + '\nFalarNoAparelho', { ...contexto, exports: {} });
+  }
   let rodapeEnsino = null;
   let rodapePonte = null;
   const props = {
@@ -282,7 +305,7 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
   function render() {
     cursor = 0;
     efeitos = [];
-    arvore = contexto.exports.ApoioDaLicao(props);
+    arvore = frase ? falarNoAparelho(frase) : contexto.exports.ApoioDaLicao(props);
     efeitos.forEach((f) => f());
     return arvore;
   }
@@ -314,7 +337,7 @@ function montar(nativo, { carregar, permissao, preparar, voz = { liberada: false
       return null;
     }
     if (typeof no !== 'object') return null;
-    if (no.type === tipo) return no;
+    if (no.type === tipo || no.type?.name === tipo) return no;
     return buscarTipo(no.props?.children, tipo);
   }
   function clicar(nome) {
@@ -448,6 +471,30 @@ for (const nativo of [false, true]) {
     if (!nativo) assert.equal(ui.contagem.liberar, 1);
   });
 }
+test('Android #202: a lição abre sem Activity, avisa ao gravar e permite escrever ou tentar de novo', async () => {
+  let disponivel = false;
+  const ui = montar(true, { atividade: () => disponivel });
+  await esperar();
+  ui.render();
+  assert.equal(ui.contagem.construir, 0);
+  ui.clicar(mensagens.estudio.gravar);
+  await esperar();
+  ui.render();
+  assert.equal(ui.contagem.construir, 1);
+  assert.ok(ui.texto().includes(mensagens.estudio.vozErro));
+  assert.equal(ui.tipo('Campo').props.editable, true);
+  disponivel = true;
+  ui.clicar(mensagens.estudio.gravar);
+  await esperar();
+  ui.render();
+  assert.ok(ui.botao(mensagens.estudio.parar));
+  ui.desmontar();
+  await esperar();
+  assert.equal(ui.contagem.parar, 1);
+  assert.equal(ui.contagem.liberar, 1);
+  assert.equal(ui.modos.at(-1).allowsRecording, false);
+});
+
 test('app: segundo plano durante preparo libera modo de gravação', async () => {
   const preparar = adiado();
   const ui = montar(true, { preparar });
@@ -460,7 +507,53 @@ test('app: segundo plano durante preparo libera modo de gravação', async () =>
   await esperar();
   assert.equal(ui.contagem.gravar, 0);
   assert.equal(ui.contagem.parar, 1);
+  assert.equal(ui.contagem.liberar, 1);
   assert.equal(ui.modos.at(-1).allowsRecording, false);
+});
+
+test('iPhone: o Expo continua dono do gravador ao iniciar e parar', async () => {
+  const ui = montar(true, { plataforma: 'ios' });
+  await esperar();
+  ui.render();
+  assert.equal(ui.contagem.construir, 1);
+  ui.clicar(mensagens.estudio.gravar);
+  await esperar();
+  ui.render();
+  ui.clicar(mensagens.estudio.parar);
+  await esperar();
+  assert.equal(ui.contagem.gravar, 1);
+  assert.equal(ui.contagem.parar, 1);
+  assert.equal(ui.contagem.liberar, 0);
+  assert.equal(ui.modos.at(-1).allowsRecording, false);
+  ui.desmontar();
+});
+
+test('Android #202: Falar recupera a Activity, descarta no segundo plano e transcreve a próxima tentativa', async () => {
+  let disponivel = false;
+  const envios = [];
+  const frase = { fala: { texto: 'Hello', idioma: 'en-US' }, transcrever: async dados => { envios.push(dados); return { texto: 'Hello' }; } };
+  const ui = montar(true, { atividade: () => disponivel, frase });
+  const tocar = async () => { ui.tipo('Chip').props.acao(); await esperar(); ui.render(); };
+  assert.equal(ui.contagem.construir, 0);
+  await tocar();
+  assert.equal(ui.tipo('ResultadoDaFala').props.erro, mensagens.licao.audio.semMicrofone);
+  disponivel = true;
+  await tocar();
+  assert.equal(ui.tipo('Chip').props.rotulo, mensagens.licao.audio.ouvindo);
+  ui.appState.mudar('background');
+  await esperar();
+  ui.appState.mudar('active');
+  ui.render();
+  assert.equal(ui.contagem.liberar, 1);
+  assert.equal(envios.length, 0);
+  await tocar();
+  await tocar();
+  assert.equal(envios.length, 1);
+  assert.equal(envios[0].idioma, 'en-US');
+  assert.equal(ui.contagem.parar, 2);
+  assert.equal(ui.contagem.liberar, 2);
+  assert.equal(ui.modos.at(-1).allowsRecording, false);
+  ui.desmontar();
 });
 
 test('app: a largura decide as linhas do campo e se o motivo da ponte continua nos passos 2, 3 e na vitória', async () => {
