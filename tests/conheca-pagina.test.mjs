@@ -77,7 +77,7 @@ test('Android: "Baixar para Android" leva ao APK, a linha de apoio traz o tamanh
   assert.equal(botao.tag, 'a');
   assert.match(botao.atributos, new RegExp(`href="${APK_PADRAO.replace(/[.]/g, '\\.')}"`));
   assert.match(botao.atributos, /aria-label="Baixar para Android, versão de teste do Studoo"/, 'o nome para o leitor de tela começa pelo texto visível');
-  assert.ok(texto(html).includes('Versão de teste para Android 7 ou mais novo, com 118,9 MB. O arquivo instala direto, sem loja.'));
+  assert.ok(texto(html).includes('Versão de teste para Android 7 ou mais novo, com 65,8 MB. O arquivo instala direto, sem loja.'));
   assert.equal(achar(html, 'Experimentar sem conta').length >= 2, true, 'o botão de texto está no herói e na chamada final');
   assert.doesNotMatch(html, /cn-qr__codigo/);
   assert.doesNotMatch(texto(html), /Instale no celular/);
@@ -97,7 +97,7 @@ test('a demo vem antes da instalação no herói do celular, também na ordem de
 test('Android com o link trocado pela variável: a frase sai sem o tamanho', () => {
   const html = desenhar({ aparelho: 'android', links: { apk: 'https://exemplo.test/novo.apk', testflight: null } });
   assert.ok(texto(html).includes('Versão de teste para Android 7 ou mais novo. O arquivo instala direto, sem loja.'));
-  assert.doesNotMatch(texto(html), /com 118,9 MB|MB\./);
+  assert.doesNotMatch(texto(html), /com 65,8 MB|MB\./);
   assert.match(achar(html, 'Baixar para Android')[0].atributos, /href="https:\/\/exemplo\.test\/novo\.apk"/);
 });
 
@@ -295,7 +295,7 @@ test('computador: nenhum botão baixa o arquivo; "Experimentar sem conta" é o p
   // O arquivo só aparece como o link pequeno do cartão, com o tamanho.
   const link = botoes(html).find((b) => /cn-qr__arquivo/.test(b.atributos));
   assert.ok(link);
-  assert.equal(link.texto, 'Baixar o arquivo para Android (118,9 MB)');
+  assert.equal(link.texto, 'Baixar o arquivo para Android (65,8 MB)');
   assert.match(link.atributos, new RegExp(`href="${APK_PADRAO.replace(/[.]/g, '\\.')}"`));
   // O QR é o Código Studoo de `<origem>/baixar`, em https.
   assert.ok(html.includes(svgDoQr(`${ORIGEM}/baixar`)), 'o QR leva ao /baixar da origem pública');
