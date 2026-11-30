@@ -109,3 +109,11 @@ test('criar conta: código para o e-mail normalizado, regras do contrato e os te
     assert.ok(mensagens.erros[codigo], `mensagens.erros.${codigo}`);
   }
 });
+
+test('cadastro apresenta o mesmo aviso para menores de 12 anos perto da política nas duas plataformas', async () => {
+  const { mensagens } = await import('@studoo/contratos/experiencia');
+  assert.equal(mensagens.cadastro.avisoIdade, 'Menores de 12 anos: só com autorização de um dos pais ou responsável.');
+  for (const caminho of ['src/app/cadastro/cadastro.tsx', 'apps/mobile/src/cadastro.tsx']) {
+    assert.match(await ler(caminho), /\{m\.avisoIdade\}[\s\S]*?m\.politica/, caminho);
+  }
+});

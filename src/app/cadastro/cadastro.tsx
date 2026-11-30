@@ -123,6 +123,7 @@ export function Cadastro({ googleDisponivel }: { googleDisponivel: boolean }) {
           <Botao variante="texto" disabled={ocupado} onClick={() => { setEtapa('email'); setCodigo(''); setDoLink(null); setValidacao(''); setErro(null); }}>{m.trocarEmail}</Botao>
         </div>}
       </form>
+      <p className="campo-dica">{m.avisoIdade}</p>
       {/* Ações de texto (pedido do Miguel, 28/11): os dois links numa linha que quebra, com a aparência da ação de texto comum. */}
       <div className="cadastro-links acoes-texto">
         <a className="botao botao--texto" href="/privacidade" target="_blank" rel="noopener">{m.politica}</a>
