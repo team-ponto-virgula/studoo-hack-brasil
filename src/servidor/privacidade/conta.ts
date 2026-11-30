@@ -1,6 +1,8 @@
+import { MATERIAL_COMPARTILHADO } from "@studoo/contratos";
 import { confirmacaoExclusaoValida } from "@studoo/contratos/privacidade";
 import { FalhaApi } from "@/servidor/acesso/http";
 import { banco } from "@/servidor/banco/cliente";
+import type { Prisma } from "@/servidor/banco/gerado/client";
 import { encerrarChamadasDoUsuario } from "@/servidor/ia/realtime";
 import { revogarApple } from "@/servidor/acesso/apple";
 
@@ -19,6 +21,28 @@ import { revogarApple } from "@/servidor/acesso/apple";
  *
  * Contadores de limite (`TentativaLogin`) guardam só um HMAC do escopo, sem o id legível, e vencem sozinhos.
  */
+/** O rótulo das fontes de uma cópia cuja dona excluiu a conta (no lugar de "Material de Ana"). */
+export const MATERIAL_SEM_NOME = "Material compartilhado";
+const ehRotuloDeMaterial = (texto: unknown) => typeof texto === "string" && texto.startsWith("Material de ");
+
+/** O conteúdo da lição copiada sem o nome de quem compartilhou; `null` quando não há o que trocar. */
+export function conteudoSemNomeDoMaterial(conteudo: unknown): Prisma.InputJsonObject | null {
+  if (!conteudo || typeof conteudo !== "object" || Array.isArray(conteudo)) return null;
+  const atual = conteudo as Record<string, unknown>;
+  let mudou = false;
+  const novo: Record<string, unknown> = { ...atual };
+  if (ehRotuloDeMaterial(atual.origem)) { novo.origem = MATERIAL_SEM_NOME; mudou = true; }
+  if (Array.isArray(atual.referencias)) {
+    novo.referencias = atual.referencias.map((ref) => {
+      if (!ref || typeof ref !== "object" || (ref as { materialId?: unknown }).materialId !== MATERIAL_COMPARTILHADO) return ref;
+      if ((ref as { nome?: unknown }).nome === MATERIAL_SEM_NOME) return ref;
+      mudou = true;
+      return { ...ref, nome: MATERIAL_SEM_NOME };
+    });
+  }
+  return mudou ? (novo as Prisma.InputJsonObject) : null;
+}
+
 export async function excluirConta(usuarioId: string, confirmacao: unknown): Promise<void> {
   if (typeof confirmacao !== "string" || !confirmacaoExclusaoValida(confirmacao)) throw new FalhaApi("confirmacao_invalida");
 
@@ -38,11 +62,25 @@ export async function excluirConta(usuarioId: string, confirmacao: unknown): Pro
         ...(relato.estado === "aberto" ? { estado: "encerrado", resposta: "A publicação foi retirada." } : {}),
       } });
     }
-    if (usuario.perfilId) {
-      await tx.planoAprendizado.updateMany({
-        where: { origemPerfilId: usuario.perfilId, NOT: { usuarioId } },
-        data: { origemNome: null, origemPerfilId: null },
+    // As cópias de quem recebeu continuam, sem o nome de quem compartilhou (#200): além do vínculo (origemNome, origemPerfilId), o
+    // "Material de …" que o Studoo pôs na origem da trilha, na origem de cada lição e no nome de cada fonte vira um rótulo neutro.
+    const deQuem = [
+      ...(usuario.perfilId ? [{ origemPerfilId: usuario.perfilId }] : []),
+      ...(links.length ? [{ origemCodigo: { in: links } }] : []),
+    ];
+    const copias = deQuem.length
+      ? await tx.planoAprendizado.findMany({ where: { OR: deQuem, NOT: { usuarioId } }, select: { usuarioId: true, id: true, origem: true } })
+      : [];
+    for (const copia of copias) {
+      await tx.planoAprendizado.update({
+        where: { usuarioId_id: { usuarioId: copia.usuarioId, id: copia.id } },
+        data: { origemNome: null, origemPerfilId: null, ...(ehRotuloDeMaterial(copia.origem) ? { origem: MATERIAL_SEM_NOME } : {}) },
       });
+      const licoes = await tx.licao.findMany({ where: { usuarioId: copia.usuarioId, fluxo: { planoId: copia.id } }, select: { id: true, conteudo: true } });
+      for (const licao of licoes) {
+        const conteudo = conteudoSemNomeDoMaterial(licao.conteudo);
+        if (conteudo) await tx.licao.update({ where: { usuarioId_id: { usuarioId: copia.usuarioId, id: licao.id } }, data: { conteudo } });
+      }
     }
 
     // Sem cascata no esquema para estes: a ordem respeita as chaves (registro e apoio → lição → trecho → trilha).
