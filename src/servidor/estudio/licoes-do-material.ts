@@ -98,8 +98,10 @@ function normalizarComMapa(texto: string, semAcento: boolean): Normalizado {
       fins.push(espaco.fim);
     }
     espaco = null;
-    for (const unidade of pedaco) {
-      saida.push(unidade);
+    // Uma entrada por unidade UTF-16 (não por code point): a busca usa `indexOf` e `length`, que contam unidades; com emoji ou `𝑥`
+    // (duas unidades) antes da citação, o mapa por code point deslocava o trecho (#205).
+    for (let k = 0; k < pedaco.length; k++) {
+      saida.push(pedaco[k]);
       inicios.push(inicio);
       fins.push(fim);
     }
