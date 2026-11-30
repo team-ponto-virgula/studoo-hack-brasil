@@ -3,10 +3,10 @@ import { ehHostDaApresentacao, ORIGEM_APRESENTACAO } from '@/enderecos-publicos'
 
 export const dynamic = 'force-dynamic';
 
-/** Só o domínio da apresentação tem sitemap: a página inicial e o llms.txt. */
+/** Só o domínio da apresentação tem sitemap: a página inicial, a página de baixar e o llms.txt. */
 export async function GET() {
   if (!ehHostDaApresentacao((await headers()).get('host'))) return new Response('Não encontrado', { status: 404 });
-  const enderecos = [`${ORIGEM_APRESENTACAO}/`, `${ORIGEM_APRESENTACAO}/llms.txt`];
+  const enderecos = [`${ORIGEM_APRESENTACAO}/`, `${ORIGEM_APRESENTACAO}/baixar`, `${ORIGEM_APRESENTACAO}/llms.txt`];
   const corpo = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${enderecos.map((loc) => `  <url><loc>${loc}</loc></url>`).join('\n')}\n</urlset>\n`;
   return new Response(corpo, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }

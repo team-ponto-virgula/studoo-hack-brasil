@@ -1,0 +1,33 @@
+/*
+ * /baixar na pele Fita (docs/ui/DIRECAO-FITA.md): papel, tinta e o bilhete com degrau. Dois cartões lado a lado (empilhados no celular);
+ * o do aparelho detectado vem primeiro, com a fita azul em cima e o selo "Seu aparelho".
+ */
+.pagina-publica.baixar { background: var(--papel); color: var(--tinta); }
+.baixar__corpo { width: min(100%, 60rem); }
+.baixar__titulo { margin: 8px 0 4px; font-family: Quicksand, sans-serif; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.04em; }
+.baixar__subtitulo { margin: 0 0 24px; color: var(--tinta2, var(--tinta)); font-size: 1.0625rem; line-height: 1.5; }
+.baixar__cartoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+@media (max-width: 720px) { .baixar__cartoes { grid-template-columns: 1fr; } }
+
+.baixar-cartao {
+  position: relative; display: grid; gap: 12px; padding: 24px 20px; border: 2px solid var(--tinta); border-radius: 22px;
+  background: var(--fundo); box-shadow: 0 5px 0 var(--tinta);
+}
+.baixar-cartao[data-destaque] { border-top-width: 10px; border-top-color: var(--acao); }
+.baixar-cartao__selo { justify-self: start; margin: 0; font-family: var(--mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acao-escura, var(--acao)); }
+.baixar-cartao__titulo { margin: 0; font-family: Quicksand, sans-serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+.baixar-cartao__botao { justify-self: stretch; min-height: 52px; font-size: 1.0625rem; }
+.baixar-cartao__apoio { margin: 0; font-size: 0.9375rem; line-height: 1.5; }
+.baixar-cartao__passos-titulo { margin: 8px 0 0; font-family: var(--mono); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.baixar-cartao__passos { display: grid; gap: 8px; margin: 0; padding-left: 1.4em; line-height: 1.5; }
+
+/* O QR de cada cartão (só no computador): o mesmo cartão branco da página de apresentação. */
+.baixar-qr { display: grid; justify-items: center; gap: 6px; justify-self: center; width: 196px; margin-top: 8px; padding: 12px; border: 2px solid var(--tinta); border-radius: 20px; background: #fff; text-align: center; }
+.baixar-qr .cn-qr__titulo { margin: 0; font-weight: 800; font-size: 0.9375rem; }
+.baixar-qr .cn-qr__codigo { display: block; width: 136px; height: 136px; }
+.baixar-qr .cn-qr__codigo svg { display: block; width: 100%; height: 100%; }
+.baixar-qr .cn-qr__legenda { margin: 0; font-size: 0.875rem; font-weight: 700; }
+
+.baixar__rodape { display: grid; gap: 8px; margin-top: 32px; text-align: center; }
+.baixar__rodape p { margin: 0; }
+.baixar__rodape a { color: var(--acao-escura, var(--acao)); font-weight: 700; text-underline-offset: 3px; }
