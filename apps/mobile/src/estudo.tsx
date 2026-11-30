@@ -1,5 +1,5 @@
 import { AvisoDemonstracao } from './aviso-demonstracao';
-import { acompanharPreparo, textosPreparo } from '@studoo/contratos';
+import { acompanharPreparo, falaDePreparoNoMapa, textosPreparo } from '@studoo/contratos';
 import { ESPERA_DA_GERACAO, dicaDaEspera, direcaoDaTroca, estadoDoCompartilhamento, falarTextoComFormulas, faltaParaTrocarADica, pedidoIdValido, type CriacaoPendente } from '@studoo/contratos';
 import { AcompanharCriacao } from './acompanhar-criacao';
 import { MaterialParaTrilha } from './estudio-adaptativo';
@@ -2865,6 +2865,8 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
 }) {
   const { plano, origem, liberadas = [] } = etapa;
   const { nos, proximo } = useMemo(() => montarTrilha(plano, temAndamento), [plano]);
+  const preparoSemProxima = !proximo && plano.preparo;
+  const falaStu = preparoSemProxima ? falaDePreparoNoMapa(preparoSemProxima) : falaDoStu(nos);
   // Ao abrir (ou recarregar), a tela vai até a lição atual; na volta de uma lição, até a liberada, como na web.
   const rolarPara = origem ? liberadas[0] ?? proximo?.no.id ?? origem : proximo?.no.id ?? null;
   const { width, height } = useWindowDimensions();
@@ -3054,7 +3056,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
         </Bilhete>
       )}
       {nos.length > 0 ? (
-        <Caminho nos={nos} stu={!proximo && plano.preparo ? textosPreparo[plano.preparo] : falaDoStu(nos)} stuAviso={!proximo && Boolean(plano.preparo)} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
+        <Caminho nos={nos} stu={falaStu} stuAviso={preparoSemProxima === 'gerando'} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} recemConcluida={etapa.concluida ?? null}
           rolarPara={rolarPara} aoRolar={rolar} aoAbrir={(no) => abrirLicao(no.id)} estilo={largo ? undefined : estudoEstilos.caminhoNaTrilha} extraChegada={120}
           aoMedirAtual={(topo, base) => {
             atualNaRolagem.current = { topo, base };

@@ -6,6 +6,11 @@ export const textosPreparo = {
   retomar: 'Retomar preparo',
 };
 
+/** A interrupção já é anunciada junto de Retomar preparo. */
+export function falaDePreparoNoMapa(preparo: NonNullable<PlanoDetalhe['preparo']>) {
+  return preparo === 'gerando' ? textosPreparo.gerando : undefined;
+}
+
 /** Atualiza apenas o mapa aberto, sem sobrepor consultas em conexões lentas. */
 export function acompanharPreparo(id: string, obter: (id: string) => Promise<PlanoDetalhe>, atualizar: (plano: PlanoDetalhe) => void) {
   let ativo = true;
