@@ -51,7 +51,9 @@
 .estudo .caminho .caminho-nos > .caminho-no[data-estado='atual'] { --lente: 70px; padding-bottom: 76px !important; }
 .estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho] { padding-bottom: 84px !important; }
 .estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho]:has(+ .caminho-no[data-estado='atual']) { padding-bottom: 100px !important; }
-.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho][data-estado='atual'] { padding-bottom: 84px !important; }
+/* X16: a etiqueta da atual fica centrada no nó e, com o Stu e o título em três linhas (360 px), desce uns 120 px abaixo do
+ * centro; no fim de uma parte, 116 deixa um vão visível antes do fio do "PARTE N" da lição seguinte (com 84, a sombra o cobria). */
+.estudo .caminho .caminho-nos > .caminho-no[data-fim-trecho][data-estado='atual'] { padding-bottom: 116px !important; }
 /* Zigue-zague da fita: os nós alternam entre as duas bordas da coluna (a serpentina suave de posicaoX fica para o resto). */
 .estudo .caminho .caminho-nos > .caminho-no:nth-child(odd) { --x: 24 !important; }
 .estudo .caminho .caminho-nos > .caminho-no:nth-child(even) { --x: 76 !important; }
