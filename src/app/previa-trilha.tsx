@@ -333,7 +333,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
       {/* Sempre montada: o anúncio da última lição impressa não se perde na troca para o mapa. */}
       <span className="somente-leitor" role="status">{licaoAnunciada}</span>
       {/* Fita: enquanto a trilha é montada, a impressora; com a proposta pronta, o mapa da prévia (o caminho, a passagem e o troféu). */}
-      {imprimindo && <Impressora fluxos={geracao.fluxos} aoImprimir={imprimiu} aoMudarEstado={setImpressora} stu={<Mascote expressao="stu-impressora" tamanho={120} animado="laco" />} />}
+      {imprimindo && <Impressora fluxos={geracao.fluxos} completa={!!proposta} aoImprimir={imprimiu} aoMudarEstado={setImpressora} stu={<Mascote expressao="stu-impressora" tamanho={120} animado="laco" />} />}
       <div className="previa-mapa" hidden={imprimindo} ref={mapa} tabIndex={-1} style={coresDaRegiao(nos.at(-1)?.trecho ?? 0)} onScroll={ev => {
         const area = ev.currentTarget;
         if (salvando) return;

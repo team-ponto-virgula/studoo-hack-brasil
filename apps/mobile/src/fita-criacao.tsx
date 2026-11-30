@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ritmoDaLetra, trechoDecodificando } from '@studoo/contratos';
+import { agendaDaLinha, trechoDecodificando } from '@studoo/contratos';
 import { Olho, Picote } from './fita';
 import { focoVisivel } from './foco';
 import { DeslocamentoDaRolagem, estilos, useMovimentoReduzido } from './interface';
@@ -12,7 +12,8 @@ import { cores, fontes } from './tema';
 /*
  * Fita (docs/ui/DIRECAO-FITA.md §3 e §4, M4 e M9), a criação ao vivo como impressora, igual a src/app/impressora.tsx:
  * a fenda na tinta com a luz verde e o olho "Imprimindo · lição N", o papel que desce uma linha por lição (mola 305/33),
- * em mono, com o recorte em zigue-zague; a lição da vez letra a letra, num ritmo irregular, com o trecho decodificando;
+ * em mono, com o recorte em zigue-zague; a lição da vez letra a letra, num ritmo irregular, com o trecho decodificando (com a
+ * proposta inteira, `completa`, cada linha sai em até ~200 ms, como na web: agendaDaLinha);
  * embaixo, o contador grande das lições prontas e o Stu da impressora. Com movimento reduzido, cada lição sai já impressa.
  * Só a montagem: com a proposta pronta, a tela volta ao mapa. O som e o anúncio de cada lição continuam com a fila da geração.
  * Como os nós do mapa: cada lição impressa é um botão que abre o resumo; cada linha informa onde está na rolagem
@@ -21,8 +22,10 @@ import { cores, fontes } from './tema';
 
 type Fluxo = { titulo: string; licoes: string[]; resumos?: (string | undefined)[] };
 
-export function ImpressoraDaCriacao({ fluxos, aoMedirLinha }: {
+export function ImpressoraDaCriacao({ fluxos, completa = false, aoMedirLinha }: {
   fluxos: readonly Fluxo[];
+  /** A proposta chegou inteira: as linhas que faltam se imprimem depressa (M4, agendaDaLinha). */
+  completa?: boolean;
   /** A linha `indice` (na ordem das lições), já impressa, em coordenadas do conteúdo que rola. */
   aoMedirLinha?: (indice: number, topo: number, base: number) => void;
 }) {
@@ -33,6 +36,9 @@ export function ImpressoraDaCriacao({ fluxos, aoMedirLinha }: {
   })));
   const [impressas, setImpressas] = useState(0);
   const [letras, setLetras] = useState(0);
+  /** As letras à mostra agora: se a proposta completa no meio de uma linha, ela segue dali, sem recomeçar. */
+  const letrasAgora = useRef(0);
+  const mostrar = (quantas: number) => { letrasAgora.current = quantas; setLetras(quantas); };
   const [aberta, setAberta] = useState<number | null>(null);
   const atual = linhas[impressas];
 
@@ -52,18 +58,18 @@ export function ImpressoraDaCriacao({ fluxos, aoMedirLinha }: {
 
   useEffect(() => {
     if (!atual || reduzir === null) return;
-    const terminar = () => { setLetras(0); setImpressas(impressas + 1); };
+    const terminar = () => { mostrar(0); setImpressas(impressas + 1); };
     if (reduzir) { terminar(); return; }
-    let digitadas = 0;
+    const { passos, fim } = agendaDaLinha(atual.titulo, completa, letrasAgora.current);
+    let proximo = 0;
     let relogio: ReturnType<typeof setTimeout>;
-    const passo = () => {
-      digitadas += 1;
-      setLetras(digitadas);
-      relogio = setTimeout(digitadas < atual.titulo.length ? passo : terminar, digitadas < atual.titulo.length ? ritmoDaLetra(atual.titulo, digitadas) : 160);
+    const seguir = () => {
+      const passo = passos[proximo++];
+      relogio = passo ? setTimeout(() => { mostrar(passo.letras); seguir(); }, passo.espera) : setTimeout(terminar, fim);
     };
-    relogio = setTimeout(passo, 120);
+    seguir();
     return () => clearTimeout(relogio);
-  }, [impressas, atual?.titulo, reduzir]);
+  }, [impressas, atual?.titulo, reduzir, completa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     // A mesma altura do palco da web (a tela menos a faixa e o rodapé): o contador fica no pé, como lá.

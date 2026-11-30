@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ritmoDaLetra, trechoDecodificando } from '@studoo/contratos';
+import { agendaDaLinha, trechoDecodificando } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 import { Icone } from '../ui';
 import type { TrilhaEmGeracao } from './geracao-ao-vivo';
@@ -25,14 +25,17 @@ function useMovimentoReduzido() {
 /**
  * Fita (docs/ui/DIRECAO-FITA.md §3 e §4, M4 e M9), a criação ao vivo como impressora: a fenda na tinta com a luz verde e o
  * olho "Imprimindo · lição N", o papel que desce uma linha por lição, em mono, e o recorte em zigue-zague embaixo. A lição
- * da vez se escreve letra a letra, num ritmo irregular, com o trecho ainda decodificando; as anteriores ganham o visto.
+ * da vez se escreve letra a letra, num ritmo irregular, com o trecho ainda decodificando; as anteriores ganham o visto. Com a
+ * proposta inteira já na mão (`completa`, como chega da IA real), cada linha sai em até ~200 ms (agendaDaLinha), sem segurar a prévia.
  * Embaixo, o contador grande das lições prontas e o Stu da impressora. Com movimento reduzido, cada lição sai já impressa.
  * Só a montagem: com a proposta pronta, a tela volta ao mapa da prévia. Entre as partes, o picote com furos.
  * Como os nós do mapa: cada lição impressa é um botão que abre o resumo, e a área acompanha a lição nova até a pessoa
  * subir para ler, focar ou abrir uma linha (aí aparece "Ver a lição nova", que retoma).
  */
-export function Impressora({ fluxos, aoImprimir, aoMudarEstado, stu }: {
+export function Impressora({ fluxos, completa = false, aoImprimir, aoMudarEstado, stu }: {
   fluxos: TrilhaEmGeracao['fluxos'];
+  /** A proposta chegou inteira: as linhas que faltam se imprimem depressa (M4, agendaDaLinha). */
+  completa?: boolean;
   /** Uma lição terminou de sair no papel: o anúncio do leitor de tela e o som. */
   aoImprimir: (numero: number, titulo: string) => void;
   /** Para a prévia trocar para o mapa só quando a fila terminou e a pessoa não está lendo (revisão da Garça, 28/11). */
@@ -45,6 +48,9 @@ export function Impressora({ fluxos, aoImprimir, aoMudarEstado, stu }: {
   })));
   const [impressas, setImpressas] = useState(0);
   const [letras, setLetras] = useState(0);
+  /** As letras à mostra agora: se a proposta completa no meio de uma linha, ela segue dali, sem recomeçar. */
+  const letrasAgora = useRef(0);
+  const mostrar = (quantas: number) => { letrasAgora.current = quantas; setLetras(quantas); };
   const [aberta, setAberta] = useState<number | null>(null);
   const [acompanhando, setAcompanhando] = useState(true);
   const reduzir = useMovimentoReduzido();
@@ -63,21 +69,21 @@ export function Impressora({ fluxos, aoImprimir, aoMudarEstado, stu }: {
   useEffect(() => {
     if (!atual) return;
     const terminar = () => {
-      setLetras(0);
+      mostrar(0);
       setImpressas(impressas + 1);
       avisar.current(impressas + 1, atual.titulo);
     };
     if (reduzir) { terminar(); return; }
-    let digitadas = 0;
+    const { passos, fim } = agendaDaLinha(atual.titulo, completa, letrasAgora.current);
+    let proximo = 0;
     let relogio: number;
-    const passo = () => {
-      digitadas += 1;
-      setLetras(digitadas);
-      relogio = digitadas < atual.titulo.length ? window.setTimeout(passo, ritmoDaLetra(atual.titulo, digitadas)) : window.setTimeout(terminar, 160);
+    const seguir = () => {
+      const passo = passos[proximo++];
+      relogio = passo ? window.setTimeout(() => { mostrar(passo.letras); seguir(); }, passo.espera) : window.setTimeout(terminar, fim);
     };
-    relogio = window.setTimeout(passo, 120);
+    seguir();
     return () => window.clearTimeout(relogio);
-  }, [impressas, atual?.titulo, reduzir]);
+  }, [impressas, atual?.titulo, reduzir, completa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** A linha mais nova a 60% da área (a mesma conta do mapa da prévia). */
   function irAteALinhaNova(duracao: number) {
