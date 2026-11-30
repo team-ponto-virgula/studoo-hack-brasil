@@ -82,6 +82,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
 
   return (
     <div className="cn-pagina" data-na-raiz={naRaiz || undefined} data-sem-musica="">
+      {dominioProprio && <link rel="preconnect" href={ORIGEM_APP_STUDOO} />}
       <SemMusica />
       <a className="pular" href="#conteudo">{textos.pular}</a>
       <header className="cn-cabecalho">

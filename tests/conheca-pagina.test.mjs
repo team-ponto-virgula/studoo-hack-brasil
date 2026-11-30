@@ -368,6 +368,9 @@ test('no domínio próprio a entrada e o assunto vão ao app, inclusive com acen
   const { enderecoParaExperimentar, lerContinuacao } = await import('../src/app/conheca/continuacao.ts');
   const ideia = 'Frações, 100% & razões #2';
   const destino = new URL(enderecoParaExperimentar(ideia));
+  const preconexao = `<link rel="preconnect" href="${destino.origin}"`;
+  assert.ok(html.slice(0, html.indexOf('<div class="cn-pagina"')).includes(preconexao), 'a pré-conexão com o app vem antes do conteúdo');
+  assert.ok(!desenhar({ dominioProprio: false }).includes(preconexao), 'na mesma origem a conexão já está aberta');
   assert.equal(destino.origin, 'https://app.hellostudoo.com.br');
   assert.equal(destino.pathname, '/conheca/continuar');
   assert.equal(destino.search, '');
