@@ -5,7 +5,7 @@
  *  - STUDOO_TESTFLIGHT_URL: substitui o convite público do TestFlight. Vazia ou inválida desativa o convite no iPhone.
  * Só endereço https, sem usuário nem senha: qualquer outra coisa (http, javascript:, texto solto) é ignorada.
  */
-export const APK_PADRAO = 'https://github.com/team-ponto-virgula/studoo-hack-brasil/releases/download/android-v0.1.0-2026-11-30/studoo-0.1.0-2026-11-30.apk';
+export const APK_PADRAO = 'https://github.com/team-ponto-virgula/studoo-hack-brasil/releases/download/android-v0.1.0-2026-11-30-final/studoo-0.1.0-2026-11-30-final.apk';
 export const TESTFLIGHT_PADRAO = 'https://testflight.apple.com/join/3zqhGSbD';
 
 export interface LinksDoSite {
@@ -37,7 +37,7 @@ export function linksDoSite(env: Record<string, string | undefined> = process.en
  * Quando o link vem da variável, a linha de apoio sai sem o tamanho. Ao trocar o build padrão, medir de
  * novo (`curl -sIL <link>`) e atualizar este número.
  */
-export const APK_PADRAO_BYTES = 65_816_514;
+export const APK_PADRAO_BYTES = 65_822_850;
 
 /** Megabytes decimais com uma casa, cortando em vez de arredondar para cima. */
 export function tamanhoEmMb(bytes: number): string {
