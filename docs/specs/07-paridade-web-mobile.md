@@ -27,7 +27,7 @@ Evidência: prévia web do app e testes (`tests/configuracoes-mobile.test.mjs`);
 
 **Sem janelas do sistema (regra do dono, lote 4, 19/11).** "Não quero nenhum pop-up ou modal nativo": menus, confirmações, avisos, folhas e seletores são componentes do Studoo, os mesmos no iPhone, no Android e na web. O menu "•••" dos cartões (Minhas trilhas e Explorar) é o balão do app, e as confirmações (sair da conta, apagar a trilha, "Parar de compartilhar esta trilha?", "Remover a foto?" e "Sair sem salvar?") são o cartão do app; as antigas P15, P16 e P23 (alerta e folha de ações do iOS) saíram. Do sistema fica só o que ele obriga:
 
-- pedido de permissão (câmera e microfone; P9, P18);
+- pedido de permissão (câmera e microfone, P9 e P18). A descrição de uso do microfone no app inclui gravar a explicação, conferir a pronúncia e conversar ao vivo com o Stu.
 - câmera, galeria e o seletor de arquivo do material (P9, P18);
 - a lista de apps do "compartilhar com…" (P19);
 - o navegador do sistema para entrar com Google (P2) e para as páginas do site (P20);

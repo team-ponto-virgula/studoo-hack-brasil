@@ -436,6 +436,14 @@ test('web: o reforço em preparação, falho, pronto ou reaberto tem um só indi
   assert.doesNotMatch(reaberta, /aria-current="step"/);
 });
 
+test('app: o pedido de microfone explica a gravação da explicação, a pronúncia e a conversa ao vivo', async () => {
+  const { expo } = JSON.parse(await readFile(new URL('../apps/mobile/app.json', import.meta.url), 'utf8'));
+  for (const nome of ['expo-audio', 'expo-image-picker']) {
+    const texto = expo.plugins.find(plugin => Array.isArray(plugin) && plugin[0] === nome)?.[1].microphonePermission;
+    for (const uso of ['explicação', 'pronúncia', 'ao vivo']) assert.ok(texto?.includes(uso), `${nome}: ${uso}`);
+  }
+});
+
 for (const nativo of [false, true]) {
   const plataforma = nativo ? 'app' : 'web';
   test(`${plataforma}: resposta atrasada não apaga reforço novo; pedido duplicado só gera uma vez`, async () => {
