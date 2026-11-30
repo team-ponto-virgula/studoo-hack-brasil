@@ -63,7 +63,11 @@ export function metaLicoesDiaValida(meta: unknown): meta is MetaLicoesDia {
 }
 
 export function objetivoOnboardingValido(objetivo: unknown): objetivo is string {
-  return typeof objetivo === 'string' && objetivo.trim().length >= 3 && objetivo.trim().length <= LIMITES_GERACAO.objetivoMax;
+  return typeof objetivo === 'string' && objetivo.trim().length >= LIMITES_GERACAO.objetivoMin && objetivo.trim().length <= LIMITES_GERACAO.objetivoMax;
+}
+
+export function objetivoParaMaterialOnboarding(rascunho: string): string {
+  return objetivoOnboardingValido(rascunho) ? rascunho.trim() : 'Quero estudar a partir de um material';
 }
 
 /** Os dois clientes usam o mesmo caminho, corpo e conversão de falha, com seu transporte autenticado. */
