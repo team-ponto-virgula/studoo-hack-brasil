@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import ts from 'typescript';
 import { mensagens } from '../packages/contratos/src/experiencia.ts';
 
 // Segurança da comunidade no app (spec 14, parte de bloqueio e denúncia): onde as ações entram e com quais textos. Sem React
@@ -51,4 +52,42 @@ test('app: perfil de quem você bloqueou (404 nos dois sentidos) mostra "Você b
   const fonte = await ler('apps/mobile/src/comunidade.tsx');
   assert.match(fonte, /if \(codigo === 'nao_encontrado'\) \{\s*const meu = await cliente\.bloqueados\(\)/);
   assert.match(fonte, /<View testID="perfil-bloqueado"[^>]*>\s*<Titulo foco>\{s\.perfilBloqueado\}<\/Titulo>\s*<Botao rotulo=\{s\.desbloquear\} testID="perfil-desbloquear"/);
+});
+
+test('o perfil demo e a prévia respeitam o estado de Seguir autorizado pelo servidor', async () => {
+  const app = await ler('apps/mobile/src/comunidade.tsx');
+  const cabecalho = app.match(/\{([^{}\n]+ && <BotaoSeguir cliente=\{cliente\} perfilId=\{perfilId\} nome=\{perfil\.nome\} estado=\{perfil\.seguir\} aoMudar=\{setSeguidores\} \/>)\}/)[1];
+  const previa = app.match(/calor=\{\{ seguir: ([\s\S]+?) \}\}/)[1];
+  const botao = app.match(/export function BotaoSeguir\([\s\S]*?\n\}(?=\n)/)[0].replace('export ', '');
+  const { outputText } = ts.transpileModule(`${botao}\nreturn { perfil: () => (${cabecalho}), previa: () => (${previa}) };`, {
+    compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
+  });
+  for (const demo of [true, undefined]) {
+    for (const seguindo of [false, true]) {
+      const seguir = { podeSeguir: true, seguindo };
+      const perfil = { demo, seguir, nome: 'Ana' };
+      const pedidos = [];
+      const contexto = {
+        perfil, visitante: false, comunidade: true, perfilId: 'perfil-autora', setSeguidores() {},
+        trilha: { dono: { perfilId: 'perfil-autora', nome: 'Ana' }, seguirDono: seguir },
+        React: { createElement: (tipo, props, filho) => typeof tipo === 'function' ? tipo(props) : { props, filho } },
+        View: 'View', Botao: 'Botao', comunidadeEstilos: {}, c: mensagens.comunidade,
+        useState: inicial => [inicial, () => {}], anunciar() {}, tocaSons: { tocarEfeito() {} },
+        cliente: { async seguir(id, ativo) { pedidos.push([id, ativo]); return { seguindo: ativo, seguidores: 1 }; } },
+      };
+      const render = dados => new Function(...Object.keys(contexto), outputText)(...Object.values({ ...contexto, ...dados }));
+      const telas = render({});
+      const rotulo = seguindo ? contexto.c.seguindo : contexto.c.seguir;
+      assert.equal(telas.perfil().props.rotulo, rotulo);
+      assert.equal(telas.previa().filho.props.rotulo, rotulo);
+      telas.perfil().props.acao();
+      telas.previa().filho.props.acao();
+      assert.deepEqual(pedidos, [['perfil-autora', !seguindo], ['perfil-autora', !seguindo]]);
+      assert.equal(render({ visitante: true }).perfil(), false);
+      assert.equal(render({ comunidade: false }).perfil(), false);
+      assert.equal(render({ perfil: { ...perfil, seguir: { podeSeguir: false, seguindo: false } } }).perfil(), false);
+      assert.equal(render({ perfil: { ...perfil, seguir: undefined } }).perfil(), undefined);
+    }
+  }
+  assert.doesNotMatch(app, /Este perfil é um exemplo e não pode ser seguido/);
 });
