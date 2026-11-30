@@ -256,7 +256,7 @@ export const mensagens = {
         trocarEmail: 'Usar outro e-mail',
         validade: 'O código vale por 15 minutos e só pode ser usado uma vez.',
         aguarde: (segundos: number) => `Enviar outro código em ${segundos}s`,
-        politica: 'Ao criar a conta, você concorda com a Política de privacidade.'
+        politica: 'Leia a Política de privacidade.'
     },
     retomada: {
         titulo: 'Seu próximo passo',
@@ -1625,7 +1625,7 @@ export const mensagens = {
      */
     privacidade: {
         aceiteTitulo: 'Usar a IA para montar e corrigir seus estudos?',
-        aceiteTexto: 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados a um serviço de IA de outra empresa. Nada é enviado sem a sua permissão.',
+        aceiteTexto: 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados à OpenAI, um serviço de IA nos Estados Unidos. Nada é enviado sem a sua permissão.',
         aceiteQuem: 'Quem recebe e o quê',
         aceiteSemIa: 'Sem permitir, você ainda estuda as trilhas que já tem, e as respostas são corrigidas no próprio Studoo.',
         politicaDe: (nome: string) => `Política de privacidade da ${nome}`,
