@@ -1035,7 +1035,11 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
             <Text ref={tituloEtapa} accessible accessibilityRole="header" style={estilos.subtitulo}>{t.pratica.titulo}</Text>
             <EtapaPratica pratica={licao.pratica} escolha={autoAvaliacao} recurso={licao.recurso}
               aoMedirComoFoi={(y) => { comoFoiY.current = y; }} aoAcabar={() => setTimeout(mostrarComoFoi, 120)} reinicio={voltasPratica}
-              restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => { praticaRestante.current = valor; }}
+              restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => {
+                praticaRestante.current = valor;
+                const salvo = andamentos.get(licao.id);
+                if (salvo) andamentos.set(licao.id, { ...salvo, praticaRestante: valor, salvoEm: Date.now() });
+              }}
               escolher={(valor) => {
                 setAutoAvaliacao(valor);
                 // A resposta do Stu aparece embaixo das opções: rola até ela (a pergunta no alto da tela), para não ficar atrás
