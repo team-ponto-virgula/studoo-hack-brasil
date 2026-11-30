@@ -4,7 +4,7 @@ import { ESPERA_DA_GERACAO, dicaDaEspera, direcaoDaTroca, estadoDoCompartilhamen
 import { AcompanharCriacao } from './acompanhar-criacao';
 import { MaterialParaTrilha } from './estudio-adaptativo';
 import type { MaterialEstudo, ProvedorIa } from '@studoo/contratos';
-import { ErroStudoo, LIMITES_GERACAO, origemDemonstracao, trilhaRepetida, mesmoDiagnostico, perfilComLink, type AutoAvaliacao, type NomeStu, type LicaoDetalhe, type LinkCompartilhado, type Perfil, type PassoDiagnostico, type PlanoDetalhe, type PlanoResumo, type Progresso, type PropostaPlano } from '@studoo/contratos';
+import { ErroStudoo, LIMITES_GERACAO, origemDemonstracao, trilhaRepetida, mesmoDiagnostico, perfilComLink, type AutoAvaliacao, type ConfiguracoesTrilha, type NomeStu, type LicaoDetalhe, type LinkCompartilhado, type Perfil, type PassoDiagnostico, type PlanoDetalhe, type PlanoResumo, type Progresso, type PropostaPlano } from '@studoo/contratos';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, Easing, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { estiloDeEntrada, useAparecer, usePulinho } from './animacoes';
@@ -156,6 +156,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   expirarAtual.current = expirar;
   // Uma consulta iniciada antes do aceite/apagamento não pode substituir a lista confirmada.
   const versaoPlanos = useRef(0);
+  const configuracoesDuranteAbertura = useRef<{ id: string; dados?: Pick<ConfiguracoesTrilha, 'titulo' | 'capa' | 'tema'> } | null>(null);
   const montado = useRef(true);
   const criacoes = useCriacoesPendentes(cliente, montado);
   const [trilhaGuardada, setTrilhaGuardada] = useState<string | null>(null);
@@ -1156,10 +1157,17 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   }
 
   async function abrirPlano(id: string, origem?: string, aviso?: string) {
-    const resultado = await executar('plano', () => cliente.obterPlano(id));
+    const abertura: NonNullable<typeof configuracoesDuranteAbertura.current> = { id };
+    const resultado = await executar('plano', () => {
+      configuracoesDuranteAbertura.current = abertura;
+      return cliente.obterPlano(id);
+    });
+    if (configuracoesDuranteAbertura.current === abertura) configuracoesDuranteAbertura.current = null;
     if (!resultado.ok) return;
-    atualizarPlano(resultado.dados);
-    navegar({ tipo: 'plano', plano: resultado.dados, origem, ...(aviso ? { aviso } : {}) });
+    // Um GET iniciado antes do último PATCH pode chegar depois da confirmação ao sair das configurações.
+    const plano = { ...resultado.dados, ...abertura.dados };
+    atualizarPlano(plano);
+    navegar({ tipo: 'plano', plano, origem, ...(aviso ? { aviso } : {}) });
   }
 
   /** O link de uma trilha mudou (criado, alterado ou encerrado): a lista e o mapa mostram o selo certo. Como na web. */
@@ -1441,8 +1449,12 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         voltar={() => (etapa.volta === 'plano' ? void abrirPlano(etapa.planoId) : abrir({ tipo: 'planos' }))}
         aoMudar={(conf) => {
           ++versaoPlanos.current;
-          setPlanos((anteriores) => anteriores?.map((item) => (item.id === conf.planoId
-            ? { ...item, titulo: conf.titulo, capa: conf.capa, tema: conf.tema } : item)) ?? null);
+          const dados = { titulo: conf.titulo, capa: conf.capa, tema: conf.tema };
+          const abertura = configuracoesDuranteAbertura.current;
+          if (abertura?.id === conf.planoId) abertura.dados = dados;
+          setPlanos((anteriores) => anteriores?.map((item) => (item.id === conf.planoId ? { ...item, ...dados } : item)) ?? null);
+          setEtapa((atual) => atual.tipo === 'plano' && atual.plano.id === conf.planoId
+            ? { ...atual, plano: { ...atual.plano, ...dados } } : atual);
         }}
         mudarCompartilhamento={() => abrirFolha?.(etapa.planoId)}
         apagar={() => { if (resumo) pedirParaApagar(resumo); }} />;
