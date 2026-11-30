@@ -1,4 +1,5 @@
 import type { EstudoNoPerfil } from '@studoo/contratos';
+import { esqueletoValido } from '@/dominio/aprendizado/plano';
 import { banco } from '@/servidor/banco/cliente';
 
 function calendario(fuso: string) {
@@ -30,15 +31,20 @@ export function indicadoresDosDias(datas: string[], fuso: string, agora = new Da
 }
 
 export async function progressoNoPerfil(usuarioId: string, fuso: string): Promise<EstudoNoPerfil> {
-  const [conclusoes, trilhasConcluidas] = await Promise.all([
+  const [conclusoes, semPendencia] = await Promise.all([
     banco.diaDeEstudo.findMany({ where: { usuarioId }, select: { dia: true } }),
-    banco.planoAprendizado.count({ where: {
+    banco.planoAprendizado.findMany({ where: {
       usuarioId,
       fluxos: {
         some: { licoes: { some: {} } },
         none: { licoes: { some: { conclusao: null } } },
       },
-    } }),
+    }, select: { preparo: true, fluxos: { select: { _count: { select: { licoes: true } } } } } }),
   ]);
+  // Todas as lições gravadas estão concluídas. No preparo progressivo, o esqueleto (`preparo`) guarda as lições previstas que
+  // ainda não foram gravadas (gerando ou interrompido): a trilha só conta quando não falta nenhuma, o mesmo total do mapa
+  // (apresentarPlano). O esqueleto sai quando a última lição é gravada.
+  const trilhasConcluidas = semPendencia.filter(({ preparo, fluxos }) => !esqueletoValido(preparo)
+    || fluxos.reduce((soma, fluxo) => soma + fluxo._count.licoes, 0) >= preparo.fluxos.reduce((soma, fluxo) => soma + fluxo.licoes.length, 0)).length;
   return { trilhasConcluidas, ...indicadoresDosDias(conclusoes.map(r => r.dia), fuso) };
 }
