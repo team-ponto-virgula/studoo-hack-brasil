@@ -63,3 +63,22 @@ test('o layout conserva o áudio na entrada, na aula e nos links de trilha e per
   assert.match(fonte('aula.tsx'), /<BotaoSom \/>/);
   assert.ok(fonte('perfil.tsx').indexOf('<SecaoSomPerfil />') < fonte('perfil.tsx').indexOf('aria-labelledby="perfil-conta"'));
 });
+
+test('X17: a chave desligada tem trilho de 3:1 ou mais contra o fundo (WCAG 1.4.11), no token dos campos, como no app', () => {
+  const css = readFileSync(join(raiz, 'src/app/som.css'), 'utf8');
+  const chave = css.slice(css.indexOf('.chave-studoo {'), css.indexOf('}', css.indexOf('.chave-studoo {')));
+  assert.match(chave, /background: var\(--borda-campo\);/);
+  assert.doesNotMatch(css, /#c9d1ea/i, 'o trilho claro (1,52:1) saiu');
+  // O token vale o mesmo na web e no app (jornada-azul.ts gera os dois), e o contraste é medido aqui, contra o branco e o papel.
+  const azul = readFileSync(join(raiz, 'packages/contratos/src/jornada-azul.ts'), 'utf8');
+  const cor = azul.match(/bordaCampo: '(#[0-9A-Fa-f]{6})'/)[1];
+  assert.match(readFileSync(join(raiz, 'src/ui/jornada-tokens.css'), 'utf8'), new RegExp(`--borda-campo: ${cor};`, 'i'));
+  assert.match(readFileSync(join(raiz, 'apps/mobile/src/som.tsx'), 'utf8'), /chave: \{[^}]*backgroundColor: cores\.bordaCampo/);
+  const luz = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((soma, c, i) => soma + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const fundo of ['#FFFFFF', '#F6F4FF']) assert.ok(contraste(cor, fundo) >= 3, `${cor} contra ${fundo}: ${contraste(cor, fundo).toFixed(2)}:1`);
+  // A regra vale em todos os estados: nenhum seletor de foco ou de desativado troca o trilho por um mais claro.
+  assert.doesNotMatch(css, /\.chave-studoo:(disabled|focus|focus-visible)[^{]*\{[^}]*background/);
+});
