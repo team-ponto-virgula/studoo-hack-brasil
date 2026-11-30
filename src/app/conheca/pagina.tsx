@@ -288,10 +288,8 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
       </main>
 
       <footer className="cn-rodape">
-        <picture className="logo-quadro">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/logo-com-sorriso.svg" width={140} height={46} alt="Studoo" loading="lazy" decoding="async" />
-        </picture>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cn-rodape__logo" src="/marca/logo-com-sorriso-claro.png" width={140} height={46} alt="Studoo" loading="lazy" decoding="async" />
         <p className="cn-rodape__linha">{textos.s6.linha}</p>
         <nav className="cn-rodape__links" aria-label="Links do rodapé">
           <Link href="/privacidade">{textos.s6.privacidade}</Link>

@@ -253,7 +253,7 @@ O momento 4 diz "com uma conta", porque o progresso do visitante fica só no apa
 - o botão principal do aparelho (1.3) e "Experimentar sem conta". No computador, "Experimentar sem conta" é o principal, e o botão de texto "Instalar no celular" leva ao S4.
 
 **S6:**
-- o logo;
+- o logo na versão clara (`logo-com-sorriso-claro.png`: letras brancas, óculos e sorriso em #7F9BFF), direto no marinho, sem a caixa branca (30/11, pedido do dono). Sai de `scripts/gerar-logo-claro.mjs`;
 - a linha "Feito para o HackBrasil 2026.";
 - os links "Política de privacidade" (`/privacidade`), "Suporte" (`/suporte`) e "Entrar", em 15/20, com área de toque de 44 px.
 
