@@ -49,3 +49,19 @@ test('web: as configurações da trilha recebida sem nome mostram o aviso sem no
   assert.match(tela, /\{compartilhar && !recebida && \(/);
   assert.doesNotMatch(tela, /!recebidaDe/, 'nada decide pela verdade do nome: "" é uma trilha recebida');
 });
+
+test('X18: no mapa da trilha recebida, o link da autora e "Ver o link original" têm 44 px de altura acionável, sem vão entre linhas e com a margem descontada', () => {
+  const css = ler('src/app/compartilhar.css');
+  const link = css.match(/\.trilha-recebida a \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(link, /display:\s*inline-flex/);
+  assert.match(link, /align-items:\s*center/);
+  assert.match(link, /min-height:\s*44px/);
+  const frase = css.match(/\.trilha-recebida \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(frase, /gap:\s*0 10px/, 'o vão entre as linhas sai da altura dos links: ao quebrar, os alvos não se sobrepõem');
+  assert.match(frase, /margin:\s*-2px 0 -10px/, 'os 20 px a mais saem da margem (8 − 10 em cima, −10 embaixo): numa linha só, nada se mexe');
+  // Os dois links do mapa estão dentro da frase .trilha-recebida.
+  const estudo = ler('src/app/estudo.tsx');
+  const frasejsx = estudo.slice(estudo.indexOf('<p className="trilha-recebida">'), estudo.indexOf('</p>', estudo.indexOf('<p className="trilha-recebida">')));
+  assert.match(frasejsx, /<Link href=\{`\/p\/\$\{plano\.recebida\.perfilId\}`\}>/);
+  assert.match(frasejsx, /<Link href=\{`\/t\/\$\{plano\.recebida\.codigoAtivo\}`\}>/);
+});

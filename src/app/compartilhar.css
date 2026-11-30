@@ -151,8 +151,10 @@
 .trilha-compartilhar .icone { width: 18px; height: 18px; }
 .trilha-compartilhar[data-estado='em-revisao'] { color: #5e6a85; }
 .trilha-compartilhar[data-estado='nao-publicada'] { color: #9a5b00; background: #fff6ea; }
-.trilha-recebida { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; color: var(--texto2); font-weight: 800; }
-.trilha-recebida a { color: var(--acao); }
+/* X18: os dois links (a autora e "Ver o link original") têm 44 px de altura acionável, como no X2 (o texto mede 22 e 24). O vão entre as linhas sai da própria
+   altura deles, e a margem do parágrafo desconta os 20 px a mais (8 − 10 em cima, −10 embaixo): numa linha só, o texto fica onde estava. Sem sobrepor alvos ao quebrar a linha. */
+.trilha-recebida { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: -2px 0 -10px; color: var(--texto2); font-weight: 800; }
+.trilha-recebida a { display: inline-flex; align-items: center; min-height: 44px; color: var(--acao); }
 .trilha-aviso { margin: 8px 0 0; padding: 10px 14px; border-radius: 14px; background: #e3f6ea; color: #14513b; font-weight: 800; }
 
 /* Tela Perfil. */
