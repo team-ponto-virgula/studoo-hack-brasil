@@ -8,7 +8,7 @@ import { SemMusica } from './ilhas/sem-musica';
 import { detectarAparelho, type Aparelho } from './aparelho';
 import { CartaoQr } from './cartao-qr';
 import { Celular, CapturaDaTela, JanelaDoNavegador, TAMANHOS } from './celular';
-import { Enfeite, Fala, LinkDaCaptura, Marco, NoApp, Onda, Regiao, StuGrande } from './cenario';
+import { Enfeite, Fala, FitasAdesivas, LinkDaCaptura, Marco, NoApp, Onda, Regiao, StuGrande } from './cenario';
 import { CAPTURAS } from './imagens.gerado';
 import { telasDoHeroi } from './heroi';
 import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCamera, IconeCelular, IconeFala, IconeFolha, IconeLampada, IconePonte, IconeTrofeu } from './icones';
@@ -30,6 +30,8 @@ import { origemPublica } from './origem-publica';
 import { svgDoQr } from './qr';
 import { linhasDoTitulo, textos } from './textos';
 import './conheca.css';
+// A pele Fita vem depois da folha da página: só troca cor, contorno, sombra e letra (docs/ui/DIRECAO-FITA.md).
+import './conheca-fita.css';
 
 /** O ícone do marco de cada parada, na ordem de `textos.paradas`. */
 const ICONES_DAS_PARADAS: readonly ReactNode[] = [<IconeCaderno key="caderno" />, <IconePonte key="ponte" />, <IconeFala key="fala" />, <IconeBussola key="bussola" />, <IconeCelular key="celular" />];
@@ -124,6 +126,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
             </div>
           </div>
           <div className="cn-heroi__chao" aria-hidden="true">
+            <FitasAdesivas />
             <svg className="cn-colinas" viewBox="0 0 1440 340" preserveAspectRatio="none" focusable="false">
               <path d="M0 150C210 60 420 56 640 124S1060 216 1440 96V340H0Z" fill="#b9e3ab" />
               <path d="M0 214C250 132 470 150 720 196S1180 250 1440 168V340H0Z" fill="#cdebc0" />

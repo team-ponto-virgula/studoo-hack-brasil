@@ -77,7 +77,7 @@ A base da Fita está nos commits de `design/fita-app`. Use `git diff origin/main
 - **Erros.** O aviso no fluxo (`.aviso-erro`) é um bilhete branco com contorno e degrau na tinta e faixa rosa à esquerda. O cartão comum (`.estado-erro`) usa o mesmo desenho e acrescenta o Stu.
 - **Poses da prévia.** Miguel escolheu o catálogo fixo `assunto-<chave>` pelo custo de gerar poses por lição em produção. A IA escolhe a chave opcional `assunto` na linha da lição. Sem chave válida, `assuntoDaLicao` procura palavras da lição e depois da trilha. Se nenhuma corresponder, entra o glifo.
 
-A página pública `/conheca` e os e-mails ficam fora desta rodada. A moderação da equipe recebe somente o sistema-base.
+A página pública `/conheca` recebeu a pele Fita em 29/11 (`src/app/conheca/conheca-fita.css`): só cor, contorno, sombra e letra, sem mudar textos, ordem nem demonstrações. As capturas do app dentro dos celulares da página ainda são as do build 4, anteriores à Fita, e esperam uma rodada nova de capturas nativas. Os e-mails ficam fora desta rodada. A moderação da equipe recebe somente o sistema-base.
 
 ## Verificação e entrega em aberto
 

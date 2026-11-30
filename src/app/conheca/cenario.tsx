@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Desenho } from '../../ui/mundo';
 import { coresMundo, regioesMundo, type NomeDesenho } from '../../ui/mundo-desenhos';
 import { Celular, CapturaDaTela, TAMANHOS } from './celular';
+import { IDEIAS_DO_S3, fichaDaIdeia } from './ideias';
 import type { CapturaOtimizada } from './imagens';
 import { STU_DA_PAGINA, type NomeDoStuDaPagina } from './stu.gerado';
 import { textos } from './textos';
@@ -43,6 +44,29 @@ export function StuGrande({ nome, tamanhos, prioridade = false, className = '' }
 /** Um enfeite do mundo (árvore, pedra, nuvem…), posto no lugar por variáveis de CSS. */
 export function Enfeite({ nome, onde, className = '' }: { nome: NomeDesenho; onde: Record<`--${string}`, string>; className?: string }) {
   return <Desenho nome={nome} className={`cn-enfeite ${className}`.trim()} style={onde as CSSProperties} />;
+}
+
+/** Quantas vezes as ideias se repetem em cada fita: o bastante para atravessar uma tela bem larga (cada volta tem uns 800 px). */
+const VOLTAS_DA_ADESIVA = 5;
+
+/**
+ * As duas fitas adesivas do alto, as mesmas do pedido no app (docs/ui/DIRECAO-FITA.md): a azul por baixo e a amarela por cima, com as ideias da
+ * parada 4 escritas. Aqui são só desenho: ficam paradas (nada na página se mexe sozinho) e fora da leitura de tela, porque as ideias de verdade
+ * são os botões da parada 4.
+ */
+export function FitasAdesivas() {
+  const nomes = IDEIAS_DO_S3.map((ideia) => fichaDaIdeia(ideia).nome);
+  return (
+    <div className="cn-adesivas">
+      {(['azul', 'amarela'] as const).map((cor) => (
+        <div key={cor} className="cn-adesiva" data-cor={cor}>
+          {Array.from({ length: VOLTAS_DA_ADESIVA }, (_, volta) => (cor === 'azul' ? [...nomes].reverse() : nomes).map((nome) => (
+            <span key={`${volta}-${nome}`} className="cn-adesiva__ideia">{nome}</span>
+          )))}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** A borda ondulada da região, a mesma da fronteira do mapa do app: o relevo por trás e o chão na frente. */
