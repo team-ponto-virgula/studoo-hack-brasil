@@ -52,8 +52,8 @@ test('Apple: o hash do nonce vai para a Apple, o bruto e o token voltam ao servi
   assert.equal(await a.api.entrarComApple(), a.token);
   assert.equal(a.chamadas.nonce, 1);
   assert.equal(a.chamadas.pedidoApple.nonce, createHash('sha256').update(a.nonce).digest('hex'), 'SHA-256 em hex minúsculo do nonce bruto');
-  assert.equal(JSON.stringify(a.chamadas.pedidoApple.requestedScopes), '[0,1]', 'FULL_NAME e EMAIL');
-  assert.deepEqual(JSON.parse(JSON.stringify(a.chamadas.entrada)), { identityToken: 'jwt.da.apple', authorizationCode: 'codigo-apple', nonce: a.nonce, nome: { givenName: 'Ana', familyName: 'Lima' } });
+  assert.equal(JSON.stringify(a.chamadas.pedidoApple.requestedScopes), '[1]', 'só EMAIL');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.chamadas.entrada)), { identityToken: 'jwt.da.apple', authorizationCode: 'codigo-apple', nonce: a.nonce });
   assert.equal(a.chamadas.salvo, a.token);
 });
 
