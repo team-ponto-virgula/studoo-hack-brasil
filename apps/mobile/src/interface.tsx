@@ -130,8 +130,14 @@ export function useAvisoDoAppRaiz() {
   const [aviso, setAviso] = useState<AvisoAtual | null>(null);
   useEffect(() => {
     if (!aviso) return;
-    const relogio = setTimeout(() => setAviso(null), aviso.duracaoMs ?? (aviso.acao ? DURACAO_DO_AVISO_COM_ACAO_MS : DURACAO_DO_AVISO_MS));
-    return () => clearTimeout(relogio);
+    const base = aviso.duracaoMs ?? (aviso.acao ? DURACAO_DO_AVISO_COM_ACAO_MS : DURACAO_DO_AVISO_MS);
+    // Com ação ("Desfazer", "Bloquear"), o aviso respeita o "Tempo para agir" do Android (Acessibilidade, WCAG 2.2.1). No
+    // iPhone e sem a opção, vale o tempo de sempre; o Android pode responder 0 sem o serviço, e o aviso nunca encurta.
+    let ativo = true;
+    let relogio: ReturnType<typeof setTimeout> | undefined;
+    const prazo = aviso.acao ? AccessibilityInfo.getRecommendedTimeoutMillis(base).catch(() => base) : Promise.resolve(base);
+    void prazo.then((ms) => { if (ativo) relogio = setTimeout(() => setAviso(null), Math.max(base, ms || 0)); });
+    return () => { ativo = false; clearTimeout(relogio); };
   }, [aviso]);
   const avisar = useCallback((texto: string, opcoes: OpcoesDoAviso = {}) => {
     const som = opcoes.som === undefined ? 'aviso' : opcoes.som;
