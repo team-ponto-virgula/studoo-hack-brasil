@@ -4,11 +4,64 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import { mensagens } from '@studoo/contratos/experiencia';
 
 const raiz = resolve(import.meta.dirname, '..');
 const ler = (caminho) => readFileSync(join(raiz, caminho), 'utf8');
 const p = mensagens.perfil;
+
+test('#265: falha na leitura permite revogar ou consultar de novo; reativar espera a resposta da folha', async () => {
+  const t = mensagens.privacidade;
+  const estado = { consentimentoIa: { necessario: true, aceitoEm: null, provedores: [] } };
+  const aceito = { consentimentoIa: { ...estado.consentimentoIa, aceitoEm: '2026-11-30' } };
+  const chamadas = [];
+  let respostaDaFolha = null;
+  const cliente = {
+    async privacidade() { chamadas.push('GET'); throw new Error('rede'); },
+    async revogarIa() { chamadas.push('DELETE'); return estado; },
+  };
+  const slots = [];
+  const botoes = new Map();
+  let cursor, primeira = true;
+  const jsx = (tipo, props) => { if (tipo === 'botao') botoes.set(props.children, props.onClick); };
+  const modulos = {
+    react: {
+      useState(inicial) {
+        const i = cursor++;
+        if (primeira) slots[i] = inicial;
+        return [slots[i], (valor) => { slots[i] = valor; }];
+      },
+      useEffect(efeito) { if (primeira) efeito(); },
+    },
+    'react/jsx-runtime': { jsx, jsxs: jsx }, '../ui': { Botao: 'botao' },
+    '../contratos/cliente-web': { clienteStudooWeb: cliente }, '../mensagens/pt-BR': { mensagens, textoErro: String },
+    './aceite-ia': { async pedirAceiteIa(atual) { assert.equal(atual, estado); chamadas.push('folha'); return respostaDaFolha; } },
+    './compartilhar': { dataCurta: String, codigoDoErro: () => 'rede' },
+  };
+  const perfil = {};
+  const codigo = ts.transpileModule(ler('src/app/privacidade-perfil.tsx'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  runInNewContext(codigo, { exports: perfil, require: (nome) => modulos[nome] ?? {} });
+  function mostrar() {
+    cursor = 0; botoes.clear();
+    perfil.SecaoPrivacidade({ visitante: false });
+    primeira = false;
+  }
+  const assentar = () => new Promise((ok) => setImmediate(ok));
+  mostrar(); await assentar(); mostrar();
+  botoes.get(mensagens.tentarNovamente)(); await assentar(); mostrar();
+  botoes.get(t.revogar)(); await assentar(); mostrar();
+  assert.deepEqual(chamadas, ['GET', 'GET', 'DELETE']);
+  botoes.get(t.permitirAgora)(); await assentar(); mostrar();
+  assert.ok(!botoes.has(t.revogar), 'cancelar mantém o aceite revogado');
+  respostaDaFolha = aceito;
+  botoes.get(t.permitirAgora)(); await assentar(); mostrar();
+  assert.ok(botoes.has(t.revogar));
+  assert.deepEqual(chamadas, ['GET', 'GET', 'DELETE', 'folha', 'folha']);
+});
 
 test('item 32: o título da seção fala de link, com o total, e a linha de baixo explica como aparecer no perfil', () => {
   assert.equal(p.compartilhadas, 'Trilhas com link');
@@ -47,7 +100,7 @@ test('item 19: a política de privacidade do Studoo sai de "Privacidade e dados"
   assert.match(perfil, /<Link href=\{mensagens\.seguranca\.rotas\.politica\}>\{mensagens\.seguranca\.politica\}<Icone nome="seta" \/><\/Link>/, '"Ajuda" tem a política');
   // Na seção sobram "Ver quem recebe" e o "Permitir o uso de IA" (ou a chave, conforme o estado), os dois secundários.
   assert.match(secao, /<Botao variante="secundario" aria-expanded=\{verQuem\} onClick=\{\(\) => setVerQuem\(\(v\) => !v\)\}>\{t\.verQuem\}<\/Botao>/);
-  assert.match(secao, /\{t\.revogar\}<\/Botao>\s*: <Botao variante="secundario" disabled=\{ocupado\} onClick=\{\(\) => void mudarAceite\(true\)\}>\{t\.permitirAgora\}<\/Botao>/);
+  for (const rotulo of ['revogar', 'permitirAgora']) assert.match(secao, new RegExp(`<Botao variante="secundario"[^\\n]*>\\{t\\.${rotulo}\\}</Botao>`));
 });
 
 test('item 20: "Excluir conta" é o botão secundário de 44 px, com borda e texto #C23B4E, depois de "Sair" na seção "Conta" (antes, um texto vermelho solto em "Privacidade e dados")', () => {

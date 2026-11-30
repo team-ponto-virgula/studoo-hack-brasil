@@ -48,6 +48,13 @@ function carregar() {
 
 const { comConsentimento, recusaDeConsentimento, permissaoVigente } = carregar();
 
+test('#265: o Perfil usa o cartão também para reativar e oferece revogação e nova consulta após falha', async () => {
+  const tela = await ler('apps/mobile/src/privacidade.tsx');
+  assert.match(tela, /testID="privacidade-permitir"[^\n]*garantir\(true\)/);
+  assert.match(tela, /falhaLeitura \|\| ia\?\.aceitoEm\s*\? <Botao rotulo=\{t\.revogar\}[^\n]*atualizar\(revogar,/);
+  assert.match(tela, /falhaLeitura && <Botao rotulo=\{mensagens\.tentarNovamente\}[^\n]*atualizar\(recarregar\)/);
+});
+
 /** As que o servidor recusa com 428 sem aceite (0b05acf): as que mandam dado a IA de terceiro sem alternativa local. */
 const ACOES_IA = ['iniciarDiagnostico', 'responderDiagnostico', 'gerarProposta', 'aceitarProposta', 'enviarMaterial', 'proporMaterial', 'transcrever', 'iniciarVozAoVivo'];
 /** Com retorno local no servidor sem aceite: a jornada segue, sem cartão. */

@@ -1,7 +1,7 @@
 import { CONFIRMACAO_EXCLUSAO, confirmacaoExclusaoValida } from '@studoo/contratos/privacidade';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ListaProvedores, useConsentimentoIa } from './consentimento-ia';
+import { ListaProvedores, recusaDeConsentimento, useConsentimentoIa } from './consentimento-ia';
 import { focarSemRolar } from './foco';
 import { Botao, Campo, CartaoConfirmacao, estilos } from './interface';
 import { useDepoisDeSair } from './janelas';
@@ -13,27 +13,27 @@ import { cores, fontes } from './tema';
  * "Privacidade e dados" no Perfil, igual à web (src/app/privacidade-perfil.tsx, `mensagens.privacidade`): o estado do
  * uso de IA, "Ver quem recebe" (a lista de cada provedor com a política dele), "Parar de usar a IA" ou "Permitir o uso de
  * IA", a política do Studoo e, por último, "Excluir conta" (Apple 5.1.1(v)), que abre o cartão destrutivo do Studoo com o
- * campo para digitar EXCLUIR. Com a IA simulada no servidor, só a frase, a política e a exclusão. Vale para conta e
+ * campo para digitar EXCLUIR. Um aceite gravado pode ser revogado também no modo simulado. Vale para conta e
  * visitante (o visitante lê o texto dele na exclusão).
  */
 
 const t = mensagens.privacidade;
 
 export function SecaoPrivacidade({ desativado }: { desativado: boolean }) {
-  const { estado, permitido, permitir, revogar, politicaUrl } = useConsentimentoIa();
+  const { estado, permitido, garantir, revogar, falhaLeitura, recarregar, politicaUrl } = useConsentimentoIa();
   const [verQuem, setVerQuem] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
   const ia = estado?.consentimentoIa;
 
-  async function mudarAceite(ligar: boolean) {
+  async function atualizar(acao: () => Promise<unknown>, mensagem = '') {
     setOcupado(true);
     setAviso('');
     try {
-      await (ligar ? permitir() : revogar());
-      setAviso(ligar ? t.permitido : t.revogado);
+      await acao();
+      setAviso(mensagem);
     } catch (falha) {
-      setAviso(mensagemDeErro(falha));
+      if (!recusaDeConsentimento(falha)) setAviso(mensagemDeErro(falha));
     } finally {
       setOcupado(false);
     }
@@ -41,6 +41,7 @@ export function SecaoPrivacidade({ desativado }: { desativado: boolean }) {
 
   return (
     <View testID="privacidade" style={p.bloco}>
+      {falhaLeitura && <Text accessibilityRole="alert" style={p.erro}>{t.falhaConsulta}</Text>}
       {ia && (
         <Text testID="privacidade-estado" style={estilos.texto}>
           {!ia.necessario ? t.iaSimulada : permitido && ia.aceitoEm ? t.iaPermitida(dataCurta(ia.aceitoEm)) : t.iaNaoPermitida}
@@ -48,13 +49,14 @@ export function SecaoPrivacidade({ desativado }: { desativado: boolean }) {
       )}
       {estado && ia?.necessario && verQuem && <ListaProvedores estado={estado} politica={politicaUrl} />}
       <View style={p.acoes}>
+        {falhaLeitura && <Botao rotulo={mensagens.tentarNovamente} variante="secundario" desativado={desativado || ocupado} acao={() => void atualizar(recarregar)} estilo={p.acao} />}
         {ia?.necessario && (
           <Botao rotulo={t.verQuem} testID="privacidade-ver-quem" variante="secundario" desativado={desativado}
             acao={() => setVerQuem((v) => !v)} estilo={p.acao} />
         )}
-        {ia?.necessario && (permitido
-          ? <Botao rotulo={t.revogar} testID="privacidade-revogar" variante="secundario" desativado={desativado || ocupado} acao={() => void mudarAceite(false)} estilo={p.acao} />
-          : <Botao rotulo={t.permitirAgora} testID="privacidade-permitir" variante="secundario" desativado={desativado || ocupado} acao={() => void mudarAceite(true)} estilo={p.acao} />)}
+        {falhaLeitura || ia?.aceitoEm
+          ? <Botao rotulo={t.revogar} testID="privacidade-revogar" variante="secundario" desativado={desativado || ocupado} acao={() => void atualizar(revogar, t.revogado)} estilo={p.acao} />
+          : ia?.necessario && <Botao rotulo={t.permitirAgora} testID="privacidade-permitir" variante="secundario" desativado={desativado || ocupado} acao={() => void atualizar(() => garantir(true), t.permitido)} estilo={p.acao} />}
       </View>
       {/* O aviso de "Pronto" ou o erro, anunciado ao leitor de tela (role="status" na web). */}
       {aviso ? <Text testID="privacidade-aviso" accessibilityLiveRegion="polite" style={estilos.texto}>{aviso}</Text> : null}
