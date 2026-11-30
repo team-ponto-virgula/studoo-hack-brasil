@@ -36,6 +36,7 @@ Projeto do time Ponto e Vírgula no Hack Brasil 2026, trilha Acesso à educaçã
 
 ## Links
 
+- [Vídeo de apresentação](https://youtu.be/lGHuugtIjQU): o pitch do Studoo no Hack Brasil 2026, no YouTube.
 - [Experimentar sem conta](${ORIGEM_APP_STUDOO}): demo pública com a IA real, conta de visitante de 24 horas.
 - [Página de apresentação](${ORIGEM_APRESENTACAO}): lição de exemplo para usar sem entrar e links de instalação.
 - [Código, README e especificações](${REPOSITORIO_PUBLICO}): como rodar, arquitetura, qualidade, limites conhecidos.

@@ -24,6 +24,7 @@ export function dadosEstruturadosDoStudoo() {
     audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
     potentialAction: { '@type': 'UseAction', target: ORIGEM_APP_STUDOO, name: 'Experimentar sem conta' },
     sameAs: [REPOSITORIO_PUBLICO, ORIGEM_APP_STUDOO],
+    subjectOf: { '@type': 'VideoObject', name: 'Studoo - Seu caderno vira lição | Pitch Hack Brasil 2026', url: 'https://youtu.be/lGHuugtIjQU', embedUrl: 'https://www.youtube.com/embed/lGHuugtIjQU', thumbnailUrl: 'https://i.ytimg.com/vi/lGHuugtIjQU/hqdefault.jpg' },
     codeRepository: REPOSITORIO_PUBLICO,
     keywords: 'educação, acesso à educação, estudo pelo celular, inteligência artificial, caderno, lições, reforço, Hack Brasil 2026',
   };
