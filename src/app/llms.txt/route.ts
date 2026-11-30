@@ -16,6 +16,7 @@ Projeto do time Ponto e Vírgula no Hack Brasil 2026, trilha Acesso à educaçã
 ## Para quem é e por quê
 
 - Para quem estuda sozinho, sobretudo pelo celular: no Brasil, 87% dos usuários de internet das classes D e E acessam a rede só pelo celular (TIC Domicílios 2025, Cetic.br).
+- 86% dos estudantes do ensino fundamental e médio que usam a internet já buscaram nela uma matéria ou tarefa que não entenderam bem, e 78% usaram a internet ou apps de celular para praticar o que estão aprendendo (TIC Educação 2024, Cetic.br). São 7,8 milhões de matrículas no ensino médio (Censo Escolar 2024).
 - Só 5,2% dos estudantes do 3º ano do ensino médio da rede pública aprendem o esperado em matemática (Saeb 2023, Todos Pela Educação).
 - O Studoo começa pelo que o estudante já tem, o caderno e o celular, e ensina a fazer em vez de entregar a resposta.
 
