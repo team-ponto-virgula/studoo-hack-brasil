@@ -2,12 +2,42 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { mensagens } from '@studoo/contratos/experiencia';
 
 // As telas sociais do app (perfil, compartilhar e a comunidade: Explorar, cartão de trilha, perfil de outra pessoa,
 // Novidades) só mostram textos do contrato (`packages/contratos/src/experiencia.ts`, como a web): nenhuma palavra escrita
 // direto no JSX. Sem React Native: só a árvore do TypeScript de cada arquivo.
 
 const ARQUIVOS = ['comunidade.tsx', 'social.tsx', 'perfil.tsx'];
+
+test('Quero estudar explica a falha no aviso do app e libera o cartão para nova tentativa', async () => {
+  const fonte = await readFile(new URL('../apps/mobile/src/comunidade.tsx', import.meta.url), 'utf8');
+  const trecho = fonte.match(/    async queroEstudar\(cartao\) \{[\s\S]*?\n    \},/)[0];
+  const { outputText } = ts.transpileModule(`const acoes = { ${trecho} }; return acoes.queroEstudar;`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  });
+  for (const codigo of ['link_inativo', 'rede', 'limite_comunidade']) {
+    const avisos = [];
+    const ocupados = [];
+    const pedido = Promise.withResolvers();
+    const contexto = {
+      cliente: { adicionarTrilha(id) { assert.equal(id, 'cartao-carregado'); return pedido.promise; } },
+      setOcupado: valor => ocupados.push(valor),
+      setCartoes: () => assert.fail('o cartão não foi adicionado'),
+      aoAdicionado: () => assert.fail('a navegação depende da confirmação'),
+      codigoDoErro: erro => erro.codigo, textoDoErro: chave => mensagens.erros[chave],
+      avisar: (texto, opcoes) => avisos.push({ texto, opcoes }),
+    };
+    const querer = new Function(...Object.keys(contexto), outputText)(...Object.values(contexto));
+    const tentativa = querer({ codigo: 'cartao-carregado' });
+    assert.deepEqual(ocupados, ['cartao-carregado']);
+    pedido.reject({ codigo });
+    await tentativa;
+    assert.ok(mensagens.erros[codigo], codigo);
+    assert.deepEqual(avisos, [{ texto: mensagens.erros[codigo], opcoes: { icone: 'alerta' } }]);
+    assert.deepEqual(ocupados, ['cartao-carregado', null]);
+  }
+});
 
 async function textosSoltos(arquivo) {
   const caminho = new URL(`../apps/mobile/src/${arquivo}`, import.meta.url);
@@ -70,4 +100,32 @@ test('Curtir: o número antigo fica na tela enquanto sai, para o lado oposto ao 
   const corpo = corpoDe(await readFile(new URL('../apps/mobile/src/comunidade.tsx', import.meta.url), 'utf8'), 'function BotaoValeu');
   assert.match(corpo, /testID=\{`\$\{testID\}-n-antigo`\}/);
   assert.match(corpo, /outputRange: \[0, -distancia\]/);
+});
+
+test('o cartão público usa foto aprovada sem sessão e conserva as capas desenhadas', async () => {
+  const { ehCapaFoto, enderecoCapa, svgCapa, marcacaoCapa } = await import('@studoo/contratos');
+  const fonte = await readFile(new URL('../apps/mobile/src/comunidade.tsx', import.meta.url), 'utf8');
+  const trecho = fonte.match(/export function CapaTrilha\([\s\S]*?\n\}/)[0].replace('export ', '');
+  const { outputText } = ts.transpileModule(trecho, { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 } });
+  let falhou = null;
+  const contexto = {
+    React: { createElement: (tipo, props, ...filhos) => ({ tipo, props, filhos }), Fragment: 'fragmento' },
+    View: 'View', Image: 'Image', SvgXml: 'SvgXml', StyleSheet: { absoluteFill: {} }, degrade: () => ({}),
+    useState: () => [falhou, valor => { falhou = valor; }], ehCapaFoto, enderecoCapa, svgCapa,
+    origemConfigurada: () => new URL('https://api.example.test'),
+  };
+  const render = new Function(...Object.keys(contexto), outputText + '; return CapaTrilha;')(...Object.values(contexto));
+  const cartao = { codigo: 'trilha-publica', tema: 'matematica', capa: 'foto:1234567890abcdef' };
+  const imagem = render(cartao).filhos[0].filhos[0];
+  const caminho = '/api/capas/1234567890abcdef/480';
+  assert.equal(imagem.tipo, 'Image');
+  assert.deepEqual(imagem.props.source, { uri: 'https://api.example.test' + caminho });
+  assert.ok(marcacaoCapa(cartao).includes(caminho));
+  imagem.props.onError();
+  const padrao = render({ ...cartao, capa: null }).filhos[0];
+  assert.equal(padrao.tipo, 'SvgXml');
+  assert.deepEqual(render(cartao).filhos[0], padrao);
+  const galeria = { ...cartao, capa: 'oceano' };
+  assert.equal(render(galeria).filhos[0].props.xml, svgCapa(galeria));
+  assert.notEqual(render(galeria).filhos[0].props.xml, padrao.props.xml);
 });

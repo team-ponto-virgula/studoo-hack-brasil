@@ -1430,9 +1430,15 @@ function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar
   const reconhecimento = useRef<Reconhecimento | null>(null);
   const prazo = useRef<number | undefined>(undefined);
   const recebeu = useRef(false);
-  useEffect(() => () => {
-    reconhecimento.current?.abort();
-    window.clearTimeout(prazo.current);
+  /** Montado: sair da lição durante a consulta aos microfones cancela a escuta que ainda não começou. */
+  const vivo = useRef(true);
+  useEffect(() => {
+    vivo.current = true;
+    return () => {
+      vivo.current = false;
+      reconhecimento.current?.abort();
+      window.clearTimeout(prazo.current);
+    };
   }, []);
 
   /** Termina a escuta; sem nada ouvido, avisa (o reconhecimento às vezes não devolve nada, nem erro). */
@@ -1447,6 +1453,7 @@ function BotaoFalar({ fala, aoFalar }: { fala: Fala; /** A pessoa tocou em Falar
     if (!Classe) return;
     aoFalar?.();
     const dispositivos = await navigator.mediaDevices?.enumerateDevices?.().catch(() => null);
+    if (!vivo.current) return;
     if (dispositivos && !dispositivos.some(({ kind }) => kind === 'audioinput')) {
       setResultado(null);
       setErro(t.audio.semMicrofone);
