@@ -26,6 +26,9 @@ export async function lerDocx(bytes: Buffer): Promise<PaginaMaterial[]> {
     if (!documento['word/document.xml']) throw new Error('formato');
     const xml = new TextDecoder().decode(documento['word/document.xml']);
     if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error('xml');
+    // Equação nativa do Word (OMML): o extrator de texto a descarta sem aviso. Em vez de mandar à geração um material sem a
+    // conta, a leitura recusa com o motivo e a alternativa (PDF ou foto) (#208). Equação digitada como texto segue normal.
+    if (/<(?:[\w-]+:)?oMath[\s>]/.test(xml)) throw new FalhaApi('material_equacao');
     const resultado = await mammoth.extractRawText({ buffer: bytes });
     const paragrafos = resultado.value
       .split(/\n\s*\n/)
@@ -57,7 +60,8 @@ export async function lerDocx(bytes: Buffer): Promise<PaginaMaterial[]> {
     fechar(paragrafos.length);
     if (paginas.length > LIMITES_ESTUDIO.paginas) throw new Error('tamanho');
     return paginas;
-  } catch {
+  } catch (erro) {
+    if (erro instanceof FalhaApi) throw erro;
     throw new FalhaApi('material_invalido');
   }
 }
