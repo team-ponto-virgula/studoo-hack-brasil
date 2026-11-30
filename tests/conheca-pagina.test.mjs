@@ -899,3 +899,28 @@ test('as ilhas de movimento respeitam o movimento reduzido e a aba escondida', (
   for (const ilha of ['ponte', 'material', 'trilha']) assert.doesNotMatch(ler(`src/app/conheca/ilhas/${ilha}.tsx`), /setInterval/, ilha);
 });
 
+test('a pele Fita vem depois da folha da página, usa os tokens da Fita e não põe nada novo para se mexer sozinho', () => {
+  const pagina = ler('src/app/conheca/pagina.tsx');
+  assert.ok(pagina.indexOf("import './conheca-fita.css';") > pagina.indexOf("import './conheca.css';"), 'a pele entra depois da estrutura');
+  const pele = ler('src/app/conheca/conheca-fita.css');
+  // Papel e tinta na página; bilhete (contorno de 2, raio 22 e degrau de 5 na tinta) nos cartões das demonstrações (docs/ui/DIRECAO-FITA.md §1 e §2).
+  assert.match(pele, /div\.cn-pagina \{[^}]*background: var\(--papel\);\n  color: var\(--tinta\);\n\}/);
+  assert.match(pele, /\.cn-pagina \.cn-lago \{\n  border: 2px solid var\(--tinta\); border-radius: 22px; background: var\(--fundo\); box-shadow: 0 5px 0 var\(--tinta\);\n\}/);
+  assert.match(pele, /\.cn-pagina \.cn-heroi__frase:last-child \{[^}]*background: linear-gradient\(var\(--marca\), var\(--marca\)\) no-repeat 0 88% \/ 100% 34%; \}/, 'a marca-texto pinta de 58% a 92% da altura, como no app');
+  assert.match(pele, /\.cn-pagina \.botao\.cn-botao-principal \{ border-radius: 16px; box-shadow: 0 4px 0 var\(--labio\); \}/, 'o botão principal tem o degrau de 4');
+  // Toda regra da pele vale só dentro da página (ou é das fitas adesivas, que só existem nela).
+  const semComentarios = pele.replace(/\/\*[\s\S]*?\*\//g, '');
+  const seletores = [...semComentarios.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)].flatMap(([, lista]) => lista.split(/,(?![^()]*\))/).map((s) => s.trim())).filter((s) => s && s !== 'to' && s !== 'from');
+  assert.ok(seletores.length > 120, 'a folha tem as regras da pele');
+  for (const seletor of seletores) assert.match(seletor, /^(div\.cn-pagina|\.cn-pagina |\.cn-adesiva)/, seletor);
+  // Movimento: só a marca-texto do título, uma vez, e só com movimento permitido. Nada em laço.
+  assert.doesNotMatch(pele, /infinite/);
+  const semOBlocoDeMovimento = semComentarios.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/, '');
+  assert.doesNotMatch(semOBlocoDeMovimento, /animation:|transition:/);
+  // As fitas adesivas do alto: duas, a azul antes da amarela (a amarela fica por cima), com as ideias da parada 4 e nada que receba toque ou foco.
+  const chao = desenhar().match(/<div class="cn-heroi__chao" aria-hidden="true">([\s\S]*?)<a class="cn-comecar"/)[1];
+  assert.equal((chao.match(/class="cn-adesiva"/g) ?? []).length, 2);
+  assert.ok(chao.indexOf('data-cor="azul"') < chao.indexOf('data-cor="amarela"'));
+  for (const ideia of IDEIAS_DO_S3) assert.ok(chao.includes(`>${fichaDaIdeia(ideia).nome}<`), ideia);
+  assert.doesNotMatch(chao, /<(a|button|input)\b|tabindex/);
+});

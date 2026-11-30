@@ -1,0 +1,252 @@
+/*
+ * A pele Fita da página de apresentação (docs/ui/DIRECAO-FITA.md): papel, tinta, bilhete com degrau, olho mono, marca-texto e a fita azul.
+ *
+ * Esta folha só troca a pele. A estrutura, as medidas, os textos e o movimento continuam em conheca.css; por isso cada regra daqui repete o seletor
+ * de lá com `.cn-pagina` na frente (vale mais que a regra original, venha a folha antes ou depois) e mexe só em cor, contorno, sombra e letra.
+ * O cenário do mundo (colinas, nuvens, árvores) sai de cena, como saiu do mapa do app: no lugar dele ficam o papel, o picote entre as paradas,
+ * a fita azul que chega a cada marco e as duas fitas adesivas do pedido. Nada novo se mexe sozinho.
+ */
+div.cn-pagina {
+  --cn-marinho: var(--tinta);
+  --cn-tinta: var(--tinta2);
+  --cn-borda-cartao: var(--tinta);
+  --cn-labio: var(--tinta);
+  --cn-estrada: var(--acao);
+  --cn-fita: 18px;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+/* ---------- O cenário do mundo sai: a Fita é papel, tinta e fita ---------- */
+.cn-pagina .cn-heroi__ceu, .cn-pagina .cn-colinas, .cn-pagina .cn-heroi__chao > .cn-enfeite, .cn-pagina .cn-regiao__enfeites, .cn-pagina .cn-lago__enfeite { display: none; }
+
+/* ---------- Letra: título em Quicksand, apertado; rótulo curto em mono, caixa alta e espaçado (o olho) ---------- */
+.cn-pagina .cn-heroi__titulo, .cn-pagina .cn-titulo, .cn-pagina .cn-questao h3, .cn-pagina .cn-visor__barra h2 { font-family: Quicksand, sans-serif; font-weight: 700; color: var(--tinta); }
+.cn-pagina .cn-heroi__titulo { line-height: 1.04; letter-spacing: -0.045em; }
+.cn-pagina .cn-titulo { line-height: 1.08; letter-spacing: -0.04em; }
+.cn-pagina .cn-chegada .cn-titulo { color: var(--fundo); }
+.cn-pagina .cn-selo, .cn-pagina .cn-marco__rotulo, .cn-pagina .cn-explicacao__rotulo, .cn-pagina .cn-fonte__origem, .cn-pagina .cn-vira, .cn-pagina .cn-comecar__selo,
+.cn-pagina .cn-formato, .cn-pagina .cn-selo-sincronia, .cn-pagina .cn-anotacao figcaption {
+  font-family: var(--mono); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+/* ---------- Cabeçalho: a cápsula vira bilhete; a parada da vez acende em ouro, como a aba do app ---------- */
+.cn-pagina .cn-cabecalho[data-rolou] .cn-capsula { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
+.cn-pagina .cn-trilha__parada a { border: 2px solid transparent; border-radius: 10px; color: var(--tinta2); font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.cn-pagina .cn-trilha__no, .cn-pagina .cn-trilha__parada[data-estado] .cn-trilha__no { width: 12px; height: 12px; border: 2px solid var(--tinta); background: var(--fundo); box-shadow: none; }
+.cn-pagina .cn-trilha__parada[data-estado='feito'] .cn-trilha__no { background: var(--tinta); }
+.cn-pagina .cn-trilha__parada[data-estado='atual'] a { border-color: var(--tinta); background: var(--marca); color: var(--tinta); }
+@media (hover: hover) { .cn-pagina .cn-trilha__parada:not([data-estado='atual']) a:hover { background: var(--lavanda); color: var(--tinta); } }
+.cn-pagina .cn-trilha__barra { background: var(--lavanda); }
+/* A ação de texto da Fita: tinta sublinhada (2 px); com ponteiro, a marca-texto passa por baixo das letras. */
+.cn-pagina .cn-cabecalho .cn-entrar.botao--texto { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) {
+  .cn-pagina .cn-cabecalho .cn-entrar.botao--texto:hover { text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em; text-decoration-skip-ink: none; }
+}
+
+/* ---------- Botões: contorno de 2 e degrau de 4 na tinta; no toque, a face desce 3 e sobra 1 ---------- */
+.cn-pagina .botao.cn-botao-principal { border-radius: 16px; box-shadow: 0 4px 0 var(--labio); }
+.cn-pagina .botao.cn-botao-principal:active:not(:disabled) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
+.cn-pagina .botao.cn-instalar-celular, .cn-pagina .botao.cn-visitante-texto { border: 2px solid var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); text-decoration: none; }
+.cn-pagina .botao.cn-instalar-celular:active, .cn-pagina .botao.cn-visitante-texto:active:not(:disabled) { box-shadow: 0 1px 0 var(--tinta); transform: translateY(3px); }
+@media (hover: hover) { .cn-pagina .botao.cn-instalar-celular:hover, .cn-pagina .botao.cn-visitante-texto:hover:not(:disabled) { background: var(--nevoa); } }
+.cn-pagina .cn-apoio { color: var(--tinta2); }
+.cn-pagina .cn-apoio--instalar { color: var(--texto); }
+
+/* ---------- O alto da página: papel, a marca-texto na segunda linha e as duas fitas adesivas ---------- */
+.cn-pagina .cn-heroi { background: var(--papel); }
+.cn-pagina .cn-heroi__frase:last-child { padding-inline: 0.08em; margin-inline: -0.08em; color: var(--tinta); background: linear-gradient(var(--marca), var(--marca)) no-repeat 0 88% / 100% 34%; }
+.cn-pagina .cn-heroi__frase:last-child::after { content: none; }
+.cn-pagina .cn-heroi__subtitulo { color: var(--tinta2); }
+.cn-pagina .cn-heroi__stu::after, .cn-pagina .cn-ensinar__stu::after, .cn-pagina .cn-chegada__stu::after { content: none; }
+.cn-pagina .cn-fala { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-entrada { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-entrada .cn-entrada__icone, .cn-pagina .cn-entrada:nth-child(n) .cn-entrada__icone { background: var(--lavanda); color: var(--tinta); }
+.cn-pagina .cn-entrada:nth-child(1) .cn-entrada__icone { background: var(--marca); }
+.cn-pagina .cn-comecar { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-comecar__selo { padding: 5px 9px; border: 2px solid var(--tinta); border-radius: 9px; background: var(--marca); color: var(--tinta); font-size: 0.6875rem; }
+.cn-pagina .cn-comecar .cn-icone { color: var(--tinta); }
+@media (hover: hover) { .cn-pagina .cn-comecar:hover { background: var(--nevoa); } }
+
+/* As fitas adesivas do pedido (a azul por baixo, a amarela por cima), paradas: só desenho, com as ideias da parada 4 escritas. */
+/* O alto guarda pelo menos 300 px embaixo: as fitas passam nesse vão, sem encostar nos botões. */
+.cn-pagina .cn-heroi__miolo { padding-bottom: clamp(300px, 23vw, 330px); }
+.cn-pagina .cn-heroi__chao { height: 300px; }
+.cn-adesivas { position: absolute; inset: 0; }
+.cn-adesiva {
+  position: absolute; left: -60px; right: -60px; display: flex; align-items: center; height: 46px; overflow: hidden; border-block: 2px solid var(--tinta);
+  font: 700 0.8125rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+}
+.cn-adesiva[data-cor='amarela'] { top: 44px; z-index: 2; background: var(--marca); color: var(--tinta); transform: rotate(1.6deg); }
+.cn-adesiva[data-cor='azul'] { top: 62px; z-index: 1; justify-content: flex-end; background: var(--acao); color: var(--fundo); transform: rotate(-2.4deg); }
+.cn-adesiva__ideia { display: inline-flex; flex: none; align-items: center; }
+.cn-adesiva__ideia::after { content: '✦'; margin-inline: 22px; font-size: 0.9em; letter-spacing: 0; }
+
+/* ---------- As paradas: papel, o picote na fronteira e a fita azul que chega ao marco ---------- */
+.cn-pagina .cn-regiao { background: var(--papel); }
+.cn-pagina .cn-regiao__enfeites::before, .cn-pagina .cn-regiao__enfeites::after { content: none; }
+/* A onda da fronteira vira o picote do bilhete: traço de 6, vão de 5, 2 de altura. */
+.cn-pagina .cn-onda { bottom: 100%; height: 2px; background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px); }
+.cn-pagina .cn-onda path { display: none; }
+.cn-pagina .cn-chegada > .cn-onda { display: none; }
+.cn-pagina .cn-marco__estrada {
+  width: var(--cn-fita); height: var(--cn-chegada-da-estrada); margin-bottom: 0; border-inline: 2px solid var(--tinta); background: var(--cn-estrada);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 46%); mask-image: linear-gradient(180deg, transparent 0, #000 46%);
+}
+.cn-pagina .cn-regiao[data-parada='1'] .cn-marco__estrada { visibility: visible; -webkit-mask-image: none; mask-image: none; }
+/* O nó, como no mapa do app: branco com contorno; o da vez ganha o anel; o que ficou para trás vira ouro com o visto. */
+.cn-pagina .cn-marco__no, .cn-pagina .cn-marco[data-estado] .cn-marco__no { border: 2.5px solid var(--tinta); background: var(--fundo); box-shadow: none; color: var(--tinta); }
+.cn-pagina .cn-marco[data-estado='atual'] .cn-marco__no { box-shadow: 0 0 0 5px var(--papel), 0 0 0 7.5px var(--tinta); }
+.cn-pagina .cn-marco[data-estado='feito'] .cn-marco__no { background: var(--marca); }
+.cn-pagina .cn-marco__rotulo { border: 2px solid var(--tinta); background: var(--fundo); box-shadow: none; color: var(--tinta); font-size: 0.6875rem; line-height: 1.5; }
+.cn-pagina .cn-marco__numero { color: var(--tinta2); }
+.cn-pagina .cn-linha { color: var(--tinta2); }
+
+/* Os cartões das demonstrações são bilhetes: face branca, contorno de 2, raio 22 e degrau de 5 na tinta. */
+.cn-pagina .cn-questao, .cn-pagina .cn-licao-exemplo, .cn-pagina .cn-caderno-stu, .cn-pagina .cn-instalador, .cn-pagina .cn-pedido, .cn-pagina .cn-lago {
+  border: 2px solid var(--tinta); border-radius: 22px; background: var(--fundo); box-shadow: 0 5px 0 var(--tinta);
+}
+.cn-pagina .cn-selo { padding: 0; border-radius: 0; background: none; color: var(--tinta2); font-size: 0.6875rem; }
+.cn-pagina .cn-legenda { color: var(--texto2); }
+/* Os links de apoio (ampliar a tela, abrir o PDF, refazer) são ações de texto: tinta sublinhada. */
+.cn-pagina .cn-noapp__links a, .cn-pagina .cn-questao__fim a, .cn-pagina .cn-questao__fim button, .cn-pagina .cn-questao summary, .cn-pagina .cn-qr__arquivo {
+  color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .cn-pagina .cn-noapp__links a:hover, .cn-pagina .cn-questao__fim a:hover, .cn-pagina .cn-questao__fim button:hover, .cn-pagina .cn-qr__arquivo:hover, .cn-pagina .cn-rodape__links a:hover {
+    text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em; text-decoration-skip-ink: none;
+  }
+}
+
+/* ---------- Parada 1: a anotação é um bilhete de caderno; a lição, o balão do Stu e a fonte seguem a aula do app ---------- */
+.cn-pagina .cn-anotacao { border: 2px solid var(--tinta); border-radius: 6px 12px 14px 6px; box-shadow: 4px 5px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-anotacao::after { border: 2px solid var(--tinta); background: var(--marca); }
+.cn-pagina .cn-anotacao figcaption { color: var(--tinta2); font-size: 0.6875rem; }
+.cn-pagina .cn-anotacao strong { font-family: Quicksand, sans-serif; font-weight: 700; }
+/* Fechada, a frase citada mantém o fio que avisa onde está a fonte; aberta, a regra da página tira o fio e a marca-texto cobre a frase. */
+.cn-pagina .cn-marca { background-image: linear-gradient(var(--marca), var(--marca)); box-shadow: inset 0 -2px 0 var(--ouro-escuro); }
+.cn-pagina .cn-vira { color: var(--tinta); font-size: 0.75rem; }
+.cn-pagina .cn-explica__balao { border-color: var(--tinta); background: var(--fundo); }
+/* O [1] não herda o espaçamento do olho: com ele, o colchete de fechar caía para a linha de baixo. */
+.cn-pagina .cn-citar__numero { flex: none; border-radius: 999px; letter-spacing: 0; white-space: nowrap; }
+.cn-pagina .cn-fonte { border-color: var(--destaque-borda); background: var(--superficie-sutil); }
+.cn-pagina .cn-fonte__origem { color: var(--acao-escura); font-size: 0.6875rem; }
+.cn-pagina .cn-formatos { color: var(--tinta2); }
+.cn-pagina .cn-formato { border: 2px solid var(--tinta); border-radius: 9px; background: var(--fundo); box-shadow: none; color: var(--tinta); font-size: 0.75rem; }
+
+/* ---------- Parada 2: respostas com degrau; as tábuas e a ponte na tinta, como o reforço do app ---------- */
+.cn-pagina .cn-fracao { background: var(--tinta); }
+.cn-pagina .cn-respostas button { border-color: var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); font-family: Quicksand, sans-serif; font-weight: 700; }
+@media (hover: hover) { .cn-pagina .cn-respostas button:where(:not([aria-disabled], [data-resultado])):hover { border-color: var(--tinta); background: var(--nevoa); } }
+.cn-pagina .cn-respostas button:active:not([aria-disabled]) { box-shadow: 0 1px 0 var(--tinta); }
+.cn-pagina .cn-respostas button[data-resultado='acerto'] { border-color: var(--tinta); background: var(--sucesso-fundo); box-shadow: 0 4px 0 var(--sucesso); color: #195037; }
+.cn-pagina .cn-respostas button[data-resultado='pista'] { border-color: var(--tinta); background: var(--alerta-fundo); box-shadow: 0 4px 0 var(--alerta); color: var(--ouro-texto); }
+.cn-pagina .cn-retorno { color: var(--tinta2); }
+.cn-pagina .cn-retorno[data-resultado] { border-color: var(--alerta-borda); background: var(--alerta-fundo); color: var(--ouro-texto); }
+.cn-pagina .cn-retorno[data-resultado='acerto'] { border-color: var(--sucesso-claro); background: var(--sucesso-fundo); color: #1c4c33; }
+.cn-pagina .cn-tabuas { border-color: var(--tinta); background: var(--fundo); }
+.cn-pagina .cn-tabuas__titulo { color: var(--tinta); }
+.cn-pagina .cn-tabuas__lista li { color: var(--texto); }
+.cn-pagina .cn-tabuas__numero { background: var(--tinta); box-shadow: none; color: var(--fundo); font-family: Quicksand, sans-serif; font-weight: 700; }
+.cn-pagina .cn-tabuas__volta, .cn-pagina .cn-questao__fim .cn-questao__ponte { color: var(--tinta); }
+/* A ponte: o chão é o papel lavanda, a água é o azul clarinho e as tábuas são da tinta (as cores do SVG vêm por atributo, então o CSS as troca). */
+.cn-pagina .cn-lago__chao > rect { fill: var(--lavanda); }
+.cn-pagina .cn-lago__chao > ellipse { display: none; }
+.cn-pagina .cn-lago__chao > path:nth-of-type(1) { fill: #cfdcff; }
+.cn-pagina .cn-lago__chao > path:nth-of-type(2) { stroke: var(--fundo); }
+.cn-pagina .cn-lago__chao > path:nth-of-type(3) { stroke: var(--tinta); stroke-width: 4; stroke-dasharray: 1 12; }
+.cn-pagina .cn-lago__encaixe { fill: var(--fundo); stroke: var(--tinta); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.cn-pagina .cn-lago__tabua rect:nth-of-type(1) { fill: var(--acao); }
+.cn-pagina .cn-lago__tabua rect:nth-of-type(2) { fill: var(--tinta); }
+.cn-pagina .cn-lago__tabua rect:nth-of-type(3) { display: none; }
+.cn-pagina .cn-lago__tabua text { font-family: Quicksand, sans-serif; font-weight: 700; }
+.cn-pagina .cn-lago__placa { border: 2px solid var(--tinta); box-shadow: none; color: var(--tinta); }
+
+/* ---------- Parada 3: a escolha acende em ouro; o que fez sentido em linha cheia, o que revisar em tracejado ---------- */
+.cn-pagina .cn-explicacao__cartao { border-color: var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
+.cn-pagina .cn-explicacao__rotulo { color: var(--tinta2); font-size: 0.6875rem; }
+.cn-pagina .cn-explicacao input:checked + .cn-explicacao__cartao { border-color: var(--tinta); background: #fff3cc; box-shadow: 0 4px 0 var(--tinta); }
+.cn-pagina .cn-explicacao input:checked + .cn-explicacao__cartao .cn-explicacao__rotulo { color: var(--tinta); }
+@media (hover: hover) { .cn-pagina .cn-explicacao input:hover:not(:checked) + .cn-explicacao__cartao { background: var(--nevoa); } }
+.cn-pagina .cn-retorno-stu__espera { border-color: var(--tinta2); color: var(--tinta2); }
+.cn-pagina .cn-retorno-stu__bloco { border-color: var(--tinta); background: var(--fundo); }
+.cn-pagina .cn-retorno-stu__bloco[data-tipo='revisar'] { border-style: dashed; border-color: var(--tinta); background: var(--fundo); }
+.cn-pagina .cn-retorno-stu__titulo, .cn-pagina .cn-retorno-stu__bloco[data-tipo='revisar'] .cn-retorno-stu__titulo { color: var(--tinta); }
+
+/* ---------- Parada 4: o campo e as fichas ---------- */
+.cn-pagina .cn-assunto input { border-color: var(--tinta); background: var(--fundo); color: var(--tinta); }
+.cn-pagina .cn-assunto input:focus-visible { border-color: var(--acao); }
+.cn-pagina .cn-assunto input[aria-invalid] { border-color: var(--erro); }
+.cn-pagina .cn-assunto .botao { box-shadow: 0 4px 0 var(--labio); }
+.cn-pagina .cn-ficha.botao { border-color: var(--tinta); border-radius: 16px; background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-ficha__icone { border: 2px solid var(--tinta); box-shadow: none; }
+@media (hover: hover) { .cn-pagina .cn-ficha.botao:hover { border-color: var(--tinta); background: var(--nevoa); } }
+
+/* ---------- Parada 5: as abas (a escolhida em ouro), os passos, o QR, a janela do navegador ---------- */
+.cn-pagina .cn-abas { border-color: var(--tinta); background: var(--fundo); }
+.cn-pagina .cn-aba { border: 2px solid transparent; border-radius: 11px; color: var(--tinta2); }
+.cn-pagina .cn-aba[aria-selected='true'] { border-color: var(--tinta); background: var(--marca); box-shadow: none; color: var(--tinta); }
+.cn-pagina .cn-passo__numero { border: 2px solid var(--tinta); background: var(--fundo); color: var(--tinta); font-family: Quicksand, sans-serif; font-weight: 700; }
+.cn-pagina .cn-passo__icone { color: var(--tinta); }
+.cn-pagina .cn-qr { border-color: var(--tinta); }
+.cn-pagina .cn-janela { border-color: var(--tinta); box-shadow: 0 5px 0 var(--tinta); }
+.cn-pagina .cn-janela__barra { border-bottom: 2px solid var(--tinta); background: var(--lavanda); }
+.cn-pagina .cn-janela__pontos span { border: 1.5px solid var(--tinta); background: var(--fundo); }
+.cn-pagina .cn-selo-sincronia { border: 2px solid var(--tinta); border-radius: 999px; box-shadow: none; color: var(--tinta); font-size: 0.6875rem; }
+.cn-pagina .cn-selo-sincronia__ponto { background: var(--sucesso-claro); }
+
+/* ---------- A chegada: a tinta de fundo, o ouro na ação ---------- */
+.cn-pagina .cn-chegada { --cn-estrada: var(--marca); background: var(--tinta); }
+.cn-pagina .cn-chegada .cn-marco .cn-marco__no, .cn-pagina .cn-chegada .cn-marco[data-estado] .cn-marco__no { border-color: var(--tinta); background: var(--marca); box-shadow: 0 0 0 4px var(--papel); color: var(--tinta); }
+.cn-pagina .cn-chegada .cn-marco__estrada { border-color: var(--tinta); }
+.cn-pagina .cn-chegada .cn-marco__rotulo { border-color: var(--marca); background: transparent; box-shadow: none; color: var(--marca); }
+.cn-pagina .cn-chegada .botao.cn-botao-principal { --labio: var(--fundo); border-color: var(--fundo); background: var(--marca); color: var(--tinta); }
+@media (hover: hover) { .cn-pagina .cn-chegada .botao.cn-botao-principal:hover:not(:disabled) { background: #ffd04f; } }
+.cn-pagina .cn-chegada .botao.cn-botao-principal[data-baixando] { --labio: var(--fundo); background: var(--sucesso); color: var(--fundo); }
+.cn-pagina .cn-chegada .botao.cn-instalar-celular, .cn-pagina .cn-chegada .botao.cn-visitante-texto { border-color: var(--fundo); background: transparent; box-shadow: 0 4px 0 rgb(255 255 255 / 0.4); color: var(--fundo); }
+@media (hover: hover) { .cn-pagina .cn-chegada .botao.cn-instalar-celular:hover, .cn-pagina .cn-chegada .botao.cn-visitante-texto:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); } }
+.cn-pagina .cn-chegada .botao.cn-instalar-celular:active, .cn-pagina .cn-chegada .botao.cn-visitante-texto:active:not(:disabled) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
+.cn-pagina .cn-chegada .cn-apoio, .cn-pagina .cn-chegada .cn-erro { color: var(--fundo); }
+
+/* ---------- Rodapé: a mesma tinta, separado pelo picote ---------- */
+.cn-pagina .cn-rodape { border-top: 2px dashed rgb(255 255 255 / 0.4); background: var(--tinta); }
+.cn-pagina .cn-rodape__linha { color: #d9e2ff; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.cn-pagina .cn-rodape__links a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- A tela ampliada: um bilhete ---------- */
+.cn-pagina .cn-visor { border: 2px solid var(--tinta); border-radius: 22px; box-shadow: 0 6px 0 var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-visor::backdrop { background: rgb(11 27 92 / 0.72); }
+.cn-pagina .cn-visor button { border: 2px solid var(--tinta); color: var(--tinta); }
+.cn-pagina .cn-visor__ferramentas button { border-color: transparent; }
+.cn-pagina .cn-visor__ferramentas button[aria-pressed='true'] { border-color: var(--tinta); background: var(--marca); }
+.cn-pagina .cn-visor__imagem { border-top: 2px solid var(--tinta); background: var(--papel); }
+.cn-pagina .cn-folha__aviso { border: 2px solid var(--tinta); background: #fff3cc; }
+
+/* ---------- Telas menores: as fitas ficam mais inclinadas (como no app) e o alto guarda lugar para elas ---------- */
+@media (max-width: 1039px) {
+  .cn-pagina .cn-heroi__miolo { padding-bottom: 292px; }
+  .cn-adesiva[data-cor='amarela'] { transform: rotate(2.6deg); }
+  .cn-adesiva[data-cor='azul'] { transform: rotate(-3.6deg); }
+}
+@media (max-width: 739px) {
+  .cn-pagina .cn-heroi__miolo { padding-bottom: 268px; }
+  .cn-pagina .cn-heroi__chao { height: 268px; }
+  .cn-adesiva { height: 42px; font-size: 0.75rem; }
+  .cn-adesiva[data-cor='amarela'] { top: 26px; transform: rotate(4deg); }
+  .cn-adesiva[data-cor='azul'] { top: 46px; transform: rotate(-6deg); }
+  .cn-pagina .cn-trilha__barra { background: var(--lavanda); }
+}
+/* Celular deitado: o alto continua compacto, com as fitas mais perto do convite. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .cn-pagina .cn-heroi__miolo { padding-bottom: 236px; }
+  .cn-pagina .cn-heroi__chao { height: 236px; }
+  .cn-adesiva { height: 38px; }
+  .cn-adesiva[data-cor='amarela'] { top: 14px; transform: rotate(1.6deg); }
+  .cn-adesiva[data-cor='azul'] { top: 28px; transform: rotate(-2.4deg); }
+}
+
+/* ---------- Movimento: só a marca-texto, que varre a palavra uma vez (M3) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .cn-pagina .cn-heroi__frase:last-child { background-size: 0% 34%; animation: cn-fita-marca 420ms cubic-bezier(0.2, 0, 0, 1) 420ms forwards; }
+}
+@keyframes cn-fita-marca { to { background-size: 100% 34%; } }

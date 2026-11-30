@@ -15,6 +15,8 @@
 - **Spec 07:** a página só existe na web.
 - **Música:** o mesmo ambiente de som do site.
 
+> **Pele Fita em 29/11.** A pedido do dono, a página recebeu a nova interface (docs/ui/DIRECAO-FITA.md) sem mudar textos, ordem, demonstrações nem comportamento. O cenário do mundo descrito abaixo (campo, regiões, onda, enfeites) continua no HTML e em `conheca.css`, mas `conheca-fita.css` o esconde e põe no lugar o papel, o picote, a fita azul e os bilhetes. Tirar o import dessa folha em `pagina.tsx` devolve o visual anterior.
+
 ## 0. Revisão de 28/11: a página é uma trilha
 
 Pedido do dono em 28/11: estudar a UI e a UX das páginas de referência e criar "uma nova landing page para o studoo", "sensacional e única, com personalidade". Estudadas: Duolingo, Wondering, Lumia AI, Brilliant, StudyFetch, Kahoot! Study Path, Studey e Gizmo (o ThinkU não respondeu).
