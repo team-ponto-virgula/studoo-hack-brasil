@@ -426,7 +426,7 @@ test('as imagens: largura e altura declaradas, só do site, o Stu do alto com pr
   assert.equal(semScript.length, 6, 'cada captura adiada tem o seu <noscript>');
   for (const miolo of semScript) assert.match(miolo, /<picture><source type="image\/avif" srcSet="[^"]+" sizes="[^"]+"\/><img [^>]*src="\/landing\/[^"]+\.webp" srcSet="[^"]+"/);
   // As duas imagens que não são do alto da página (o ícone da aba da janela, o mesmo favicon do site, e o logo do rodapé) não são buscadas na carga.
-  for (const imagem of ['/marca/favicon-32.png', '/marca/logo-com-sorriso.svg']) {
+  for (const imagem of ['/marca/favicon-32.png', '/marca/logo-com-sorriso-claro.png']) {
     const achada = imagens.find((img) => img.includes(`src="${imagem}"`));
     assert.ok(achada, imagem);
     assert.match(achada, /loading="lazy"/, `${imagem}: preguiçoso`);
@@ -799,11 +799,27 @@ test('rodapé e metadados: logo, a linha do HackBrasil e os três links; o títu
   assert.ok(texto(html).includes('Feito para o HackBrasil 2026.'));
   assert.match(html, /<a href="\/privacidade">Política de privacidade<\/a>/);
   assert.match(html, /<a href="\/suporte">Suporte<\/a>/);
+  // O logo do rodapé é a versão clara, direto no marinho (sem a caixa branca): só branco e o azul claro dos óculos.
+  const rodape = html.slice(html.indexOf('<footer'));
+  assert.match(rodape, /<img class="cn-rodape__logo" src="\/marca\/logo-com-sorriso-claro\.png"[^>]* alt="Studoo"/);
+  assert.doesNotMatch(rodape, /logo-quadro/);
   const pagina = ler('src/app/conheca/page.tsx');
   assert.equal(textos.pagina.titulo, 'Studoo — Seu caderno vira lição.');
   assert.ok(textos.pagina.descricao.includes('Resolva uma questão com o Stu'));
   assert.doesNotMatch(pagina, /robots\s*:/, 'o noindex do site fica o do layout raiz');
   assert.match(ler('src/app/layout.tsx'), /robots: \{ index: false, follow: false \}/);
+});
+
+test('o logo claro do rodapé é o mesmo desenho do logo, só em branco e #7F9BFF (scripts/gerar-logo-claro.mjs)', async () => {
+  const ler = async (nome) => sharp(join(raiz, 'public/marca', nome)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const [claro, original] = await Promise.all([ler('logo-com-sorriso-claro.png'), ler('logo-com-sorriso.png')]);
+  assert.deepEqual([claro.info.width, claro.info.height], [original.info.width, original.info.height]);
+  const cores = new Set();
+  for (let i = 0; i < claro.data.length; i += 4) {
+    assert.equal(claro.data[i + 3], original.data[i + 3], 'o alfa (a forma) não muda');
+    if (claro.data[i + 3]) cores.add(claro.data.readUIntBE(i, 3).toString(16));
+  }
+  assert.deepEqual([...cores].sort(), ['7f9bff', 'ffffff']);
 });
 
 test('sem selos de loja, sem framer-motion, GSAP nem Lottie', () => {

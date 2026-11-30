@@ -495,8 +495,7 @@
 
 /* ---------- Rodapé ---------- */
 .cn-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; min-height: 96px; padding: 22px max(var(--cn-margem), calc((100% - var(--cn-coluna)) / 2)); background: #0a1750; color: #fff; }
-.cn-rodape .logo-quadro { padding: 8px 14px; border-radius: 14px; background: #fff; }
-.cn-rodape .logo-quadro img { display: block; width: 104px; height: auto; }
+.cn-rodape__logo { display: block; width: 124px; height: auto; }
 .cn-rodape__linha { color: #d9e2ff; font-size: 0.9rem; font-weight: 700; }
 .cn-rodape__links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-left: auto; }
 .cn-rodape__links a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-size: 0.95rem; font-weight: 800; text-underline-offset: 4px; }
