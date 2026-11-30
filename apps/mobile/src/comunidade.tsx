@@ -527,7 +527,7 @@ export function useAcoesDeCartao({ cliente, setCartoes, removerCartao, aoBloquea
         setCartoes((atual) => (atual.codigo === cartao.codigo ? { ...atual, situacao: 'adicionada', planoId: feito.planoId, estudando: atual.estudando + (feito.jaTinha ? 0 : 1) } : atual));
         aoAdicionado(feito.planoId, feito.dono.nome, feito.jaTinha);
       } catch (falha) {
-        falar(textoDoErro(codigoDoErro(falha)));
+        avisar(textoDoErro(codigoDoErro(falha)), { icone: 'alerta' });
       } finally {
         setOcupado(null);
       }
