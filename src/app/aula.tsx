@@ -97,6 +97,8 @@ type Andamento = {
   pontes?: Record<number, boolean>;
   /** Se a pessoa já enviou o "Explique com suas palavras" nesta lição. */
   ensinou?: boolean;
+  /** O texto do "Ensine ao Stu" (digitado ou transcrito), como no app: voltar uma etapa ou recarregar não o apaga. */
+  rascunhoEnsino?: string;
 };
 const chaveDoAndamento = (id: string) => `studoo.aula.${id}`;
 
@@ -286,6 +288,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   const [revisaoTotal, setRevisaoTotal] = useState(retomada?.revisao?.length ?? 0);
   /** O "Explique com suas palavras" já foi enviado: o convite no acerto do último exercício sai. */
   const [ensinou, setEnsinou] = useState(() => retomada?.ensinou ?? false);
+  const [rascunhoEnsino, setRascunhoEnsino] = useState(() => retomada?.rascunhoEnsino ?? '');
   /** O "Explique com suas palavras" está aberto: o rodapé fica só com as ações. */
   const [confirmandoRecomeco, setConfirmandoRecomeco] = useState(false);
   const tituloEtapa = useRef<HTMLHeadingElement>(null);
@@ -475,9 +478,10 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       segundos: Math.round((Date.now() - inicio) / 1000),
       pontes: pontesPorExercicio,
       ensinou,
+      ...(rascunhoEnsino ? { rascunhoEnsino } : {}),
       ...(praticaRestante.current !== undefined ? { praticaRestante: praticaRestante.current } : {}),
     });
-  }, [licao.id, licao.concluida, passo, respostas, avaliacoes, primeiras, tentativas, comprovante, autoAvaliacao, revisao, revisaoFeita, pontesPorExercicio, ensinou]);
+  }, [licao.id, licao.concluida, passo, respostas, avaliacoes, primeiras, tentativas, comprovante, autoAvaliacao, revisao, revisaoFeita, pontesPorExercicio, ensinou, rascunhoEnsino]);
 
   useEffect(() => {
     if (!avaliacao) return;
@@ -952,7 +956,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
           aoDesconectar={aoDesconectar} />
       )}
       {etapa.tipo === 'ensino' && (
-        <ApoioDaLicao key="ensino" licao={licao} avaliacao={null} ensinoDireto
+        <ApoioDaLicao key="ensino" licao={licao} avaliacao={null} ensinoDireto rascunhoEnsino={rascunhoEnsino} aoMudarRascunhoEnsino={setRascunhoEnsino}
           aoEnsinar={() => setEnsinou(true)} aoDesconectar={aoDesconectar} />
       )}
       <footer className="aula-rodape" data-retorno={retorno} data-compacto={compacto || undefined} data-resolva={etapa.tipo === 'exemplo' && resolva.ativo ? '' : undefined}>
