@@ -1,0 +1,7 @@
+Uma equação do primeiro grau é uma igualdade com uma incógnita, geralmente chamada x, cujo maior expoente é 1. Um exemplo é 2x + 3 = 11.
+
+Resolver a equação é encontrar o valor de x que torna a igualdade verdadeira. Para isso, isolamos a incógnita fazendo a mesma operação dos dois lados da igualdade.
+
+Na equação 2x + 3 = 11, subtraímos 3 dos dois lados e obtemos 2x = 8. Depois, dividimos os dois lados por 2 e obtemos x = 4.
+
+Para conferir a resposta, substituímos x por 4 na equação original: 2 vezes 4 mais 3 é igual a 11. Como a igualdade é verdadeira, x = 4 é a solução.

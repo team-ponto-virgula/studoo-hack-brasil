@@ -30,6 +30,7 @@ Projeto do time Ponto e Vírgula no Hack Brasil 2026, trilha Acesso à educaçã
 ## Evidência técnica
 
 - No ar com IA real (OpenAI, Structured Outputs em JSON Schema estrito), atrás de uma fronteira única no servidor, com triagem antes e depois da geração.
+- Medição na produção (30/11/2026): de 22 lições geradas a partir de 6 materiais curtos enviados, 21 (95,5%) citaram um trecho que o servidor localizou na página indicada. A amostra é pequena; o método está em docs/avaliacao-citacao no repositório.
 - Um contrato único para web e app, correção no servidor e mais de 1.500 testes automatizados no CI (GitHub Actions), com percursos HTTP e PostgreSQL.
 - Privacidade: consentimento verificado no servidor antes de qualquer envio à IA, store: false e nenhum dado da conta no pedido ao modelo.
 
