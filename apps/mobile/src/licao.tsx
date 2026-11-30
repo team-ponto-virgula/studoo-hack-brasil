@@ -223,7 +223,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
   /** Onde a tela guarda o "sair" da lição, para o voltar do aparelho fazer o mesmo que o X. */
   saida?: MutableRefObject<(() => void) | null>;
   avaliar: (resposta: string, indice: number) => Promise<Avaliacao | null>;
-  concluir: (comprovante: string, resumo: ResumoLicao, pratica?: AutoAvaliacao) => Promise<boolean>;
+  concluir: (comprovante: string, resumo: ResumoLicao, pratica?: AutoAvaliacao) => Promise<true | string>;
   /** O "Sua vez" do "Resolva comigo" (spec 15): sem isto, o exemplo fica em texto. */
   responderSuaVez?: (escolha: EscolhaNoSuaVez) => Promise<unknown>;
 }) {
@@ -651,10 +651,12 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
       ponteConstruida: Object.values(pontesPorExercicio).some(Boolean),
       ensinouStu: ensinou,
     };
-    if (await concluir(comprovante, resumo, autoAvaliacao ?? undefined)) {
+    const conclusao = await concluir(comprovante, resumo, autoAvaliacao ?? undefined);
+    if (conclusao === true) {
       andamentos.delete(licao.id);
       return;
     }
+    if (conclusao !== 'avaliacao_invalida') return;
     setRevisao(null);
     setAvaliacoes((atuais) => atuais.map((atual, posicao) => (posicao === exercicios.length - 1 ? null : atual)));
     setPasso(ultimoExercicio(etapas));

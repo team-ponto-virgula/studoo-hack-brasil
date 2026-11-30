@@ -1308,9 +1308,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
       });
       return true;
     }
-    // Como na web: sem a conclusão registrada (rede, confirmação expirada), a aula guarda o andamento e volta ao último
-    // exercício; antes, uma falha de rede contava como sucesso e o andamento era apagado sem a lição ter sido concluída.
-    return false;
+    return resultado.codigo;
   }
 
   // Como a web: a barra de baixo nas telas de seção com trilhas salvas e, com a comunidade, sempre no Explorar (e no perfil ou
