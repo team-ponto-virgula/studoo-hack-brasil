@@ -1,0 +1,7 @@
+Porcentagem é uma razão cujo denominador é 100. Escrever 25% é o mesmo que escrever 25/100, ou seja, vinte e cinco partes de um total dividido em cem partes iguais.
+
+Para calcular uma porcentagem de um valor, multiplicamos o valor pela fração correspondente. Por exemplo, 20% de 150 é igual a 20/100 vezes 150, que dá 30.
+
+Um aumento de 10% sobre um preço de 80 reais resulta em 80 mais 8, isto é, 88 reais. Um desconto de 10% sobre o mesmo preço resulta em 80 menos 8, isto é, 72 reais.
+
+Para descobrir que porcentagem um número representa de outro, dividimos a parte pelo total e multiplicamos por 100. Se 12 alunos de uma turma de 40 usam óculos, então 12 dividido por 40 é 0,3, e 0,3 vezes 100 dá 30%.

@@ -1,0 +1,244 @@
+{
+  "base": "https://app.hellostudoo.com.br",
+  "execucoes": [
+    {
+      "arquivo": "resultado-2026-11-30T151706.json",
+      "quando": "2026-11-30T15:17:06.785Z",
+      "geracoes": 1
+    },
+    {
+      "arquivo": "resultado-2026-11-30T152009.json",
+      "quando": "2026-11-30T15:20:09.321Z",
+      "geracoes": 5
+    }
+  ],
+  "geracoes": 6,
+  "resultados": [
+    {
+      "material": "porcentagem.docx",
+      "objetivo": "Entender porcentagem",
+      "licoes": 4,
+      "localizadas": 4,
+      "naoLocalizadas": 0,
+      "semReferencia": 0,
+      "trechoNaPagina": 4,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "9127c4ac-ad7d-474f-843e-437968c8a7b0-1-1",
+          "titulo": "Porcentagem como fração de 100",
+          "pagina": 1,
+          "trecho": "Porcentagem é uma razão cujo denominador é 100. Escrever 25% é o mesmo que escrever 25/100, ou seja, vinte e cinco partes de um total dividido em cem partes iguais.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "9127c4ac-ad7d-474f-843e-437968c8a7b0-1-2",
+          "titulo": "Calculando uma porcentagem de um valor",
+          "pagina": 1,
+          "trecho": "Para calcular uma porcentagem de um valor, multiplicamos o valor pela fração correspondente. Por exemplo, 20% de 150 é igual a 20/100 vezes 150, que dá 30.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "9127c4ac-ad7d-474f-843e-437968c8a7b0-2-1",
+          "titulo": "Aumentos e descontos",
+          "pagina": 1,
+          "trecho": "Um aumento de 10% sobre um preço de 80 reais resulta em 80 mais 8, isto é, 88 reais. Um desconto de 10% sobre o mesmo preço resulta em 80 menos 8, isto é, 72 reais.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "9127c4ac-ad7d-474f-843e-437968c8a7b0-2-2",
+          "titulo": "Descobrindo a porcentagem de uma parte",
+          "pagina": 1,
+          "trecho": "Para descobrir que porcentagem um número representa de outro, dividimos a parte pelo total e multiplicamos por 100. Se 12 alunos de uma turma de 40 usam óculos, então 12 dividido por 40 é 0,3, e 0,3 vezes 100 dá 30%.",
+          "trechoNaPagina": true
+        }
+      ]
+    },
+    {
+      "material": "fracoes.docx",
+      "objetivo": "Aprender frações",
+      "licoes": 4,
+      "localizadas": 4,
+      "naoLocalizadas": 0,
+      "semReferencia": 0,
+      "trechoNaPagina": 4,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "2c6d34f1-78e1-4683-8ae8-c32e8d2f0446-1-1",
+          "titulo": "O que uma fração representa",
+          "pagina": 1,
+          "trecho": "O número de baixo, chamado denominador, indica em quantas partes iguais o inteiro foi dividido. O número de cima, chamado numerador, indica quantas dessas partes foram consideradas.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "2c6d34f1-78e1-4683-8ae8-c32e8d2f0446-1-2",
+          "titulo": "Frações equivalentes",
+          "pagina": 1,
+          "trecho": "Frações equivalentes representam a mesma quantidade. Multiplicando ou dividindo o numerador e o denominador pelo mesmo número diferente de zero, obtemos uma fração equivalente: 1/2 é equivalente a 2/4 e a 3/6.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "2c6d34f1-78e1-4683-8ae8-c32e8d2f0446-2-1",
+          "titulo": "Adição com denominadores iguais",
+          "pagina": 1,
+          "trecho": "Para somar frações com o mesmo denominador, somamos os numeradores e mantemos o denominador: 2/7 mais 3/7 é igual a 5/7.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "2c6d34f1-78e1-4683-8ae8-c32e8d2f0446-2-2",
+          "titulo": "Adição com denominadores diferentes",
+          "pagina": 1,
+          "trecho": "Quando os denominadores são diferentes, primeiro escrevemos frações equivalentes com um denominador comum. Para somar 1/3 e 1/4, usamos o denominador 12: 4/12 mais 3/12 é igual a 7/12.",
+          "trechoNaPagina": true
+        }
+      ]
+    },
+    {
+      "material": "fotossintese.docx",
+      "objetivo": "Entender a fotossíntese",
+      "licoes": 3,
+      "localizadas": 3,
+      "naoLocalizadas": 0,
+      "semReferencia": 0,
+      "trechoNaPagina": 3,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "86190e42-22f6-4a44-ab23-5b4da612d561-1-1",
+          "titulo": "Onde acontece a fotossíntese",
+          "pagina": 1,
+          "trecho": "Ela acontece principalmente nas folhas, dentro de estruturas chamadas cloroplastos.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "86190e42-22f6-4a44-ab23-5b4da612d561-1-2",
+          "titulo": "Ingredientes e produtos",
+          "pagina": 1,
+          "trecho": "a planta usa gás carbônico, retirado do ar, e água, absorvida pelas raízes.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "86190e42-22f6-4a44-ab23-5b4da612d561-2-1",
+          "titulo": "O destino da glicose",
+          "pagina": 1,
+          "trecho": "A glicose produzida pode ser usada imediatamente como fonte de energia ou armazenada na forma de amido.",
+          "trechoNaPagina": true
+        }
+      ]
+    },
+    {
+      "material": "revolucao-francesa.docx",
+      "objetivo": "Estudar a Revolução Francesa",
+      "licoes": 3,
+      "localizadas": 3,
+      "naoLocalizadas": 0,
+      "semReferencia": 0,
+      "trechoNaPagina": 3,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "5d3887ad-1174-4a9f-bf26-5190353b45cd-1-1",
+          "titulo": "A sociedade e o descontentamento",
+          "pagina": 1,
+          "trecho": "O terceiro estado pagava a maior parte dos impostos, enquanto o clero e a nobreza tinham privilégios. A crise financeira do reino e a fome provocada por más colheitas aumentaram o descontentamento popular.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "5d3887ad-1174-4a9f-bf26-5190353b45cd-1-2",
+          "titulo": "A tomada da Bastilha",
+          "pagina": 1,
+          "trecho": "Em 14 de julho de 1789, a população de Paris tomou a Bastilha, uma prisão que simbolizava o poder do rei.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "5d3887ad-1174-4a9f-bf26-5190353b45cd-2-1",
+          "titulo": "A Declaração e os ideais revolucionários",
+          "pagina": 1,
+          "trecho": "O lema da revolução ficou conhecido como liberdade, igualdade e fraternidade.",
+          "trechoNaPagina": true
+        }
+      ]
+    },
+    {
+      "material": "verbos-ingles.docx",
+      "objetivo": "Aprender verbos em inglês no presente e no passado",
+      "licoes": 4,
+      "localizadas": 3,
+      "naoLocalizadas": 1,
+      "semReferencia": 0,
+      "trechoNaPagina": 3,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "b786627e-3630-4f43-a202-514694dc6f7a-1-1",
+          "titulo": "Simple present para hábitos",
+          "pagina": 1,
+          "trecho": "No inglês, o simple present é usado para falar de hábitos, rotinas e fatos.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "b786627e-3630-4f43-a202-514694dc6f7a-1-2",
+          "titulo": "A terminação na terceira pessoa",
+          "pagina": 1,
+          "trecho": "",
+          "trechoNaPagina": false
+        },
+        {
+          "id": "b786627e-3630-4f43-a202-514694dc6f7a-2-1",
+          "titulo": "Passado dos verbos regulares",
+          "pagina": 1,
+          "trecho": "Os verbos regulares formam o passado com a terminação ed: work vira worked, play vira played.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "b786627e-3630-4f43-a202-514694dc6f7a-2-2",
+          "titulo": "Passado dos verbos irregulares",
+          "pagina": 1,
+          "trecho": "Os verbos irregulares têm formas próprias no passado, que precisam ser memorizadas: go vira went, have vira had, see vira saw e eat vira ate.",
+          "trechoNaPagina": true
+        }
+      ]
+    },
+    {
+      "material": "equacao-1-grau.docx",
+      "objetivo": "Resolver equação do primeiro grau",
+      "licoes": 4,
+      "localizadas": 4,
+      "naoLocalizadas": 0,
+      "semReferencia": 0,
+      "trechoNaPagina": 4,
+      "erro": null,
+      "detalhes": [
+        {
+          "id": "91fbee04-b4a9-4a58-afa8-bd577befb4c7-1-1",
+          "titulo": "Reconhecer uma equação do primeiro grau",
+          "pagina": 1,
+          "trecho": "Uma equação do primeiro grau é uma igualdade com uma incógnita, geralmente chamada x, cujo maior expoente é 1.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "91fbee04-b4a9-4a58-afa8-bd577befb4c7-1-2",
+          "titulo": "Manter a igualdade ao isolar a incógnita",
+          "pagina": 1,
+          "trecho": "Para isso, isolamos a incógnita fazendo a mesma operação dos dois lados da igualdade.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "91fbee04-b4a9-4a58-afa8-bd577befb4c7-2-1",
+          "titulo": "Dividir para encontrar a incógnita",
+          "pagina": 1,
+          "trecho": "Depois, dividimos os dois lados por 2 e obtemos x = 4.",
+          "trechoNaPagina": true
+        },
+        {
+          "id": "91fbee04-b4a9-4a58-afa8-bd577befb4c7-2-2",
+          "titulo": "Conferir a solução",
+          "pagina": 1,
+          "trecho": "Para conferir a resposta, substituímos x por 4 na equação original: 2 vezes 4 mais 3 é igual a 11.",
+          "trechoNaPagina": true
+        }
+      ]
+    }
+  ]
+}

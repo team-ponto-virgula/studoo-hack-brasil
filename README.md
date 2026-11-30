@@ -22,7 +22,7 @@ transforma o erro em ponte e termina com você ensinando ao Stu.
 - **O que é:** um app de estudo que transforma a foto do caderno, um PDF ou um assunto em lições curtas com exercícios. Cada lição cita o trecho e a página do material de onde saiu.
 - **Para quem:** quem estuda sozinho, sobretudo pelo celular. É grátis, em português, abre sem cadastro e roda na web, no Android (7 ou mais novo) e no iPhone.
 - **O que o diferencia:** quando o estudante erra, a IA acha onde o raciocínio desviou e monta uma ponte de três passos por outro caminho, e ele volta ao exercício. No fim, ele explica a lição ao Stu com as próprias palavras e descobre o que revisar.
-- **Prova de que funciona:** está no ar com IA real nas três plataformas, com mais de 1.500 testes automatizados no CI e a citação conferida no servidor.
+- **Prova de que funciona:** está no ar com IA real nas três plataformas e tem mais de 1.500 testes automatizados no CI. Numa medição na produção, [21 de 22 lições](#medição-a-fonte-das-lições-de-material) geradas de materiais enviados citaram um trecho que o servidor localizou na página indicada.
 - **Conferir agora:** [demo sem conta](https://app.hellostudoo.com.br) · [página com lição de exemplo](https://hellostudoo.com.br) · [teste em dois minutos](#teste-em-dois-minutos) · [resumo para assistentes de IA](https://hellostudoo.com.br/llms.txt)
 
 ## Para quem avalia
@@ -30,7 +30,7 @@ transforma o erro em ponte e termina com você ensinando ao Stu.
 | Critério | O que o Studoo mostra | Onde conferir |
 |---|---|---|
 | **Execução técnica** | Está no ar com IA real em três plataformas: web, Android e iPhone. O ciclo inteiro funciona: pedir ou enviar material, estudar, errar, reforçar, ensinar ao Stu e continuar em outro aparelho. | [Demo](https://app.hellostudoo.com.br) · [Instalar o app](https://hellostudoo.com.br/baixar) · [O que está pronto](#o-que-está-pronto) |
-| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. | [A IA no Studoo](#a-ia-no-studoo) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
+| **Implementação técnica** | Um contrato único para web e app, correção no servidor, IA atrás de uma fronteira com saída estruturada e triagem de segurança, e mais de 1.500 testes automatizados no CI. Numa medição na produção, 21 de 22 lições citaram um trecho localizado na página do material. | [A IA no Studoo](#a-ia-no-studoo) · [Medição da fonte](#medição-a-fonte-das-lições-de-material) · [Arquitetura](#arquitetura) · [Qualidade](#qualidade) |
 | **Impacto** | Começa pelo que o estudante já tem, o caderno e o celular, para um país onde 87% dos usuários de internet das classes D e E só acessam pelo celular e 86% dos estudantes que usam a internet já procuram nela o que não entenderam. É grátis, funciona sem cadastro, em português, com leitura de foto e voz, e roda em Android 7 ou mais novo. Ensina a fazer em vez de entregar a resposta. | [O problema](#o-problema) · [Por que funciona](#por-que-funciona) · [Resultado do piloto](#resultado-do-piloto) · [Privacidade e segurança](#privacidade-e-segurança) · [Limites conhecidos](#limites-conhecidos) |
 | **Comunicação** | Página de apresentação interativa, filme de dois minutos gerado por código, uma especificação por recurso e um resumo em `llms.txt` para assistentes de IA. | [Página](https://hellostudoo.com.br) · [Como o filme é feito](video/LEIA-ME.md) · [Especificações](docs/specs) · [llms.txt](https://hellostudoo.com.br/llms.txt) |
 
@@ -168,6 +168,22 @@ A IA escreve as trilhas, lê as fotos, corrige respostas abertas, monta a ponte 
 - **Texto do estudante é dado, nunca instrução.** Materiais, respostas e falas são tratados como dados não confiáveis. O modelo não recebe ferramentas de navegação nem de execução. [`correcao.ts`](src/servidor/aprendizado/correcao.ts)
 - **Custo sob controle.** Há cota de gerações por pessoa e por visitante, teto de tokens por lição, prazo em cada chamada e novas tentativas limitadas. [`limite.ts`](src/servidor/ia/limite.ts)
 - **Voz sem chave no navegador.** O servidor abre a chamada WebRTC com a Realtime API e a encerra sozinho aos 3 min 15 s. [`realtime.ts`](src/servidor/ia/realtime.ts) · [spec](docs/specs/08-voz-ao-vivo.md)
+
+### Medição: a fonte das lições de material
+
+Em 30/11/2026, na demo pública de produção (IA da OpenAI), enviamos 6 materiais curtos em DOCX, escritos por nós, sobre porcentagem, frações, fotossíntese, Revolução Francesa, verbos em inglês e equação do 1º grau. Depois lemos as 22 lições geradas.
+
+| Material | Lições | Trecho localizado na página | "Trecho não localizado" |
+|---|---:|---:|---:|
+| Porcentagem | 4 | 4 | 0 |
+| Frações | 4 | 4 | 0 |
+| Fotossíntese | 3 | 3 | 0 |
+| Revolução Francesa | 3 | 3 | 0 |
+| Verbos em inglês | 4 | 3 | 1 |
+| Equação do 1º grau | 4 | 4 | 0 |
+| **Total** | **22** | **21 (95,5%)** | **1** |
+
+Nenhuma lição saiu sem fonte. Os 21 trechos localizados conferem com o texto da página indicada, numa checagem independente feita pelo script. A amostra é pequena: 6 materiais, uma execução, textos curtos e limpos de uma página. A medição não cobre PDF, foto nem material longo, e não diz se a citação sustenta o conteúdo da lição. O script, os materiais e o resultado para refazer a medição estão em [`docs/avaliacao-citacao/`](docs/avaliacao-citacao/LEIA-ME.md).
 
 ### IA real e modo demonstração
 
