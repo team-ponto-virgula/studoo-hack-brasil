@@ -1,5 +1,6 @@
 # Envia ao TestFlight o .ipa de um build de loja (build-loja.yml), com a chave de API individual do App Store Connect.
-# Roda à mão: informe o número do run do build de loja. O processamento, os grupos e a Beta App Review ficam no App Store Connect.
+# Roda à mão: informe o número do run do build de loja. O envio é agendado no EAS (--no-wait: o EAS leva até ~30 min e o
+# job não precisa esperar); o andamento fica no link "Submission details". Processamento, grupos e Beta App Review ficam no App Store Connect.
 # Segredos: EXPO_TOKEN (organização studoo), ASC_KEY_P8 (conteúdo do AuthKey_*.p8) e ASC_KEY_ID.
 name: Enviar ao TestFlight
 
@@ -64,7 +65,7 @@ jobs:
         working-directory: apps/mobile
         run: |
           ipa=$(ls "$RUNNER_TEMP"/ipa/*.ipa | head -1)
-          npx eas-cli@latest submit --platform ios --profile testflight-individual --path "$ipa" --non-interactive --no-auto-testflight-setup
+          npx eas-cli@latest submit --platform ios --profile testflight-individual --path "$ipa" --non-interactive --no-auto-testflight-setup --no-wait
 
       - name: Apagar a chave
         if: always()
