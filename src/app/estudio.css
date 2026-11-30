@@ -903,6 +903,7 @@ html[data-teclado='true'] .estudio-acoes > .acao-principal { display: contents; 
 .estudio-ensino[data-direto] > .ensino-stu { margin-top: 0; }
 .estudio-ensino textarea { height: 120px; min-height: 120px; padding-block: 10px; line-height: 24px; }
 .estudio-card .ensino-ajuda { margin: 12px 0 0; }
+.estudio-card .ensino-minimo { margin: 6px 0 0; }
 .estudio-card .estudio-acoes + .ensino-ajuda, .estudio-card [role='status'] + .ensino-ajuda { margin-top: 16px; }
 @media (max-width: 600px) {
   .estudio-ensino textarea { height: 96px; min-height: 96px; }
