@@ -144,3 +144,12 @@ test('spec 19 (M4): o esqueleto da lição ganha "Abrindo a lição…" à vista
   assert.match(css, /\.skeleton-licao__espera \{[^}]*opacity: 0;[^}]*animation: skeleton-licao-espera 200ms 2s forwards; \}/, 'o lugar fica reservado e a linha só aparece depois de 2 s');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.skeleton-licao__espera \{ animation-delay: 2s !important; \} \}/, 'com movimento reduzido, os 2 s continuam valendo');
 });
+
+test('X12: cada tarefa da lista "Confira" da Prática tem 44 px de alvo de toque, com o vão dentro da linha (sem sobrepor a vizinha); o app já tem 48', () => {
+  const lista = regra(css, '.aula-pratica__passos');
+  assert.match(lista, /gap: 0;/, 'o vão entre as tarefas sai da própria linha');
+  const linha = regra(css, '.aula-pratica__passos label');
+  assert.match(linha, /min-height: 44px;/);
+  assert.match(linha, /padding-block: 4px;/, 'a tarefa de duas linhas mantém o respiro de 8 px entre os textos');
+  assert.match(ler('apps/mobile/src/aula-formatos.tsx'), /conferir: \{[^}]*minHeight: 48/, 'paridade: a linha do app já tem 48');
+});
