@@ -37,8 +37,8 @@ type ContextoConsentimento = {
   estado: EstadoPrivacidade | null;
   permitido: boolean;
   garantir: (exigirEstado?: boolean) => Promise<void>;
-  /** Liga a permissão (Perfil, Privacidade): o mesmo aceite do cartão, sem o cartão. */
-  permitir: () => Promise<void>;
+  falhaLeitura: boolean;
+  recarregar: () => Promise<EstadoPrivacidade>;
   revogar: () => Promise<void>;
   /** Exclui a conta de vez; quem usa o app sai para a entrada com o aviso. */
   excluirConta: () => Promise<void>;
@@ -70,6 +70,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
   children: (cliente: ClienteNativo) => ReactNode;
 }) {
   const [estado, setEstado] = useState<EstadoPrivacidade | null>(null);
+  const [falhaLeitura, setFalhaLeitura] = useState(false);
   const estadoRef = useRef<EstadoPrivacidade | null>(null);
   const [pedindo, setPedindo] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -89,7 +90,7 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
 
   useEffect(() => {
     let ativo = true;
-    cliente.privacidade().then((dados) => { if (ativo) guardar(dados); }).catch(() => undefined);
+    cliente.privacidade().then((dados) => { if (ativo) guardar(dados); }).catch(() => { if (ativo) setFalhaLeitura(true); });
     return () => { ativo = false; };
   }, [cliente, guardar]);
 
@@ -164,14 +165,15 @@ export function ConsentimentoIa({ cliente, aoExcluida, children }: {
     estado,
     permitido: permissaoVigente(estado),
     garantir,
-    permitir: aceitar,
+    falhaLeitura: falhaLeitura && !estado,
+    recarregar,
     revogar: async () => { guardar(await cliente.revogarIa()); },
     excluirConta: async () => {
       await cliente.excluirConta();
       await aoExcluida();
     },
     politicaUrl,
-  }), [estado, garantir, aceitar, cliente, guardar, aoExcluida, politicaUrl]);
+  }), [estado, garantir, falhaLeitura, recarregar, cliente, guardar, aoExcluida, politicaUrl]);
 
   return (
     <Contexto.Provider value={valor}>

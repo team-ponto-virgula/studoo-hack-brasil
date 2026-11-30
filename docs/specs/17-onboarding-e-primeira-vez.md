@@ -196,7 +196,8 @@ Já decidido na spec 16, item 14, e ainda não publicado.
 3. O cartão abre com "Permitir e continuar" à vista e o título fora da tela.
 - **Correção:** o cartão abre no topo, com o foco no título (spec 11). Os botões ficam presos embaixo do cartão, e o texto rola no meio.
 - Os links das políticas têm alvo de pelo menos 44 px. Depois deles, o foco segue a ordem visual dos botões. Quando empilhados, “Permitir e continuar” vem primeiro. Lado a lado, “Agora não” fica à esquerda.
-- O texto não muda (decisão do dono sobre a mudança 5).
+- O primeiro aceite e a reativação pelo Perfil usam o mesmo cartão. Ele explica o uso de IA na lição, na correção, na ponte de reforço, no Ensine ao Stu e na voz. Só “Permitir e continuar” grava o aceite.
+- Se a consulta da permissão falhar, o Perfil oferece “Tentar novamente” e “Parar de usar a IA”. A revogação funciona mesmo sem a leitura inicial.
 
 **B4 (P1). "Agora não" no consentimento leva a um beco sem saída** (web, produção; a spec 16 não cobre)
 1. Os mesmos passos do B3.

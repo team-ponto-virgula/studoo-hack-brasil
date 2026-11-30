@@ -1631,7 +1631,7 @@ export const mensagens = {
      */
     privacidade: {
         aceiteTitulo: 'Usar a IA para montar e corrigir seus estudos?',
-        aceiteTexto: 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados à OpenAI, um serviço de IA nos Estados Unidos. Nada é enviado sem a sua permissão.',
+        aceiteTexto: 'Para montar trilhas e lições, o Studoo pode enviar seu pedido, o texto e as imagens dos seus materiais à OpenAI, um serviço de IA nos Estados Unidos. Suas respostas também podem ser enviadas para correção, para a ponte de reforço e para o retorno do Ensine ao Stu. Se você usar voz, o áudio pode ser enviado para transcrição ou conversa ao vivo. Nada é enviado sem a sua permissão.',
         aceiteQuem: 'Quem recebe e o quê',
         aceiteSemIa: 'Sem permitir, você ainda estuda as trilhas que já tem, e as respostas são corrigidas no próprio Studoo.',
         politicaDe: (nome: string) => `Política de privacidade da ${nome}`,
@@ -1640,6 +1640,7 @@ export const mensagens = {
         permitindo: 'Salvando…',
         agoraNao: 'Agora não',
         secaoTitulo: 'Privacidade e dados',
+        falhaConsulta: 'Não foi possível consultar sua permissão de IA. Você ainda pode revogá-la.',
         iaPermitida: (quando: string) => `Você permitiu o uso de IA em ${quando}.`,
         iaNaoPermitida: 'Você ainda não permitiu o uso de IA. O Studoo pergunta antes de enviar qualquer dado.',
         iaSimulada: 'Neste servidor, a IA roda no próprio Studoo: nenhum dado vai para outra empresa.',

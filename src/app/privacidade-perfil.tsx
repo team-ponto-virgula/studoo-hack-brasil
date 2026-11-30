@@ -11,7 +11,7 @@ import { CONFIRMACAO_EXCLUSAO, confirmacaoExclusaoValida, type EstadoPrivacidade
 import { clienteStudooWeb as cliente } from '../contratos/cliente-web';
 import { mensagens, textoErro } from '../mensagens/pt-BR';
 import { Botao } from '../ui';
-import { ListaProvedores, gravarAceiteIa } from './aceite-ia';
+import { ListaProvedores, pedirAceiteIa } from './aceite-ia';
 import { codigoDoErro, dataCurta, useDialogo } from './compartilhar';
 import './privacidade.css';
 
@@ -78,6 +78,7 @@ function FolhaExcluir({ visitante, aoCancelar }: { visitante: boolean; aoCancela
 
 export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
   const [estado, setEstado] = useState<EstadoPrivacidade | null>(null);
+  const [falhaLeitura, setFalhaLeitura] = useState(false);
   const [verQuem, setVerQuem] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [baixando, setBaixando] = useState(false);
@@ -85,20 +86,21 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
 
   useEffect(() => {
     let vivo = true;
-    cliente.privacidade().then((novo) => { if (vivo) setEstado(novo); }).catch(() => undefined);
+    cliente.privacidade().then((novo) => { if (vivo) setEstado(novo); }).catch(() => { if (vivo) setFalhaLeitura(true); });
     return () => { vivo = false; };
   }, []);
 
-  async function mudarAceite(permitir: boolean) {
-    if (!estado) return;
+  async function atualizar(acao: () => Promise<EstadoPrivacidade | null>, mensagem = '') {
     setOcupado(true);
     setAviso('');
     try {
-      const novo = permitir ? await gravarAceiteIa(estado.consentimentoIa.versao) : await cliente.revogarIa();
+      const novo = await acao();
+      if (!novo) return;
       setEstado(novo);
-      setAviso(permitir ? t.permitido : t.revogado);
+      setFalhaLeitura(false);
+      setAviso(mensagem);
     } catch (falha) {
-      setAviso(textoErro(falha instanceof Error && !('codigo' in falha) ? falha.message : codigoDoErro(falha)));
+      setAviso(textoErro(codigoDoErro(falha)));
     } finally {
       setOcupado(false);
     }
@@ -128,6 +130,7 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
   return (
     <section className="perfil-secao" aria-labelledby="perfil-privacidade">
       <h2 id="perfil-privacidade" className="perfil-secao__titulo">{t.secaoTitulo}</h2>
+      {falhaLeitura && <p className="campo-erro" role="alert">{t.falhaConsulta}</p>}
       {ia && (
         <p className="folha-texto">
           {!ia.necessario ? t.iaSimulada : ia.aceitoEm ? t.iaPermitida(dataCurta(ia.aceitoEm)) : t.iaNaoPermitida}
@@ -135,12 +138,13 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
       )}
       {estado && ia?.necessario && verQuem && <ListaProvedores estado={estado} semPoliticaDoStudoo />}
       <div className="privacidade-acoes">
+        {falhaLeitura && <Botao variante="secundario" disabled={ocupado} onClick={() => void atualizar(cliente.privacidade)}>{mensagens.tentarNovamente}</Botao>}
         {ia?.necessario && (
           <Botao variante="secundario" aria-expanded={verQuem} onClick={() => setVerQuem((v) => !v)}>{t.verQuem}</Botao>
         )}
-        {ia?.necessario && (ia.aceitoEm
-          ? <Botao variante="secundario" disabled={ocupado} onClick={() => void mudarAceite(false)}>{t.revogar}</Botao>
-          : <Botao variante="secundario" disabled={ocupado} onClick={() => void mudarAceite(true)}>{t.permitirAgora}</Botao>)}
+        {falhaLeitura || ia?.aceitoEm
+          ? <Botao variante="secundario" disabled={ocupado} onClick={() => void atualizar(cliente.revogarIa, t.revogado)}>{t.revogar}</Botao>
+          : estado && ia?.necessario && <Botao variante="secundario" disabled={ocupado} onClick={() => void atualizar(() => pedirAceiteIa(estado), t.permitido)}>{t.permitirAgora}</Botao>}
         <Botao variante="secundario" disabled={baixando} onClick={() => void baixarDados()}>{baixando ? t.baixandoDados : t.baixarDados}</Botao>
       </div>
       <p className="folha-status" role="status" aria-live="polite">{aviso}</p>

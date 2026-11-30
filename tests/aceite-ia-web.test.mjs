@@ -1,5 +1,5 @@
 // Defeitos B3 e B4 da spec 17, na web. B3: o cartão do aceite de IA abria rolado até o fim em 390, com o título cortado: agora abre no topo, com o foco no título, os botões presos
-// embaixo e só o texto do meio rolando (o texto não muda). B4: "Agora não" deixava o aviso "Para continuar, permita o uso de IA." sem saída: o aviso ganha o botão secundário
+// embaixo e só o texto do meio rolando. B4: "Agora não" deixava o aviso "Para continuar, permita o uso de IA." sem saída: o aviso ganha o botão secundário
 // "Permitir o uso de IA" (`privacidade.permitirAgora`), que reabre o mesmo cartão.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,9 +70,12 @@ test('B3: o cartão do aceite tem o título no alto, o texto numa área própria
   assert.match(cartao, /role="dialog" aria-modal="true"/);
 });
 
-test('B3: o texto do aceite não mudou (decisão do dono sobre a mudança 5: o texto mais curto fica para depois)', () => {
+test('#265: o aceite da web e do app explica os usos de texto, material e voz antes de permitir', () => {
   assert.equal(t.aceiteTitulo, 'Usar a IA para montar e corrigir seus estudos?');
-  assert.equal(t.aceiteTexto, 'Para montar trilhas, ler materiais, ouvir sua voz e comentar suas respostas, o Studoo envia esses dados à OpenAI, um serviço de IA nos Estados Unidos. Nada é enviado sem a sua permissão.');
+  for (const uso of ['lições', 'correção', 'ponte de reforço', 'Ensine ao Stu', 'imagens', 'transcrição', 'conversa ao vivo']) {
+    assert.ok(t.aceiteTexto.includes(uso), uso);
+  }
+  assert.ok(t.aceiteTexto.includes('Nada é enviado sem a sua permissão.'));
   assert.equal(t.agoraNao, 'Agora não');
   assert.equal(t.permitir, 'Permitir e continuar');
 });
@@ -82,7 +85,7 @@ test('B3: ao abrir, o texto volta ao topo e o foco vai para o título, sem rolar
   assert.match(fonte, /corpo\.current\?\.scrollTo\(\{ top: 0 \}\)/);
   assert.match(fonte, /querySelector<HTMLElement>\('\.folha-titulo'\)\?\.focus\(\{ preventScroll: true \}\)/);
   assert.doesNotMatch(fonte, /querySelector<HTMLButtonElement>\('\.folha-acoes button'\)\?\.focus\(\)/, 'o foco não vai mais para o botão (que rolava o cartão até o fim)');
-  assert.match(fonte, /useDialogo\(caixa, \(\) => \{ if \(!ocupado\) aoResponder\(false\); \}\)/, 'Esc e Tab presos continuam');
+  assert.match(fonte, /useDialogo\(caixa, \(\) => \{ if \(!ocupado\) aoResponder\(null\); \}\)/, 'Esc e Tab presos continuam');
 });
 
 test('B3: o CSS prende o título e os botões e deixa só o meio rolar (cartão de coluna, corpo com rolagem, faixa que não encolhe)', () => {

@@ -15,16 +15,16 @@ import './privacidade.css';
 
 const t = mensagens.privacidade;
 
-type Pedido = { estado: EstadoPrivacidade; responder: (aceito: boolean) => void };
+type Pedido = { estado: EstadoPrivacidade; responder: (novo: EstadoPrivacidade | null) => void };
 let ouvinte: ((pedido: Pedido) => void) | null = null;
-let pendente: Promise<boolean> | null = null;
+let pendente: Promise<EstadoPrivacidade | null> | null = null;
 
-/** Abre a folha (uma só, mesmo com vários pedidos barrados juntos) e diz se a pessoa permitiu. Sem folha montada, não. */
-export function pedirAceiteIa(estado: EstadoPrivacidade): Promise<boolean> {
+/** A mesma folha atende aos pedidos simultâneos e devolve o estado salvo pelo servidor, ou null ao cancelar. */
+export function pedirAceiteIa(estado: EstadoPrivacidade): Promise<EstadoPrivacidade | null> {
   if (pendente) return pendente;
-  if (!ouvinte) return Promise.resolve(false);
+  if (!ouvinte) return Promise.resolve(null);
   const abrir = ouvinte;
-  pendente = new Promise<boolean>((responder) => abrir({ estado, responder })).finally(() => { pendente = null; });
+  pendente = new Promise<EstadoPrivacidade | null>((responder) => abrir({ estado, responder })).finally(() => { pendente = null; });
   return pendente;
 }
 
@@ -45,7 +45,7 @@ export async function comAceiteIa(fazer: () => Promise<Response>): Promise<Respo
 }
 
 /** Grava o aceite da versão vigente (fora do cliente com aceite, para não entrar em laço). */
-export async function gravarAceiteIa(versao: string): Promise<EstadoPrivacidade> {
+async function gravarAceiteIa(versao: string): Promise<EstadoPrivacidade> {
   const resposta = await fetch('/api/privacidade/consentimento-ia', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -81,7 +81,7 @@ export function ListaProvedores({ estado, semPoliticaDoStudoo = false }: { estad
  * O cartão do aceite. Abre no topo, com o foco no título (spec 17, defeito B3: antes o foco ia para o botão e, com o cartão mais alto que a janela em 390, ele abria rolado até o fim,
  * com o título cortado). O título e os botões ficam fixos, e só o texto do meio rola.
  */
-export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade; aoResponder: (aceito: boolean) => void }) {
+export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade; aoResponder: Pedido['responder'] }) {
   const caixa = useRef<HTMLDivElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
   const tituloId = useId();
@@ -97,7 +97,7 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
   }, [largura]);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  useDialogo(caixa, () => { if (!ocupado) aoResponder(false); });
+  useDialogo(caixa, () => { if (!ocupado) aoResponder(null); });
   useEffect(() => {
     corpo.current?.scrollTo({ top: 0 });
     caixa.current?.querySelector<HTMLElement>('.folha-titulo')?.focus({ preventScroll: true });
@@ -107,8 +107,7 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
     setOcupado(true);
     setErro(null);
     try {
-      await gravarAceiteIa(estado.consentimentoIa.versao);
-      aoResponder(true);
+      aoResponder(await gravarAceiteIa(estado.consentimentoIa.versao));
     } catch (falha) {
       setErro(textoErro(falha instanceof Error ? falha.message : 'falha'));
       setOcupado(false);
@@ -116,9 +115,9 @@ export function FolhaAceite({ estado, aoResponder }: { estado: EstadoPrivacidade
   }
 
   const confirmar = <Botao key="permitir" disabled={ocupado} onClick={() => void permitir()}>{ocupado ? t.permitindo : t.permitir}</Botao>;
-  const cancelar = <Botao key="cancelar" variante="secundario" disabled={ocupado} onClick={() => aoResponder(false)}>{t.agoraNao}</Botao>;
+  const cancelar = <Botao key="cancelar" variante="secundario" disabled={ocupado} onClick={() => aoResponder(null)}>{t.agoraNao}</Botao>;
   return (
-    <div className="folha-fundo folha-fundo--centro" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !ocupado) aoResponder(false); }}>
+    <div className="folha-fundo folha-fundo--centro" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !ocupado) aoResponder(null); }}>
       <div className="folha folha--confirmar folha--aceite" role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-describedby={textoId} ref={caixa}>
         <h2 id={tituloId} className="folha-titulo" tabIndex={-1}>{t.aceiteTitulo}</h2>
         <div className="folha-aceite__corpo" ref={corpo}>
