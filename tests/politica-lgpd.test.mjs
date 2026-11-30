@@ -43,13 +43,42 @@ test('#261: o cadastro avisa da política sem pedir concordância genérica (web
   assert.match(ler('apps/mobile/src/cadastro.tsx'), /rotulo=\{m\.politica\}/);
 });
 
-test('#261: incisos em maiúsculas e "art. 7º"; sem prometer descarte que o código ainda não faz (#264)', () => {
+test('#261: incisos em maiúsculas e "art. 7º"', () => {
   assert.doesNotMatch(pagina, /art\. 7,|ix e vi/);
-  for (const inicio of ['Identificador de rede', 'Mensagens de suporte']) {
+});
+
+test('#264 item 3: base legal e o prazo real de sessões, contadores, suporte, denúncias e decisões de moderação, tirados do código', () => {
+  const prazo = (inicio) => {
     const linha = pagina.split('\n').find((l) => l.trim().startsWith(`<tr><td>${inicio}`));
-    assert.match(linha, /<td>Guardados enquanto forem necessários para segurança, atendimento e moderação[^<]*<\/td><\/tr>$/, inicio);
-    assert.doesNotMatch(linha.slice(linha.lastIndexOf('<td>')), /\d+ (dias|horas|minutos?)|apagado/, `${inicio}: sem prazo nem descarte prometido`);
-  }
+    assert.ok(linha, inicio);
+    return { base: linha.split('<td>')[3], prazo: linha.slice(linha.lastIndexOf('<td>')) };
+  };
+  const limpeza = ler('src/servidor/estudio/limpeza.ts');
+  const origem = ler('src/servidor/acesso/origem.ts');
+  const conta = ler('src/servidor/privacidade/conta.ts');
+
+  // Sessões: 8 h com conta, 24 h na visita; as vencidas saem na limpeza de hora em hora (#280).
+  assert.match(origem, /export const duracaoSessao = 8 \* 60 \* 60;/);
+  assert.match(origem, /export const duracaoSessaoVisitante = 24 \* 60 \* 60;/);
+  assert.match(limpeza, /banco\.sessao\.deleteMany\(\{ where: \{ expiraEm: \{ lte: agora \} \} \}\)/);
+  assert.match(prazo('Sessões de login').prazo, /Cada sessão vale 8 horas \(24 horas na visita sem conta\)\. Sai quando você sai da conta, quando a conta é excluída ou, depois de vencer, na limpeza automática de hora em hora/);
+
+  // Contadores de limite (HMAC da rede ou do e-mail): saem quando a maior janela (24 h, hoje) termina.
+  assert.match(limpeza, /const UM_DIA_MS = 24 \* 60 \* 60_000;/);
+  assert.match(limpeza, /banco\.tentativaLogin\.deleteMany\(/);
+  const rede = prazo('Identificador de rede');
+  assert.match(rede.base, /art\. 7º, IX e VI/);
+  assert.match(rede.prazo, /Cada contador vale pela janela do seu limite \(no máximo 24 horas\) e é apagado na limpeza automática de hora em hora/);
+
+  // Suporte, denúncias e decisões: nenhum código apaga; o texto diz isso, sem prometer descarte.
+  for (const modelo of ['atendimento', 'denuncia', 'decisaoModeracao']) assert.doesNotMatch(limpeza, new RegExp(`\\.${modelo}\\.delete`), modelo);
+  assert.doesNotMatch(conta, /decisaoModeracao/, 'a exclusão da conta não toca a decisão de moderação');
+  assert.match(conta, /alvo: "retirado-" \+ relato\.id/, 'a denúncia sobre o perfil ou a trilha perde o endereço público');
+  const suporte = prazo('Mensagens de suporte');
+  assert.match(suporte.base, /art\. 7º, IX e VI/);
+  assert.match(suporte.prazo, /Sem prazo definido: hoje não há exclusão automática\./);
+  assert.match(suporte.prazo, /a decisão de moderação continua guardada com o identificador do perfil ou da trilha/);
+  assert.doesNotMatch(suporte.prazo, /\d+ (dias|horas|minutos?)|apagad/, 'sem prometer descarte que o código não faz');
 });
 
 test('#263: o aceite de IA (web e app, texto do contrato) diz que os dados vão à OpenAI, nos Estados Unidos', () => {
