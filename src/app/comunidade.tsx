@@ -188,6 +188,31 @@ export function useAcoesDeCartao({ logado, setCartoes, aoAdicionado, aoAbrir, an
   const entrarEVoltar = useEntrarEVoltar();
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [aviso, avisar] = useAvisoDoApp();
+  // Um envio de curtida por cartão: o estado que a pessoa quer agora e o de antes do primeiro toque (para voltar no erro).
+  const envios = useRef(new Map<string, { desejado: boolean; antes: { valeuMeu: boolean; valeus: number } }>());
+  async function enviarCurtida(codigo: string, nomeDono: string): Promise<void> {
+    const envio = envios.current.get(codigo);
+    if (!envio) return;
+    try {
+      const r = await cliente.valeu(codigo, envio.desejado);
+      if (envio.desejado !== r.valeuMeu) {
+        // O servidor confirmou este estado: se o reenvio falhar, é a ele que a tela volta (não ao de antes do primeiro toque).
+        envio.antes = { valeuMeu: r.valeuMeu, valeus: r.valeus };
+        return enviarCurtida(codigo, nomeDono);
+      }
+      envios.current.delete(codigo);
+      setCartoes((atual) => (atual.codigo === codigo ? { ...atual, valeuMeu: r.valeuMeu, valeus: r.valeus } : atual));
+      // Toda vez, o aviso do próprio app (com papel de status: o leitor de tela também ouve), com o estado confirmado.
+      avisar(r.valeuMeu ? c.valeuAviso(nomeDono.trim().split(/\s+/)[0] ?? nomeDono) : c.valeuRetiradoAviso, null);
+    } catch (falha) {
+      envios.current.delete(codigo);
+      setCartoes((atual) => (atual.codigo === codigo ? { ...atual, valeuMeu: envio.antes.valeuMeu, valeus: envio.antes.valeus } : atual));
+      const erro = codigoDoErro(falha);
+      if (erro === 'nao_autenticado') return entrarEVoltar('/explorar');
+      // Spec 10, Curtir (#204): o motivo vai no aviso do app, visível e com papel de status, com o texto da curtida, como no app.
+      avisar(erro === 'limite_comunidade' ? c.valeuLimite : erro === 'compartilhar_visitante' ? c.valeuContaTemporaria : c.valeuErroRede);
+    }
+  }
   const acoes: AcoesCartao = {
     logado,
     ocupado,
@@ -213,18 +238,12 @@ export function useAcoesDeCartao({ logado, setCartoes, aoAdicionado, aoAbrir, an
       if (ativo) void tocaSons.tocarEfeito('valeu');
       // Otimista: muda na hora e desfaz se falhar.
       setCartoes((atual) => (atual.codigo === cartao.codigo ? { ...atual, valeuMeu: ativo, valeus: Math.max(0, atual.valeus + (ativo ? 1 : -1)) } : atual));
-      try {
-        const r = await cliente.valeu(cartao.codigo, ativo);
-        setCartoes((atual) => (atual.codigo === cartao.codigo ? { ...atual, valeuMeu: r.valeuMeu, valeus: r.valeus } : atual));
-        // Toda vez, o aviso do próprio app (com papel de status: o leitor de tela também ouve).
-        avisar(ativo ? c.valeuAviso(cartao.dono.nome.trim().split(/\s+/)[0] ?? cartao.dono.nome) : c.valeuRetiradoAviso, null);
-      } catch (falha) {
-        setCartoes((atual) => (atual.codigo === cartao.codigo ? { ...atual, valeuMeu: cartao.valeuMeu, valeus: cartao.valeus } : atual));
-        const codigo = codigoDoErro(falha);
-        if (codigo === 'nao_autenticado') return entrarEVoltar('/explorar');
-        // Spec 10, Curtir (#204): o motivo vai no aviso do app, visível e com papel de status, com o texto da curtida, como no app.
-        avisar(codigo === 'limite_comunidade' ? c.valeuLimite : codigo === 'compartilhar_visitante' ? c.valeuContaTemporaria : c.valeuErroRede);
-      }
+      // Toques rápidos: vale o último estado (spec 10, #203). Com um envio em andamento, guarda o desejado e o envio em curso
+      // manda de novo se a resposta ainda for diferente, como no app; nenhuma resposta antiga sobrescreve o último toque.
+      const envio = envios.current.get(cartao.codigo);
+      if (envio) { envio.desejado = ativo; return; }
+      envios.current.set(cartao.codigo, { desejado: ativo, antes: { valeuMeu: Boolean(cartao.valeuMeu), valeus: cartao.valeus } });
+      await enviarCurtida(cartao.codigo, cartao.dono.nome);
     },
     async compartilhar(cartao) {
       const url = urlDoLink(cartao.codigo);

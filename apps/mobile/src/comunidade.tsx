@@ -485,7 +485,12 @@ export function useAcoesDeCartao({ cliente, setCartoes, removerCartao, aoBloquea
     const pedido = envio.desejado;
     try {
       const r = await cliente.valeu(codigo, pedido);
-      if (envio.desejado !== r.valeuMeu) { await enviarCurtida(codigo); return; }
+      if (envio.desejado !== r.valeuMeu) {
+        // O servidor confirmou este estado: se o reenvio falhar, é a ele que a tela volta (não ao de antes do primeiro toque).
+        envio.antes = { valeuMeu: r.valeuMeu, valeus: r.valeus };
+        await enviarCurtida(codigo);
+        return;
+      }
       envios.current.delete(codigo);
       setCartoes((atual) => (atual.codigo === codigo ? { ...atual, valeuMeu: r.valeuMeu, valeus: r.valeus } : atual));
     } catch (falha) {
