@@ -2061,7 +2061,7 @@ function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirL
       {nos.length > 0 ? (
         <Caminho nos={nos} stu={falaStu} ocupado={ocupado} abrindo={abrindo} liberadas={liberadas} rolarPara={rolarPara}
           recemConcluida={tela.concluida ?? null}
-          aoAbrir={(no) => abrirLicao(no.id)} />
+          aoAbrir={(no) => abrirLicao(no.id)} aoRetomarPreparo={plano.preparo === 'interrompido' ? retomar : undefined} />
       ) : (
         <div className="trilha-vazia">
           <EstadoVazio>{mensagens.trilha.semLicoes}</EstadoVazio>

@@ -227,5 +227,18 @@ test('mapa web acompanha o preparo, oferece retomada e não anuncia conclusão c
   assert.match(web, /acompanharPreparo\(emPreparo, cliente\.obterPlano/);
   assert.match(web, /plano\.preparo === 'interrompido' && <Botao[^>]+onClick=\{retomar\}/);
   assert.match(web, /nos\.length > 0 && !proximo && !plano\.preparo/);
-  assert.match(ler('src/ui/caminho.tsx'), /if \(nos\[indice\]\.emPreparo\) return "Esta lição está em preparo\."/);
+  assert.match(ler('src/ui/caminho.tsx'), /if \(nos\[indice\]\.emPreparo\) return preparoParado \? textosPreparo\.licaoParada : textosPreparo\.licaoEmPreparo;/);
+});
+
+test('X21: com o preparo interrompido, o balão da lição em preparo diz que parou e oferece a mesma retomada do topo', () => {
+  const web = ler('src/app/estudo.tsx');
+  const caminho = ler('src/ui/caminho.tsx');
+  const textos = ler('packages/contratos/src/preparo-licoes.ts');
+  assert.match(textos, /licaoEmPreparo: 'Esta lição está em preparo\.',/);
+  assert.match(textos, /licaoParada: 'O preparo desta lição parou\. Use "Retomar preparo" para continuar\.',/);
+  // O estado vem do que o mapa já sabe (plano.preparo) e a ação é o mesmo retomar do topo: nenhuma lógica nova de preparo.
+  assert.match(web, /aoRetomarPreparo=\{plano\.preparo === 'interrompido' \? retomar : undefined\}/);
+  assert.match(caminho, /\{explicar\(nos, indice, Boolean\(aoRetomarPreparo\)\)\}/);
+  assert.match(caminho, /\{no\.emPreparo && aoRetomarPreparo && \(\s*<Botao disabled=\{ocupado\} onClick=\{\(\) => \{ setAberto\(null\); aoRetomarPreparo\(\); \}\}>\{textosPreparo\.retomar\}<\/Botao>/);
+  assert.doesNotMatch(caminho, /"Esta lição está em preparo\."/, 'o texto mora no contrato');
 });

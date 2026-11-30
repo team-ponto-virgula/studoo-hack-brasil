@@ -4,6 +4,9 @@ export const textosPreparo = {
   gerando: 'As próximas lições estão em preparo.',
   interrompido: 'O preparo das próximas lições foi interrompido. As lições prontas continuam disponíveis.',
   retomar: 'Retomar preparo',
+  /** O balão da lição que ainda não ficou pronta, no mapa (X21): em preparo, ou parada junto com o preparo das próximas. */
+  licaoEmPreparo: 'Esta lição está em preparo.',
+  licaoParada: 'O preparo desta lição parou. Use "Retomar preparo" para continuar.',
 };
 
 /** Atualiza apenas o mapa aberto, sem sobrepor consultas em conexões lentas. */
