@@ -190,6 +190,12 @@ export default async function PaginaPrivacidade() {
         adicionaram continuam com elas, sem o seu nome. Se você entrou com a Apple, o Studoo também solicita a revogação
         da autorização na Apple. Pedidos já enviados aos serviços de IA seguem a política de cada um.
       </p>
+      <p>
+        Para receber uma cópia dos seus dados (acesso e portabilidade, art. 18, II e V), entre no site e use Perfil,
+        Privacidade e dados, Baixar meus dados. O arquivo sai na hora, em JSON, com a sua conta, o perfil, o aceite da IA, as
+        trilhas, o progresso, os materiais e as publicações. Ele não traz dados de outras pessoas. Pelo app do celular, use
+        o site ou peça por {email}.
+      </p>
 
       <h2>Contato</h2>
       <p>Dúvidas ou pedidos sobre seus dados: {email}.</p>

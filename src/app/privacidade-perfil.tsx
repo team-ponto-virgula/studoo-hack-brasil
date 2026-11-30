@@ -4,7 +4,7 @@
  * "Privacidade e dados" no Perfil (revisão Apple): o aceite de IA de terceiros (ver quem recebe, parar ou permitir) e, na seção
  * "Conta", depois de "Sair", "Excluir conta" (5.1.1(v)), que apaga no ato depois de a pessoa digitar EXCLUIR numa folha do
  * Studoo. A política de privacidade do Studoo mora só em "Ajuda" (spec 16, item 19). O app tem o mesmo, com os mesmos textos
- * (`mensagens.privacidade`).
+ * (`mensagens.privacidade`), menos "Baixar meus dados" (#262), que por ora é só da web.
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { CONFIRMACAO_EXCLUSAO, confirmacaoExclusaoValida, type EstadoPrivacidade } from '@studoo/contratos/privacidade';
@@ -80,6 +80,7 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
   const [estado, setEstado] = useState<EstadoPrivacidade | null>(null);
   const [verQuem, setVerQuem] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [baixando, setBaixando] = useState(false);
   const [aviso, setAviso] = useState('');
 
   useEffect(() => {
@@ -103,6 +104,26 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
     }
   }
 
+  /** LGPD art. 18 (#262): baixa o JSON de `/api/privacidade/exportar` como arquivo, sem sair da tela; o erro aparece no aviso. */
+  async function baixarDados() {
+    setBaixando(true);
+    setAviso('');
+    try {
+      const dados = await cliente.exportarDados();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'studoo-meus-dados.json';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setAviso(t.dadosBaixados);
+    } catch (falha) {
+      setAviso(textoErro(codigoDoErro(falha)));
+    } finally {
+      setBaixando(false);
+    }
+  }
+
   const ia = estado?.consentimentoIa;
   return (
     <section className="perfil-secao" aria-labelledby="perfil-privacidade">
@@ -120,6 +141,7 @@ export function SecaoPrivacidade({ visitante }: { visitante: boolean }) {
         {ia?.necessario && (ia.aceitoEm
           ? <Botao variante="secundario" disabled={ocupado} onClick={() => void mudarAceite(false)}>{t.revogar}</Botao>
           : <Botao variante="secundario" disabled={ocupado} onClick={() => void mudarAceite(true)}>{t.permitirAgora}</Botao>)}
+        <Botao variante="secundario" disabled={baixando} onClick={() => void baixarDados()}>{baixando ? t.baixandoDados : t.baixarDados}</Botao>
       </div>
       <p className="folha-status" role="status" aria-live="polite">{aviso}</p>
     </section>

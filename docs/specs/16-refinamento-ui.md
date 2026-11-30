@@ -196,6 +196,7 @@ Os quatro momentos da demo ficam para o lote 3, com as capturas do Mobile & QA.
 - **Regra:** "Política de privacidade do Studoo" sai da seção "Privacidade e dados" e fica só em "Ajuda". Na seção sobram "Ver quem recebe" (secundário) e "Permitir o uso de IA" ou a chave, conforme o estado.
   - "Ver quem recebe" continua com o link da política de cada provedor (por exemplo, a da OpenAI): é outra política, não repetição;
   - o cartão de aceite da IA continua com o link da política do Studoo, porque faz parte do aceite.
+  - "Baixar meus dados" (secundário, #262, LGPD art. 18) fica na seção e baixa o JSON de `GET /api/privacidade/exportar`; por ora só na web, e no app a política manda usar o site ou o e-mail.
 - **Onde:** as três plataformas.
 
 **20. "Excluir conta" diferente na web e no app**

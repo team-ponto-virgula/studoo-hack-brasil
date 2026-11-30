@@ -417,6 +417,8 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     privacidade: () => solicitar<EstadoPrivacidade>("/privacidade"),
     aceitarIa: (versao: string) => solicitar<EstadoPrivacidade>("/privacidade/consentimento-ia", "POST", { versao }),
     revogarIa: () => solicitar<EstadoPrivacidade>("/privacidade/consentimento-ia", "DELETE"),
+    /** "Baixar meus dados" (LGPD art. 18): o JSON com os dados da própria conta. */
+    exportarDados: () => solicitar<unknown>("/privacidade/exportar"),
     /** Exclui a conta e tudo dela, no ato e em todos os aparelhos (a tela pede para digitar EXCLUIR antes). */
     excluirConta: () => solicitar<null>("/conta", "DELETE", { confirmacao: "EXCLUIR" }),
     enviarMaterial: (arquivo: ArquivoEstudo) => solicitar<MaterialEstudo>('/estudio/materiais', 'POST', arquivo),
