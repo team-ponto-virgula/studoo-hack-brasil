@@ -1,0 +1,48 @@
+# Deploy da produção (studoo-web no Dokploy) a cada push na main, só depois de a Verificação passar nesse mesmo commit.
+# Chama o webhook de deploy do Dokploy (o segredo DOKPLOY_DEPLOY_URL, https://<dokploy>/api/deploy/<token> da aplicação),
+# que baixa a main e publica. Também roda à mão (workflow_dispatch), para republicar a main sem commit novo.
+# Congelamento do Hack Brasil (#140): depois do prazo não há commit na main, então este fluxo não dispara sozinho.
+name: Deploy da produção
+
+on:
+  workflow_run:
+    workflows: [Verificação]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy por vez; um commit mais novo substitui o pedido que ainda não saiu.
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publicar no Dokploy
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DOKPLOY_DEPLOY_URL: ${{ secrets.DOKPLOY_DEPLOY_URL }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      TITULO: ${{ github.event.workflow_run.display_title || 'Deploy manual da main' }}
+    steps:
+      - name: Conferir o segredo
+        run: |
+          if [ -z "$DOKPLOY_DEPLOY_URL" ]; then
+            echo "::error::Falta o segredo DOKPLOY_DEPLOY_URL (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      # O Dokploy confere o evento e o branch como num push do GitHub; o título vira o nome do deploy no painel.
+      - name: Pedir o deploy
+        run: |
+          corpo=$(jq -n --arg sha "$SHA" --arg titulo "$TITULO" '{ref: "refs/heads/main", after: $sha, head_commit: {id: $sha, message: $titulo}}')
+          curl -fsS --max-time 60 -X POST "$DOKPLOY_DEPLOY_URL" \
+            -H 'Content-Type: application/json' -H 'X-GitHub-Event: push' \
+            --data "$corpo"
+          echo
+          echo "Deploy pedido para $SHA: $TITULO"
