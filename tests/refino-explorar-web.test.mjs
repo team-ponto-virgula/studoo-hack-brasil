@@ -133,3 +133,11 @@ test('X14 e X15: a dica da busca cabe a 360 px e o link da marca no topo das pá
   assert.ok(mensagens.comunidade.buscaPlaceholder.length <= 26, mensagens.comunidade.buscaPlaceholder);
   assert.match(readFileSync(resolve('src/app/compartilhar.css'), 'utf8'), /\.pagina-publica__topo > a \{[^}]*min-height: 44px/);
 });
+
+test('L9: no Explorar, os cartões de "Em alta" e de "Novas" saem juntos (Promise.all, na ordem emAlta, novas), não um depois do outro', () => {
+  const fonte = readFileSync(resolve(import.meta.dirname, '../src/servidor/compartilhar/comunidade.ts'), 'utf8');
+  const explorar = fonte.slice(fonte.indexOf('export async function explorar('), fonte.indexOf('export async function perfilPublicoComCartoes('));
+  assert.match(explorar, /const \[emAlta, cartoesNovas\] = await Promise\.all\(\[cartoesDe\(linksEmAlta, quem\), cartoesDe\(novas, quem\)\]\);/);
+  assert.doesNotMatch(explorar, /await cartoesDe\(/, 'nenhum cartoesDe esperado sozinho, em série');
+  assert.match(explorar, /emAlta,\s*novas: cartoesNovas,/, 'o resultado segue com as mesmas chaves');
+});
