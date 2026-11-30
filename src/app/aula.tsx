@@ -102,12 +102,21 @@ type Andamento = {
 };
 const chaveDoAndamento = (id: string) => `studoo.aula.${id}`;
 
+function lerAndamentoGuardado(id: string): (Andamento & { salvoEm: number }) | null {
+  const chave = chaveDoAndamento(id);
+  const salvo = JSON.parse(window.localStorage.getItem(chave) ?? 'null') as (Andamento & { salvoEm: number }) | null;
+  if (salvo && (!Number.isFinite(salvo.salvoEm) || Date.now() - salvo.salvoEm >= 86_400_000)) {
+    window.localStorage.removeItem(chave);
+    return null;
+  }
+  return salvo;
+}
+
 /** Se a lição foi começada e tem andamento guardado neste navegador (menos de um dia): o mapa diz Continuar. */
 export function temAndamento(id: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(id)) ?? 'null') as { salvoEm?: number; passo?: number } | null;
-    return Boolean(salvo && (salvo.passo ?? 0) > 0 && Date.now() - (salvo.salvoEm ?? 0) < 86_400_000);
+    return (lerAndamentoGuardado(id)?.passo ?? 0) > 0;
   } catch {
     return false;
   }
@@ -117,8 +126,13 @@ export function temAndamento(id: string): boolean {
 export function temAndamentoNoPlano(planoId: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    const salvo = Number(window.localStorage.getItem(`studoo.plano.${planoId}`) ?? 0);
-    return salvo > 0 && Date.now() - salvo < 86_400_000;
+    const chave = `studoo.plano.${planoId}`;
+    const bruto = window.localStorage.getItem(chave);
+    if (bruto === null) return false;
+    const salvo = Number(bruto);
+    if (salvo > 0 && Date.now() - salvo < 86_400_000) return true;
+    window.localStorage.removeItem(chave);
+    return false;
   } catch {
     return false;
   }
@@ -141,8 +155,8 @@ function respostaRetomada(exercicio: ExercicioPublico, guardada: string): string
 function lerAndamento(licao: LicaoDetalhe, etapas: EtapaAula[], exercicios: number): Andamento | null {
   if (licao.concluida || typeof window === 'undefined') return null;
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(licao.id)) ?? 'null') as (Andamento & { salvoEm: number }) | null;
-    if (!salvo || Date.now() - salvo.salvoEm > 86_400_000 || salvo.passo <= 0 || salvo.passo >= etapas.length) return null;
+    const salvo = lerAndamentoGuardado(licao.id);
+    if (!salvo || salvo.passo <= 0 || salvo.passo >= etapas.length) return null;
     if ([salvo.respostas, salvo.avaliacoes, salvo.primeiras].some((lista) => !Array.isArray(lista) || lista.length !== exercicios)) return null;
     return { ...salvo, passo: migrarPassoAula(etapas, salvo.passo, salvo.versaoEtapas) };
   } catch {
@@ -156,7 +170,7 @@ function lerAndamento(licao: LicaoDetalhe, etapas: EtapaAula[], exercicios: numb
  */
 function guardarRestanteDaPratica(id: string, restante: number) {
   try {
-    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(id)) ?? 'null') as Andamento | null;
+    const salvo = lerAndamentoGuardado(id);
     if (salvo) window.localStorage.setItem(chaveDoAndamento(id), JSON.stringify({ ...salvo, praticaRestante: restante, salvoEm: Date.now() }));
   } catch {
     // Sem armazenamento: o cronômetro só não continua de onde parou.

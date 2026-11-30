@@ -248,3 +248,35 @@ test('#148: o build do TestFlight sai com os domínios associados (o perfil da A
     else process.env.STUDOO_IOS_DOMINIOS_ASSOCIADOS = anterior;
   }
 });
+
+test('web: ler o e-mail lembrado vencido também remove a chave', () => {
+  const { web, guardados } = moduloDaWeb();
+  guardados.set('studoo.email-do-codigo', lembrancaDoEmail('pessoa@example.com', Date.now() - VALIDADE_EMAIL_LEMBRADO_MS));
+  assert.equal(web.emailDoCodigo(), null);
+  assert.equal(guardados.has('studoo.email-do-codigo'), false);
+});
+
+test('logout web confirmado apaga rascunhos e e-mails da sessão, preservando preferências', async () => {
+  const funcao = ler('src/app/dados-da-sessao.ts').split('\n').slice(1).join('\n').replace('export ', '');
+  const fonte = ler('src/contratos/cliente-web.ts');
+  const logout = fonte.match(/  async logout\(\) \{[\s\S]*?\n  \},/)[0];
+  const codigo = ts.transpileModule(`${funcao}\nexports.sair = ({ ${logout} }).logout;`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const chaves = { 'studoo.aula.um': 'rascunho', 'studoo.aula.dois': 'resposta', 'studoo.plano.um': '123', 'studoo.email-do-codigo': 'email', 'studoo.som': 'ligado' };
+  const localStorage = Object.defineProperty(chaves, 'removeItem', { value: chave => { delete chaves[chave]; } });
+  const aba = new Map([['studoo.recuperar.email', 'email']]);
+  const sessao = Promise.withResolvers();
+  const exports = {};
+  runInNewContext(codigo, {
+    exports, localStorage, sessionStorage: { removeItem: chave => aba.delete(chave) },
+    esquecerEmailDoCodigo: () => localStorage.removeItem('studoo.email-do-codigo'),
+    cliente: { logout: () => sessao.promise },
+  });
+  const saindo = exports.sair();
+  assert.equal(Object.keys(chaves).length, 5);
+  sessao.resolve({ ok: true });
+  await saindo;
+  assert.deepEqual(Object.keys(chaves), ['studoo.som']);
+  assert.equal(aba.size, 0);
+});

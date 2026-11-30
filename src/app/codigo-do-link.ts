@@ -25,7 +25,12 @@ export function lembrarEmailDoCodigo(email: string) {
 }
 
 export function emailDoCodigo(): string | null {
-  try { return emailDaLembranca(localStorage.getItem(CHAVE)); } catch { return null; }
+  try {
+    const salvo = localStorage.getItem(CHAVE);
+    const email = emailDaLembranca(salvo);
+    if (salvo !== null && email === null) esquecerEmailDoCodigo();
+    return email;
+  } catch { return null; }
 }
 
 export function esquecerEmailDoCodigo() {
