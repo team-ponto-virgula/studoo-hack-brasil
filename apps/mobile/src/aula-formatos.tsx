@@ -197,7 +197,7 @@ function Chip({ rotulo, acao, icone, destaque = false, grande = false, nomeAcess
   );
 }
 
-export function BotoesOuvir({ fala }: { fala: Fala }) {
+export function BotoesOuvir({ fala, falarNaPrevia = false }: { fala: Fala; falarNaPrevia?: boolean }) {
   const [tocando, tocar, semVoz] = useTocando(fala);
   return (
     <View style={{ gap: 6 }}>
@@ -205,6 +205,7 @@ export function BotoesOuvir({ fala }: { fala: Fala }) {
         <Chip rotulo={tocando === 'normal' ? t.audio.tocando : t.audio.ouvir} icone="som" destaque nomeAcessivel={t.audio.ouvirFrase(fala.texto)}
           acao={() => tocar(false)} />
         <Chip rotulo={tocando === 'devagar' ? t.audio.tocando : t.audio.devagar} nomeAcessivel={t.audio.ouvirDevagar(fala.texto)} acao={() => tocar(true)} />
+        {falarNaPrevia && <BotaoFalar fala={fala} />}
       </View>
       {/* Como na web: sem voz para a frase no aparelho, o aviso aparece no lugar do silêncio. */}
       {semVoz && <Text accessibilityLiveRegion="polite" style={formatos.avisoSemVoz}>{t.audio.semVozFrase}</Text>}
@@ -496,8 +497,8 @@ export function Falas({ falas }: { falas: Fala[] }) {
           <Text selectable style={formatos.falaTexto}>{fala.texto}</Text>
           {fala.pronuncia && <Text accessibilityLabel={`${t.audio.pronuncia}: ${fala.pronuncia}`} style={formatos.pronuncia}>{fala.pronuncia}</Text>}
           {fala.traducao && <Text style={estilos.legenda}>{fala.traducao}</Text>}
-          <BotoesOuvir fala={fala} />
-          <View style={formatos.ouvir}><BotaoFalar fala={fala} /></View>
+          <BotoesOuvir fala={fala} falarNaPrevia={Platform.OS === 'web'} />
+          {Platform.OS !== 'web' && <View style={formatos.ouvir}><BotaoFalar fala={fala} /></View>}
         </View>
       ))}
     </View>

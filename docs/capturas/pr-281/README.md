@@ -8,3 +8,5 @@ Capturas do bloco de pronúncia real em Chromium, com uma frase sintética. A AP
 | 360 × 800 | [Web](web-360.png) | [App](app-360.png) |
 
 O aviso e a política aparecem antes de qualquer toque. Nas duas versões, `aria-describedby` do botão aponta para o aviso. O reconhecimento não foi iniciado durante as capturas.
+
+Os três controles aparecem na mesma linha nos dois tamanhos. No Chromium, a coordenada superior dos três botões foi 202 px na web e 200 px na prévia do app em ambas as dimensões.

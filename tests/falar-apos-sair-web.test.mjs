@@ -112,6 +112,7 @@ test('Falar descreve o possível envio remoto e mostra o link da política antes
 
 test('a prévia web do app associa o mesmo aviso ao botão e liga à política pública', () => {
   const app = readFileSync(new URL('../apps/mobile/src/aula-formatos.tsx', import.meta.url), 'utf8');
+  assert.match(app, /function BotoesOuvir[\s\S]*?<View style=\{formatos\.ouvir\}>[\s\S]*?t\.audio\.ouvirDevagar[^\n]*\n\s*\{falarNaPrevia && <BotaoFalar fala=\{fala\} \/>\}\s*<\/View>/);
   const trechos = ['Chip', 'politicaDaPrevia', 'FalarNoNavegador'].map(nome =>
     app.match(new RegExp(`function ${nome}\\([\\s\\S]*?\\n\\}(?=\\n)`))[0]);
   const codigo = ts.transpileModule(`${trechos.join('\n')}\nexports.Falar = FalarNoNavegador;`, {
