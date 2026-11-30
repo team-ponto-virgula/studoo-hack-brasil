@@ -1,0 +1,71 @@
+# Envia ao TestFlight o .ipa de um build de loja (build-loja.yml), com a chave de API individual do App Store Connect.
+# Roda à mão: informe o número do run do build de loja. O processamento, os grupos e a Beta App Review ficam no App Store Connect.
+# Segredos: EXPO_TOKEN (organização studoo), ASC_KEY_P8 (conteúdo do AuthKey_*.p8) e ASC_KEY_ID.
+name: Enviar ao TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_do_build:
+        description: Número do run do "Build de loja" que gerou o .ipa
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: testflight-envio
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    name: Enviar o .ipa
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      EXPO_ASC_INDIVIDUAL_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+    steps:
+      - name: Conferir os segredos
+        run: |
+          for nome in EXPO_TOKEN ASC_KEY_P8 EXPO_ASC_INDIVIDUAL_KEY_ID; do
+            if [ -z "${!nome}" ]; then echo "::error::Falta o segredo de $nome."; exit 1; fi
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: studoo-ios-*
+          merge-multiple: true
+          run-id: ${{ inputs.run_do_build }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ipa
+
+      - name: Chave da Apple fora do repositório
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "EXPO_ASC_INDIVIDUAL_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Enviar (perfil testflight-individual)
+        working-directory: apps/mobile
+        run: |
+          ipa=$(ls "$RUNNER_TEMP"/ipa/*.ipa | head -1)
+          npx eas-cli@latest submit --platform ios --profile testflight-individual --path "$ipa" --non-interactive --no-auto-testflight-setup
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
