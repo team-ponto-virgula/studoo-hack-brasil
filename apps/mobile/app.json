@@ -25,7 +25,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "O Studoo usa o microfone para gravar a sua explicação em voz alta, transcrever e revisar o que você disse.",
+          "microphonePermission": "O Studoo usa o microfone para gravar sua explicação, conferir sua pronúncia e conversar ao vivo com o Stu.",
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
@@ -35,7 +35,7 @@
         {
           "cameraPermission": "O Studoo usa a câmera para fotografar o seu material de estudo e a foto do perfil ou da capa da trilha.",
           "photosPermission": "O Studoo usa as suas fotos para escolher o material de estudo e a foto do perfil ou da capa da trilha.",
-          "microphonePermission": "O Studoo usa o microfone para gravar a sua explicação em voz alta, transcrever e revisar o que você disse."
+          "microphonePermission": "O Studoo usa o microfone para gravar sua explicação, conferir sua pronúncia e conversar ao vivo com o Stu."
         }
       ],
       "expo-image",
