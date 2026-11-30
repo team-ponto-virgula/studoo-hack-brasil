@@ -102,6 +102,12 @@ test('embaixo: "Prefere não instalar? Experimentar sem conta" (app) e o link da
   assert.match(html, /<h1 class="baixar__titulo">Baixe o Studoo<\/h1>/);
 });
 
+test('X2: os links do rodapé (Experimentar sem conta e a política) têm alvo de toque de 44 px de altura', () => {
+  const regra = ler('src/app/baixar/baixar.css').match(/\.baixar__rodape a \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(regra, /display:\s*inline-flex/);
+  assert.match(regra, /min-height:\s*44px/);
+});
+
 test('metadados: "Baixar o Studoo", descrição com Android e iPhone, indexável só no domínio da apresentação', () => {
   assert.equal(textos.baixar.tituloMeta, 'Baixar o Studoo');
   assert.match(textos.baixar.descricao, /Android/);
