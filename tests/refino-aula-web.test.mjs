@@ -29,6 +29,31 @@ test('X1: o marcador [1] da fonte tem alvo de toque de 44 × 44 px sem mudar o d
   assert.doesNotMatch(area, /background|border|box-shadow/, 'a área não aparece');
 });
 
+test('X7: a pílula "Ver mais abaixo" tem alvo de toque de 44 px de altura sem mudar o desenho (área invisível centrada)', () => {
+  const pilula = regra(css, '.aula-mais-abaixo');
+  assert.match(pilula, /position: relative;/);
+  assert.match(pilula, /min-height: 32px;/, 'o desenho continua com 32 px de altura');
+  const area = regra(css, '.aula-mais-abaixo::after');
+  assert.match(area, /content: '';/);
+  assert.match(area, /position: absolute;/);
+  assert.match(area, /height: max\(100%, 44px\);/);
+  assert.match(area, /transform: translate\(-50%, -50%\);/);
+  assert.doesNotMatch(area, /background|border|box-shadow/, 'a área não aparece');
+});
+
+test('X11: depois do erro, a ordem visual das ações é a do DOM (e do Tab) em todas as larguras: "Ver outro jeito", "Tentar de novo", "Pular por agora"', () => {
+  const acoes = aula.slice(aula.indexOf('<div className="aula-rodape__acoes">'));
+  const ordem = ['mensagens.estudio.verPonte', 't.tentarDeNovo', '{avaliacao && !avaliacao.correta && acao}'].map((trecho) => acoes.indexOf(trecho));
+  assert.ok(ordem.every((posicao, i) => posicao > 0 && (i === 0 || posicao > ordem[i - 1])), 'no DOM, o principal vem primeiro');
+  // No computador, o order: -1 do botão de texto (estudio.css) e o order: 1 do principal invertiam a fileira; no erro, as ações voltam à ordem do DOM.
+  // No celular, o principal fica na linha de cima, que é onde o DOM já o põe.
+  assert.doesNotMatch(css, /\.aula-rodape\[data-retorno='errada'\] \.aula-rodape__acoes > \.botao--primario \{ order: 1; \}/);
+  const computador = css.slice(css.indexOf('@media (min-width: 768px)'), css.indexOf('.aula-rodape__acoes > .botao { min-width'));
+  assert.match(computador, /\.aula-rodape\[data-retorno='errada'\] \.aula-rodape__acoes > \.botao \{ order: 0; \}/);
+  assert.match(ler('src/app/estudio.css'), /\.aula-rodape__acoes > \.botao--texto \{[^}]*order: -1;/, 'a regra que pedia o reset continua lá');
+  assert.doesNotMatch(css, /\.aula-rodape__acoes[^{]*\{[^}]*(row-reverse|column-reverse)/);
+});
+
 test('item 4: o Conceito e o Exemplo (fora do "Resolva comigo") medem a folga; o miolo recebe data-folga; o Stu só entra no Exemplo, acima do cartão, decorativo', () => {
   assert.match(aula, /useFolgaDaEtapa\(etapa\.tipo === 'conceito' \|\| \(etapa\.tipo === 'exemplo' && !resolva\.ativo\)\)/);
   assert.match(aula, /<div className="aula-miolo" key=\{`\$\{passo\}-\$\{rodadaDeOpcoes\}`\} ref=\{refDoMiolo\} data-folga=\{folga \|\| undefined\}(?: data-voltando=\{etapaVista\.voltando \|\| undefined\})?>/);

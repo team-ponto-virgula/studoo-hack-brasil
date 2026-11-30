@@ -303,7 +303,9 @@
   .aula-rodape[data-retorno] .aula-retorno { flex: 1 1 420px; min-width: 320px; }
   .aula-rodape[data-retorno] .aula-retorno h2 { white-space: nowrap; }
   .aula-rodape[data-retorno] .aula-rodape__acoes { flex-wrap: nowrap; flex: none; gap: 8px; }
-  .aula-rodape[data-retorno='errada'] .aula-rodape__acoes > .botao--primario { order: 1; }
+  /* X11: a ordem visual é a do DOM e do Tab, como no celular e no app: "Ver outro jeito", "Tentar de novo", "Pular por agora".
+     Sem isto, o order: -1 do botão de texto (estudio.css) e o do principal invertiam a fileira. */
+  .aula-rodape[data-retorno='errada'] .aula-rodape__acoes > .botao { order: 0; }
   .aula-rodape[data-retorno] .aula-rodape__acoes > .botao { white-space: nowrap; min-width: auto; padding-inline: 14px; }
 }
 .aula-rodape__acoes > .botao { min-width: min(100%, 9rem); min-height: 44px; font-weight: 900; }
@@ -400,9 +402,20 @@
 }
 
 /* "Mais abaixo": a primeira linha do rodapé quando há conteúdo atrás dele (não cobre nada do exercício). */
-.aula-mais-abaixo { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 32px; margin: -6px auto 8px;
+.aula-mais-abaixo { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 32px; margin: -6px auto 8px;
   padding: 4px 14px; border: 2px solid var(--gelo); border-radius: 999px; background: var(--fundo); color: var(--tinta); font: inherit;
   font-size: 0.875rem; font-weight: 800; box-shadow: 0 2px 0 var(--gelo); cursor: pointer; }
+/* X7: o desenho fica com 32 px de altura; o toque vale numa área invisível de 44 px de altura centrada na pílula (alvo de 44 px
+   do projeto, como o marcador da fonte). Os 8 px de margem embaixo comportam os 6 px a mais, sem chegar às ações. O app já tem a área por hitSlop. */
+.aula-mais-abaixo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
 /* Reforço ou "Explique" abertos: o rodapé fica com uma linha só, o ícone e o título (um acerto dado com o "Explique"
    aberto ainda diz "Mandou bem!"), e as ações; o texto longo do retorno sai para não cobrir o cartão. */
 .aula-rodape[data-compacto] .aula-retorno { gap: 10px; align-items: center; }
