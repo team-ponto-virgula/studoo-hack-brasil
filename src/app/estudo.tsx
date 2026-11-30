@@ -1,6 +1,6 @@
 'use client';
 
-import { acompanharPreparo, assuntoDaLicao, textosPreparo } from '@studoo/contratos';
+import { acompanharPreparo, assuntoDaLicao, falaDePreparoNoMapa, textosPreparo } from '@studoo/contratos';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -1969,7 +1969,7 @@ function montarTrilha(plano: PlanoDetalhe) {
   return { nos, proximo };
 }
 
-function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar, retencao, retomarPrimeiroEstudo }: {
+export function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirLicao, novoPlano, compartilhar, configurar, retencao, retomarPrimeiroEstudo }: {
   retomar: () => void;
   tela: TelaPlano;
   /** O selo de sincronia, que no celular (até 767 px) sai da barra da marca e fica no cabeçalho da trilha (spec 16, item 15). */
@@ -1991,8 +1991,8 @@ function Plano({ retomar, tela, selo, ocupado, abrindo, precarregarLicao, abrirL
   // Ao abrir (ou recarregar), a tela vai até a lição atual; na volta de uma lição, até a liberada.
   const rolarPara = origem ? liberadas[0] ?? proximo?.no.id ?? origem : proximo?.no.id ?? null;
   const concluidas = nos.filter((no) => no.estado === 'concluida').length;
-  let falaStu: string = mensagens.trilha.stuMeio;
-  if (!proximo) falaStu = plano.preparo ? textosPreparo[plano.preparo] : mensagens.trilha.stuFim;
+  let falaStu: string | undefined = mensagens.trilha.stuMeio;
+  if (!proximo) falaStu = plano.preparo ? falaDePreparoNoMapa(plano.preparo) : mensagens.trilha.stuFim;
   else if (concluidas === 0 && proximo.no.andamento) falaStu = mensagens.trilha.stuInicioEmAndamento;
   else if (concluidas === 0) falaStu = mensagens.trilha.stuInicio;
 

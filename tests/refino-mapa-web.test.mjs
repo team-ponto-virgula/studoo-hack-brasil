@@ -20,6 +20,27 @@ const { Desenho } = await import('../src/ui/mundo.tsx');
 const { desenhosMundo } = await import('../src/ui/mundo-desenhos.ts');
 const { cabecalhoComMapaPorBaixo } = await import('../src/app/cabecalho-preso.ts');
 
+test('X20: depois da primeira lição, a interrupção aparece uma vez, junto de Retomar preparo', async () => {
+  const { Plano } = await import('../src/app/estudo.tsx');
+  const { textosPreparo } = await import('@studoo/contratos');
+  const progresso = { concluidas: 1, total: 2 };
+  const plano = { id: 'desenho', titulo: 'Desenho', objetivo: 'Desenhar', progresso, fluxos: [{
+    proximaLicaoId: null, licoes: [{ id: '1', titulo: 'Traços', concluida: true }, { id: '2', titulo: 'Formas', emPreparo: true }],
+  }] };
+  const renderizar = (preparo) => renderToStaticMarkup(createElement(Plano, { tela: { tipo: 'plano', plano: { ...plano, preparo }, concluida: '1' } }));
+  const html = renderizar('interrompido');
+  assert.equal(html.split(textosPreparo.interrompido).length - 1, 1);
+  assert.ok(html.includes(`<p role="status">${textosPreparo.interrompido}</p>`));
+  assert.ok(html.includes(`>${textosPreparo.retomar}</button>`));
+  assert.match(renderizar('gerando'), /class="caminho-inicio__fala"/);
+});
+
+test('X20: o balão de orientação que permanece no mapa fica à frente da fita', () => {
+  const css = ler('src/app/fita-trilha.css');
+  const camada = (classe) => Number(css.match(new RegExp(`\\.${classe} \\{[^}]*z-index: (\\d+)`))?.[1] ?? 0);
+  assert.ok(camada('caminho-inicio__conteudo') > camada('caminho-fita'));
+});
+
 /** Todos os .css de src/, com o caminho relativo à raiz. */
 function folhasDeEstilo(pasta = 'src') {
   return readdirSync(join(raiz, pasta), { withFileTypes: true }).flatMap((entrada) => {

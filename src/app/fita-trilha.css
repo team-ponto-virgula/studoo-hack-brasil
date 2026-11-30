@@ -213,6 +213,7 @@
   background: none;
 }
 .estudo .caminho[data-comeco-atual] .caminho-inicio { padding-bottom: 64px; }
+.estudo .caminho .caminho-inicio__conteudo { z-index: 2; }
 .estudo .caminho .caminho-inicio__conteudo--placa { align-items: center; margin: 0; }
 .estudo .caminho .caminho-placa {
   max-width: none;
