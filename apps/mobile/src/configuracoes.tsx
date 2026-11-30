@@ -35,6 +35,19 @@ import type { NomeIcone } from './trilha';
 const k = mensagens.configuracoes;
 
 type CampoDaTela = 'titulo' | 'descricao' | 'tema' | 'capa';
+type CampoDeTexto = 'titulo' | 'descricao';
+const filasDeConfiguracoes = new WeakMap<ClienteNativo, Map<string, Promise<void>>>();
+
+function enfileirarConfiguracao<T>(cliente: ClienteNativo, planoId: string, enviar: () => Promise<T>): Promise<T> {
+  const filas = filasDeConfiguracoes.get(cliente) ?? new Map<string, Promise<void>>();
+  filasDeConfiguracoes.set(cliente, filas);
+  const resposta = (filas.get(planoId) ?? Promise.resolve()).then(enviar);
+  const fim = resposta.then(() => undefined, () => undefined);
+  filas.set(planoId, fim);
+  void fim.then(() => { if (filas.get(planoId) === fim) filas.delete(planoId); });
+  return resposta;
+}
+
 type Estado = 'livre' | 'salvando' | 'salvo';
 const SEM_ESTADO: Record<CampoDaTela, Estado> = { titulo: 'livre', descricao: 'livre', tema: 'livre', capa: 'livre' };
 
@@ -213,20 +226,43 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
   // tocar em "Voltar" ou na barra de baixo não tira o foco sozinho, como o clique faz na web).
   const montada = useRef(true);
   const atual = useRef({ conf, titulo, descricao });
-  atual.current = { conf, titulo, descricao };
-  const emEnvio = useRef<Partial<Record<CampoDaTela, boolean>>>({});
+  const confirmado = useRef<ConfiguracoesTrilha | null>(null);
+  const ultimoEnvio = useRef(0);
+  const ultimoDoCampo = useRef<Partial<Record<CampoDaTela, number>>>({});
   const relogios = useRef<Partial<Record<CampoDaTela, ReturnType<typeof setTimeout>>>>({});
 
   useEffect(() => {
     let ativo = true;
-    cliente.obterConfiguracoes(planoId).then((dados) => {
-      if (!ativo) return;
-      // Relê ao voltar da folha de compartilhar (versao); os campos em edição ficam como estão.
-      if (!atual.current.conf) { setTitulo(dados.titulo); setDescricao(dados.descricao ?? ''); }
-      setConf(dados);
-    }).catch((falha) => { if (ativo) setErroCarregar(codigoDoErro(falha)); });
+    const envio = ultimoEnvio.current;
+    void Promise.resolve(filasDeConfiguracoes.get(cliente)?.get(planoId))
+      .then(() => ativo ? cliente.obterConfiguracoes(planoId) : undefined).then((dados) => {
+        if (!ativo || !dados || envio !== ultimoEnvio.current) return;
+        // Relê ao voltar da folha de compartilhar; os campos em edição ficam como estão.
+        if (!atual.current.conf) {
+          definirTexto('titulo', dados.titulo);
+          definirTexto('descricao', dados.descricao ?? '');
+        }
+        confirmado.current = dados;
+        definirConfiguracoes(dados);
+      }).catch((falha) => { if (ativo && envio === ultimoEnvio.current) setErroCarregar(codigoDoErro(falha)); });
     return () => { ativo = false; };
   }, [cliente, planoId, versao]);
+
+  function definirConfiguracoes(dados: ConfiguracoesTrilha) {
+    atual.current.conf = dados;
+    if (montada.current) setConf(dados);
+  }
+
+  function definirTexto(campo: CampoDeTexto, texto: string) {
+    atual.current[campo] = texto;
+    if (montada.current) (campo === 'titulo' ? setTitulo : setDescricao)(texto);
+  }
+
+  function editarTexto(campo: CampoDeTexto, texto: string) {
+    definirTexto(campo, texto);
+    marcar(campo, 'livre');
+    setErros((antes) => ({ ...antes, [campo]: undefined }));
+  }
 
   function marcar(campo: CampoDaTela, estado: Estado) {
     clearTimeout(relogios.current[campo]);
@@ -235,38 +271,59 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
     if (estado === 'salvo') relogios.current[campo] = setTimeout(() => marcar(campo, 'livre'), SALVO_VISIVEL_MS);
   }
 
-  async function salvar(campo: CampoDaTela, mudanca: MudancaConfiguracoes): Promise<boolean> {
-    if (emEnvio.current[campo]) return false;
-    emEnvio.current[campo] = true;
+  // Os envios da trilha seguem em ordem mesmo depois de sair das configurações. Só o último publica o retrato completo.
+  function salvar(campo: CampoDaTela, mudanca: MudancaConfiguracoes, enviarFoto?: () => Promise<ConfiguracoesTrilha>) {
+    const envio = ++ultimoEnvio.current;
+    ultimoDoCampo.current[campo] = envio;
+    const texto = campo === 'titulo' || campo === 'descricao' ? atual.current[campo] : undefined;
+    const aindaVale = () => ultimoDoCampo.current[campo] === envio
+      && (campo !== 'titulo' && campo !== 'descricao' || atual.current[campo] === texto);
+    if (atual.current.conf) definirConfiguracoes({ ...atual.current.conf, ...mudanca });
     marcar(campo, 'salvando');
     if (montada.current) setErros((antes) => ({ ...antes, [campo]: undefined }));
-    try {
-      const novo = await cliente.salvarConfiguracoes(planoId, mudanca);
-      aoMudar(novo);
-      if (montada.current) setConf(novo);
-      marcar(campo, 'salvo');
-      // O aviso do app já lê "Capa salva."; nos outros campos, o leitor de tela ouve a frase do campo.
-      if (campo !== 'capa' && montada.current) AccessibilityInfo.announceForAccessibility(k.salvoLeitor[campo]);
-      // Spec 12: salvar um campo alterado toca "salvo" (só se chega aqui com mudança). A capa toca pelo aviso "Capa salva.".
-      if (campo !== 'capa') void tocaSons.tocarEfeito('salvo');
-      return true;
-    } catch (falha) {
-      if (montada.current) setErros((antes) => ({ ...antes, [campo]: textoDoErro(codigoDoErro(falha)) }));
-      marcar(campo, 'livre');
-      return false;
-    } finally {
-      emEnvio.current[campo] = false;
-    }
+    return enfileirarConfiguracao(cliente, planoId, async () => {
+      try {
+        const novo = await (enviarFoto ? enviarFoto() : cliente.salvarConfiguracoes(planoId, mudanca));
+        confirmado.current = novo;
+        if (envio === ultimoEnvio.current) {
+          definirConfiguracoes(novo);
+          aoMudar(novo);
+        }
+        if (aindaVale()) {
+          if (campo === 'titulo' || campo === 'descricao') definirTexto(campo, novo[campo] ?? '');
+          marcar(campo, 'salvo');
+          // O aviso da capa já tem som e leitura; os demais campos confirmam pelo rótulo.
+          if (campo !== 'capa' && montada.current) {
+            AccessibilityInfo.announceForAccessibility(k.salvoLeitor[campo]);
+            void tocaSons.tocarEfeito('salvo');
+          }
+        }
+        return novo;
+      } catch (falha) {
+        const salvo = confirmado.current;
+        if (salvo && envio === ultimoEnvio.current) {
+          definirConfiguracoes(salvo);
+          aoMudar(salvo);
+        }
+        if (aindaVale()) {
+          if (salvo && (campo === 'titulo' || campo === 'descricao')) definirTexto(campo, salvo[campo] ?? '');
+          if (montada.current && !enviarFoto) setErros((antes) => ({ ...antes, [campo]: textoDoErro(codigoDoErro(falha)) }));
+          marcar(campo, 'livre');
+        }
+        if (enviarFoto) throw falha;
+        return null;
+      }
+    });
   }
 
   function sairDoTitulo() {
     const { conf: salvo, titulo: escrito } = atual.current;
     if (!salvo) return;
     const normal = normalizarTituloTrilha(escrito);
-    if (normal === salvo.titulo) { if (montada.current) setTitulo(salvo.titulo); return; }
+    if (normal === salvo.titulo) { definirTexto('titulo', salvo.titulo); return; }
     const motivo = motivoTituloTrilhaInvalido(normal);
     if (motivo) { if (montada.current) setErros((antes) => ({ ...antes, titulo: k.nomeErros[motivo] })); return; }
-    if (montada.current) setTitulo(normal);
+    definirTexto('titulo', normal);
     void salvar('titulo', { titulo: normal });
   }
 
@@ -277,7 +334,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
     if (normal === (salvo.descricao ?? '')) return;
     const motivo = motivoLegendaInvalida(normal);
     if (motivo) { if (montada.current) setErros((antes) => ({ ...antes, descricao: mensagens.comunidade.legendaErros[motivo] })); return; }
-    if (montada.current) setDescricao(normal);
+    definirTexto('descricao', normal);
     void salvar('descricao', { descricao: normal || null });
   }
 
@@ -293,9 +350,9 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
   }
 
   async function enviarFoto(base64: string) {
-    const novo = await cliente.enviarCapa(planoId, base64);
-    aoMudar(novo);
-    if (montada.current) { setConf(novo); setParaRecortar(null); }
+    const novo = await salvar('capa', {}, () => cliente.enviarCapa(planoId, base64));
+    if (!novo || !montada.current) return;
+    setParaRecortar(null);
     // Spec 14: a foto nova fica em revisão; o aviso nunca diz que ela já aparece para os outros.
     avisar(novo.capaModeracao === 'pendente' ? mensagens.seguranca.enviadaParaRevisao : k.capaSalva, { icone: 'check', som: 'salvo' });
   }
@@ -304,6 +361,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
   const aoSair = useRef(() => undefined as void);
   aoSair.current = () => { sairDoTitulo(); sairDaDescricao(); };
   useEffect(() => {
+    montada.current = true;
     const pendentes = relogios.current;
     return () => {
       montada.current = false;
@@ -352,7 +410,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
                 <Pressable testID="configuracoes-capa" accessibilityRole="button" accessibilityLabel={k.trocarCapaRotulo(nomeDaCapa(conf.capa))}
                   disabled={desativado} onPress={() => { Keyboard.dismiss(); setGaleria(true); }}
                   style={({ pressed }) => [confEstilos.previa, pressed && { opacity: 0.9 }]}>
-                  <CapaDaTrilha semente={conf.semente} tema={conf.tema} capa={conf.capa} grande estilo={StyleSheet.absoluteFill} daDona={recebidaDe == null} />
+                  <CapaDaTrilha semente={conf.semente} tema={conf.tema} capa={conf.capa} grande estilo={StyleSheet.absoluteFill} daDona />
                   <View style={confEstilos.trocar}>
                     <Icone nome="imagem" tamanho={18} cor={cores.acaoEscura} traco={2.4} />
                     <Text style={confEstilos.trocarTexto}>{k.trocarCapa}</Text>
@@ -367,7 +425,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
                 <Campo rotulo={k.nomeRotulo} rotuloOculto erroComAlerta testID="configuracoes-nome" value={titulo} maxLength={120} autoComplete="off"
                   autoCapitalize="sentences" returnKeyType="done" submitBehavior="blurAndSubmit" editable={!desativado} erro={erros.titulo}
                   accessibilityHint={erros.titulo ? undefined : k.nomeDica}
-                  onChangeText={(texto) => { setTitulo(texto); if (erros.titulo) setErros((antes) => ({ ...antes, titulo: undefined })); }}
+                  onChangeText={(texto) => editarTexto('titulo', texto)}
                   onBlur={sairDoTitulo} />
                 {/* A dica some enquanto o erro estiver na tela. */}
                 {!erros.titulo && <Text style={confEstilos.dica}>{k.nomeDica}</Text>}
@@ -383,7 +441,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
                 <Campo rotulo={k.descricaoRotulo} rotuloOculto erroComAlerta testID="configuracoes-descricao" value={descricao} multiline numberOfLines={2}
                   maxLength={220} editable={!desativado} erro={erros.descricao} style={confEstilos.descricao}
                   accessibilityHint={`${erros.descricao ? '' : `${k.descricaoDica} `}${mensagens.perfil.resumoContadorLeitor(LIMITES_COMUNIDADE.legendaMax - usados)}`}
-                  onChangeText={(texto) => { setDescricao(texto.replace(/[\r\n]+/g, ' ')); if (erros.descricao) setErros((antes) => ({ ...antes, descricao: undefined })); }}
+                  onChangeText={(texto) => editarTexto('descricao', texto.replace(/[\r\n]+/g, ' '))}
                   onBlur={sairDaDescricao} />
                 {!erros.descricao && <Text style={confEstilos.dica}>{k.descricaoDica}</Text>}
               </View>
@@ -397,7 +455,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
                   {TEMAS.map((tema) => (
                     <Ficha key={tema} papel="radio" rotulo={mensagens.temas[tema]} marcada={temaMarcado === tema}
                       complemento={!conf.tema && tema === conf.temaSugerido ? mensagens.comunidade.temaSugerido : undefined}
-                      aoTocar={() => { if (!desativado && conf.tema !== tema) void salvar('tema', { tema }); }} />
+                      aoTocar={() => { if (!desativado && atual.current.conf?.tema !== tema) void salvar('tema', { tema }); }} />
                   ))}
                 </View>
                 {erros.tema && <ErroDoCampo texto={erros.tema} />}
@@ -432,13 +490,13 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
       </View>
 
       {conf && (
-        <GaleriaDeCapas visivel={galeria} atual={conf.capa} semente={conf.semente} tema={conf.tema} daDona={recebidaDe == null} aoFechar={() => setGaleria(false)}
+        <GaleriaDeCapas visivel={galeria} atual={conf.capa} semente={conf.semente} tema={conf.tema} aoFechar={() => setGaleria(false)}
           // A foto usa a mesma flag da foto do perfil (com o compartilhar ligado).
           aoUsarFoto={compartilhar ? () => (toque ? setOrigemDaFoto(true) : void buscarFoto(false)) : undefined}
           aoEscolher={async (capa) => {
             const salvou = await salvar('capa', { capa });
-            if (salvou) avisar(k.capaSalva, { icone: 'check', som: 'salvo' });
-            return salvou;
+            if (salvou && montada.current) avisar(k.capaSalva, { icone: 'check', som: 'salvo' });
+            return Boolean(salvou);
           }} />
       )}
       <FolhaDeAcoes visivel={origemDaFoto} titulo={k.usarFoto} cancelarRotulo={mensagens.perfil.fotoMenuCancelar} testID="folha-capa-foto"
@@ -473,14 +531,12 @@ function Voltar({ acao }: { acao: () => void }) {
  * prontas, em duas colunas (três a partir de 600 de largura). É um grupo de escolha única: a escolhida tem a borda azul e
  * o visto no canto; escolher salva, mostra o visto na capa nova e fecha a folha em 300 ms.
  */
-function GaleriaDeCapas({ visivel, atual, semente, tema, daDona = false, aoFechar, aoEscolher, aoUsarFoto }: {
+function GaleriaDeCapas({ visivel, atual, semente, tema, aoFechar, aoEscolher, aoUsarFoto }: {
   /** A folha fica montada e só liga e desliga: no iPhone, o que abre depois dela (a galeria de fotos) espera a folha sair. */
   visivel: boolean;
   atual: string | null;
   semente: string;
   tema: Tema | null;
-  /** A trilha da própria pessoa: o "Sua foto" vai com a sessão, como a prévia (em revisão, só a dona vê a foto). */
-  daDona?: boolean;
   aoFechar: () => void;
   /** "Usar uma foto": fecha a folha e abre a escolha da foto. Sem ele (compartilhar desligado), o botão não aparece. */
   aoUsarFoto?: () => void;
@@ -566,7 +622,7 @@ function GaleriaDeCapas({ visivel, atual, semente, tema, daDona = false, aoFecha
                     onPress={() => void escolher(opcao.id)} style={({ pressed }) => [{ width: ladoDaCapa }, confEstilos.opcao, pressed && { opacity: 0.85 }]}>
                     {/* O anel fica por fora do desenho: 2 de gelo; na escolhida, 3 de azul, com o visto no canto. */}
                     <View style={[confEstilos.opcaoAnel, escolhida && confEstilos.opcaoAnelMarcado]}>
-                      <CapaDaTrilha semente={semente} tema={tema} capa={opcao.id} estilo={confEstilos.opcaoCapa} daDona={daDona} />
+                      <CapaDaTrilha semente={semente} tema={tema} capa={opcao.id} estilo={confEstilos.opcaoCapa} daDona />
                       {escolhida && (
                         <View style={confEstilos.visto}><Icone nome="check" tamanho={16} cor="#FFFFFF" traco={3} /></View>
                       )}

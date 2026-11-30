@@ -56,3 +56,40 @@ test('item 10: o título da entrada ao lado do Stu de 72 em 26/32 e, até 320, 2
   assert.match(sessao, /<Titulo foco testID="titulo-entrada" estilo=\{estiloDoTituloComStu\(largura\)\}>/);
   assert.match(sessao, /const STU_DO_TITULO = 72;/);
 });
+
+test('a conclusão no app preserva o último acerto e pode ser reenviada após uma falha transitória', async () => {
+  const fonte = await ler('licao.tsx');
+  const trecho = fonte.match(/  async function avancar\(\) \{[\s\S]*?\n  \}/)[0];
+  const executar = ts.transpileModule(trecho, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  for (const codigo of ['rede', 'falha', 'avaliacao_invalida']) {
+    let passo = 3;
+    let avaliacoes = [{ correta: true }];
+    let removido = false;
+    const envios = [];
+    const contexto = {
+      ocupado: false, posicoesDasEtapas: { current: {} }, posicaoRolagem: { current: 0 }, passo,
+      revisao: null, indice: 1, exercicios: [{}], ultima: true, comprovante: 'comprovante-final',
+      avaliacoes, primeiras: [true], inicio: Date.now(), tentativas: 1, total: 4,
+      autoAvaliacao: null, motivoParaRever: () => null, pontesPorExercicio: {}, ensinou: false,
+      concluir: async comprovante => { envios.push(comprovante); return envios.length === 1 ? codigo : true; },
+      andamentos: { delete: () => { removido = true; } }, licao: { id: 'licao' },
+      setRevisao: () => {}, setAvaliacoes: atualizar => { avaliacoes = atualizar(avaliacoes); },
+      setPasso: novo => { passo = novo; }, ultimoExercicio: () => 2, etapas: [],
+    };
+    const avancar = new Function(...Object.keys(contexto), executar + '; return avancar;')(...Object.values(contexto));
+    await avancar();
+    assert.equal(removido, false, codigo);
+    if (codigo === 'avaliacao_invalida') {
+      assert.equal(passo, 2);
+      assert.deepEqual(avaliacoes, [null]);
+    } else {
+      assert.equal(passo, 3, codigo);
+      assert.deepEqual(avaliacoes, [{ correta: true }], codigo);
+      await avancar();
+      assert.deepEqual(envios, ['comprovante-final', 'comprovante-final']);
+      assert.equal(removido, true);
+    }
+  }
+  const estudo = await ler('estudo.tsx');
+  assert.match(estudo, /async function concluir\(plano:[\s\S]*?return resultado\.codigo;\n  \}/);
+});

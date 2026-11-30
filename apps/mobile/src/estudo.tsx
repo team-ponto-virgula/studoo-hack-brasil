@@ -4,7 +4,7 @@ import { ESPERA_DA_GERACAO, dicaDaEspera, direcaoDaTroca, estadoDoCompartilhamen
 import { AcompanharCriacao } from './acompanhar-criacao';
 import { MaterialParaTrilha } from './estudio-adaptativo';
 import type { MaterialEstudo, ProvedorIa } from '@studoo/contratos';
-import { ErroStudoo, LIMITES_GERACAO, origemDemonstracao, trilhaRepetida, mesmoDiagnostico, perfilComLink, type AutoAvaliacao, type NomeStu, type LicaoDetalhe, type LinkCompartilhado, type Perfil, type PassoDiagnostico, type PlanoDetalhe, type PlanoResumo, type Progresso, type PropostaPlano } from '@studoo/contratos';
+import { ErroStudoo, LIMITES_GERACAO, origemDemonstracao, trilhaRepetida, mesmoDiagnostico, perfilComLink, type AutoAvaliacao, type ConfiguracoesTrilha, type NomeStu, type LicaoDetalhe, type LinkCompartilhado, type Perfil, type PassoDiagnostico, type PlanoDetalhe, type PlanoResumo, type Progresso, type PropostaPlano } from '@studoo/contratos';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Animated, AppState, Platform, Easing, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { estiloDeEntrada, useAparecer, usePulinho } from './animacoes';
@@ -156,6 +156,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   expirarAtual.current = expirar;
   // Uma consulta iniciada antes do aceite/apagamento não pode substituir a lista confirmada.
   const versaoPlanos = useRef(0);
+  const configuracoesDuranteAbertura = useRef<{ id: string; dados?: Pick<ConfiguracoesTrilha, 'titulo' | 'capa' | 'tema'> } | null>(null);
   const montado = useRef(true);
   const criacoes = useCriacoesPendentes(cliente, montado);
   const [trilhaGuardada, setTrilhaGuardada] = useState<string | null>(null);
@@ -1156,10 +1157,17 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   }
 
   async function abrirPlano(id: string, origem?: string, aviso?: string) {
-    const resultado = await executar('plano', () => cliente.obterPlano(id));
+    const abertura: NonNullable<typeof configuracoesDuranteAbertura.current> = { id };
+    const resultado = await executar('plano', () => {
+      configuracoesDuranteAbertura.current = abertura;
+      return cliente.obterPlano(id);
+    });
+    if (configuracoesDuranteAbertura.current === abertura) configuracoesDuranteAbertura.current = null;
     if (!resultado.ok) return;
-    atualizarPlano(resultado.dados);
-    navegar({ tipo: 'plano', plano: resultado.dados, origem, ...(aviso ? { aviso } : {}) });
+    // Um GET iniciado antes do último PATCH pode chegar depois da confirmação ao sair das configurações.
+    const plano = { ...resultado.dados, ...abertura.dados };
+    atualizarPlano(plano);
+    navegar({ tipo: 'plano', plano, origem, ...(aviso ? { aviso } : {}) });
   }
 
   /** O link de uma trilha mudou (criado, alterado ou encerrado): a lista e o mapa mostram o selo certo. Como na web. */
@@ -1308,9 +1316,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
       });
       return true;
     }
-    // Como na web: sem a conclusão registrada (rede, confirmação expirada), a aula guarda o andamento e volta ao último
-    // exercício; antes, uma falha de rede contava como sucesso e o andamento era apagado sem a lição ter sido concluída.
-    return false;
+    return resultado.codigo;
   }
 
   // Como a web: a barra de baixo nas telas de seção com trilhas salvas e, com a comunidade, sempre no Explorar (e no perfil ou
@@ -1443,8 +1449,12 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         voltar={() => (etapa.volta === 'plano' ? void abrirPlano(etapa.planoId) : abrir({ tipo: 'planos' }))}
         aoMudar={(conf) => {
           ++versaoPlanos.current;
-          setPlanos((anteriores) => anteriores?.map((item) => (item.id === conf.planoId
-            ? { ...item, titulo: conf.titulo, capa: conf.capa, tema: conf.tema } : item)) ?? null);
+          const dados = { titulo: conf.titulo, capa: conf.capa, tema: conf.tema };
+          const abertura = configuracoesDuranteAbertura.current;
+          if (abertura?.id === conf.planoId) abertura.dados = dados;
+          setPlanos((anteriores) => anteriores?.map((item) => (item.id === conf.planoId ? { ...item, ...dados } : item)) ?? null);
+          setEtapa((atual) => atual.tipo === 'plano' && atual.plano.id === conf.planoId
+            ? { ...atual, plano: { ...atual.plano, ...dados } } : atual);
         }}
         mudarCompartilhamento={() => abrirFolha?.(etapa.planoId)}
         apagar={() => { if (resumo) pedirParaApagar(resumo); }} />;
@@ -2945,7 +2955,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
   // Na trilha da própria pessoa, a foto vai com a sessão: em revisão, a API só a entrega para a dona (sem isso, sobrava o
   // fundo liso na cor do tema). A recebida vai sem o token, como nas configurações.
   const capa = plano.capa
-    ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} grande estilo={estudoEstilos.capaTrilha} daDona={!plano.recebida} />
+    ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} grande estilo={estudoEstilos.capaTrilha} daDona />
     : null;
 
   return (
@@ -3215,7 +3225,7 @@ function CartaoDestaque({ plano, ocupado, abrir, apagar, compartilhar, configura
     <>
     <CartaDaFrente testID="plano-destaque" total={atras} rotulo={concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}
       titulo={plano.titulo} concluidas={concluidas} totalLicoes={total}
-      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona /> : undefined}
       marca={<MarcaCompartilhar marcas={plano} sobreAzul />} percentual={plano.progresso.percentual}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
         testID="apagar-destaque" estiloBotao={menuDaPilha.frente} corDosPontos={cores.fundo} />}
@@ -3264,7 +3274,7 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
   return (
     <CartaDeTras testID={`abrir-plano-${indice}`} indice={ordem} total={atras} titulo={plano.titulo}
       contagem={mensagens.planos.contagemCurta(concluidas, total)} concluida={concluido ? mensagens.planos.concluido : undefined} marca={<MarcaCompartilhar marcas={plano} />}
-      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona /> : undefined}
       nomeAcessivel={`${acao}: ${plano.titulo}. ${mensagens.planos.contagem(concluidas, total)}`} desativado={ocupado} abrir={abrir}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
         testID={`apagar-plano-${indice}`} estiloBotao={menuDaPilha.atras} />} />

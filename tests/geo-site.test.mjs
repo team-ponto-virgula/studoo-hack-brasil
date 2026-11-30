@@ -15,7 +15,9 @@ test('indexável só no domínio da apresentação; o app segue com o noindex do
 
 test('robots.txt: a apresentação abre a página, o llms.txt e o sitemap; o app fecha tudo menos o llms.txt', () => {
   const robots = ler('src/app/robots.txt/route.ts');
-  assert.match(robots, /'Allow: \/\$', 'Allow: \/conheca', 'Allow: \/llms\.txt'/);
+  assert.match(robots, /'Allow: \/\$', 'Allow: \/conheca', 'Allow: \/llms\.txt', 'Allow: \/_next\/static\/', 'Allow: \/marca\/', 'Allow: \/landing\/', 'Disallow: \/'/);
+  // O sitemap só lista o que é indexável: /privacidade herda o noindex do layout raiz.
+  assert.doesNotMatch(ler('src/app/sitemap.xml/route.ts'), /privacidade/);
   assert.match(robots, /Sitemap: \$\{ORIGEM_APRESENTACAO\}\/sitemap\.xml/);
   assert.match(robots, /\['User-agent: \*', 'Allow: \/llms\.txt', 'Disallow: \/', ''\]/);
   assert.match(ler('src/app/sitemap.xml/route.ts'), /if \(!ehHostDaApresentacao\(.*\)\) return new Response\('Não encontrado', \{ status: 404 \}\)/);

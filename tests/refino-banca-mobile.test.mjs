@@ -30,7 +30,6 @@ test('P0-3: sem nome, a trilha recebida não monta "Esta trilha é de " nem "Com
   // Configurações: '' continua recebida (sem "Quem pode ver" e com a capa de quem recebe) e mostra o texto sem nome.
   assert.match(estudo, /recebidaDe=\{resumo\?\.recebida \? resumo\.recebida\.nome \?\? '' : null\}/);
   assert.match(configuracoes, /\{recebidaTemNome\(\{ nome: recebidaDe \}\) \? k\.recebida\(recebidaDe\.trim\(\)\) : k\.recebidaSemNome\}/);
-  assert.match(configuracoes, /daDona=\{recebidaDe == null\}/);
   assert.match(configuracoes, /\{compartilhar && recebidaDe == null && \(/);
 });
 

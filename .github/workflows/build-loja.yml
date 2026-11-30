@@ -52,6 +52,13 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # Os pods baixados (React Native, Hermes, Expo): o próximo build reaproveita em vez de baixar de novo.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: cocoapods-loja-${{ hashFiles('package-lock.json', 'apps/mobile/app.json', 'apps/mobile/plugins/**') }}
+          restore-keys: cocoapods-loja-
+
       # O build local do iOS usa o fastlane e o CocoaPods da máquina.
       - name: Ferramentas do build local
         run: |
@@ -81,6 +88,8 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      # Liga o cache de tarefas do Gradle, guardado em ~/.gradle/caches pelo passo de cache.
+      GRADLE_OPTS: -Dorg.gradle.caching=true
     steps:
       - name: Conferir o token da Expo
         run: |
@@ -105,6 +114,15 @@ jobs:
 
       - name: Instalar dependências
         run: npm ci
+
+      # Gradle (wrapper, dependências e o cache de tarefas): o próximo build reaproveita o que não mudou.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-loja-${{ hashFiles('package-lock.json', 'apps/mobile/app.json', 'apps/mobile/plugins/**') }}
+          restore-keys: gradle-loja-
 
       # O APK que o /conheca oferece (perfil preview), assinado com a keystore guardada na Expo.
       - name: Build (perfil preview)

@@ -27,7 +27,8 @@ import { cookieSessao } from '../src/servidor/acesso/origem.ts';
 import { assinatura } from '../src/servidor/acesso/seguranca.ts';
 import { criarSessao } from '../src/servidor/acesso/sessao.ts';
 import { DOMINIO_EMAIL_VISITANTE, PREFIXO_EMAIL_VISITANTE } from '../src/servidor/acesso/visitante.ts';
-import { aceitarProposta, gerarProposta } from '../src/servidor/aprendizado/servico.ts';
+import { aceitarProposta, buscarLicao, gerarProposta } from '../src/servidor/aprendizado/servico.ts';
+import { MATERIAL_SEM_NOME } from '../src/servidor/privacidade/conta.ts';
 import { banco } from '../src/servidor/banco/cliente.ts';
 import { respostaErrada } from '../src/dominio/aprendizado/plano.ts';
 import { podeUsarIa } from '../src/servidor/privacidade/consentimento.ts';
@@ -256,6 +257,41 @@ test('excluir conta: pede a confirmação e apaga no ato a conta, as trilhas, o 
   assert.deepEqual(lista[0].recebida, { nome: '', perfilId: null, codigoAtivo: null, foto: null });
   assert.equal(recebidaTemNome(lista[0].recebida), false);
   assert.ok(await banco.usuario.findUnique({ where: { id: bia.id } }), 'a outra conta não é tocada');
+});
+
+test('excluir conta (#200): a cópia de uma trilha de material perde o nome da autora na origem e nas fontes, e continua estudável', async () => {
+  process.env.IA = 'falsa';
+  const ana = await pessoa('Ana Autora');
+  const bia = await pessoa('Bia');
+  const plano = await aceitarProposta(ana.id, (await gerarProposta(ana.id, 'Aprender frações na cozinha')).token);
+  // A lição vira "de material": uma fonte de PDF, como a que a trilha feita de material tem.
+  const primeira = plano.fluxos[0].licoes[0].id;
+  const licao = await banco.licao.findUnique({ where: { usuarioId_id: { usuarioId: ana.id, id: primeira } } });
+  await banco.licao.update({ where: { usuarioId_id: { usuarioId: ana.id, id: primeira } }, data: { conteudo: {
+    ...licao.conteudo, origem: 'Material enviado · caderno',
+    referencias: [{ materialId: 'm1', nome: 'caderno.pdf', pagina: 1, trecho: 'O denominador conta as partes iguais do inteiro.', leitura: 'texto' }],
+  } } });
+  const { corpo: link } = await json(criarLinkPost(pedido(`/api/aprendizado/planos/${plano.id}/compartilhar`, { metodo: 'POST', token: ana.token, corpo: {} }), ctx({ id: plano.id })));
+  await publicacaoRevisada(ana.id, link.codigo);
+  const copia = await json(adicionarPost(pedido(`/api/compartilhar/${link.codigo}/adicionar`, { metodo: 'POST', token: bia.token, corpo: {} }), ctx({ codigo: link.codigo })));
+  assert.equal(copia.status, 200);
+  const planoDaBia = await banco.planoAprendizado.findFirst({ where: { usuarioId: bia.id }, select: { id: true, origem: true } });
+  const licaoDaBia = (await banco.licao.findMany({ where: { usuarioId: bia.id } })).find((l) => l.conteudo.referencias?.length);
+  assert.ok(licaoDaBia, 'a cópia tem a lição de material');
+  const antes = await buscarLicao(bia.id, licaoDaBia.id);
+  assert.equal(antes.referencias[0].nome, 'Material de Ana Autora', 'antes da exclusão, a fonte leva o nome (controle)');
+
+  assert.equal((await json(contaDelete(pedido('/api/conta', { metodo: 'DELETE', token: ana.token, corpo: { confirmacao: 'EXCLUIR' } })))).status, 204);
+
+  const depois = await buscarLicao(bia.id, licaoDaBia.id);
+  assert.equal(depois.origem, MATERIAL_SEM_NOME);
+  assert.deepEqual(depois.referencias.map((r) => r.nome), [MATERIAL_SEM_NOME]);
+  assert.equal(depois.referencias[0].trecho, 'O denominador conta as partes iguais do inteiro.', 'a fonte pedagógica continua');
+  assert.equal(depois.conceito, antes.conceito, 'o conteúdo da lição não muda');
+  const trilha = await banco.planoAprendizado.findUnique({ where: { usuarioId_id: { usuarioId: bia.id, id: planoDaBia.id } }, select: { origem: true, origemNome: true, origemPerfilId: true } });
+  assert.deepEqual(trilha, { origem: MATERIAL_SEM_NOME, origemNome: null, origemPerfilId: null });
+  const tudo = JSON.stringify(await banco.licao.findMany({ where: { usuarioId: bia.id }, select: { conteudo: true } }));
+  assert.ok(!tudo.includes('Ana Autora'), 'nenhuma lição da cópia guarda o nome');
 });
 
 test('excluir conta: visitante também exclui, e sem sessão é 401', async () => {
