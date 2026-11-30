@@ -65,6 +65,7 @@ async function telaDoLink(acesso?: AcessoPeloLink, entrada: EntradaDaSessao = { 
 export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acesso?: AcessoPeloLink } = {}) {
   const [sessao, setSessao] = useState<Sessao>({ tipo: 'verificando' });
   const [tentativa, setTentativa] = useState(0);
+  const cancelarRestauracao = useRef<(() => void) | null>(null);
   const [tinhaTrilhas, setTinhaTrilhas] = useState(false);
   useEffect(() => {
     void lerTinhaTrilhas().then(setTinhaTrilhas);
@@ -80,6 +81,8 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
 
   useEffect(() => {
     let ativo = true;
+    const cancelar = () => { ativo = false; };
+    cancelarRestauracao.current = cancelar;
 
     async function restaurarSessao() {
       try {
@@ -107,7 +110,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
     }
 
     void restaurarSessao();
-    return () => { ativo = false; };
+    return cancelar;
   }, [tentativa]);
 
   async function entrar(email: string, senha: string) {
@@ -221,6 +224,7 @@ export function AppMobile({ destino, acesso }: { destino?: DestinoPublico; acess
         <NavegacaoContexto.Provider value={tinhaTrilhas ? { atual: 'planos', ocupado: true, planos: () => undefined, criar: () => undefined } : null}>
           <Tela pagina="verificando" acoes={<Botao rotulo={mensagens.sair} testID="sair" compacto variante="texto"
             acao={() => void (async () => {
+              cancelarRestauracao.current?.();
               const token = await lerToken().catch(() => null);
               if (token) await criarClienteNativo(token).logout().catch(() => undefined);
               setSessao(await encerrarNoAparelho());
