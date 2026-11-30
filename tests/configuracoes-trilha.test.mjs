@@ -179,6 +179,19 @@ test('capa com foto: 2:1 em WebP sem metadados nos dois tamanhos, token novo a c
   assert.equal((await json(linkGet(pedido(`/api/compartilhar/${link.codigo}`), ctx({ codigo: link.codigo })))).corpo.capa, r.corpo.capa);
   const { corpo: adicionada } = await json(adicionarPost(pedido(`/api/compartilhar/${link.codigo}/adicionar`, { metodo: 'POST', token: bia.token, corpo: {} }), ctx({ codigo: link.codigo })));
   assert.equal((await obter(bia, adicionada.planoId)).corpo.capa, null);
+  const capaDaCopia = await enviarCapa(bia, adicionada.planoId, foto.toString('base64'));
+  assert.equal(capaDaCopia.status, 200);
+  assert.equal(capaDaCopia.corpo.capaModeracao, 'pendente');
+  assert.notEqual(capaDaCopia.corpo.capa, r.corpo.capa);
+  const copiaNaLista = (await json(planosGet(pedido('/api/aprendizado/planos', { token: bia.token })))).corpo
+    .find((item) => item.id === adicionada.planoId);
+  assert.ok(copiaNaLista.recebida);
+  assert.equal((await obter(bia, adicionada.planoId)).corpo.recebida, true);
+  assert.equal(copiaNaLista.capa, capaDaCopia.corpo.capa);
+  const tokenDaCopia = capaDaCopia.corpo.capa.slice(5);
+  assert.equal((await lerCapa(tokenDaCopia, 480)).status, 404);
+  assert.equal((await lerCapa(tokenDaCopia, 480, ana.token)).status, 404);
+  assert.equal((await lerCapa(tokenDaCopia, 480, bia.token)).status, 200);
   // Trocar a foto: token novo, o antigo deixa de existir.
   const segunda = await enviarCapa(ana, plano.id, foto.toString('base64'));
   assert.notEqual(segunda.corpo.capa, r.corpo.capa);

@@ -255,7 +255,7 @@ export interface Conclusao {
 }
 
 const codigosErro = [
-  "material_invalido", "material_ilegivel", "reforco_indisponivel", "limite_estudio",
+  "material_invalido", "material_ilegivel", "material_equacao", "reforco_indisponivel", "limite_estudio",
   "voz_indisponivel", "voz_vazia", "voz_tempo", "voz_falha",
   "google_indisponivel",
   "google_invalido",

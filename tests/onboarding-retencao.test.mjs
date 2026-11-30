@@ -14,7 +14,7 @@ import { gerarProposta, aceitarProposta, buscarLicao, conteudoDaLicao, avaliarLi
 import { respostaCerta } from '../src/dominio/aprendizado/plano.ts';
 import { obterOnboarding, atualizarOnboarding } from '../src/servidor/onboarding/servico.ts';
 import { GET, POST } from '../src/app/api/onboarding/route.ts';
-import { criarClienteOnboarding, objetivoOnboardingValido } from '../packages/contratos/src/onboarding.ts';
+import { criarClienteOnboarding, objetivoOnboardingValido, objetivoParaMaterialOnboarding } from '../packages/contratos/src/onboarding.ts';
 
 const prefixo = `onb-${randomUUID()}`;
 const usuarios = new Set();
@@ -241,6 +241,18 @@ test('trocar objetivo ou modo não recupera a trilha da preparação anterior', 
   const material = await atualizarOnboarding(usuario.id, { acao: 'preparar', objetivo: 'SQL no trabalho', modo: 'material', metaLicoesDia: 1 });
   assert.equal(material.onboarding.modo, 'material'); assert.equal(material.onboarding.planoId, null);
   assert.equal((await obterOnboarding(usuario.id)).onboarding.modo, 'material');
+
+  for (const rascunho of ['', 'x', ' xy ']) {
+    const curta = { acao: 'preparar', objetivo: rascunho, modo: 'assunto', metaLicoesDia: 1 };
+    await assert.rejects(atualizarOnboarding(usuario.id, curta), erro('invalido'));
+    const comMaterial = await atualizarOnboarding(usuario.id, {
+      ...curta, modo: 'material', objetivo: objetivoParaMaterialOnboarding(rascunho),
+    });
+    assert.equal(comMaterial.onboarding.modo, 'material');
+    assert.equal(comMaterial.onboarding.etapa, 'trilha');
+    assert.equal(comMaterial.onboarding.objetivo, 'Quero estudar a partir de um material');
+  }
+  assert.equal(objetivoParaMaterialOnboarding(' SQL no trabalho '), 'SQL no trabalho');
 });
 
 test('retenção após primeira vitória acompanha a atividade recente em outra trilha', async () => {

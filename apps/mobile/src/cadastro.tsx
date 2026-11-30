@@ -1,4 +1,4 @@
-import { codigoAceito, normalizarEmailEntrada, senhaAceita } from '@studoo/contratos/autenticacao';
+import { codigoAceito, lerConfiguracaoAcesso, normalizarEmailEntrada, senhaAceita } from '@studoo/contratos/autenticacao';
 import { CAMINHO_POLITICA } from '@studoo/contratos/privacidade';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
@@ -65,9 +65,9 @@ export function CriarConta({ emailInicial, codigoInicial, voltar, criar, google,
   const [provedores, setProvedores] = useState({ google: false, apple: false });
   useEffect(() => {
     let ativo = true;
-    void Promise.all([criarClienteNativo().configuracaoAcesso(), appleDisponivelNoAparelho()])
-      .then(([c, appleNoAparelho]) => { if (ativo) setProvedores({ google: Boolean(google) && c.google && googleNoAparelho(), apple: Boolean(apple) && c.apple === true && appleNoAparelho }); })
-      .catch(() => {});
+    // Com novas tentativas, como na entrada: uma falha de rede ao abrir não some com o Google e a Apple de vez.
+    void Promise.all([lerConfiguracaoAcesso(() => criarClienteNativo().configuracaoAcesso(), { ativo: () => ativo }), appleDisponivelNoAparelho()])
+      .then(([c, appleNoAparelho]) => { if (ativo && c) setProvedores({ google: Boolean(google) && c.google && googleNoAparelho(), apple: Boolean(apple) && c.apple === true && appleNoAparelho }); });
     return () => { ativo = false; };
   }, [Boolean(google), Boolean(apple)]); // as funções nascem de novo a cada desenho da raiz; só a presença conta
   const comProvedor = etapa === 'email' && (provedores.google || provedores.apple);

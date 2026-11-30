@@ -682,6 +682,26 @@ test("citação: o literal que já valia continua valendo, sem mudar uma letra",
   assert.deepEqual(localizarCitacao(FOLHA, "  (-5) + (-k) + 2 - 5k - (-1) - (-2) = 0\n"), { trecho: "(-5) + (-k) + 2 - 5k - (-1) - (-2) = 0", como: "literal" });
 });
 
+test("citação (#205): emoji ou símbolo fora do BMP antes ou dentro da passagem não desloca o trecho", () => {
+  const frase = "Porcentagem é uma fração com denominador 100.";
+  const resto = "\nEste outro parágrafo não pertence à citação.";
+  for (const prefixo of ["📘 ", "📘📗📙📕📓 ", "𝑥 é uma variável. ", "𝑥𝑦 🧮 ∑ "]) {
+    const pagina = prefixo + frase + resto;
+    assert.deepEqual(localizarCitacao(pagina, frase.toUpperCase()), { trecho: frase, como: "normalizada" }, prefixo);
+    assert.deepEqual(localizarCitacao(pagina, "Porcentagem e uma fracao com denominador 100."), { trecho: frase, como: "sem-acento" }, prefixo);
+    assert.deepEqual(localizarCitacao(pagina, frase), { trecho: frase, como: "literal" }, "o controle literal segue igual");
+  }
+  // Com o símbolo dentro da passagem, o literal sai inteiro, com o símbolo.
+  const comSimbolo = "Se 𝑥 = 3 🎯, então 2𝑥 = 6 e a conta fecha.";
+  const pagina = "🔢 Antes. " + comSimbolo + resto;
+  assert.deepEqual(localizarCitacao(pagina, "“se 𝑥 = 3 🎯,  então 2𝑥 = 6 e a conta fecha.”"), { trecho: comSimbolo, como: "normalizada" });
+  // E a referência da lição (a mesma em web e app, que só mostram o trecho do servidor) recebe o literal certo.
+  const paginas = [{ numero: 1, texto: "📘📗 " + frase + resto }];
+  const licoes = [1, 2, 3].map((n) => licaoDoMaterial(n, frase.toUpperCase()));
+  const { conteudos } = conteudosDasLicoes({ licoes, paginas, materialId: "m", nome: "Folha", leitura: "texto", origem: "Material enviado · Folha" });
+  for (const conteudo of conteudos) assert.equal(conteudo.referencias[0].trecho, frase);
+});
+
 test("citação: a quebra de linha trocada por ' / ', por espaço ou por '|' em qualquer página; acento e aspas não derrubam", () => {
   const pagina = "Frações: partes de um inteiro.\nO denominador indica em quantas partes iguais o inteiro foi dividido.\nO numerador indica quantas foram consideradas.";
   for (const citacao of [
