@@ -81,6 +81,16 @@ test('#262 (texto): todos os direitos do art. 18, pedido por e-mail em 15 dias, 
   assert.doesNotMatch(pagina, /Privacidade e dados, Excluir conta/);
 });
 
+test('#262 (exportação): a política diz como baixar a cópia, e o botão da web usa o texto do contrato e a rota', () => {
+  assert.match(pagina, /acesso e portabilidade, art\. 18, II e V\), entre no site e use Perfil,\s+Privacidade e dados, Baixar meus dados/);
+  assert.match(pagina, /Ele não traz dados de outras pessoas/);
+  assert.match(ler('packages/contratos/src/experiencia.ts'), /baixarDados: 'Baixar meus dados'/);
+  assert.match(ler('packages/contratos/src/aprendizado.ts'), /exportarDados: \(\) => solicitar<unknown>\("\/privacidade\/exportar"\)/);
+  const secao = ler('src/app/privacidade-perfil.tsx');
+  assert.match(secao, /cliente\.exportarDados\(\)/);
+  assert.match(secao, /\{baixando \? t\.baixandoDados : t\.baixarDados\}/, 'o rótulo vem das mensagens');
+});
+
 test('#268 (texto): voz ao vivo, identificador de rede, provedor de e-mail e o store:false só na Responses API', () => {
   assert.match(pagina, /Conversa por voz ao vivo[^\n]*WebRTC[^\n]*pseudonimizado[^\n]*3 min 15 s/);
   assert.match(pagina, /HMAC do endereço IP/);

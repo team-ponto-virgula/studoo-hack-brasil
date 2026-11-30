@@ -9,6 +9,7 @@ import { ErroStudoo, recebidaTemNome } from '@studoo/contratos';
 import { GET as privacidadeGet } from '../src/app/api/privacidade/route.ts';
 import { POST as aceitePost, DELETE as aceiteDelete } from '../src/app/api/privacidade/consentimento-ia/route.ts';
 import { DELETE as contaDelete } from '../src/app/api/conta/route.ts';
+import { GET as exportarGet } from '../src/app/api/privacidade/exportar/route.ts';
 import { POST as propostasPost } from '../src/app/api/aprendizado/propostas/route.ts';
 import { POST as aoVivoPost } from '../src/app/api/aprendizado/propostas/ao-vivo/route.ts';
 import { GET as planosGet, POST as planosPost } from '../src/app/api/aprendizado/planos/route.ts';
@@ -41,7 +42,7 @@ process.env.STUDOO_COMPARTILHAR = '1';
 process.env.STUDOO_COMUNIDADE = '1';
 delete process.env.OPENAI_API_KEY;
 
-const prefixos = ['ia:geracao', 'ia:aceite', 'perfil', 'foto', 'compartilhar:criar', 'compartilhar:adicionar', 'comunidade:publicar', 'comunidade:valeu', 'comunidade:seguir', 'comunidade:denunciar', 'estudio:material', 'estudio:voz'];
+const prefixos = ['ia:geracao', 'ia:aceite', 'perfil', 'foto', 'compartilhar:criar', 'compartilhar:adicionar', 'comunidade:publicar', 'comunidade:valeu', 'comunidade:seguir', 'comunidade:denunciar', 'estudio:material', 'estudio:voz', 'privacidade:exportar'];
 after(async () => {
   process.env.IA = 'falsa';
   for (const id of usuarios) {
@@ -300,4 +301,57 @@ test('excluir conta: visitante também exclui, e sem sessão é 401', async () =
   const r = await json(contaDelete(pedido('/api/conta', { metodo: 'DELETE', token: vis.token, corpo: { confirmacao: 'EXCLUIR' } })));
   assert.equal(r.status, 204);
   assert.equal(await banco.usuario.findUnique({ where: { id: vis.id } }), null);
+});
+
+test('baixar meus dados (#262): só a conta da sessão, sem segredo nem dado de outra pessoa, e com limite', async () => {
+  process.env.IA = 'falsa';
+  const ana = await pessoa('Ana Titular');
+  const bia = await pessoa('Bia Terceira');
+  await banco.usuario.update({ where: { id: ana.id }, data: { senhaHash: 'hash-secreto-da-ana', appleSub: 'sub-apple-da-ana', appleRenovacao: 'token-apple-secreto' } });
+  const plano = await aceitarProposta(ana.id, (await gerarProposta(ana.id, 'Aprender frações na cozinha')).token);
+  const licaoId = plano.fluxos[0].licoes[0].id;
+  await banco.registroEstudo.create({ data: { usuarioId: ana.id, licaoId, segundos: 42 } });
+  const { corpo: link } = await json(criarLinkPost(pedido(`/api/aprendizado/planos/${plano.id}/compartilhar`, { metodo: 'POST', token: ana.token, corpo: {} }), ctx({ id: plano.id })));
+  // A trilha que Ana recebeu de Bia, e o seguir nos dois sentidos: nada disso pode levar Bia para o arquivo de Ana.
+  const daBia = await aceitarProposta(bia.id, (await gerarProposta(bia.id, 'Aprender a fazer pão')).token);
+  const { corpo: linkBia } = await json(criarLinkPost(pedido(`/api/aprendizado/planos/${daBia.id}/compartilhar`, { metodo: 'POST', token: bia.token, corpo: {} }), ctx({ id: daBia.id })));
+  await publicacaoRevisada(bia.id, linkBia.codigo);
+  assert.equal((await json(adicionarPost(pedido(`/api/compartilhar/${linkBia.codigo}/adicionar`, { metodo: 'POST', token: ana.token, corpo: {} }), ctx({ codigo: linkBia.codigo })))).status, 200);
+  await json(seguirPost(pedido(`/api/perfis/${bia.perfilId}/seguir`, { metodo: 'POST', token: ana.token, corpo: { ativo: true } }), ctx({ perfilId: bia.perfilId })));
+  await json(seguirPost(pedido(`/api/perfis/${ana.perfilId}/seguir`, { metodo: 'POST', token: bia.token, corpo: { ativo: true } }), ctx({ perfilId: ana.perfilId })));
+
+  assert.equal((await exportarGet(pedido('/api/privacidade/exportar'))).status, 401, 'sem sessão, nada');
+  const r = await json(exportarGet(pedido('/api/privacidade/exportar', { token: ana.token })));
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-disposition') ?? '', /attachment; filename="studoo-meus-dados\.json"/);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  const { conta, trilhas } = r.corpo;
+  assert.equal(conta.perfilNome, 'Ana Titular');
+  assert.equal(conta.perfilId, ana.perfilId);
+  assert.equal(conta.entraComApple, true);
+  assert.equal(trilhas.length, 2);
+  const propria = trilhas.find((t) => t.id === plano.id);
+  assert.equal(propria.recebida, false);
+  assert.equal(propria.publicacao.codigo, link.codigo);
+  assert.equal(propria.fluxos[0].licoes[0].conclusao.segundos, 42, 'o progresso vem junto');
+  assert.equal(trilhas.find((t) => t.id !== plano.id).recebida, true);
+
+  const texto = JSON.stringify(r.corpo);
+  for (const segredo of ['hash-secreto-da-ana', 'sub-apple-da-ana', 'token-apple-secreto', ana.token, ana.id]) {
+    assert.ok(!texto.includes(segredo), `sem ${segredo === ana.token ? 'o token da sessão' : segredo === ana.id ? 'o id interno' : segredo}`);
+  }
+  for (const deBia of [bia.id, bia.perfilId, 'Bia Terceira', linkBia.codigo, daBia.id]) {
+    assert.ok(!texto.includes(deBia), `sem dado de Bia: ${deBia}`);
+  }
+
+  // Bia baixa os dela, não os de Ana.
+  const deBia = (await json(exportarGet(pedido('/api/privacidade/exportar', { token: bia.token })))).corpo;
+  assert.equal(deBia.conta.perfilNome, 'Bia Terceira');
+  assert.ok(!JSON.stringify(deBia).includes('Ana Titular'));
+
+  // Limite: 5 cópias por hora por conta; a sexta é 429.
+  for (let i = 1; i < 5; i += 1) assert.equal((await exportarGet(pedido('/api/privacidade/exportar', { token: ana.token }))).status, 200);
+  const limite = await json(exportarGet(pedido('/api/privacidade/exportar', { token: ana.token })));
+  assert.equal(limite.status, 429);
+  assert.equal(limite.corpo.codigo, 'limite_estudio');
 });
