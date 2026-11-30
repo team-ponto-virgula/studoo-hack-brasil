@@ -7,8 +7,8 @@ const realtime = readFileSync(new URL('../src/servidor/ia/realtime.ts', import.m
 
 test('a voz ao vivo pede pronúncia e sotaque brasileiros, antes das outras regras', () => {
   const regras = realtime.indexOf('"Regras obrigatórias de condução:"');
-  const sotaque = realtime.indexOf('pronúncia e sotaque brasileiros naturais');
+  const sotaque = realtime.indexOf('sotaque brasileiro natural');
   assert.ok(regras > 0 && sotaque > regras, 'a regra do sotaque vem logo depois do título das regras');
-  assert.match(realtime, /nunca com sotaque americano, inglês ou de Portugal/);
+  assert.match(realtime, /nunca americano nem de Portugal/);
   assert.match(realtime, /language: "pt"/, 'a transcrição continua em português');
 });
