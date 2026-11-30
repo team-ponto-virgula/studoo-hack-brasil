@@ -287,6 +287,7 @@ Nenhuma animação muda o lugar de botão ou de texto já à vista. O laço do h
 - Alvos de toque de 44 px ou mais; os botões principais, 52 a 56.
 - O axe sem violações em 390, 768 e 1280, com o visitante e com a pessoa já dentro da conta.
 - O texto ampliado a 200% não corta nem sobrepõe nada.
+- No domínio de apresentação, o HTML inicial sugere ao navegador abrir a conexão com a origem do app (`rel="preconnect"`) antes do toque em Experimentar.
 - Imagens:
   - as capturas em WebP, com até 120 KB cada em 2×;
   - a primeira do herói carregada já (`fetchpriority="high"`) e as outras só quando chegam perto da tela;
