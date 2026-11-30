@@ -1,0 +1,72 @@
+// #224 (spec 02: o cronômetro segue de onde parou ao sair e voltar): na web, o tempo restante da prática só ia para uma ref;
+// o efeito que guarda o andamento não roda a cada segundo, então sair pelo X, voltar ou recarregar retomava em 2:00, com o
+// Como foi? bloqueado de novo. Executa as funções reais de andamento de src/app/aula.tsx com um localStorage controlado.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+
+const aula = readFileSync(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
+const trechoDe = (marca) => {
+  const inicio = aula.indexOf(marca);
+  assert.ok(inicio >= 0, `${marca} continua em aula.tsx`);
+  return aula.slice(inicio, aula.indexOf('\n}\n', inicio) + 3);
+};
+const codigo = [
+  aula.slice(aula.indexOf('const chaveDoAndamento'), aula.indexOf('\n', aula.indexOf('const chaveDoAndamento')) + 1),
+  trechoDe('function lerAndamento'),
+  trechoDe('function guardarRestanteDaPratica'),
+  trechoDe('function guardarAndamento'),
+  'exports.api = { lerAndamento, guardarRestanteDaPratica, guardarAndamento };',
+].join('\n');
+const fonte = ts.transpileModule(codigo, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+
+function montar() {
+  const guardado = new Map();
+  const localStorage = {
+    getItem: (k) => (guardado.has(k) ? guardado.get(k) : null),
+    setItem: (k, v) => guardado.set(k, String(v)),
+    removeItem: (k) => guardado.delete(k),
+  };
+  const contexto = { exports: {}, window: { localStorage }, migrarPassoAula: (_etapas, passo) => passo, JSON, Date, Array };
+  vm.runInNewContext(fonte, contexto);
+  return contexto.exports.api;
+}
+
+const licao = { id: 'l1', planoId: 'p1', concluida: false };
+const etapas = ['conceito', 'exemplo', 'exercicio', 'pratica'].map((tipo) => ({ tipo }));
+const andamentoNaPratica = (extra = {}) => ({
+  passo: 3, versaoEtapas: 1, respostas: [null], avaliacoes: [null], primeiras: [null], tentativas: 1, comprovante: null,
+  autoAvaliacao: null, revisao: null, revisaoFeita: false, segundos: 60, pontes: {}, ensinou: false, ...extra,
+});
+
+test('#224: cada segundo do cronômetro fica no andamento e a reabertura retoma o tempo restante', () => {
+  const api = montar();
+  // Chegou à prática: o efeito do passo guardou o andamento com o cronômetro cheio (2:00).
+  api.guardarAndamento(licao.id, andamentoNaPratica({ praticaRestante: 120 }));
+  // 35 s depois, sem nenhuma mudança de passo/resposta: só o cronômetro andou.
+  for (let restante = 119; restante >= 85; restante--) api.guardarRestanteDaPratica(licao.id, restante);
+  const retomada = api.lerAndamento(licao, etapas, 1);
+  assert.equal(retomada?.passo, 3, 'continua na prática');
+  assert.equal(retomada?.praticaRestante, 85, 'retoma em 1:25, não em 2:00 (35 s praticados liberam o Como foi?)');
+});
+
+test('#224: o tempo pausado também fica, e o resto do andamento não muda', () => {
+  const api = montar();
+  api.guardarAndamento(licao.id, andamentoNaPratica({ praticaRestante: 120, autoAvaliacao: null }));
+  api.guardarRestanteDaPratica(licao.id, 70);
+  const retomada = api.lerAndamento(licao, etapas, 1);
+  assert.equal(retomada.praticaRestante, 70);
+  assert.deepEqual({ ...retomada, praticaRestante: undefined, salvoEm: undefined }, { ...andamentoNaPratica(), praticaRestante: undefined, salvoEm: undefined });
+});
+
+test('#224: sem andamento guardado (lição concluída ou começo intocado), o cronômetro não cria um', () => {
+  const api = montar();
+  api.guardarRestanteDaPratica(licao.id, 90);
+  assert.equal(api.lerAndamento(licao, etapas, 1), null);
+});
+
+test('#224: a prática da lição avisa a cada segundo e grava no andamento', () => {
+  assert.match(aula, /aoMudarRestante=\{\(valor\) => \{ praticaRestante\.current = valor; guardarRestanteDaPratica\(licao\.id, valor\); \}\}/);
+});

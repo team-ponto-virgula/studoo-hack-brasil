@@ -150,6 +150,19 @@ function lerAndamento(licao: LicaoDetalhe, etapas: EtapaAula[], exercicios: numb
   }
 }
 
+/**
+ * O cronômetro da prática muda a cada segundo sem passar pelo efeito do andamento (#224): atualiza só esse campo do que já
+ * está guardado, para sair pelo X, voltar ou recarregar e retomar o tempo restante (e o já praticado, que libera o Como foi?).
+ */
+function guardarRestanteDaPratica(id: string, restante: number) {
+  try {
+    const salvo = JSON.parse(window.localStorage.getItem(chaveDoAndamento(id)) ?? 'null') as Andamento | null;
+    if (salvo) window.localStorage.setItem(chaveDoAndamento(id), JSON.stringify({ ...salvo, praticaRestante: restante, salvoEm: Date.now() }));
+  } catch {
+    // Sem armazenamento: o cronômetro só não continua de onde parou.
+  }
+}
+
 function guardarAndamento(id: string, andamento: Andamento | null) {
   try {
     if (andamento) window.localStorage.setItem(chaveDoAndamento(id), JSON.stringify({ ...andamento, salvoEm: Date.now() }));
@@ -944,7 +957,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         })()}
         {etapa.tipo === 'pratica' && licao.pratica && (
           <EtapaPratica pratica={licao.pratica} titulo={tituloEtapa} escolha={autoAvaliacao} escolher={setAutoAvaliacao} reinicio={voltasPratica}
-            restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => { praticaRestante.current = valor; }}
+            restanteInicial={praticaRestante.current} aoMudarRestante={(valor) => { praticaRestante.current = valor; guardarRestanteDaPratica(licao.id, valor); }}
             recurso={licao.recurso} passos={licao.passos} falas={licao.falas} />
         )}
       </div>
