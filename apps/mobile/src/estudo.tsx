@@ -2945,7 +2945,7 @@ function TelaPlano({ retomar, etapa, acoes, erro, acaoErro, ocupado, abrindo, ab
   // Na trilha da própria pessoa, a foto vai com a sessão: em revisão, a API só a entrega para a dona (sem isso, sobrava o
   // fundo liso na cor do tema). A recebida vai sem o token, como nas configurações.
   const capa = plano.capa
-    ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} grande estilo={estudoEstilos.capaTrilha} daDona={!plano.recebida} />
+    ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} grande estilo={estudoEstilos.capaTrilha} daDona />
     : null;
 
   return (
@@ -3215,7 +3215,7 @@ function CartaoDestaque({ plano, ocupado, abrir, apagar, compartilhar, configura
     <>
     <CartaDaFrente testID="plano-destaque" total={atras} rotulo={concluido ? mensagens.retomada.concluido : mensagens.retomada.titulo}
       titulo={plano.titulo} concluidas={concluidas} totalLicoes={total}
-      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona /> : undefined}
       marca={<MarcaCompartilhar marcas={plano} sobreAzul />} percentual={plano.progresso.percentual}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
         testID="apagar-destaque" estiloBotao={menuDaPilha.frente} corDosPontos={cores.fundo} />}
@@ -3264,7 +3264,7 @@ function CartaoPlano({ plano, indice, ocupado, abrir, apagar, compartilhar, conf
   return (
     <CartaDeTras testID={`abrir-plano-${indice}`} indice={ordem} total={atras} titulo={plano.titulo}
       contagem={mensagens.planos.contagemCurta(concluidas, total)} concluida={concluido ? mensagens.planos.concluido : undefined} marca={<MarcaCompartilhar marcas={plano} />}
-      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona={!plano.recebida} /> : undefined}
+      capa={plano.capa ? <CapaDaTrilha semente={plano.id} tema={plano.tema ?? null} capa={plano.capa} estilo={StyleSheet.absoluteFill} daDona /> : undefined}
       nomeAcessivel={`${acao}: ${plano.titulo}. ${mensagens.planos.contagem(concluidas, total)}`} desativado={ocupado} abrir={abrir}
       menu={<MenuDoCartao titulo={plano.titulo} ocupado={ocupado} apagar={apagar} compartilhar={compartilhar} configurar={configurar} postar={postar}
         testID={`apagar-plano-${indice}`} estiloBotao={menuDaPilha.atras} />} />

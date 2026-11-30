@@ -352,7 +352,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
                 <Pressable testID="configuracoes-capa" accessibilityRole="button" accessibilityLabel={k.trocarCapaRotulo(nomeDaCapa(conf.capa))}
                   disabled={desativado} onPress={() => { Keyboard.dismiss(); setGaleria(true); }}
                   style={({ pressed }) => [confEstilos.previa, pressed && { opacity: 0.9 }]}>
-                  <CapaDaTrilha semente={conf.semente} tema={conf.tema} capa={conf.capa} grande estilo={StyleSheet.absoluteFill} daDona={recebidaDe == null} />
+                  <CapaDaTrilha semente={conf.semente} tema={conf.tema} capa={conf.capa} grande estilo={StyleSheet.absoluteFill} daDona />
                   <View style={confEstilos.trocar}>
                     <Icone nome="imagem" tamanho={18} cor={cores.acaoEscura} traco={2.4} />
                     <Text style={confEstilos.trocarTexto}>{k.trocarCapa}</Text>
@@ -432,7 +432,7 @@ export function TelaConfiguracoes({ cliente, planoId, recebidaDe, compartilhar, 
       </View>
 
       {conf && (
-        <GaleriaDeCapas visivel={galeria} atual={conf.capa} semente={conf.semente} tema={conf.tema} daDona={recebidaDe == null} aoFechar={() => setGaleria(false)}
+        <GaleriaDeCapas visivel={galeria} atual={conf.capa} semente={conf.semente} tema={conf.tema} aoFechar={() => setGaleria(false)}
           // A foto usa a mesma flag da foto do perfil (com o compartilhar ligado).
           aoUsarFoto={compartilhar ? () => (toque ? setOrigemDaFoto(true) : void buscarFoto(false)) : undefined}
           aoEscolher={async (capa) => {
@@ -473,14 +473,12 @@ function Voltar({ acao }: { acao: () => void }) {
  * prontas, em duas colunas (três a partir de 600 de largura). É um grupo de escolha única: a escolhida tem a borda azul e
  * o visto no canto; escolher salva, mostra o visto na capa nova e fecha a folha em 300 ms.
  */
-function GaleriaDeCapas({ visivel, atual, semente, tema, daDona = false, aoFechar, aoEscolher, aoUsarFoto }: {
+function GaleriaDeCapas({ visivel, atual, semente, tema, aoFechar, aoEscolher, aoUsarFoto }: {
   /** A folha fica montada e só liga e desliga: no iPhone, o que abre depois dela (a galeria de fotos) espera a folha sair. */
   visivel: boolean;
   atual: string | null;
   semente: string;
   tema: Tema | null;
-  /** A trilha da própria pessoa: o "Sua foto" vai com a sessão, como a prévia (em revisão, só a dona vê a foto). */
-  daDona?: boolean;
   aoFechar: () => void;
   /** "Usar uma foto": fecha a folha e abre a escolha da foto. Sem ele (compartilhar desligado), o botão não aparece. */
   aoUsarFoto?: () => void;
@@ -566,7 +564,7 @@ function GaleriaDeCapas({ visivel, atual, semente, tema, daDona = false, aoFecha
                     onPress={() => void escolher(opcao.id)} style={({ pressed }) => [{ width: ladoDaCapa }, confEstilos.opcao, pressed && { opacity: 0.85 }]}>
                     {/* O anel fica por fora do desenho: 2 de gelo; na escolhida, 3 de azul, com o visto no canto. */}
                     <View style={[confEstilos.opcaoAnel, escolhida && confEstilos.opcaoAnelMarcado]}>
-                      <CapaDaTrilha semente={semente} tema={tema} capa={opcao.id} estilo={confEstilos.opcaoCapa} daDona={daDona} />
+                      <CapaDaTrilha semente={semente} tema={tema} capa={opcao.id} estilo={confEstilos.opcaoCapa} daDona />
                       {escolhida && (
                         <View style={confEstilos.visto}><Icone nome="check" tamanho={16} cor="#FFFFFF" traco={3} /></View>
                       )}
