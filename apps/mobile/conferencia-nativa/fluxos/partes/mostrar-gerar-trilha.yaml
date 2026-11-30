@@ -1,0 +1,20 @@
+# O arrasto fecha o teclado. O último deslocamento deixa o botão acima da barra de navegação.
+appId: host.exp.Exponent
+---
+- swipe:
+    waitToSettleTimeoutMs: 1000
+    start: 50%, 30%
+    end: 50%, 20%
+    duration: 500
+- scrollUntilVisible:
+    element:
+      id: gerar-trilha
+    direction: DOWN
+    timeout: 60000
+    speed: 50
+    waitToSettleTimeoutMs: 500
+- swipe:
+    waitToSettleTimeoutMs: 1000
+    start: 50%, 55%
+    end: 50%, 40%
+    duration: 800
