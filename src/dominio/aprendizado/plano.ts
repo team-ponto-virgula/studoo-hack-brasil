@@ -317,9 +317,12 @@ export function apresentarExercicio(exercicio: ExercicioInterno): ExercicioPubli
   }
 }
 
+/** A pontuação das pontas, menos o ponto ou a vírgula logo antes de um dígito (".7" e ",7" valem 0,7, não 7). */
+const PONTAS = /^(?:[;:!?¡¿]|[.,](?!\d))+|[.,;:!?]+$/gu;
+
 /**
  * Forma de comparar respostas: minúsculas, sem acento, sem aspas, com espaços simples e sem pontuação nas pontas.
- * Símbolos como `>=` ficam como estão.
+ * Símbolos como `>=` ficam como estão; o separador decimal no começo de um número (".7") também.
  */
 export function normalizarResposta(valor: string): string {
   return valor
@@ -329,13 +332,13 @@ export function normalizarResposta(valor: string): string {
     .replace(/[“”"'`´‘’]/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^[.,;:!?¡¿]+|[.,;:!?]+$/gu, "")
+    .replace(PONTAS, "")
     .trim();
 }
 
 /** Como a pessoa escreveu, mas só com espaços simples e sem pontuação nas pontas (para comparar acentos). */
 function compactar(valor: string): string {
-  return valor.replace(/\s+/g, " ").trim().replace(/^[.,;:!?¡¿]+|[.,;:!?]+$/gu, "").trim();
+  return valor.replace(/\s+/g, " ").trim().replace(PONTAS, "").trim();
 }
 
 const ARTIGO = /^(?:o|a|os|as|um|uma|uns|umas|the|an?)\s+/;
