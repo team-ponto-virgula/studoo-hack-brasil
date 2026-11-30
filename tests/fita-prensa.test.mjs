@@ -44,7 +44,7 @@ test('impressora: cada lição impressa é um botão com o resumo, e a área aco
   assert.match(app, /accessibilityRole="button" accessibilityState=\{\{ expanded: aberta \}\}/);
   assert.match(app, /aoMedirLinha\(indice, topo, topo \+ linha\.altura\)/);
   const estudo = ler('apps/mobile/src/estudo.tsx');
-  assert.match(estudo, /<ImpressoraDaCriacao fluxos=\{geracao\.fluxos\} aoMedirLinha=\{aoMedirLinha\} \/>/);
+  assert.match(estudo, /<ImpressoraDaCriacao fluxos=\{geracao\.fluxos\} completa=\{proposta !== null\} aoMedirLinha=\{aoMedirLinha\} \/>/);
   assert.match(estudo, /if \(ultimaImpressa\.current\) rolarAteLicao\(ultimaImpressa\.current\);/);
 });
 
@@ -127,7 +127,7 @@ test('pedido no app: a fita amarela vem antes da azul (ordem de leitura da web),
 test('prévia na web: a impressora só dá lugar ao mapa depois da última linha e de quem está lendo retomar; "Começar" já vem com a proposta', () => {
   const previa = ler('src/app/previa-trilha.tsx');
   assert.match(previa, /const imprimindo = !proposta \|\| \(montouImprimindo && \(!impressora\.terminou \|\| impressora\.lendo\)\);/);
-  assert.match(previa, /\{imprimindo && <Impressora fluxos=\{geracao\.fluxos\} aoImprimir=\{imprimiu\} aoMudarEstado=\{setImpressora\}/);
+  assert.match(previa, /\{imprimindo && <Impressora fluxos=\{geracao\.fluxos\} completa=\{!!proposta\} aoImprimir=\{imprimiu\} aoMudarEstado=\{setImpressora\}/);
   assert.match(previa, /className="previa-mapa" hidden=\{imprimindo\}/);
   assert.match(previa, /if \(proposta && imprimindo\) return;\n\s*if \(proposta\) \{/, 'o foco vai a "Começar" só quando o mapa aparece');
   assert.match(previa, /\n\s*<span className="somente-leitor" role="status">\{licaoAnunciada\}<\/span>/, 'a região viva não sai na troca');

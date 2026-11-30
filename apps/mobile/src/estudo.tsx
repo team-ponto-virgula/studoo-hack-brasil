@@ -2589,7 +2589,7 @@ function GeracaoAoVivo({ geracao, erro, acaoErro, ocupado, acoes, cancelar, come
       )}
       {/* Fita: enquanto a trilha é montada, a impressora (como na web); com a proposta pronta, o mapa. O som e o anúncio de cada
           lição seguem a fila da geração. */}
-      {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} aoMedirLinha={aoMedirLinha} />}
+      {!pronta && <ImpressoraDaCriacao fluxos={geracao.fluxos} completa={proposta !== null} aoMedirLinha={aoMedirLinha} />}
       {/* A prévia é rascunho, sem confete no troféu; no toque, o nó 1 e o Stu contam a criação (spec 04, "Criar a trilha"). */}
       {pronta && <Caminho claro nos={nos} extraChegada={44}
         chegada={pronta} montando={!pronta} acompanhar={aoChegarAoFim} semFala respiroNoAlto={cartaoDeVolta ? 0 : alturaPlaca + 20} aoMedirNo={aoMedirNo}
