@@ -59,6 +59,44 @@ export const textos = {
     arquivo: (tamanho: string | null) => (tamanho ? `Baixar o arquivo para Android (${tamanho})` : 'Baixar o arquivo para Android'),
     conviteIphone: 'Abrir convite do TestFlight',
   },
+  /** A página /baixar: os dois cartões (Android e iPhone), o QR de cada um no computador e a saída sem instalar. */
+  baixar: {
+    titulo: 'Baixe o Studoo',
+    subtitulo: 'Escolha o seu celular. A versão de teste é gratuita.',
+    tituloMeta: 'Baixar o Studoo',
+    descricao: 'Baixe o Studoo no Android (APK, sem loja) ou no iPhone (convite do TestFlight) e estude com trilhas curtas montadas a partir do seu material.',
+    android: 'Android',
+    iphone: 'iPhone',
+    ipad: 'iPad',
+    seuAparelho: 'Seu aparelho',
+    /** Os passos do TestFlight com o nome do botão desta página. */
+    testflightPassos: [
+      'Instale o TestFlight, o app de testes da Apple, pela App Store.',
+      'Toque em “Abrir convite do TestFlight”, nesta página.',
+      'No TestFlight, toque em Instalar e abra o Studoo.',
+    ],
+    /** No computador o QR fica embaixo dos passos, dentro do cartão (na página de apresentação ele fica ao lado). */
+    androidNoComputador: [
+      'Aponte a câmera do Android para o código abaixo.',
+      'Toque no link que aparecer e abra o arquivo baixado. Se o Android pedir, permita instalar deste navegador.',
+      'Abra o Studoo e entre com a sua conta, ou experimente sem conta.',
+    ],
+    testflightNoComputador: [
+      'Instale o TestFlight, o app de testes da Apple, pela App Store.',
+      'Aponte a câmera do iPhone para o código abaixo e abra o convite.',
+      'No TestFlight, toque em Instalar e abra o Studoo.',
+    ],
+    iphoneNoComputador: [
+      'Leia o código abaixo com a câmera do iPhone. No Safari, toque em “Abrir o app para adicionar”.',
+      'Toque em Compartilhar e escolha “Adicionar à Tela de Início”.',
+      'Toque em Adicionar. O Studoo fica com os seus apps.',
+    ],
+    qrAndroid: 'Código QR para baixar o Studoo no Android',
+    qrIphone: 'Código QR para abrir o Studoo no iPhone',
+    passos: 'Como instalar',
+    semInstalar: 'Prefere não instalar?',
+    politica: 'Política de privacidade',
+  },
   folhaIphone: {
     titulo: 'Use o Studoo no iPhone hoje',
     tituloIpad: 'Use o Studoo no iPad hoje',

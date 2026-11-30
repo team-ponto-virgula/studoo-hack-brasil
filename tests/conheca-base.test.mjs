@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { detectarAparelho, ehIos, refinarAparelho } from '../src/app/conheca/aparelho.ts';
 import { APK_PADRAO, APK_PADRAO_BYTES, TESTFLIGHT_PADRAO, linksDoSite, tamanhoDoApk, tamanhoEmMb } from '../src/app/conheca/links.ts';
 import { origemPublica } from '../src/app/conheca/origem-publica.ts';
-import { GET } from '../src/app/baixar/route.ts';
 
 const AGENTES = {
   android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
@@ -76,51 +75,4 @@ test('a origem do QR: a configurada em https; senão o cabeçalho do proxy, só 
   for (const entrada of sem) assert.equal(origemPublica(entrada), null, JSON.stringify(entrada));
 });
 
-const baixar = (agente, env = {}) => {
-  const guardado = { apk: process.env.STUDOO_APK_URL, testflight: process.env.STUDOO_TESTFLIGHT_URL };
-  for (const [chave, valor] of [['STUDOO_APK_URL', env.apk], ['STUDOO_TESTFLIGHT_URL', env.testflight]]) { if (valor === undefined) delete process.env[chave]; else process.env[chave] = valor; }
-  try {
-    return GET(new Request('https://studoo.exemplo.test/baixar', { headers: agente === null ? {} : { 'user-agent': agente } }));
-  } finally {
-    if (guardado.apk === undefined) delete process.env.STUDOO_APK_URL; else process.env.STUDOO_APK_URL = guardado.apk;
-    if (guardado.testflight === undefined) delete process.env.STUDOO_TESTFLIGHT_URL; else process.env.STUDOO_TESTFLIGHT_URL = guardado.testflight;
-  }
-};
-const destino = (r) => r.headers.get('location');
-
-test('/baixar no Android leva ao APK (o padrão ou o da variável), com 302 e sem cache', () => {
-  const padrao = baixar(AGENTES.android);
-  assert.equal(padrao.status, 302);
-  assert.equal(destino(padrao), APK_PADRAO);
-  assert.equal(padrao.headers.get('cache-control'), 'no-store');
-  assert.match(padrao.headers.get('vary') ?? '', /User-Agent/i);
-  assert.equal(destino(baixar(AGENTES.android, { apk: 'https://exemplo.test/novo.apk' })), 'https://exemplo.test/novo.apk');
-  assert.equal(destino(baixar(AGENTES.androidReduzido, { apk: 'http://exemplo.test/inseguro.apk' })), APK_PADRAO, 'link inseguro é ignorado');
-});
-
-test('/baixar usa TestFlight só no iPhone; o iPad sempre abre as instruções da Tela de Início', () => {
-  for (const agente of [AGENTES.iphone, AGENTES.ipad]) {
-    assert.equal(destino(baixar(agente)), agente === AGENTES.iphone ? TESTFLIGHT_PADRAO : '/conheca#iphone');
-    assert.equal(destino(baixar(agente, { testflight: '' })), '/conheca#iphone');
-    assert.equal(destino(baixar(agente, { testflight: 'https://testflight.apple.com/join/ABC123' })), agente === AGENTES.ipad ? '/conheca#iphone' : 'https://testflight.apple.com/join/ABC123');
-    assert.equal(destino(baixar(agente, { testflight: 'javascript:alert(1)' })), '/conheca#iphone', 'link inválido vale "em breve"');
-    const r = baixar(agente);
-    assert.equal(r.status, 302);
-    assert.equal(r.headers.get('cache-control'), 'no-store');
-  }
-});
-
-test('/baixar no computador (ou sem agente) leva à seção de baixar da página, nunca ao APK nem ao TestFlight', () => {
-  for (const agente of [AGENTES.windows, AGENTES.mac, null, '']) {
-    const r = baixar(agente, { apk: 'https://exemplo.test/novo.apk', testflight: 'https://testflight.apple.com/join/ABC123' });
-    assert.equal(r.status, 302);
-    assert.equal(destino(r), '/conheca#baixar');
-    assert.equal(r.headers.get('cache-control'), 'no-store');
-  }
-});
-
-test('/baixar lê as variáveis a cada pedido: trocar o valor entre dois pedidos muda o destino sem recarregar nada', () => {
-  assert.equal(destino(baixar(AGENTES.iphone, { testflight: '' })), '/conheca#iphone');
-  assert.equal(destino(baixar(AGENTES.iphone, { testflight: 'https://testflight.apple.com/join/NOVO' })), 'https://testflight.apple.com/join/NOVO');
-  assert.equal(destino(baixar(AGENTES.iphone, { testflight: '' })), '/conheca#iphone');
-});
+// /baixar deixou de redirecionar: virou uma página própria (tests/baixar-pagina.test.mjs).
