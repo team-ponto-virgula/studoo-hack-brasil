@@ -107,6 +107,8 @@ test('#270: as categorias que faltavam estão na tabela, e a versão da polític
   for (const categoria of ['Capa da trilha com foto', 'Meta diária de lições e preferências', 'Histórico de reforço e de ensino',
     'Registro técnico da criação de cada trilha', 'Eventos da comunidade', 'suspensão na comunidade']) assert.ok(pagina.includes(categoria), categoria);
   assert.match(pagina, /Registro técnico da criação[^\n]*<td>7 dias<\/td>/);
+  assert.match(pagina, /Primeira visita[^<]*objetivo[^<]*assunto e material[^<]*trilha[^<]*datas[^\n]*Retomar[^\n]*<td>Enquanto a conta existir<\/td>/i);
+  assert.match(pagina, /Indicador de suspensão[^\n]*trilhas[^\n]*<td>Enquanto a conta existir<\/td>/i);
   assert.match(contratos, /export const VERSAO_POLITICA_PRIVACIDADE = "2026-11-30";/);
   assert.match(pagina, /Versão de \{VERSAO_POLITICA_PRIVACIDADE\}/);
   assert.doesNotMatch(pagina, /VERSAO_CONSENTIMENTO_IA/, 'a data da política não é a do aceite de IA');
