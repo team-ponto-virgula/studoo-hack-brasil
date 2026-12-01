@@ -60,15 +60,14 @@ export function useTremor(gatilho: number) {
 export function usePulinho(gatilho: unknown, intensidade = 1.25) {
   const reduzir = useMovimentoReduzido();
   const [valor] = useState(() => new Animated.Value(1));
-  const primeira = useRef(true);
+  const anterior = useRef(gatilho);
 
   useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false;
-      return;
-    }
-    // Só pula quando o gatilho liga (escolher, acertar); desligar não pula.
-    if (!gatilho || reduzir !== false) { valor.setValue(1); return; }
+    if (reduzir === null) return;
+    const mudou = !Object.is(anterior.current, gatilho);
+    anterior.current = gatilho;
+    // A volta ao primeiro plano muda `reduzir`, mas não é outro acerto.
+    if (!mudou || !gatilho || reduzir) { valor.setValue(1); return; }
     const sequencia = Animated.sequence([
       Animated.timing(valor, { toValue: intensidade, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.spring(valor, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),

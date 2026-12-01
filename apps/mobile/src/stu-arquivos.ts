@@ -172,6 +172,7 @@ export const ANIMADO_STU: Readonly<Record<string, number>> = {
   'stu-feliz-p': require('../assets/marca/stu/stu-feliz-p-animado.webp'),
   'stu-feliz-m': require('../assets/marca/stu/stu-feliz-m-animado.webp'),
   'stu-animado-p': require('../assets/marca/stu/stu-animado-p-animado.webp'),
+  'stu-animado-p-um-ciclo': require('../assets/marca/stu/stu-animado-p-animado-um-ciclo.webp'),
   'stu-animado-m': require('../assets/marca/stu/stu-animado-m-animado.webp'),
   'stu-comemorando-p': require('../assets/marca/stu/stu-comemorando-p-animado.webp'),
   'stu-comemorando-m': require('../assets/marca/stu/stu-comemorando-m-animado.webp'),

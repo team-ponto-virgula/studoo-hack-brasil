@@ -31,13 +31,19 @@ test('toda imagem parada e animada do catálogo tem entrada no mapa, e nada alé
   const esperadas = new Set();
   for (const item of Object.values(CATALOGO_STU)) {
     for (const arquivo of item.app.filter((a) => a.densidade === 1)) esperadas.add(arquivo.arquivo);
-    for (const arquivo of item.animacao?.app ?? []) esperadas.add(arquivo.arquivo.replace(/@\d+x(?=\.webp$)/, ''));
+    for (const arquivo of item.animacao?.app ?? []) {
+      esperadas.add(arquivo.arquivo.replace(/@\d+x(?=\.webp$)/, ''));
+      if (arquivo.arquivoDeUmCiclo) esperadas.add(arquivo.arquivoDeUmCiclo.replace(/@\d+x(?=\.webp$)/, ''));
+    }
   }
   const noMapa = new Set([...mapa.matchAll(/require\('\.\.\/assets\/marca\/stu\/([^']+)'\)/g)].map(([, arquivo]) => arquivo));
   assert.deepEqual([...noMapa].sort(), [...esperadas].sort());
   // Os arquivos da pasta são exatamente os do catálogo (parados em 1x, 2x e 3x; animados nas densidades geradas).
   const naPasta = readdirSync(pasta).sort();
-  const doCatalogo = Object.values(CATALOGO_STU).flatMap((item) => [...item.app, ...(item.animacao?.app ?? [])].map((a) => a.arquivo)).sort();
+  const doCatalogo = Object.values(CATALOGO_STU).flatMap((item) => [
+    ...item.app.map((a) => a.arquivo),
+    ...(item.animacao?.app ?? []).flatMap((a) => a.arquivoDeUmCiclo ? [a.arquivo, a.arquivoDeUmCiclo] : [a.arquivo]),
+  ]).sort();
   assert.deepEqual(naPasta, [...new Set(doCatalogo)].sort());
 });
 

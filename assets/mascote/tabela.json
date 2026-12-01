@@ -72,6 +72,7 @@
     },
     {
       "nome": "stu-feliz",
+      "ciclos": 1,
       "origem": "expressoes/feliz.png",
       "recorte": "quadro",
       "faixas": [
@@ -87,6 +88,7 @@
     },
     {
       "nome": "stu-animado",
+      "umCicloNaFaixaP": true,
       "origem": "expressoes/animado.png",
       "recorte": "quadro",
       "faixas": [
@@ -101,6 +103,7 @@
     },
     {
       "nome": "stu-comemorando",
+      "ciclos": 1,
       "origem": "expressoes/comemorando.png",
       "recorte": "quadro",
       "faixas": [

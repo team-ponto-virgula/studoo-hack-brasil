@@ -55,11 +55,11 @@ export function acordarMascote() {
 /**
  * A fonte do WebP animado para o expo-image. No aparelho, o número do recurso basta: o React Native escolhe @2x ou @3x
  * para a tela. Na prévia web, tanto o expo-image quanto o expo-asset montam o endereço da versão 1x, que não existe para o
- * animado (só @2x e @3x, e a faixa G só @2x): lá o endereço aponta para o @2x, que toda faixa animada tem.
+ * animado: lá o endereço aponta para a densidade que existe (@2x ou @3x).
  */
-function fonteDaAnimacao(modulo: number) {
+function fonteDaAnimacao(modulo: number, densidade = 2) {
   if (Platform.OS !== 'web') return modulo;
-  return { uri: Asset.fromModule(modulo).uri.replace(/\.webp(?=$|\?)/, '@2x.webp') };
+  return { uri: Asset.fromModule(modulo).uri.replace(/\.webp(?=$|\?)/, `@${densidade}x.webp`) };
 }
 
 /** Lado do quadro na tela e a altura pela proporção do recorte (para nada pular ao carregar). */
@@ -141,7 +141,9 @@ export function Stu({ nome, tamanho, animado, acontecimento, ciclos = 1, sombra 
   const { largura, altura } = medidasDoStu(nome, tamanho);
   const parado = PARADO_STU[`${nome}-${faixaDoStu(nome, tamanho).toLowerCase()}`];
   const faixaAnimada = animado ? faixaAnimadaDoStu(nome, tamanho) : null;
-  const fonteAnimada = faixaAnimada ? ANIMADO_STU[`${nome}-${faixaAnimada.toLowerCase()}`] : undefined;
+  const chaveAnimada = `${nome}-${faixaAnimada?.toLowerCase()}`;
+  const fonteDeUmCiclo = faixaAnimada && animado !== 'laco' && ciclos === 1 ? ANIMADO_STU[`${chaveAnimada}-um-ciclo`] : undefined;
+  const fonteAnimada = faixaAnimada ? fonteDeUmCiclo ?? ANIMADO_STU[chaveAnimada] : undefined;
   const temAnimacao = Boolean(animado && !silhueta && fonteAnimada && item.animacao && tamanho * PixelRatio.get() <= TETO_ANIMADO_PX);
   const duracao = (item.animacao?.duracaoMs ?? 0) * Math.max(1, ciclos);
   const reduzir = useMovimentoReduzido();
@@ -155,7 +157,8 @@ export function Stu({ nome, tamanho, animado, acontecimento, ciclos = 1, sombra 
   const [rodada, setRodada] = useState(0);
   const [comVez, setComVez] = useState(true);
   // A animada já desenhou na tela (onDisplay do expo-image): só então a parada sai.
-  const [desenhada, setDesenhada] = useState(false);
+  const [rodadaDesenhada, setRodadaDesenhada] = useState<number | null>(null);
+  const desenhada = rodadaDesenhada === rodada;
   const [desistiu, setDesistiu] = useState(false);
   // §B7: a expressão nova entra em 120 ms de opacidade com um pop de 0,92 → 1,06 → 1 em 240 ms (com movimento reduzido, na hora).
   const [troca] = useState(() => new Animated.Value(popAoMontar !== undefined ? 0 : 1));
@@ -248,12 +251,12 @@ export function Stu({ nome, tamanho, animado, acontecimento, ciclos = 1, sombra 
   }, [mover, id, rodada]);
   const mostrar = mover && comVez;
 
-  // Cada rodada nova remonta a animada (key): até ela desenhar de novo, a parada volta.
-  useEffect(() => { setDesenhada(false); }, [rodada]);
   // Um ciclo (ou `ciclos`) depois de desenhar, nos modos que não são laço; sem desenhar em 3 s, desiste e fica a parada.
   useEffect(() => {
     if (!mostrar) {
-      setDesenhada(false);
+      // Se o acontecimento já apareceu, perder a vez ou sair da tela encerra essa rodada.
+      if (animado === 'acontecimento' && desenhada) setQuer(false);
+      setRodadaDesenhada(null);
       return;
     }
     if (desenhada) {
@@ -283,8 +286,9 @@ export function Stu({ nome, tamanho, animado, acontecimento, ciclos = 1, sombra 
       {mostrar && fonteAnimada && (
         <View testID="stu-animado" style={{ position: 'absolute', left: (largura * esquerda) / 100, top: (altura * topo) / 100,
           width: (largura * larguraAnimada) / 100, height: (altura * alturaAnimada) / 100, opacity: camadas.animada, transform: virar }}>
-          <ImagemAnimada key={rodada} source={fonteDaAnimacao(fonteAnimada)} contentFit="contain" autoplay accessible={false} style={StyleSheet.absoluteFill}
-            useAppleWebpCodec={false} onDisplay={() => setDesenhada(true)} onError={() => setDesistiu(true)} />
+          <ImagemAnimada key={rodada} source={fonteDaAnimacao(fonteAnimada, fonteDeUmCiclo !== undefined ? 3 : 2)}
+            contentFit="contain" autoplay accessible={false} style={StyleSheet.absoluteFill}
+            useAppleWebpCodec={false} onDisplay={() => setRodadaDesenhada(rodada)} onError={() => setDesistiu(true)} />
         </View>
       )}
       </Animated.View>

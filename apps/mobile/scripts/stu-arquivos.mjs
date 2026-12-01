@@ -20,6 +20,9 @@ export function gerarStuArquivos() {
     for (const arquivo of item.animacao?.app ?? []) {
       // Só @2x e @3x: o require usa o nome sem a densidade, e o RN escolhe a que existe para a tela.
       faixasAnimadas.set(arquivo.faixa, arquivo.arquivo.replace(/@\d+x(?=\.webp$)/, ''));
+      if (arquivo.arquivoDeUmCiclo) {
+        faixasAnimadas.set(`${arquivo.faixa}-um-ciclo`, arquivo.arquivoDeUmCiclo.replace(/@\d+x(?=\.webp$)/, ''));
+      }
     }
     for (const [faixa, arquivo] of faixasAnimadas) {
       animados.push(`  '${item.nome}-${faixa.toLowerCase()}': require('../assets/marca/stu/${arquivo}'),`);

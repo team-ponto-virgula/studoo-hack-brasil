@@ -25,11 +25,12 @@ test('a parada só sai quando a animada está na tela e já desenhou; nunca as d
 });
 
 test('o Stu usa o onDisplay (desenhou) e não o onLoad (carregou) para trocar, e desiste para a parada no erro ou sem desenhar a tempo', () => {
-  assert.match(mascote, /onDisplay=\{\(\) => setDesenhada\(true\)\} onError=\{\(\) => setDesistiu\(true\)\}/);
+  assert.match(mascote, /onDisplay=\{\(\) => setRodadaDesenhada\(rodada\)\} onError=\{\(\) => setDesistiu\(true\)\}/);
   assert.doesNotMatch(mascote, /onLoad=/, 'carregar não basta para esconder a parada');
   assert.match(mascote, /const espera = setTimeout\(\(\) => setDesistiu\(true\), ESPERA_DESENHO_MS\);/);
   // Cada rodada nova remonta a animada: até ela desenhar de novo, a parada volta.
-  assert.match(mascote, /useEffect\(\(\) => \{ setDesenhada\(false\); \}, \[rodada\]\);/);
+  assert.match(mascote, /const desenhada = rodadaDesenhada === rodada;/);
+  assert.match(mascote, /<ImagemAnimada key=\{rodada\}/);
   // O ciclo só conta depois de desenhar.
   assert.match(mascote, /if \(desenhada\) \{\r?\n\s*if \(animado === 'laco'\) return;\r?\n\s*const fim = setTimeout\(\(\) => setQuer\(false\), duracao\);/);
 });

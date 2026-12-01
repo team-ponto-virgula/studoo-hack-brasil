@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useMovimentoReduzido } from './interface';
 
@@ -65,14 +65,20 @@ export function Confete({ quantidade = 16, chuva = false }: { quantidade?: numbe
   const reduzir = useMovimentoReduzido();
   const { width, height } = useWindowDimensions();
   const [progresso] = useState(() => new Animated.Value(0));
+  const acabou = useRef(false);
 
   useEffect(() => {
-    if (reduzir !== false) return;
-    progresso.setValue(0);
+    if (reduzir === null || acabou.current) return;
+    // Ir para segundo plano encerra a festa desta montagem. Ao voltar, o confete segue invisível.
+    if (reduzir) {
+      acabou.current = true;
+      progresso.setValue(1);
+      return;
+    }
     const animacao = Animated.timing(progresso, {
       toValue: 1, duration: chuva ? duracaoDaChuva : 900, easing: chuva ? Easing.linear : Easing.out(Easing.cubic), useNativeDriver: true,
     });
-    animacao.start();
+    animacao.start(({ finished }) => { if (finished) acabou.current = true; });
     return () => animacao.stop();
   }, [reduzir, chuva, progresso]);
 
