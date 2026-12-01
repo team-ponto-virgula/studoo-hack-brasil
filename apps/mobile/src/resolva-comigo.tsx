@@ -174,10 +174,11 @@ function CartaoMetodo({ passos, formula }: { passos: PassoDaResolucao[]; formula
  * O "Resolva comigo" da etapa Exemplo: o corpo e o rodapé, para a lição montar no lugar do exemplo em texto. `ativo` é falso
  * sem resolução ou quando o "Sua vez" ficou sem rede (aí a lição mostra o exemplo em texto, como antes).
  */
-export function useResolvaComigo({ licao, responder, aoTerminar, visivel }: {
+export function useResolvaComigo({ licao, responder, aoTerminar, aoTrocarPasso, visivel }: {
   licao: LicaoDetalhe;
   responder?: (escolha: EscolhaNoSuaVez) => Promise<unknown>;
   aoTerminar: () => void;
+  aoTrocarPasso: () => void;
   /** A etapa Exemplo está na tela (o anúncio e o foco do passo só valem nela). */
   visivel: boolean;
 }): { ativo: boolean; corpo: ReactNode; rodape: ReactNode; metodo: ReactNode } {
@@ -247,6 +248,11 @@ export function useResolvaComigo({ licao, responder, aoTerminar, visivel }: {
     }
   }
 
+  function trocarPasso(mudar: (atual: EstadoResolva) => EstadoResolva) {
+    setEstado(atual => atual ? mudar(atual) : atual);
+    aoTrocarPasso();
+  }
+
   const acao = acaoDoRodape(estado);
   const rodape = acao === 'verificar'
     // Ocupado (spec 15, seção 16): afundado e desligado, o giro de 16 antes de "Verificando…" numa linha só, e busy.
@@ -260,7 +266,7 @@ export function useResolvaComigo({ licao, responder, aoTerminar, visivel }: {
         }} />
       : acao === 'agora'
         ? <Botao testID="resolva-agora" peso="900" rotulo={t.agora} icone="seta" acao={aoTerminar} />
-        : <Botao testID="resolva-proximo" peso="900" rotulo={t.proximo} icone="seta" acao={() => setEstado((atual) => (atual ? avancar(atual) : atual))} />;
+        : <Botao testID="resolva-proximo" peso="900" rotulo={t.proximo} icone="seta" acao={() => trocarPasso(avancar)} />;
 
   const corpo = (
     <View testID="resolva-comigo" style={{ gap: 14 }}>
@@ -275,7 +281,7 @@ export function useResolvaComigo({ licao, responder, aoTerminar, visivel }: {
       {estado.passos.slice(0, estado.atual).map((feito, numero) => <LinhaFeita key={numero} passo={feito} numero={numero + 1} />)}
       {passo && <CartaoDoPasso key={estado.atual} passo={passo} estado={estado} ultimo={ultimo} ocupado={ocupado} escolher={escolher} referenciaDaFrase={frase} focos={focos} />}
       {estado.atual > 0 && (
-        <Botao testID="resolva-voltar" variante="texto" rotulo={t.voltar} desativado={ocupado} acao={() => setEstado((atual) => (atual ? voltar(atual) : atual))} />
+        <Botao testID="resolva-voltar" variante="texto" rotulo={t.voltar} desativado={ocupado} acao={() => trocarPasso(voltar)} />
       )}
       {ultimo && <CartaoMetodo passos={estado.passos} formula={formulaDoMetodo(licao.visuais)} />}
     </View>

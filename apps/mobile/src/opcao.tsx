@@ -1,6 +1,6 @@
 import { useState, type ComponentRef, type Ref } from 'react';
 import { falarTextoComFormulas } from '@studoo/contratos';
-import { TextoComFormulas } from './texto-com-formulas';
+import { FormulaNaOpcao, TextoComFormulas, useTrechos } from './texto-com-formulas';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { usePulinho } from './animacoes';
@@ -47,6 +47,10 @@ export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apag
   // sempre quadrado e raio 9); o texto da opção ocupa o resto da linha e quebra ao lado dele, nunca por baixo.
   const { fontScale } = useWindowDimensions();
   const lado = ladoDaLetra(fontScale);
+  const trechos = useTrechos(texto.trim());
+  const formula = trechos.length === 1 && trechos[0].tipo === 'formula' ? trechos[0] : null;
+  const estiloDoTexto = [estilos.texto, opcaoEstilos.opcaoTexto, selecionada && !retorno && { color: cores.tinta },
+    retorno === 'certa' && { color: cores.sucesso }, retorno === 'errada' && { color: corTextoErro }];
   return (
     <Animated.View style={{ transform: [{ scale: pulo }, { translateX: tremor }], opacity: apagada ? 0.55 : 1 }}>
       {/* aria-checked além do accessibilityState: o React Native Web só lê os atributos aria-* (o leitor de tela da web precisava do estado). */}
@@ -63,8 +67,8 @@ export function Opcao({ id, letra, texto, selecionada, retorno, desativada, apag
         </View>
         {/* Como na web: o texto da opção marcada fica verde no acerto e âmbar no erro. */}
         {/* Marcada (antes de verificar), o texto vai para o azul escuro da web (.opcoes label:has(input:checked)). */}
-        <TextoComFormulas texto={texto} estilo={[estilos.texto, opcaoEstilos.opcaoTexto, selecionada && !retorno && { color: cores.tinta },
-          retorno === 'certa' && { color: cores.sucesso }, retorno === 'errada' && { color: corTextoErro }]} />
+        {formula ? <FormulaNaOpcao formula={formula} estilo={estiloDoTexto} />
+          : <TextoComFormulas texto={texto} estilo={estiloDoTexto} />}
         {comCarimbo && <Carimbo texto={carimbo ?? ''} />}
         </View>
       </Pressable>

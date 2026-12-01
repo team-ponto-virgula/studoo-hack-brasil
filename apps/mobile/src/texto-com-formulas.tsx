@@ -18,24 +18,57 @@ const COMPONENTES = { Line, Rect, Circle, Path } as const;
 /** Teto da fórmula inteira em linha (pontos), antes de medir o parágrafo; acima do limite, ela vai em peças. */
 const LARGURA_MAXIMA = 260;
 
-const FormulaEmLinha = memo(function FormulaEmLinha({ desenho, escala, cor }: { desenho: DesenhoEmLinha; escala: number; cor?: string }) {
+const FormulaVetorial = memo(function FormulaVetorial({ desenho, escala, cor, emLinha = false }: {
+  desenho: DesenhoEmLinha;
+  escala: number;
+  cor?: string;
+  emLinha?: boolean;
+}) {
   const elementos = useMemo(() => desenho.primitivas.map((primitiva, indice) => {
     const item = elementoDaPrimitiva(primitiva, cor);
     if (!item) return null;
     const Componente = COMPONENTES[item.elemento] as unknown as (props: Record<string, unknown>) => ReactNode;
     return <Componente key={indice} {...item.props} />;
   }), [desenho, cor]);
+  return <Svg width={desenho.largura * escala} height={desenho.altura * escala}
+    viewBox={`0 0 ${desenho.largura} ${desenho.altura}`} style={emLinha ? { position: 'absolute', top: 0, left: 0 } : undefined}>{elementos}</Svg>;
+});
+
+function FormulaEmLinha({ desenho, escala, cor }: { desenho: DesenhoEmLinha; escala: number; cor?: string }) {
   const largura = desenho.largura * escala;
-  const altura = desenho.altura * escala;
   return (
     // A caixa em linha tem só a altura ACIMA da linha de base (a base dela fica na base das palavras) e o desenho desce por fora
     // dela: o índice não empurra a linha (spec 15, seção 9: "sem a linha crescer").
     <View testID="formula-em-linha" pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       style={{ width: largura, height: desenho.linhaDeBase * escala, overflow: 'visible' }}>
-      <Svg width={largura} height={altura} viewBox={`0 0 ${desenho.largura} ${desenho.altura}`} style={{ position: 'absolute', top: 0, left: 0 }}>{elementos}</Svg>
+      <FormulaVetorial desenho={desenho} escala={escala} cor={cor} emLinha />
     </View>
   );
-});
+}
+
+/** Uma opção só de fórmula é desenhada fora do Text: no iOS, a linha sem palavras pode cortar o anexo SVG. */
+export function FormulaNaOpcao({ formula, estilo }: {
+  formula: Extract<SegmentoDeTexto, { tipo: 'formula' }>;
+  estilo: StyleProp<TextStyle>;
+}) {
+  const [largura, setLargura] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  const escala = fontScale > 0 ? fontScale : 1;
+  const limite = largura > 0 ? Math.min(largura, LARGURA_MAXIMA) : LARGURA_MAXIMA;
+  const { fontSize = 16, fontFamily, fontWeight, color, lineHeight } = StyleSheet.flatten(estilo) ?? {};
+  const itens = itensDaFrase([formula], fontSize, escala, limite, pesoDoTexto(fontWeight));
+  const cor = typeof color === 'string' ? color : undefined;
+
+  return (
+    <View testID="formula-na-opcao" style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}
+      aria-hidden accessible={false} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      onLayout={evento => setLargura(evento.nativeEvent.layout.width)}>
+      {itens.map((item, indice) => item.tipo === 'desenho'
+        ? <FormulaVetorial key={indice} desenho={item.desenho} escala={escala} cor={cor} />
+        : <Text key={indice} style={{ fontSize, fontFamily, fontWeight, color, lineHeight, maxWidth: '100%' }}>{item.texto}</Text>)}
+    </View>
+  );
+}
 
 /** O "word joiner" (U+2060): invisível, impede a quebra de linha onde está. */
 const SEM_QUEBRA = '\u2060';
