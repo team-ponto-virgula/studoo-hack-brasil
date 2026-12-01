@@ -26,10 +26,10 @@ test('bilhete: revisão, sem assunto ou chave sem imagem no kit ficam com o glif
   assert.match(readFileSync('src/ui/caminho.tsx', 'utf8'), /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nome in CATALOGO_STU/);
   const web = readFileSync('src/app/previa-trilha.tsx', 'utf8');
   assert.match(web, /const miniatura = poseDoNo\(no\)/);
-  assert.match(web, /<span className="previa-no__miniatura" aria-hidden="true"[^>]*>\s*\{miniatura \? <Mascote expressao=\{miniatura\} tamanho=\{48\} \/>/);
+  assert.match(web, /<span className="previa-no__miniatura" aria-hidden="true"[^>]*>\s*\{miniatura \? <Mascote expressao=\{miniatura\} tamanho=\{32\} \/>/);
   const app = readFileSync('apps/mobile/src/fita-trilha.tsx', 'utf8');
   assert.match(app, /no\.assunto && !no\.titulo\.startsWith\('Revis'\) && nome in CATALOGO_STU/);
-  assert.match(app, /<Stu nome=\{pose\} tamanho=\{48\} \/>/);
+  assert.match(app, /estilosBilhete\.miniaturaPrevia\]\}><Stu nome=\{pose\} tamanho=\{32\} \/>/);
 });
 
 test('mapa salvo: a pose gravada vale; sem ela, a das palavras; a etiqueta da lição atual a mostra na web e no app', () => {

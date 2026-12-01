@@ -267,6 +267,12 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const [alturaInicio, setAlturaInicio] = useState(0);
   const colunaPx = (largura * COLUNA_DA_FITA) / 100;
   const legendas = inicioDasLegendas(largura);
+  // Na proposta, a fita vira mais cedo para deixar espaço para o título e o resumo dos bilhetes.
+  const previaDaFita = fita && nos.some((no) => no.estado === 'previa');
+  const posicaoDoNoNaFita = (indice: number) => previaDaFita
+    ? (indice % 2 ? 31 : Math.max(13, (48 * 100) / largura))
+    : posicaoNaFita(indice);
+  const esquerdaBilhete = (largura * posicaoDoNoNaFita(1)) / 100 + 44;
   const titulos = nos.map(no => no.titulo);
 
   useEffect(() => {
@@ -446,7 +452,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           informarNos();
         }}>
         {fita && total > 0 && alturaLista > 0 && nos.every((no) => centros[no.id] !== undefined) && (
-          <FitaDoMapa pontos={nos.map((no, indice) => ({ x: (largura * posicaoNaFita(indice)) / 100, y: centros[no.id] }))}
+          <FitaDoMapa pontos={nos.map((no, indice) => ({ x: (largura * posicaoDoNoNaFita(indice)) / 100, y: centros[no.id] }))}
             fim={comChegada ? { x: largura / 2, y: alturaLista + CHEGADA_FITA_TOPO + (LENTE_DA_FITA + 20) / 2 } : null}
             largura={largura} altura={alturaLista + 160} acima={Math.max(0, alturaInicio - (semFala ? respiroNoAlto : 0))} titulos={titulos} entrada={comEntrada} />
         )}
@@ -455,7 +461,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           const fimDoTrecho = seguinte !== undefined && seguinte.trecho !== no.trecho;
           const vaiAteChegada = seguinte === undefined && comChegada;
           const vaiAteVindo = seguinte === undefined && montando;
-          const x = fita ? posicaoNaFita(indice) : posicaoX(indice);
+          const x = fita ? posicaoDoNoNaFita(indice) : posicaoX(indice);
           const lenteDoNo = no.estado === 'atual' ? LENTE_ATUAL_DA_FITA : LENTE_DA_FITA;
           const lenteDoBalao = vaiAteChegada && fita ? lenteDoNo : medidas.lente;
           const comStu = indice === indiceStu;
@@ -499,8 +505,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           // Prévia na Fita: o bilhete (e o Stu embaixo dele, e o "PARTE N" do próximo) cabe antes do nó seguinte.
           const comBilhete = fita && no.estado === 'previa';
           const alturaBilhete = alturasBilhete[no.id] ?? 120;
-          if (comBilhete && (seguinte || vaiAteChegada)) {
-            espaco = Math.max(espaco, TOPO_DO_BILHETE + alturaBilhete - lenteDoNo + 28 + (fimDoTrecho ? 38 : 0) + (comStu ? 86 : 0));
+          if (comBilhete) {
+            espaco = Math.max(espaco, TOPO_DO_BILHETE + alturaBilhete - lenteDoNo + 36 + (fimDoTrecho ? 38 : 0) + (comStu ? 86 : 0));
           }
           const surgir = montando && no.estado === 'previa';
           const recem = no.id === recemConcluida;
@@ -548,11 +554,9 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                   respira={indice === 0 && criacao === 'criando'} virouAtual={indice === 0 && firmar} />
               </Entra>
               {comBilhete && (
-                <Entra ativo={comEntrada} atraso={atrasoEntrada + 100} reduzir={reduzir}>
-                  <BilheteDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={largura * 0.41 + 42} largura={largura - (largura * 0.41 + 42) - 12}
-                    cordao={largura * 0.41 + 42 - ((largura * x) / 100 + lenteDoNo / 2)}
-                    aoMedir={(altura) => setAlturasBilhete((antes) => (antes[no.id] === altura ? antes : { ...antes, [no.id]: altura }))} />
-                </Entra>
+                <BilheteDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={esquerdaBilhete} largura={largura - esquerdaBilhete - 16}
+                  cordao={esquerdaBilhete - ((largura * x) / 100 + lenteDoNo / 2)} atraso={comEntrada ? atrasoEntrada + 100 : undefined}
+                  aoMedir={(altura) => setAlturasBilhete((antes) => (antes[no.id] === altura ? antes : { ...antes, [no.id]: altura }))} />
               )}
               {fita && no.estado !== 'atual' && !comBilhete && (
                 <View pointerEvents="none" style={StyleSheet.absoluteFill}>

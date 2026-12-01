@@ -147,6 +147,17 @@ test('cada inscrição se lê da esquerda para a direita, inclusive no trecho de
   assert.deepEqual(trechosDoLetreiro([nos[0]], null, []), []);
 });
 
+test('a animação do bilhete da proposta mantém o fio na altura do nó e a linha mede o card inteiro', () => {
+  const caminho = ler('apps/mobile/src/caminho.tsx');
+  const fita = ler('apps/mobile/src/fita-trilha.tsx');
+  const bilhete = fita.slice(fita.indexOf('export function BilheteDaFita'), fita.indexOf('const estilosBilhete'));
+  // Um Entra em fluxo depois da lente somava a altura do nó à posição do bilhete, mesmo com movimento reduzido.
+  assert.match(caminho, /\{comBilhete && \(\s*<BilheteDaFita /);
+  assert.match(bilhete, /<Animated\.View[\s\S]*?style=\{\[estilosBilhete\.lugar, \{ left: esquerda, width: largura, opacity:/);
+  assert.match(fita, /lugar: \{ position: 'absolute', top: TOPO_DO_BILHETE,/);
+  assert.match(caminho, /TOPO_DO_BILHETE \+ alturaBilhete - lenteDoNo \+ 36/);
+});
+
 test('o letreiro reserva espaço para os dois nós e some quando nem a primeira palavra cabe', () => {
   const pontos = [{ x: 0, y: 0 }, { x: 160, y: 120 }, { x: 0, y: 240 }];
   const trechos = trechosDoLetreiro(pontos, null, ['Porcentagem como partes de 100', 'Fração']);

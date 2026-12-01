@@ -130,7 +130,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
       if (!pontos.length || caixa.width === 0) return;
       const premio = trofeu.current?.querySelector('.previa-premio');
       const fim = premio ? centro(premio) : null;
-      setFita({ trechos: trechosDoLetreiro(pontos, fim, nos.map(no => no.titulo)), d: tracadoDaFita(pontos, fim?.x ?? null, fim?.y ?? 0), largura: area.scrollWidth, altura: area.scrollHeight });
+      setFita({ trechos: trechosDoLetreiro(pontos, fim, nos.map(no => no.titulo)), d: tracadoDaFita(pontos, fim?.x ?? null, fim?.y ?? 0), largura: area.clientWidth, altura: area.scrollHeight });
     };
     medir();
     const observador = new ResizeObserver(medir);
@@ -382,7 +382,7 @@ export function PreviaTrilha({ geracao, aceite, passagem, sair, cancelar, ajusta
                     <div className="previa-no__bilhete">
                       {/* A pose do Stu do assunto (decorativa; o texto do bilhete já diz tudo). Revisão, ou sem assunto: o glifo. */}
                       <span className="previa-no__miniatura" aria-hidden="true" data-stu={miniatura ? '' : undefined}>
-                        {miniatura ? <Mascote expressao={miniatura} tamanho={48} /> : <Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} />}
+                        {miniatura ? <Mascote expressao={miniatura} tamanho={32} /> : <Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} />}
                       </span>
                       <p className="previa-no__olho">{mensagens.trilha.olhoLicao(i + 1)}</p>
                       <p className="previa-no__titulo">{semQuebrarHifen(no.titulo)}</p>

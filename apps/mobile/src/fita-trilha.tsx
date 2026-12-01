@@ -2,6 +2,7 @@ import { trechosDoLetreiro } from '../../../packages/contratos/src/fita-letreiro
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
+import { useAparecer } from './animacoes';
 import { Olho } from './fita';
 import { Icone } from './icone';
 import { CATALOGO_STU, type NomeStu } from '@studoo/contratos';
@@ -232,7 +233,7 @@ function poseDoNo(no: NoCaminho): NomeStu | null {
   return no.assunto && !no.titulo.startsWith('Revis') && nome in CATALOGO_STU ? (nome as NomeStu) : null;
 }
 
-export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, aoMedir }: {
+export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, atraso, aoMedir }: {
   no: NoCaminho;
   numero: number;
   parte?: string;
@@ -240,13 +241,15 @@ export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, ao
   largura: number;
   /** Do nó até o bilhete. */
   cordao: number;
+  atraso?: number;
   aoMedir: (altura: number) => void;
 }) {
   const pose = poseDoNo(no);
+  const entrada = useAparecer(atraso ?? 0, 380);
   return (
-    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+    <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       onLayout={(evento) => aoMedir(evento.nativeEvent.layout.height)}
-      style={[estilosBilhete.lugar, { left: esquerda, width: largura }]}>
+      style={[estilosBilhete.lugar, { left: esquerda, width: largura, opacity: atraso === undefined ? 1 : entrada }]}>
       {parte && <View style={[estilosTrilha.parte, estilosBilhete.parte]}><Olho cor={cores.tinta}>{parte}</Olho></View>}
       <View style={[estilosBilhete.fio, { width: cordao + 2, left: -cordao }]} />
       <View style={degrauFora(4, 16, cores.tinta)}>
@@ -254,31 +257,37 @@ export function BilheteDaFita({ no, numero, parte, esquerda, largura, cordao, ao
           <View style={estilosBilhete.olho}>
             {/* A pose do Stu do assunto (como na web); na revisão, ou sem assunto, o glifo. */}
             {pose
-              ? <View style={[estilosBilhete.miniatura, estilosBilhete.miniaturaStu]}><Stu nome={pose} tamanho={48} /></View>
+              ? <View style={[estilosBilhete.miniatura, estilosBilhete.miniaturaStu, estilosBilhete.miniaturaPrevia]}><Stu nome={pose} tamanho={32} /></View>
               : <View style={estilosBilhete.miniatura}><Icone nome={no.titulo.startsWith('Revis') ? 'revisao' : 'livro'} tamanho={14} cor={cores.tinta} /></View>}
-            <Olho>{mensagens.trilha.olhoLicao(numero)}</Olho>
+            <Olho estilo={estilosBilhete.rotulo}>{mensagens.trilha.olhoLicao(numero)}</Olho>
           </View>
           <Text style={estilosBilhete.titulo}>{no.titulo}</Text>
           {no.resumo ? <Text style={estilosBilhete.resumo}>{no.resumo}</Text> : null}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
-/** O bilhete começa 4 acima do nó: o fio sai do centro do nó (30) e encosta no bilhete na altura do olho. */
-export const TOPO_DO_BILHETE = -4;
+const ALTURA_CABECALHO_BILHETE = 40;
+const PADDING_TOPO_BILHETE = 12;
+const BORDA_BILHETE = 2;
+/** O fio sai do centro do nó e encontra o centro do cabeçalho do bilhete. */
+export const TOPO_DO_BILHETE = LENTE_DA_FITA / 2 - ALTURA_CABECALHO_BILHETE / 2 - PADDING_TOPO_BILHETE - BORDA_BILHETE;
 
 const estilosBilhete = StyleSheet.create({
   lugar: { position: 'absolute', top: TOPO_DO_BILHETE, zIndex: 3 },
   parte: { position: 'absolute', bottom: '100%', left: 0, right: 0, marginBottom: 8 },
-  fio: { position: 'absolute', top: LENTE_DA_FITA / 2 - TOPO_DO_BILHETE - 1, height: 2.5, backgroundColor: cores.tinta },
-  bilhete: { gap: 6, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, borderWidth: 2, borderColor: cores.tinta, borderRadius: 16, backgroundColor: cores.fundo },
-  olho: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fio: { position: 'absolute', top: LENTE_DA_FITA / 2 - TOPO_DO_BILHETE - 1.25, height: 2.5, backgroundColor: cores.tinta },
+  bilhete: { gap: 8, paddingHorizontal: 14, paddingTop: PADDING_TOPO_BILHETE, paddingBottom: 14, borderWidth: BORDA_BILHETE,
+    borderColor: cores.tinta, borderRadius: 16, backgroundColor: cores.fundo },
+  olho: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: ALTURA_CABECALHO_BILHETE },
+  rotulo: { flexShrink: 1 },
   miniatura: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.tinta, borderRadius: 6, backgroundColor: cores.nevoa },
   miniaturaStu: { width: 56, height: 56, overflow: 'hidden', borderRadius: 12 },
-  titulo: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 18 },
-  resumo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '600', fontSize: 13, lineHeight: 18 },
+  miniaturaPrevia: { width: ALTURA_CABECALHO_BILHETE, height: ALTURA_CABECALHO_BILHETE },
+  titulo: { color: cores.tinta, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 14, lineHeight: 19 },
+  resumo: { color: cores.tintaSuave, fontFamily: fontes.corpo, fontWeight: '600', fontSize: 13, lineHeight: 19 },
 });
 
 /**
