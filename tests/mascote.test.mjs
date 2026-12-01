@@ -42,8 +42,12 @@ test('a tabela e o catálogo têm as 20 imagens do pacote da spec, mais as poses
 });
 
 test('cada plataforma tem exatamente os arquivos do catálogo, nas densidades de cada uma', () => {
-  const nomesWeb = new Set([...itens.flatMap((item) => [...item.web, ...(item.animacao?.web ?? [])].map((a) => a.arquivo)), ...EXTRAS_STU.map((e) => e.arquivo)]);
-  const nomesApp = new Set(itens.flatMap((item) => [...item.app, ...(item.animacao?.app ?? [])].map((a) => a.arquivo)));
+  const nomesNaPlataforma = (item, plataforma) => [
+    ...item[plataforma].map((a) => a.arquivo),
+    ...(item.animacao?.[plataforma] ?? []).flatMap((a) => a.arquivoDeUmCiclo ? [a.arquivo, a.arquivoDeUmCiclo] : [a.arquivo]),
+  ];
+  const nomesWeb = new Set([...itens.flatMap((item) => nomesNaPlataforma(item, 'web')), ...EXTRAS_STU.map((e) => e.arquivo)]);
+  const nomesApp = new Set(itens.flatMap((item) => nomesNaPlataforma(item, 'app')));
   assert.deepEqual(readdirSync(web).sort(), [...nomesWeb].sort(), 'web: só os arquivos do catálogo');
   assert.deepEqual(readdirSync(app).sort(), [...nomesApp].sort(), 'app: só os arquivos do catálogo');
   assert.equal(assinar(web, nomesWeb), ASSINATURA_STU.web, 'web: o conjunto gerado (rode npm run mascote:gerar)');
@@ -138,8 +142,9 @@ test('animado: só o personagem, nas faixas da E1, sempre reduzindo (até 330 px
   assert.ok(animadas.length >= 12, 'as 12 imagens do personagem que a E1 anima');
   const tetos = tabela.animado.tetos;
   for (const item of animadas) {
+    const entrada = tabela.itens.find((i) => i.nome === item.nome);
     assert.ok(item.nome.startsWith('stu-'), `${item.nome}: só o personagem anima`);
-    assert.deepEqual([...item.animacao.faixas], tabela.itens.find((i) => i.nome === item.nome).faixasAnimadas, `${item.nome}: faixas da E1`);
+    assert.deepEqual([...item.animacao.faixas], entrada.faixasAnimadas, `${item.nome}: faixas da E1`);
     for (const [pasta, arquivos] of [[web, item.animacao.web], [app, item.animacao.app]]) {
       for (const arquivo of arquivos) {
         assert.ok(arquivo.px <= tabela.animado.ladoMax, `${arquivo.arquivo}: até ${tabela.animado.ladoMax} px de saída`);
@@ -147,7 +152,7 @@ test('animado: só o personagem, nas faixas da E1, sempre reduzindo (até 330 px
         const meta = await sharp(caminho, { animated: true }).metadata();
         assert.equal(meta.format, 'webp');
         assert.ok(meta.pages >= 20, `${arquivo.arquivo}: animado (${meta.pages} quadros)`);
-        assert.equal(meta.loop, 0, `${arquivo.arquivo}: laço infinito`);
+        assert.equal(meta.loop, entrada.ciclos ?? 0, `${arquivo.arquivo}: ciclos da tabela`);
         assert.equal(meta.width, arquivo.largura);
         assert.equal(meta.pageHeight, arquivo.altura);
         const linha = tetos.find(([lado]) => arquivo.px <= lado);
@@ -158,6 +163,26 @@ test('animado: só o personagem, nas faixas da E1, sempre reduzindo (até 330 px
     assert.deepEqual(item.animacao.app.map((a) => a.densidade).filter((d) => !tabela.animado.densidadesApp.includes(d)), [], `${item.nome}: app só @2x e @3x`);
   }
   for (const arquivo of [...listar(join(raiz, 'public')), ...listar(join(raiz, 'apps/mobile/assets'))]) assert.ok(!arquivo.endsWith('.gif'), `${relative(raiz, arquivo)}: GIF não é servido`);
+});
+
+test('o retorno de acerto tem um ciclo no próprio WebP, inclusive quando usa a pose do Stu falando', async () => {
+  for (const [pasta, plataforma] of [[web, 'web'], [app, 'app']]) {
+    for (const nome of ['stu-feliz', 'stu-comemorando', 'stu-animado']) {
+      const faixaP = CATALOGO_STU[nome].animacao[plataforma].filter((a) => a.faixa === 'P');
+      const usadas = nome === 'stu-animado' ? faixaP.filter((a) => a.arquivoDeUmCiclo) : faixaP;
+      assert.equal(usadas.length, plataforma === 'app' && nome === 'stu-animado' ? 1 : 2);
+      for (const arquivo of usadas) {
+        const lerAnimacao = (nomeDoArquivo) => sharp(join(pasta, nomeDoArquivo), { animated: true }).metadata();
+        const unica = await lerAnimacao(arquivo.arquivoDeUmCiclo ?? arquivo.arquivo);
+        assert.equal(unica.loop, 1, `${arquivo.arquivo}: termina mesmo se a tela atrasar`);
+        if (arquivo.arquivoDeUmCiclo) {
+          const original = await lerAnimacao(arquivo.arquivo);
+          assert.equal(original.loop, 0, 'o Stu falando continua em laço');
+          assert.deepEqual(unica.delay, original.delay, 'mesmos quadros e duração');
+        }
+      }
+    }
+  }
 });
 
 test('parado e animado com as mesmas medidas: a figura do primeiro quadro cai sobre a parada', async () => {

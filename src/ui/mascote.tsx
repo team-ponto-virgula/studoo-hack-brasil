@@ -51,13 +51,15 @@ export function reservarAnimacao(onde: Element | null, arquivo: string, bytes: n
   return true;
 }
 /** O arquivo animado que a tela vai pedir: a menor densidade que cobre a da tela (até 2x), ou a maior que existe. */
-function animadoDaTela(nome: NomeStu, tamanho: number) {
+function animadoDaTela(nome: NomeStu, tamanho: number, umCiclo: boolean) {
   const item = CATALOGO_STU[nome];
   const faixa = faixaAnimadaDoStu(nome, tamanho);
   if (!faixa || !item.animacao) return null;
   const daFaixa = item.animacao.web.filter((arquivo) => arquivo.faixa === faixa).sort((a, b) => a.densidade - b.densidade);
   const densidade = Math.min(2, Math.max(1, Math.ceil((window.devicePixelRatio || 1) - 0.25)));
-  return daFaixa.find((arquivo) => arquivo.densidade >= densidade) ?? daFaixa[daFaixa.length - 1] ?? null;
+  const escolhido = daFaixa.find((arquivo) => arquivo.densidade >= densidade) ?? daFaixa[daFaixa.length - 1];
+  if (umCiclo && escolhido?.arquivoDeUmCiclo) return { ...escolhido, arquivo: escolhido.arquivoDeUmCiclo };
+  return escolhido ?? null;
 }
 
 /**
@@ -68,7 +70,7 @@ export function precarregarAnimacoesStu(onde: Element | null, nomes: readonly No
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || economia()) return () => {};
   const carregar = () => {
     for (const nome of nomes) {
-      const arquivo = animadoDaTela(nome, tamanho);
+      const arquivo = animadoDaTela(nome, tamanho, true);
       if (!arquivo || !reservarAnimacao(onde, arquivo.arquivo, arquivo.bytes)) continue;
       const imagem = new Image();
       imagem.decoding = 'async';
@@ -132,6 +134,7 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
   const faixaAnimada = animado ? faixaAnimadaDoStu(expressao, tamanho) : null;
   const animados = faixaAnimada && item.animacao ? item.animacao.web.filter((arquivo) => arquivo.faixa === faixaAnimada).sort((a, b) => a.densidade - b.densidade) : [];
   const temAnimacao = animados.length > 0;
+  const umCiclo = animado !== 'laco' && ciclos === 1;
   const duracao = (item.animacao?.duracaoMs ?? 0) * Math.max(1, ciclos);
   const comInvolucro = sombra || temAnimacao;
 
@@ -142,7 +145,8 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
   const [quer, setQuer] = useState(false);
   const [comVez, setComVez] = useState(true);
   const [rodada, setRodada] = useState(0);
-  const [carregado, setCarregado] = useState(false);
+  const [rodadaCarregada, setRodadaCarregada] = useState<number | null>(null);
+  const carregado = rodadaCarregada === rodada;
   const [desistiu, setDesistiu] = useState(false);
 
   // Permissões: interativa (requestIdleCallback), sem movimento reduzido nem economia, na tela (10%), aba à vista, sem
@@ -207,13 +211,13 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
   // O arquivo da tela, reservado no teto dela antes de pedir (§E6); sem lugar, fica a imagem parada.
   const [animado1, setAnimado1] = useState<{ arquivo: string } | null>(null);
   // A mesma instância pode trocar de expressão (o pedido troca o Stu no lugar): reserva de novo.
-  useEffect(() => { setAnimado1(null); setDesistiu(false); }, [expressao, tamanho]);
+  useEffect(() => { setAnimado1(null); setDesistiu(false); }, [expressao, tamanho, umCiclo]);
   useEffect(() => {
     if (!mover || animado1) return;
-    const arquivo = animadoDaTela(expressao, tamanho);
+    const arquivo = animadoDaTela(expressao, tamanho, umCiclo);
     if (arquivo && reservarAnimacao(caixa.current, arquivo.arquivo, arquivo.bytes)) setAnimado1({ arquivo: arquivo.arquivo });
     else setDesistiu(true);
-  }, [mover, animado1, expressao, tamanho]);
+  }, [mover, animado1, expressao, tamanho, umCiclo]);
   useEffect(() => {
     if (!temAnimacao) return;
     const ouvir = () => setComVez(donoDaVez === 0 || donoDaVez === id);
@@ -228,7 +232,11 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
 
   // Um ciclo (ou `ciclos`) depois de carregar, nos modos que não são laço; e a desistência se não chegar em 3 s.
   useEffect(() => {
-    if (!mostrar) { setCarregado(false); return; }
+    if (!mostrar) {
+      if (animado === 'acontecimento' && carregado) setQuer(false);
+      setRodadaCarregada(null);
+      return;
+    }
     if (carregado) {
       if (animado === 'laco') return;
       const fim = window.setTimeout(() => setQuer(false), duracao);
@@ -258,7 +266,7 @@ export function Mascote({ expressao, tamanho, decorativo = true, prioridade = fa
       {mostrar && animado1 && (
         <img key={rodada} className="mascote__animado" data-mascote-animado={expressao} alt="" aria-hidden="true" decoding="async" draggable={false}
           src={`${PASTA_STU.web}/${animado1.arquivo}`}
-          onLoad={() => setCarregado(true)} onError={() => setDesistiu(true)}
+          onLoad={() => setRodadaCarregada(rodada)} onError={() => setDesistiu(true)}
           style={{ position: 'absolute', left: `${esquerda}%`, top: `${topo}%`, width: `${larguraAnimada}%`, height: `${alturaAnimada}%`, maxWidth: 'none',
             pointerEvents: 'none', opacity: carregado ? 1 : 0, transition: 'opacity 120ms ease-out' }} />
       )}

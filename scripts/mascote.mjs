@@ -206,7 +206,7 @@ async function gerarAnimacao(item, recorte) {
     const teto = (item.nome === 'stu-acolhida' ? linha[2] : linha[1]) * 1024;
     for (const qualidade of propria ? animado.qualidadesClipe : [animado.webp.quality, 50, 40, 30]) {
       const bytes = await sharp(redimensionados, { join: { animated: true } })
-        .webp({ ...animado.webp, quality: qualidade, alphaQuality: Math.min(animado.webp.alphaQuality, qualidade), loop: 0, delay: gif.atrasos, ...(propria ? { minSize: true } : {}) }).toBuffer();
+        .webp({ ...animado.webp, quality: qualidade, alphaQuality: Math.min(animado.webp.alphaQuality, qualidade), loop: item.ciclos ?? 0, delay: gif.atrasos, ...(propria ? { minSize: true } : {}) }).toBuffer();
       if (bytes.length <= teto) return { bytes, w, h };
     }
     throw new Error(`${item.nome} em ${px} px não cabe no teto de ${teto / 1024} KB`);
@@ -223,7 +223,9 @@ async function gerarAnimacao(item, recorte) {
       const nome = `${item.nome}-${px}-animado.webp`;
       if (!web.has(nome)) { const r = await codificar(px); web.set(nome, r.bytes); web.set(`#${nome}`, Buffer.from(`${r.w}x${r.h}`)); }
       const [w, h] = web.get(`#${nome}`).toString().split('x').map(Number);
-      arquivosWeb.push({ faixa, densidade, px, largura: w, altura: h, arquivo: nome, bytes: web.get(nome).length });
+      const arquivo = { faixa, densidade, px, largura: w, altura: h, arquivo: nome, bytes: web.get(nome).length };
+      if (item.umCicloNaFaixaP && faixa === 'P') arquivo.arquivoDeUmCiclo = guardarUmCiclo(web, nome);
+      arquivosWeb.push(arquivo);
     }
     for (const densidade of animado.densidadesApp ?? tabela.app.densidades) {
       const px = lado * densidade;
@@ -231,12 +233,31 @@ async function gerarAnimacao(item, recorte) {
       const nome = `${item.nome}-${faixa.toLowerCase()}-animado${densidade > 1 ? `@${densidade}x` : ''}.webp`;
       const r = await codificar(px);
       app.set(nome, r.bytes);
-      arquivosApp.push({ faixa, densidade, px, largura: r.w, altura: r.h, arquivo: nome, bytes: r.bytes.length });
+      const arquivo = { faixa, densidade, px, largura: r.w, altura: r.h, arquivo: nome, bytes: r.bytes.length };
+      // Um único recurso @3x atende todas as densidades do painel sem duplicar os quadros no pacote.
+      if (item.umCicloNaFaixaP && faixa === 'P' && densidade === 3) arquivo.arquivoDeUmCiclo = guardarUmCiclo(app, nome);
+      arquivosApp.push(arquivo);
     }
   }
   if (faixasAnimadas.length === 0) return undefined;
   const duracaoMs = gif.atrasos.reduce((soma, atraso) => soma + atraso, 0);
   return { caixa, quadros: gif.quadros.length, duracaoMs, faixas: faixasAnimadas, web: arquivosWeb, app: arquivosApp };
+}
+
+// A pose também é usada em laço enquanto o Stu fala. A cópia do retorno muda só o campo Loop Count do WebP.
+function guardarUmCiclo(arquivos, nome) {
+  const bytes = Buffer.from(arquivos.get(nome));
+  for (let inicio = 12; inicio + 8 <= bytes.length;) {
+    const tamanho = bytes.readUInt32LE(inicio + 4);
+    if (tamanho === 6 && bytes.toString('ascii', inicio, inicio + 4) === 'ANIM') {
+      const destino = nome.replace(/(@\d+x)?\.webp$/, '-um-ciclo$1.webp');
+      bytes.writeUInt16LE(1, inicio + 12);
+      arquivos.set(destino, bytes);
+      return destino;
+    }
+    inicio += 8 + tamanho + (tamanho % 2);
+  }
+  throw new Error(`${nome}: WebP sem cabeçalho de animação`);
 }
 const extras = [];
 for (const extra of tabela.extras ?? []) {
@@ -306,6 +327,8 @@ export interface ArquivoAnimadoStu extends ArquivoStu {
   /** Pixels do arquivo animado (a caixa dele, maior que o recorte parado quando a animação sai do quadro). */
   readonly largura: number;
   readonly altura: number;
+  /** Mesmos quadros, com um único ciclo no próprio arquivo. */
+  readonly arquivoDeUmCiclo?: string;
 }
 
 export interface AnimacaoStu {
