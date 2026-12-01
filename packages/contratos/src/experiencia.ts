@@ -386,6 +386,7 @@ export const mensagens = {
         pararCancelar: 'Continuar compartilhando',
         parado: 'Você parou de compartilhar esta trilha.',
         visitante: 'Para compartilhar, entre com uma conta.',
+        visitanteDica: 'Com uma conta você cria um link para enviar sua trilha ou publicar no Explorar.',
         /** Trilha recebida não é recompartilhada. */
         recebidaDe: (nome: string) => `Esta trilha é de ${nome}`,
         verOriginal: 'Ver o link original',

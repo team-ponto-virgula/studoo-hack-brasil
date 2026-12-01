@@ -507,23 +507,32 @@ export function FolhaCompartilhar({ planoId, visitante, entrar, comunidade = fal
   return (
     <div className="folha-fundo" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !ocupado && etapa !== 'parar') aoFechar(); }}>
       <div className="folha" role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-busy={etapa === 'carregando' || ocupado || undefined} ref={caixa}>
-        {/* Cabeçalho preso no topo ao rolar: "Compartilhar trilha", o nome da trilha e o fechar. */}
+        {/* Cabeçalho preso no topo ao rolar: contexto (quando muda de etapa), título da etapa à esquerda e o fechar à direita. */}
         <div className="folha-topo folha-topo--preso">
           <div className="folha-topo__texto">
-            <p className="folha-contexto" aria-hidden={tituloDaEtapa === m.folhaTitulo || undefined}>{tituloDaEtapa === m.folhaTitulo ? '' : m.folhaTitulo}</p>
+            {tituloDaEtapa !== m.folhaTitulo && <p className="folha-contexto">{m.folhaTitulo}</p>}
+            <h2 id={tituloId} ref={titulo} tabIndex={-1} className="folha-titulo">{tituloDaEtapa}</h2>
             {previa && etapa === 'pronto' && <p className="folha-topo__trilha" aria-hidden="true">{previa.titulo}</p>}
           </div>
           {etapa !== 'parar' && (
             <button type="button" className="folha-fechar" aria-label={m.fechar} disabled={ocupado} onClick={aoFechar}><Icone nome="fechar" /></button>
           )}
         </div>
-        <h2 id={tituloId} ref={titulo} tabIndex={-1} className="folha-titulo">{tituloDaEtapa}</h2>
 
         {etapa === 'carregando' && <div className="folha-esqueleto" aria-hidden="true"><span /><span /><span /></div>}
         {etapa === 'visitante' && (
           <>
-            <p className="folha-texto">{m.visitante}</p>
-            <div className="folha-acoes"><Botao onClick={entrar}>{mensagens.login.entrar}</Botao><Botao variante="secundario" onClick={aoFechar}>{m.fechar}</Botao></div>
+            <div className="folha-convite">
+              <span className="folha-convite__icone" aria-hidden="true"><Icone nome="compartilhar" /></span>
+              <div className="folha-convite__texto">
+                <p className="folha-convite__titulo">{m.visitante}</p>
+                <p className="folha-texto folha-texto--miudo">{m.visitanteDica}</p>
+              </div>
+            </div>
+            <div className="folha-acoes folha-acoes--visitante">
+              <Botao onClick={entrar}>{mensagens.login.entrar}</Botao>
+              <Botao variante="texto" onClick={aoFechar}>{m.fechar}</Botao>
+            </div>
           </>
         )}
         {etapa === 'erro' && (
