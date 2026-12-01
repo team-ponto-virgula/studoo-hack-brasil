@@ -236,6 +236,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const trechos = Array.from(new Set(nos.map((no) => no.trecho)));
   const tudoFeito = total > 0 && nos.every((no) => no.estado === 'concluida');
   const indiceAberto = aberto ? nos.findIndex((no) => no.id === aberto) : -1;
+  const ultimaLicaoAberta = indiceAberto >= 0 && indiceAberto === total - 1;
   const tituloLiberada = nos.find((no) => no.id === liberadas[0])?.titulo ?? null;
   const primeiroTrecho = nos[0]?.trecho ?? 0;
   const ultimoTrecho = nos[total - 1]?.trecho ?? 0;
@@ -388,7 +389,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   /** O balão do nó aberto mediu a altura: a tela rola até o balão e o nó caberem na área livre (spec 01, e198866). */
   const balaoEnquadrado = useRef<string | null>(null);
   useEffect(() => { balaoEnquadrado.current = null; }, [aberto]);
-  function enquadrarBalao(id: string, altura: number) {
+  function enquadrarBalao(id: string, altura: number, lente: number) {
     if (balaoEnquadrado.current === id || !aoRolar) return;
     const { caminho, lista, linhas } = posicoes.current;
     const linha = linhas.get(id);
@@ -396,7 +397,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     balaoEnquadrado.current = id;
     const topo = deslocamento + caminho + lista + linha.y;
     // O conjunto vai do topo do nó ao fim do balão (embaixo dele), com a folga: a tela rola o mínimo até caber.
-    aoRolar(topo, topo + medidas.lente + BALAO_ABAIXO + altura + BALAO_FOLGA_FIM, true, undefined, coberto);
+    aoRolar(topo, topo + lente + BALAO_ABAIXO + altura + BALAO_FOLGA_FIM, true, undefined, coberto);
   }
 
   function fechar(devolverFoco = true) {
@@ -456,6 +457,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           const vaiAteVindo = seguinte === undefined && montando;
           const x = fita ? posicaoNaFita(indice) : posicaoX(indice);
           const lenteDoNo = no.estado === 'atual' ? LENTE_ATUAL_DA_FITA : LENTE_DA_FITA;
+          const lenteDoBalao = vaiAteChegada && fita ? lenteDoNo : medidas.lente;
           const comStu = indice === indiceStu;
           // Alvo B: a parte nova é o olho "PARTE 2" sobre a legenda (ou a etiqueta) da primeira lição dela.
           const parteNova = indice > 0 && nos[indice - 1].trecho !== no.trecho ? mensagens.trilha.parte(trechos.indexOf(no.trecho) + 1) : undefined;
@@ -579,7 +581,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 <BalaoDoNo titulo={no.titulo} texto={explicar(nos, indice)} estado={no.estado} x={x} largura={largura} reduzir={reduzir}
                   refazer={no.estado === 'concluida' && aoAbrir ? () => { fechar(false); aoAbrir(no); } : undefined}
                   irParaAtual={no.estado === 'bloqueada' && nos.some((outro) => outro.estado === 'atual') ? irParaAtual : undefined}
-                  fechar={() => fechar()} aoMedir={(altura) => enquadrarBalao(no.id, altura)} lente={medidas.lente} />
+                  fechar={() => fechar()} aoMedir={(altura) => enquadrarBalao(no.id, altura, lenteDoBalao)}
+                  lente={lenteDoBalao} reservarEspaco={vaiAteChegada} />
               )}
               {montando && <Nascimento x={x} largura={largura} lente={medidas.lente} atraso={atrasos.no} animar={novo} reduzir={reduzir} />}
               {indice === (fita ? indiceStu : 0) && (criacao !== null || stuNoNo1) && (
@@ -613,7 +616,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
         )}
       </View>
       {comChegada && (
-        <Chegada fita={fita} claro={claro} trecho={ultimoTrecho}
+        <Chegada fita={fita} claro={claro} trecho={ultimoTrecho} trofeuSuspenso={ultimaLicaoAberta}
  lente={medidas.lente} feita={tudoFeito} total={montando ? 0 : total} extra={largo ? 0 : extraChegada + espacoDaBarra}
           rascunho={rascunho} firmar={firmar}
           faltam={nos.filter((no) => no.estado !== 'concluida').length} stu={stuNaChegada} festa={(festaNaChegada && festaPermitida) || (comRecem && tudoFeito)}
@@ -1667,7 +1670,7 @@ function Parte({ numero, resumo, trecho, claro = false, fita = false }: { numero
 }
 
 /** Chegada: o topo do caminho, com o troféu numa colina e bandeiras; fica dourada quando todas as lições estão concluídas. */
-function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam, aoMedir, extra = 0, doZero = false, rascunho = false, firmar = false, claro = false, fita = false }: {
+function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam, aoMedir, trofeuSuspenso, extra = 0, doZero = false, rascunho = false, firmar = false, claro = false, fita = false }: {
   claro?: boolean;
   /** Fita: sem morro nem estrada (a fita chega até o troféu), o troféu num anel na tinta. */
   fita?: boolean;
@@ -1683,6 +1686,7 @@ function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam,
   faltam: number;
   /** Lições da trilha, para a meta embaixo do troféu. */
   total: number;
+  trofeuSuspenso: boolean;
   lente: number;
   feita: boolean;
   stu: boolean;
@@ -1785,7 +1789,7 @@ function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam,
           {doZero ? <Stu nome="stu-feliz" tamanho={64} sombra animado="uma-vez" /> : <Stu nome="stu-comemorando" tamanho={64} sombra />}
         </View>
       )}
-      <Pressable accessibilityRole="button" accessibilityLabel={mensagens.trilha.trofeu} disabled={total === 0 && !feita}
+      <Pressable accessibilityRole="button" accessibilityLabel={mensagens.trilha.trofeu} disabled={trofeuSuspenso || (total === 0 && !feita)}
         onPress={() => {
           const texto = feita ? mensagens.trilha.trofeuConquistado : mensagens.trilha.trofeuProgresso(total - faltam, total);
           setBolha(texto);
@@ -1796,7 +1800,7 @@ function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam,
             Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start();
           }
         }}>
-      {bolha && <View pointerEvents="none" style={caminhoEstilos.bolhaTrofeu}><Text style={caminhoEstilos.bolhaTrofeuTexto}>{bolha}</Text></View>}
+      {!trofeuSuspenso && bolha && <View pointerEvents="none" style={caminhoEstilos.bolhaTrofeu}><Text style={caminhoEstilos.bolhaTrofeuTexto}>{bolha}</Text></View>}
       <Animated.View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
         style={{ width: tamanho, height: tamanho + 7, transform: [{ scale: pop }] }}>
         {/* Halo dourado em volta do troféu, só conquistado. */}
@@ -1830,8 +1834,9 @@ function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam,
  * Abre sempre embaixo, 20 abaixo da lente, com a seta para cima (como a web), e mede a altura para a tela enquadrar o conjunto (e198866). Fecha pelo X,
  * pelo voltar do Android e ao tocar em outro nó; o foco vai ao título ao abrir e volta ao nó ao fechar.
  */
-function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irParaAtual, fechar, aoMedir, lente }: {
+function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irParaAtual, fechar, aoMedir, lente, reservarEspaco }: {
   lente: number;
+  reservarEspaco: boolean;
   titulo: string;
   texto: string;
   estado: EstadoNo;
@@ -1853,6 +1858,10 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
   const largo = Math.min(320, Math.max(0, largura - 32));
   const centro = (largura * x) / 100;
   const esquerda = Math.min(Math.max(16, centro - largo / 2), Math.max(16, largura - largo - 16));
+  // Na última lição, o balão inteiro entra na altura da linha e empurra o troféu para baixo, inclusive com título longo.
+  const posicao: ViewStyle = reservarEspaco
+    ? { position: 'relative', marginTop: BALAO_ABAIXO }
+    : { top: lente + BALAO_ABAIXO };
   useEffect(() => {
     const espera = setTimeout(() => { if (cabecalho.current) AccessibilityInfo.sendAccessibilityEvent(cabecalho.current, 'focus'); }, 120);
     if (Platform.OS === 'web') return () => clearTimeout(espera);
@@ -1864,7 +1873,7 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
   return (
     <Animated.View testID="balao-no" role="dialog" aria-label={titulo} accessibilityViewIsModal
       onLayout={(evento) => { const h = evento.nativeEvent.layout.height; if (Math.abs(h - altura) > 1) { setAltura(h); aoMedir(h); } }}
-      style={[caminhoEstilos.balaoNo, concluida && caminhoEstilos.balaoNoConcluido, { left: esquerda, width: largo, top: lente + BALAO_ABAIXO,
+      style={[caminhoEstilos.balaoNo, concluida && caminhoEstilos.balaoNoConcluido, posicao, { left: esquerda, width: largo,
         opacity: altura > 0 ? entrada : 0, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
       <View style={[caminhoEstilos.balaoNoSeta, concluida && caminhoEstilos.balaoNoConcluido, { left: Math.min(Math.max(16, centro - esquerda - 7), largo - 30) }]} />
       <View style={caminhoEstilos.folhaTopo}>

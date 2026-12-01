@@ -21,14 +21,29 @@ test('o nó concluído ou bloqueado abre o balão no mapa, sem folha (c7059a8), 
   assert.match(balao, /testID="balao-no-ir-atual" rotulo=\{mensagens\.trilha\.irParaAtual\} icone="seta" variante="secundario"/);
   assert.match(balao, /ouvirVoltar\(\(\) => \{ fechar\(\); return true; \}\)/, 'o voltar do Android fecha');
   // Sempre embaixo do nó, 20 abaixo da lente, com a seta para cima, como a web (9709288); a tela rola até o conjunto caber.
-  assert.match(caminho, /aoRolar\(topo, topo \+ medidas\.lente \+ BALAO_ABAIXO \+ altura \+ BALAO_FOLGA_FIM, true, undefined, coberto\);/);
+  assert.match(caminho, /aoRolar\(topo, topo \+ lente \+ BALAO_ABAIXO \+ altura \+ BALAO_FOLGA_FIM, true, undefined, coberto\);/);
   assert.match(caminho, /const BALAO_ABAIXO = 20;/);
-  assert.match(balao, /top: lente \+ BALAO_ABAIXO,/);
+  assert.match(balao, /top: lente \+ BALAO_ABAIXO/);
   assert.doesNotMatch(caminho, /cabeAcima|balaoAbaixo/, 'o balão nunca troca de lado');
   // Topo só com o título e o fechar; a concluída no âmbar da web.
   assert.doesNotMatch(balao, /folhaIcone/);
   assert.match(balao, /concluida && \{ color: '#9A5B00' \}/);
   assert.match(caminho, /balaoNoConcluido: \{ borderColor: '#FFE08A' \}/);
+});
+
+test('o balão da última lição reserva a altura do conteúdo e suspende o troféu até fechar', async () => {
+  const caminho = await ler('apps/mobile/src/caminho.tsx');
+  assert.match(caminho, /const vaiAteChegada = seguinte === undefined && comChegada;/);
+  assert.match(caminho, /lente=\{lenteDoBalao\} reservarEspaco=\{vaiAteChegada\}/);
+  const balao = caminho.slice(caminho.indexOf('function BalaoDoNo('), caminho.indexOf('/** Carregando a trilha'));
+  assert.match(balao, /reservarEspaco\s*\? \{ position: 'relative', marginTop: BALAO_ABAIXO \}/);
+  assert.match(balao, /style=\{\[caminhoEstilos\.balaoNo, .*posicao, /);
+  assert.doesNotMatch(balao, /numberOfLines/);
+  assert.match(caminho, /const ultimaLicaoAberta = indiceAberto >= 0 && indiceAberto === total - 1;/);
+  assert.match(caminho, /trofeuSuspenso=\{ultimaLicaoAberta\}/);
+  assert.match(caminho, /disabled=\{trofeuSuspenso \|\| \(total === 0 && !feita\)\}/);
+  assert.match(caminho, /!trofeuSuspenso && bolha &&/);
+  assert.match(caminho, /function fechar\(devolverFoco = true\) \{\s*const id = aberto;\s*setAberto\(null\);/);
 });
 
 test('"Mostrar a lição atual no mapa" mede com as faixas do alto e com a altura do cabeçalho preso', async () => {
