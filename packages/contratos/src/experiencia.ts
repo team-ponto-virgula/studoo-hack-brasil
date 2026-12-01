@@ -1050,6 +1050,10 @@ export const mensagens = {
         /** Fita: o olho mono do campo-ingresso (docs/ui/DIRECAO-FITA.md §3). */
         seuAssunto: 'Seu assunto',
         seuPedido: 'Seu pedido',
+        retomarPerguntas: 'Continuar perguntas',
+        retomandoPerguntas: 'Retomando…',
+        rascunhoVencido: 'O rascunho venceu. Você pode começar uma nova trilha.',
+        falhaRascunho: 'Não foi possível retomar as perguntas. Tente novamente.',
         /** Fita: o olho mono do rodapé do pedido, sobre "Adicionar por link" e "Ver trilhas da comunidade". */
         outrosCaminhos: 'Outros caminhos',
         instrucoes: 'Pode ser qualquer assunto. Conte o tema e o que você já sabe: a IA do Studoo monta uma trilha de lições curtas, e você confere antes de começar.',

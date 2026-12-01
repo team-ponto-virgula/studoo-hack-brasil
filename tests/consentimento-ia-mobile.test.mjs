@@ -121,13 +121,15 @@ test('diagnóstico: recusar duas vezes preserva a tentativa, e permitir envia a 
     let permissao = false;
     let cartoes = 0;
     const chamadas = [];
-    const enviar = async (...args) => { chamadas.push(args); return { tipo: 'resultado' }; };
+    const rascunhos = [];
+    const enviar = async (...args) => { chamadas.push(args); return { tipo: 'resultado', id: 'diagnostico' }; };
     const cliente = comConsentimento({ iniciarDiagnostico: enviar, responderDiagnostico: enviar }, async () => {
       cartoes++;
       if (!permissao) throw new ErroStudoo('consentimento_ia');
     }, assert.fail);
     const pedir = runInNewContext(consultar + '\npedirPassoDiagnostico', {
       cliente, diagnosticoAtual: atual, diagnosticoVisivel: { current: true }, passoVisivel: s => s.passo,
+      montado: { current: true }, registrarRascunho: async id => { rascunhos.push(id); },
       salvarDiagnostico: s => { atual.current = s; }, passoValido: () => true,
       codigoDaFalha: e => e.codigo, sessaoInvalida: () => false, navegar: () => assert.fail('saiu do diagnóstico'),
     });
@@ -138,12 +140,14 @@ test('diagnóstico: recusar duas vezes preserva a tentativa, e permitir envia a 
     assert.equal(atual.current.erro.opcaoId, opcaoId);
     assert.equal(atual.current.passo, passo);
     assert.deepEqual(chamadas, []);
+    assert.deepEqual(rascunhos, []);
     permissao = true;
     await pedir(atual.current, atual.current.erro.opcaoId);
     assert.equal(cartoes, 3);
     assert.equal(atual.current.erro, null);
     assert.equal(atual.current.passo.tipo, 'resultado');
-    assert.deepEqual(chamadas, [passo ? ['diagnostico', 'pergunta', opcaoId] : ['Frações']]);
+    assert.deepEqual(chamadas, [passo ? ['diagnostico', 'pergunta', opcaoId] : ['Frações', true]]);
+    assert.deepEqual(rascunhos, passo ? [] : ['diagnostico']);
   }
   const tela = await ler('apps/mobile/src/diagnostico.tsx');
   assert.match(tela, /erro === 'consentimento_ia' \? mensagens\.privacidade\.permitirAgora : mensagens\.tentarNovamente/);

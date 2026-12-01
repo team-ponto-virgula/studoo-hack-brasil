@@ -22,6 +22,7 @@ export async function limparExpirados(agora = new Date(), prazoVisitanteMs = PRA
   const materiais = await banco.materialEstudo.deleteMany({
     where: { expiraEm: { lte: agora } },
   });
+  await banco.diagnosticoAprendizado.deleteMany({ where: { expiraEm: { lte: agora } } });
   // Sessões vencidas (#264): antes só saíam quando a mesma conta entrava de novo.
   const sessoes = await banco.sessao.deleteMany({ where: { expiraEm: { lte: agora } } });
   // Contadores de limite com a janela velha (#264): guardam só um HMAC do escopo, mas não precisam ficar para sempre.

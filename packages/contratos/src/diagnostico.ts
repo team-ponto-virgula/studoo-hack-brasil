@@ -13,6 +13,12 @@ export type PassoDiagnostico =
   | { tipo: 'pergunta'; id: string; numero: number; pergunta: { id: string; enunciado: string; opcoes: { id: string; texto: string }[] } }
   | { tipo: 'resultado'; id: string; perfil: PerfilDiagnostico };
 
+export interface RascunhoDiagnostico {
+  objetivo: string;
+  passo: PassoDiagnostico;
+  anteriores: { pergunta: Extract<PassoDiagnostico, { tipo: 'pergunta' }>; opcaoId: string }[];
+}
+
 export interface EstudoNoPerfil {
   trilhasConcluidas: number;
   diasSeguidos: number;

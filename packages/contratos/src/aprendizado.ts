@@ -1,4 +1,4 @@
-import type { EstudoNoPerfil, PassoDiagnostico, PerfilDiagnostico } from './diagnostico';
+import type { EstudoNoPerfil, PassoDiagnostico, PerfilDiagnostico, RascunhoDiagnostico } from './diagnostico';
 import type { EstadoCriacao } from './pedido-criacao';
 export * from './diagnostico';
 export * from './assuntos-stu';
@@ -507,7 +507,9 @@ export function criarClienteStudoo(transporte: TransporteStudoo) {
     trilhaCompartilhada: (codigo: string) => solicitar<TrilhaCompartilhada>(`/compartilhar/${encodeURIComponent(codigo)}`),
     adicionarTrilha: (codigo: string) => solicitar<TrilhaAdicionada>(`/compartilhar/${encodeURIComponent(codigo)}/adicionar`, "POST", {}),
     perfilPublico: (perfilId: string) => solicitar<PerfilPublico>(`/perfis/${encodeURIComponent(perfilId)}`),
-    iniciarDiagnostico: (objetivo: string) => solicitar<PassoDiagnostico>('/aprendizado/diagnostico', 'POST', { objetivo }),
+    iniciarDiagnostico: (objetivo: string, guardarRascunho = false) =>
+      solicitar<PassoDiagnostico>('/aprendizado/diagnostico', 'POST', { objetivo, ...(guardarRascunho && { guardarRascunho }) }),
+    retomarDiagnostico: (id: string) => solicitar<RascunhoDiagnostico>(`/aprendizado/diagnostico?id=${encodeURIComponent(id)}`),
     responderDiagnostico: (id: string, perguntaId: string, opcaoId: string) =>
       solicitar<PassoDiagnostico>('/aprendizado/diagnostico', 'POST', { id, perguntaId, opcaoId }),
     obterLicao: (id: string) => solicitar<LicaoDetalhe>(`/aprendizado/licoes/${encodeURIComponent(id)}`),

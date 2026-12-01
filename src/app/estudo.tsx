@@ -20,6 +20,7 @@ import {
   type PlanoResumo,
   type Progresso,
   type PropostaPlano,
+  type RascunhoDiagnostico,
 } from '@studoo/contratos';
 import { clienteStudooWeb as cliente, clienteOnboardingWeb, responderSuaVez } from '../contratos/cliente-web';
 import type { AcaoOnboarding, MetaLicoesDia, RespostaOnboarding, ResumoRetencao } from '@studoo/contratos/onboarding';
@@ -90,7 +91,7 @@ type Tela =
   | { tipo: 'diagnostico-onboarding' }
   | { tipo: 'apresentacao'; primeiraVez: boolean }
   | { tipo: 'planos' }
-  | { tipo: 'objetivo'; focarCampo?: boolean; material?: boolean }
+  | { tipo: 'objetivo'; focarCampo?: boolean; material?: boolean; retomada?: { vez: number; rascunho: RascunhoDiagnostico } }
   | { tipo: 'geracao' }
   | { tipo: 'abrindo-criada'; plano: PlanoDetalhe }
   /** `concluida`: a lição que a pessoa acabou de concluir, para o caminho comemorar no nó dela. */
@@ -228,6 +229,12 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   const objetivoRef = useRef(objetivo);
   objetivoRef.current = objetivo;
   const abriuComRascunho = useRef(false);
+  const chaveDoRascunho = useRef<string | null>(null);
+  const idDoRascunho = useRef<string | null>(null);
+  const [temRascunho, setTemRascunho] = useState(false);
+  const [retomandoRascunho, setRetomandoRascunho] = useState(false);
+  const [erroDoRascunho, setErroDoRascunho] = useState<string | null>(null);
+  const vezDaRetomada = useRef(0);
   const [visitante, setVisitante] = useState(false);
   const [jornada, setJornada] = useState<RespostaOnboarding | null>(null);
   const jornadaRef = useRef(jornada);
@@ -346,6 +353,11 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       setVisitante(Boolean(sessao.visitante));
       // Só agora: a trilha que a retomada confirmar entra numa lista que já está carregada (e não é apagada por ela).
       iniciarControlador(sessao.conta);
+      chaveDoRascunho.current = sessao.conta ? `studoo.diagnostico.${sessao.conta}` : null;
+      try {
+        idDoRascunho.current = chaveDoRascunho.current ? localStorage.getItem(chaveDoRascunho.current) : null;
+      } catch { /* Sem armazenamento local. */ }
+      setTemRascunho(Boolean(idDoRascunho.current));
       setJornada(dadosJornada);
       setFalhaRetencao(!sessao.visitante && !dadosJornada);
       const comCompartilhar = Boolean(config?.compartilhar);
@@ -725,6 +737,43 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
 
   /** Troca de tela por um toque, com a animação de direção (contrato `transicao-de-tela.ts`). */
   const irPara = (destino: Tela) => navegar(destino, { animar: true });
+
+  function registrarRascunho(id: string, encerrar = false) {
+    if (encerrar && idDoRascunho.current !== id) return;
+    idDoRascunho.current = encerrar ? null : id;
+    setTemRascunho(!encerrar);
+    setErroDoRascunho(null);
+    const chave = chaveDoRascunho.current;
+    if (!chave) return;
+    try {
+      if (encerrar) {
+        if (localStorage.getItem(chave) === id) localStorage.removeItem(chave);
+      } else localStorage.setItem(chave, id);
+    } catch { /* Sem armazenamento local. */ }
+  }
+
+  async function retomarRascunho() {
+    const id = idDoRascunho.current;
+    if (!id || retomandoRascunho || emExecucao.current) return;
+    const origem = telaRef.current;
+    setRetomandoRascunho(true);
+    setErroDoRascunho(null);
+    try {
+      const rascunho = await cliente.retomarDiagnostico(id);
+      if (!montado.current || telaRef.current !== origem || idDoRascunho.current !== id) return;
+      setObjetivo(rascunho.objetivo);
+      navegar({ tipo: 'objetivo', retomada: { vez: ++vezDaRetomada.current, rascunho } });
+    } catch (falha) {
+      if (!montado.current || idDoRascunho.current !== id) return;
+      if (falha instanceof ErroStudoo && falha.codigo === 'nao_autenticado') irParaLogin(true);
+      else if (falha instanceof ErroStudoo && falha.codigo === 'nao_encontrado') {
+        registrarRascunho(id, true);
+        setErroDoRascunho(mensagens.pedido.rascunhoVencido);
+      } else setErroDoRascunho(mensagens.pedido.falhaRascunho);
+    } finally {
+      if (montado.current) setRetomandoRascunho(false);
+    }
+  }
 
   async function executar<T>(acao: Acao, operacao: () => Promise<T>): Promise<Resultado<T>> {
     if (emExecucao.current) return { ok: false, codigo: 'falha' };
@@ -1386,6 +1435,12 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       {erroJornada && <p role="alert" className="jornada-erro">{erroJornada}</p>}
     </div> : null;
 
+  const ofertaRascunho = (temRascunho || erroDoRascunho) && <div className="estudio-acoes">
+    {erroDoRascunho && <p role="alert" className="aviso-erro">{erroDoRascunho}</p>}
+    {temRascunho && <Botao variante="texto" disabled={ocupado || retomandoRascunho}
+      onClick={() => void retomarRascunho()}>{retomandoRascunho ? mensagens.pedido.retomandoPerguntas : mensagens.pedido.retomarPerguntas}</Botao>}
+  </div>;
+
   if (inicio === 'pronto' && tela.tipo === 'preparacao-onboarding' && jornada?.onboarding) {
     return <PrepararPrimeiroEstudo estado={jornada.onboarding} ocupado={jornadaPendente} erro={erroJornada}
       preparar={dados => void prepararPrimeiroEstudo(dados)} adiar={() => void adiarPrimeiroEstudo()} />;
@@ -1394,7 +1449,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     return <main className="jornada-preparo jornada-preparo--diagnostico" id="conteudo-principal" data-sem-musica>
       <SemMusica />
       <header className="jornada-marca"><img src="/marca/logo-com-sorriso.png" width={144} height={47} alt="Studoo" /></header>
-      <DiagnosticoDoPedido objetivo={objetivo} ativo continuar={id => void gerar(objetivo, id)}
+      <DiagnosticoDoPedido objetivo={objetivo} ativo aoRascunho={registrarRascunho} continuar={id => void gerar(objetivo, id)}
         cancelar={() => { setErroJornada(null); navegar({ tipo: 'preparacao-onboarding' }); }}
         aoRecusar={() => { navegar({ tipo: 'preparacao-onboarding' }); setErroJornada(mensagens.erros.conteudo_nocivo); }}
         aoDesconectar={() => irParaLogin(true)} />
@@ -1478,7 +1533,8 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
             <Apresentacao primeiraVez={tela.primeiraVez} concluir={concluirApresentacao} />
           )}
           {visivel && tela.tipo === 'objetivo' && (
-            <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => sair('/cadastro') : undefined} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
+            <Pedido key={tela.retomada?.vez} rascunho={tela.retomada?.rascunho} ofertaRascunho={ofertaRascunho} aoRascunho={registrarRascunho}
+              visitante={visitante} criarConta={cadastroDisponivel ? () => sair('/cadastro') : undefined} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
               modoInicial={tela.material ? 'material' : 'ideia'}
               focarCampo={tela.focarCampo} aoMudar={texto => { setObjetivo(texto); setFalhaGeracao(null); }} anunciar={anunciar} gerar={(texto, id) => void gerar(texto, id)}
               repetirGeracao={repetirGeracao}
@@ -1494,6 +1550,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
             <section className="painel planos-sem-trilhas" aria-labelledby="planos-vazio-titulo">
               <h1 tabIndex={-1} id="planos-vazio-titulo">{mensagens.planos.titulo}</h1>
               <CriacoesEmCurso criacoes={avisosDeCriacao} agora={agora} online={online} aoAcionar={aoAcionarCriacao} />
+              {ofertaRascunho}
               {/* Com uma criação em curso, o convite "Nenhuma trilha ainda" sairia contraditório: só o título e o aviso. */}
               {avisosDeCriacao.length === 0 && <div className="planos-vazio" data-testid="planos-vazio">
                 <div className="planos-vazio__halo" aria-hidden="true">
@@ -1537,6 +1594,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
                   <h1 tabIndex={-1}>{mensagens.planos.titulo}</h1>
                 </div>
                 <CriacoesEmCurso criacoes={avisosDeCriacao} agora={agora} online={online} aoAcionar={aoAcionarCriacao} />
+                {ofertaRascunho}
                 {salvo && aviso ? <p className="trilha-aviso" role="status">{aviso.texto}</p>
                   : <p className="introducao">{mensagens.planos.subtitulo}</p>}
                 {/* Fita: a pilha. "Seu próximo passo" fica na frente; as outras trilhas ficam atrás, inclinadas, cada uma tocável e

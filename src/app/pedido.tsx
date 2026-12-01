@@ -9,7 +9,7 @@ import './pedido.css';
 import { pedirAceiteIa } from './aceite-ia';
 import { MaterialParaTrilha } from './estudio';
 import { DiagnosticoDoPedido } from './diagnostico';
-import type { PropostaPlano } from '@studoo/contratos';
+import type { PropostaPlano, RascunhoDiagnostico } from '@studoo/contratos';
 
 type Tema = (typeof mensagens.pedido.temas)[number];
 export type IdTema = Tema['id'];
@@ -57,7 +57,7 @@ function tocarVoltaDaFita(evento: MouseEvent<HTMLDivElement>) {
  * "Surpreenda-me" sorteia uma. Tocar numa ideia preenche o campo, e a pessoa ainda pode ajustar o texto.
  */
 export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos, visitante, criarConta, areaInicial, aoMudar, anunciar, gerar, repetirGeracao, verPlanos, comoFunciona,
-  focarCampo = false, porLink, aoDesconectar, modoInicial = 'ideia' }: {
+  focarCampo = false, porLink, aoDesconectar, rascunho, ofertaRascunho, aoRascunho, modoInicial = 'ideia' }: {
   /** Onboarding com material abre diretamente o envio real, sem pedir de novo o mesmo objetivo. */
   modoInicial?: 'ideia' | 'material';
   /** "Adicionar por link" (spec 09, com a flag de compartilhar): logo antes de "Ver como funciona". */
@@ -65,6 +65,9 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   /** A ação da lista vazia leva diretamente ao campo de objetivo, inclusive no celular. */
   focarCampo?: boolean;
   aoDesconectar?: () => void;
+  rascunho?: RascunhoDiagnostico;
+  ofertaRascunho?: ReactNode;
+  aoRascunho?: (id: string, encerrar?: boolean) => void;
   onProposta: (p: PropostaPlano) => void;
   objetivo: string;
   /** Área que abre primeiro, como a escolhida no fim da apresentação; sem ela, Populares. */
@@ -82,8 +85,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   verPlanos: () => void;
   comoFunciona: () => void;
 }) {
-  const [pedidoDiagnostico, setPedidoDiagnostico] = useState<string | null>(null);
-  const [diagnosticoAberto, setDiagnosticoAberto] = useState(false);
+  const [pedidoDiagnostico, setPedidoDiagnostico] = useState<string | null>(rascunho?.objetivo ?? null);
+  const [diagnosticoAberto, setDiagnosticoAberto] = useState(Boolean(rascunho));
   const [modo, setModo] = useState<'ideia' | 'material'>(modoInicial);
   const [temaRecusado, setTemaRecusado] = useState<string | null>(null);
   const [curto, setCurto] = useState(false);
@@ -213,7 +216,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   return (
     <>
     {pedidoDiagnostico && <div hidden={!diagnosticoAberto}>
-      <DiagnosticoDoPedido key={pedidoDiagnostico} objetivo={pedidoDiagnostico} ativo={diagnosticoAberto}
+      <DiagnosticoDoPedido key={pedidoDiagnostico} objetivo={pedidoDiagnostico} ativo={diagnosticoAberto} aoRascunho={aoRascunho}
+        rascunho={rascunho?.objetivo === pedidoDiagnostico ? rascunho : undefined}
         continuar={id => gerar(pedidoDiagnostico, id)} cancelar={() => {
           setDiagnosticoAberto(false);
           window.requestAnimationFrame(() => campo.current?.focus());
@@ -223,7 +227,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           setPedidoDiagnostico(null);
         }} aoDesconectar={aoDesconectar} />
     </div>}
-    <div hidden={diagnosticoAberto}><section className="painel painel--pedido pedido-novo" data-modo={modo}>
+    <div hidden={diagnosticoAberto}>{ofertaRascunho}<section className="painel painel--pedido pedido-novo" data-modo={modo}>
       <header className="pedido-heroi">
         {modo === 'material' && <div className="pedido-heroi__stu" aria-hidden="true">{stu}</div>}
         <p className="olho" aria-hidden="true">{mensagens.planos.novo}</p>

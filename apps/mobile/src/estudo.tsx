@@ -14,7 +14,7 @@ import { Diagnostico, PontoDePartida, passoValido } from './diagnostico';
 import { Caminho, SkeletonTrilha, type Faixa } from './caminho';
 import { aplicarEvento, expiraEmDaProposta, nosDaPrevia, type TrilhaEmGeracao } from './geracao-ao-vivo';
 import { Icone } from './icone';
-import { guardarRascunho, tomarRascunho } from './rascunho';
+import { guardarRascunho, guardarRascunhoDiagnostico, lerRascunhoDiagnostico, tomarRascunho } from './rascunho';
 import { AvisoDoApp, Botao, Campo, DeslocamentoDaRolagem, DirecaoDaTrocaContexto, EstadoErro, RolagemDaTela, Pontinhos, SeloSincronia, BotaoIcone, textoSincronia, Tela, Titulo,
  estilos, useBalanco, useMovimentoReduzido, type AcaoDoErro, type Sincronia, caixaAlta, CartaoConfirmacao, MenuDeAcoes, type AcaoDoMenu, degrauFora, degrade, quebraEquilibrada } from './interface';
 import { NavegacaoContexto } from './navegacao';
@@ -396,6 +396,18 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
   const diagnosticoAtual = useRef<SessaoDiagnostico | null>(null);
   const diagnosticoVisivel = useRef(false);
   const [diagnostico, setDiagnostico] = useState<SessaoDiagnostico | null>(null);
+  const [idDoRascunho, setIdDoRascunho] = useState<string | null>(null);
+  const [retomandoRascunho, setRetomandoRascunho] = useState(false);
+  const [erroDoRascunho, setErroDoRascunho] = useState<string | null>(null);
+  const versaoRascunho = useRef(0);
+  useEffect(() => {
+    let ativo = true;
+    const versao = versaoRascunho.current;
+    void cliente.contaDaSessao().then(conta => conta ? lerRascunhoDiagnostico(conta) : null).then(id => {
+      if (ativo && versao === versaoRascunho.current) setIdDoRascunho(id);
+    }).catch(() => undefined);
+    return () => { ativo = false; };
+  }, [cliente]);
   const [geracao, setGeracao] = useState<TrilhaEmGeracao | null>(null);
   /** Código do erro da geração; o pedido mostra a mensagem e a ação que cabe (tentar de novo, ver os planos). */
   const [falhaGeracao, setFalhaGeracao] = useState<string | null>(null);
@@ -800,6 +812,49 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     setDiagnostico(sessao);
   }
 
+  function registrarRascunho(id: string | null) {
+    versaoRascunho.current += 1;
+    setErroDoRascunho(null);
+    setIdDoRascunho(id);
+    return cliente.contaDaSessao()
+      .then(conta => conta ? guardarRascunhoDiagnostico(conta, id) : undefined)
+      .catch(() => undefined);
+  }
+
+  async function retomarRascunho() {
+    if (!idDoRascunho || retomandoRascunho || emCurso.current) return;
+    const atual = diagnosticoAtual.current;
+    if (atual?.passo?.id === idDoRascunho && atual.pendente) {
+      setObjetivo(atual.objetivo);
+      setModoPedido('ideia');
+      navegar({ tipo: 'diagnostico' });
+      return;
+    }
+    const origem = etapaAtual.current;
+    const versao = versaoRascunho.current;
+    setRetomandoRascunho(true);
+    setErroDoRascunho(null);
+    try {
+      const salvo = await cliente.retomarDiagnostico(idDoRascunho);
+      if (!montado.current || etapaAtual.current !== origem || versaoRascunho.current !== versao) return;
+      setObjetivo(salvo.objetivo);
+      setModoPedido('ideia');
+      salvarDiagnostico({ ...salvo, revisando: null, pendente: false, erro: null, encerrado: false });
+      navegar({ tipo: 'diagnostico' });
+    } catch (falha) {
+      if (!montado.current || versaoRascunho.current !== versao) return;
+      if (sessaoInvalida(falha)) await expirarGuardando();
+      else if (codigoDaFalha(falha) === 'nao_encontrado') {
+        void registrarRascunho(null);
+        setErroDoRascunho(mensagens.pedido.rascunhoVencido);
+      } else {
+        setErroDoRascunho(mensagens.pedido.falhaRascunho);
+      }
+    } finally {
+      if (montado.current) setRetomandoRascunho(false);
+    }
+  }
+
   async function pedirPassoDiagnostico(sessao: SessaoDiagnostico, opcaoId?: string) {
     if (sessao.pendente || sessao.encerrado) return;
     const pedido = { ...sessao, pendente: true, erro: null };
@@ -809,9 +864,13 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
       const anterior = exibido?.tipo === 'pergunta' ? exibido : null;
       const passo = anterior && opcaoId
         ? await cliente.responderDiagnostico(anterior.id, anterior.pergunta.id, opcaoId)
-        : await cliente.iniciarDiagnostico(pedido.objetivo);
-      if (diagnosticoAtual.current !== pedido) return;
+        : await cliente.iniciarDiagnostico(pedido.objetivo, true);
+      if (!montado.current || diagnosticoAtual.current !== pedido) return;
       if (!passoValido(passo, anterior)) throw new ErroStudoo('falha');
+      if (!pedido.passo) {
+        await registrarRascunho(passo.id);
+        if (!montado.current || diagnosticoAtual.current !== pedido) return;
+      }
       let anteriores = pedido.anteriores;
       if (anterior && opcaoId && anteriores[anterior.numero - 1]?.opcaoId !== opcaoId) {
         anteriores = [...anteriores.slice(0, anterior.numero - 1), { pergunta: anterior, opcaoId }];
@@ -821,11 +880,19 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
       if (diagnosticoAtual.current !== pedido) return;
       const codigo = codigoDaFalha(falha);
       if (codigo === 'conteudo_nocivo' || sessaoInvalida(falha)) {
+        if (codigo === 'conteudo_nocivo' && pedido.passo?.id === idDoRascunho) void registrarRascunho(null);
         salvarDiagnostico(codigo === 'conteudo_nocivo' ? null : { ...pedido, pendente: false });
         if (!diagnosticoVisivel.current) return;
         navegar({ tipo: 'objetivo' });
         if (sessaoInvalida(falha)) await expirarGuardando();
         else setFalhaGeracao(codigo);
+        return;
+      }
+      if (codigo === 'nao_encontrado' && pedido.passo) {
+        salvarDiagnostico(null);
+        void registrarRascunho(null);
+        if (diagnosticoVisivel.current) navegar({ tipo: 'objetivo' });
+        setErroDoRascunho(mensagens.pedido.rascunhoVencido);
         return;
       }
       // Servidor anterior à rota de diagnóstico: mantém a criação já suportada.
@@ -855,6 +922,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     if (!sessao || !diagnosticoVisivel.current) return;
     const resultadoId = sessao.anteriores.length > 0 || sessao.passo?.tipo === 'resultado' ? sessao.passo?.id : undefined;
     salvarDiagnostico({ ...sessao, pendente: false, encerrado: true, resultadoId });
+    if (sessao.passo?.id === idDoRascunho) void registrarRascunho(null);
     void gerar(sessao.objetivo, resultadoId);
   }
 
@@ -1343,6 +1411,11 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     </>
   );
   // O erro de Minhas trilhas (sem rede, sessão, servidor) recebe o foco do leitor de tela, como nas outras telas.
+  const ofertaRascunho = (idDoRascunho || erroDoRascunho) && <View style={{ gap: 8 }}>
+    {erroDoRascunho && <Text role="alert" style={estilos.texto}>{erroDoRascunho}</Text>}
+    {idDoRascunho && <Botao plano variante="texto" testID="retomar-perguntas" desativado={ocupado || retomandoRascunho}
+      rotulo={retomandoRascunho ? mensagens.pedido.retomandoPerguntas : mensagens.pedido.retomarPerguntas} acao={() => void retomarRascunho()} />}
+  </View>;
   const mensagem = erro && <EstadoErro mensagem={erro} foco acao={acaoDoErro(codigoErro)} />;
 
   // Como a web (studoo.tinhaTrilhas): na primeira carga, as abas só aparecem no esqueleto se a conta tinha trilhas.
@@ -1527,7 +1600,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
 
     if (etapa.tipo === 'objetivo' || etapa.tipo === 'geracao') {
       return <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => pedirParaSair(true, true) : undefined} cliente={cliente} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, propostaExpiraEm: expiraEmDaProposta(p), deMaterial: true }); }} objetivo={objetivo} ocupado={ocupado}
-        jornadaTopo={pendenciaDaJornada()}
+        jornadaTopo={<>{ofertaRascunho}{pendenciaDaJornada()}</>}
         modo={modoPedido} setModo={setModoPedido} material={materialDoPedido}
         aoMudarMaterial={novo => {
           setMaterialDoPedido(novo);
@@ -1557,6 +1630,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
         {erro && <EstadoErro mensagem={erro} foco acao={acaoDoErro(codigoErro)} estilo={estudoEstilos.erroNaLista} />}
         <Titulo testID="titulo-planos" foco>{mensagens.planos.titulo}</Titulo>
         {criacoes.itens.map(item => cartaoDaCriacao(item, true))}
+        {ofertaRascunho}
         {pendenciaDaJornada()}
         {/* Sem trilhas (spec 05, d8df51c): sem o subtítulo da lista, o bloco vazio com o Stu e "Criar minha primeira trilha". */}
         {mostrarVazioDosPlanos ? (

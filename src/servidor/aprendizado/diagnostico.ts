@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   LIMITES_GERACAO, NIVEIS_DIAGNOSTICO, perfilDiagnosticoValido,
-  type NivelDiagnostico, type PassoDiagnostico, type PerfilDiagnostico,
+  type NivelDiagnostico, type PassoDiagnostico, type PerfilDiagnostico, type RascunhoDiagnostico,
 } from '@studoo/contratos';
 import { FalhaApi } from '@/servidor/acesso/http';
 import { consumirLimite } from '@/servidor/acesso/seguranca';
@@ -29,6 +29,8 @@ type Estado = {
   anteriores?: { estado: Omit<Estado, 'anteriores'>; opcaoId: string }[];
 };
 
+const VALIDADE_DIAGNOSTICO_MS = 30 * 60_000;
+const VALIDADE_RASCUNHO_MS = 24 * 60 * 60_000;
 const DESCONHECIDO = 'Ainda não sei';
 const VISAO_GERAL = 'Visão geral';
 const escopos = [VISAO_GERAL, 'Planetas e suas luas', 'Como os astros se movem'];
@@ -176,7 +178,7 @@ function opcoesDeEscopo(classificacao: Classificacao) {
   return [VISAO_GERAL, ...recortes];
 }
 
-export async function iniciarDiagnostico(usuarioId: string, entrada: unknown): Promise<PassoDiagnostico> {
+export async function iniciarDiagnostico(usuarioId: string, entrada: unknown, guardarRascunho = false): Promise<PassoDiagnostico> {
   const objetivo = typeof entrada === 'string' ? entrada.trim() : '';
   if (objetivo.length < LIMITES_GERACAO.objetivoMin || objetivo.length > LIMITES_GERACAO.objetivoMax) throw new FalhaApi('invalido');
   const permitido = await banco.$transaction(tx => consumirLimite(tx, 'diagnostico:' + usuarioId, 12, 60 * 60 * 1000));
@@ -205,10 +207,29 @@ export async function iniciarDiagnostico(usuarioId: string, entrada: unknown): P
     throw new FalhaApi('ia_indisponivel');
   }
   const registro = await banco.diagnosticoAprendizado.create({
-    data: { usuarioId, objetivo, estado: noBanco(estado), expiraEm: new Date(agora.getTime() + 30 * 60_000) },
+    data: {
+      usuarioId, objetivo, estado: noBanco(estado),
+      expiraEm: new Date(Date.now() + (guardarRascunho ? VALIDADE_RASCUNHO_MS : VALIDADE_DIAGNOSTICO_MS)),
+    },
     select: { id: true, passo: true },
   });
   return apresentar(registro.id, registro.passo, estado);
+}
+
+export async function retomarDiagnostico(usuarioId: string, id: unknown): Promise<RascunhoDiagnostico> {
+  if (!idValido(id)) throw new FalhaApi('invalido');
+  const registro = await banco.diagnosticoAprendizado.findFirst({
+    where: { id, usuarioId, expiraEm: { gt: new Date() } },
+    select: { objetivo: true, estado: true, passo: true },
+  });
+  if (!registro) throw new FalhaApi('nao_encontrado');
+
+  const estado = registro.estado as unknown as Estado;
+  const anteriores = (estado.anteriores ?? []).flatMap(({ estado: anterior, opcaoId }, indice) => {
+    const pergunta = apresentar(id, indice + 1, anterior);
+    return pergunta.tipo === 'pergunta' ? [{ pergunta, opcaoId }] : [];
+  });
+  return { objetivo: registro.objetivo, passo: apresentar(id, registro.passo, estado), anteriores };
 }
 
 export async function responderDiagnostico(usuarioId: string, entrada: Record<string, unknown>): Promise<PassoDiagnostico> {

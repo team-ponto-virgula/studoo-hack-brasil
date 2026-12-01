@@ -5,7 +5,7 @@ import { POST as enviarMaterial } from '../src/app/api/estudio/materiais/route.t
 import { POST as proporMaterial } from '../src/app/api/estudio/materiais/[id]/proposta/route.ts';
 import { emitirComprovante } from '../src/servidor/aprendizado/comprovantes.ts';
 import { POST as visitante } from '../src/app/api/visitante/route.ts';
-import { POST as diagnostico } from '../src/app/api/aprendizado/diagnostico/route.ts';
+import { GET as retomarDiagnostico, POST as diagnostico } from '../src/app/api/aprendizado/diagnostico/route.ts';
 import { POST as proposta } from '../src/app/api/aprendizado/propostas/route.ts';
 import { POST as eventosProposta } from '../src/app/api/aprendizado/propostas/ao-vivo/route.ts';
 import { GET as planos, POST as salvar } from '../src/app/api/aprendizado/planos/route.ts';
@@ -86,6 +86,36 @@ async function salvarEReabrir(cookie, p) {
   assert.equal(primeira.concluida, false);
   return { reaberto, primeira };
 }
+
+test('retoma as perguntas no mesmo ponto, só na conta dona e enquanto o rascunho vale', async () => {
+  const { cookie, id: dono } = await novoVisitante();
+  const { cookie: outraConta } = await novoVisitante();
+  const objetivo = 'Equação do 1º grau';
+  const primeira = await ok(diagnostico(req('aprendizado/diagnostico', cookie, { objetivo, guardarRascunho: true })));
+  const opcao = primeira.pergunta.opcoes.find(item => item.texto !== 'Ainda não sei');
+  const segunda = await responder(cookie, primeira, opcao.texto);
+  assert.equal(segunda.tipo, 'pergunta');
+  assert.equal(segunda.numero, 2);
+  const rota = 'aprendizado/diagnostico?id=' + primeira.id;
+
+  assert.equal((await retomarDiagnostico(req(rota))).status, 401);
+  assert.equal((await retomarDiagnostico(req(rota, outraConta))).status, 404);
+
+  const retomada = await retomarDiagnostico(req(rota, cookie));
+  assert.equal(retomada.headers.get('cache-control'), 'no-store');
+  const salvo = await ok(retomada);
+  assert.deepEqual(salvo, { objetivo, passo: segunda, anteriores: [{ pergunta: primeira, opcaoId: opcao.id }] });
+  const resultado = await responder(cookie, salvo.passo, 'Ainda não sei');
+  const fim = await ok(retomarDiagnostico(req(rota, cookie)));
+  assert.deepEqual(fim.passo, resultado);
+  assert.equal(fim.anteriores.length, 2);
+
+  const registro = await banco.diagnosticoAprendizado.findUniqueOrThrow({ where: { id: primeira.id } });
+  assert.equal(registro.usuarioId, dono);
+  assert.ok(registro.expiraEm.getTime() - Date.now() > 23 * 60 * 60_000);
+  await banco.diagnosticoAprendizado.update({ where: { id: primeira.id }, data: { expiraEm: new Date(0) } });
+  assert.equal((await retomarDiagnostico(req(rota, cookie))).status, 404);
+});
 
 test('equação: percursos inicial e demonstrado mudam a primeira lição e o exercício depois de salvar/reabrir', async () => {
   const { cookie } = await novoVisitante();
