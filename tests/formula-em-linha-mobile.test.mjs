@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import * as React from 'react';
+import * as jsx from 'react/jsx-runtime';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
+import * as contratos from '@studoo/contratos';
+import * as formulaEmLinha from '../apps/mobile/src/formula-em-linha.ts';
+import * as desenhoSvg from '../apps/mobile/src/desenho-svg.ts';
 import { PALETA_DO_DESENHO, desenharFormulaEmLinha, marcarFormulasSoltas, partirTextoComFormulas } from '../packages/contratos/src/aprendizado.ts';
 import { corDoPapel, elementoDaPrimitiva } from '../apps/mobile/src/desenho-svg.ts';
 
@@ -41,7 +49,7 @@ test('o componente: Svg do motor em View em linha, base na linha de base, toque 
   const fonte = await ler('apps/mobile/src/texto-com-formulas.tsx');
   assert.match(await ler('apps/mobile/src/formula-em-linha.ts'), /desenharFormulaEmLinha\(no, tamanho, peso\)/);
   assert.match(fonte, /height: desenho\.linhaDeBase \* escala, overflow: 'visible'/, 'a caixa mede só acima da linha de base: a linha não cresce');
-  assert.match(fonte, /style=\{\{ position: 'absolute', top: 0, left: 0 \}\}/);
+  assert.match(fonte, /style=\{emLinha \? \{ position: 'absolute', top: 0, left: 0 \} : undefined\}/);
   assert.match(fonte, /pointerEvents="none"/, 'o toque chega ao Text');
   assert.match(fonte, /montarItens\(itensDaFrase\(trechos, tamanho, escala, limite, pesoDoTexto\(plano\.fontWeight\)\), escala, cor\)/, 'a fórmula larga vai em peças, no peso do texto em volta');
   assert.match(fonte, /const limite = largura > 0 \? Math\.min\(largura, LARGURA_MAXIMA\) : LARGURA_MAXIMA;/, 'o limite é a largura do parágrafo');
@@ -49,6 +57,44 @@ test('o componente: Svg do motor em View em linha, base na linha de base, toque 
   assert.match(fonte, /const \{ fontScale \} = useWindowDimensions\(\);/, 'cresce com o tamanho de letra do sistema');
   assert.match(fonte, /partirTextoComFormulas\(texto \?\? ''\), \[texto\]\)/, 'só o que está marcado: a heurística é do servidor (3c)');
   assert.doesNotMatch(fonte, /heuristica/, 'o app não adivinha fórmula em texto solto');
+});
+
+test('opção só com fórmula ocupa a altura inteira do SVG, inclusive índice e expoente a 200%', async () => {
+  const fonte = await ler('apps/mobile/src/texto-com-formulas.tsx');
+  const codigo = ts.transpileModule(fonte, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  let fontScale = 1;
+  const caixa = ({ testID, accessibilityLabel, children, style }) =>
+    React.createElement('span', { 'data-testid': testID, 'aria-label': accessibilityLabel, style }, children);
+  const modulos = {
+    react: React,
+    'react/jsx-runtime': jsx,
+    'react-native': { Text: caixa, View: caixa, Platform: { OS: 'ios' }, StyleSheet: { flatten: x => x }, useWindowDimensions: () => ({ fontScale }) },
+    'react-native-svg': { default: 'svg', Path: 'path', Rect: 'rect', Line: 'line', Circle: 'circle' },
+    '@studoo/contratos': contratos,
+    './desenho-svg': desenhoSvg,
+    './formula-em-linha': formulaEmLinha,
+  };
+  runInNewContext(codigo, { exports, require: nome => modulos[nome] });
+  const estilo = { fontSize: 16, fontWeight: '700', lineHeight: 24 };
+  for (const [texto, escala] of [['$20 - 8 = 12$', 1], ['$x_{AB}^2$', 2]]) {
+    fontScale = escala;
+    const [formula] = partirTextoComFormulas(texto);
+    const desenho = desenharFormulaEmLinha(formula.arvore, 16);
+    const html = renderToStaticMarkup(React.createElement(exports.FormulaNaOpcao, { formula, estilo }));
+    assert.match(html, /data-testid="formula-na-opcao"/);
+    assert.ok(html.includes(`height="${desenho.altura * escala}"`), texto);
+    assert.doesNotMatch(html, /position:absolute|formula-em-linha/);
+    assert.match(html, /<path /);
+  }
+
+  const misto = 'Resolva $2(x + 4) = 20$.';
+  const html = renderToStaticMarkup(React.createElement(exports.TextoComFormulas, { texto: misto, estilo }));
+  assert.match(html, /aria-label="Resolva /);
+  assert.match(html, />Resolva <span data-testid="formula-em-linha"/);
+  assert.match(html, /position:absolute/);
 });
 
 test('onde o texto tem fórmula: conceito, objetivo, exemplo, enunciado, retorno, dica, opções e "Resolva comigo"; títulos sem cifrão', async () => {

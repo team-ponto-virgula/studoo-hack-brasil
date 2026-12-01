@@ -150,3 +150,13 @@ test('fala do cartão verde: "Isso!" e o porquê no acerto; na segunda errada, o
   assert.match(corpo, /\.\.\.\(resposta\.correta \? \[t\.isso\] : \[\]\)/);
   assert.match(corpo, /falarTextoComFormulas\(porque\)/, 'a fórmula lida pela árvore, nunca o $…$ cru');
 });
+
+test('Próximo passo e Voltar um passo reenquadram o enunciado abaixo do cabeçalho', async () => {
+  const aula = await ler('apps/mobile/src/licao.tsx');
+  const tela = await ler('apps/mobile/src/resolva-comigo.tsx');
+  assert.match(aula, /aoTrocarPasso: \(\) => \{\s*rolagem\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*posicaoRolagem\.current = 0;/);
+  assert.match(tela, /function trocarPasso[^\n]+\{\s*setEstado\(atual => atual \? mudar\(atual\) : atual\);\s*aoTrocarPasso\(\);/);
+  assert.match(tela, /testID="resolva-proximo"[^\n]+acao=\{\(\) => trocarPasso\(avancar\)\}/);
+  assert.match(tela, /testID="resolva-voltar"[^\n]+acao=\{\(\) => trocarPasso\(voltar\)\}/);
+  assert.match(tela, /testID="resolva-verificar"[\s\S]{0,300}acao=\{\(\) => void verificar\(\)\}/);
+});

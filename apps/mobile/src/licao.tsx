@@ -329,6 +329,11 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
   /** Spec 15: com `resolucao`, a etapa Exemplo é o "Resolva comigo" (o contador de etapas não muda). */
   const resolva = useResolvaComigo({
     licao, responder: responderSuaVez, visivel: etapa.tipo === 'exemplo',
+    // O cabeçalho continua fixo e a etapa não muda entre os passos. Recomeça a rolagem para tirar o enunciado de trás dele.
+    aoTrocarPasso: () => {
+      rolagem.current?.scrollTo({ y: 0, animated: false });
+      posicaoRolagem.current = 0;
+    },
     aoTerminar: () => { posicoesDasEtapas.current[passo] = posicaoRolagem.current; setPasso((atual) => atual + 1); },
   });
   const indice = etapa.tipo === 'exercicio' ? etapa.indice : -1;
