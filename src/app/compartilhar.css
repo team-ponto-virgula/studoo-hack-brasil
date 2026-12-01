@@ -58,31 +58,46 @@
 .folha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: -6px -6px -10px 0; }
 /* Na folha da trilha, o cabeçalho fica preso no topo ao rolar, com o nome da trilha e o fechar. */
 .folha-topo--preso {
-  position: sticky; top: -20px; z-index: 3; margin: -20px -20px -4px; padding: 16px 14px 10px 20px;
-  border-bottom: 2px solid var(--nevoa); background: var(--fundo);
+  position: sticky; top: -20px; z-index: 3; margin: -20px -20px 2px; padding: 16px 14px 14px 20px;
+  border-bottom: 1.5px solid var(--nevoa); background: var(--fundo);
 }
 .folha-topo__texto { display: grid; gap: 2px; min-width: 0; }
-.folha-topo__trilha { overflow: hidden; margin: 0; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.folha-contexto { margin: 0; color: var(--texto2); font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+.folha-topo__trilha { overflow: hidden; margin: 0; color: var(--texto2); font-size: 0.875rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.folha-contexto { margin: 0; color: var(--tinta2, var(--texto2)); font: 700 0.6875rem/1.35 var(--mono, inherit); letter-spacing: 0.12em; text-transform: uppercase; }
 .folha-fechar {
-  display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 14px;
+  display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 14px;
   color: var(--texto2); background: transparent; cursor: pointer;
 }
 .folha-fechar .icone { width: 22px; height: 22px; }
 @media (hover: hover) { .folha-fechar:hover:not(:disabled) { color: var(--texto); background: var(--nevoa); } }
-.folha-titulo { margin: 0; font-size: 1.375rem; line-height: 1.25; }
+.folha-titulo { margin: 0; color: var(--tinta, var(--texto)); font-size: 1.375rem; line-height: 1.25; }
 .folha-titulo:focus { outline: none; }
 .folha-texto { margin: 0; color: var(--texto); line-height: 1.5; }
 .folha-texto--miudo { color: var(--texto2); font-size: 0.875rem; }
+.folha-convite {
+  display: flex; align-items: flex-start; gap: 14px; padding: 16px;
+  border: 2px solid var(--tinta); border-radius: 18px; background: var(--papel, var(--nevoa));
+}
+.folha-convite__icone {
+  display: grid; flex: none; width: 44px; height: 44px; place-items: center;
+  border: 2px solid var(--tinta); border-radius: 12px; color: var(--tinta); background: var(--ceu, #e9e7ff);
+}
+.folha-convite__icone .icone { width: 22px; height: 22px; }
+.folha-convite__texto { display: grid; gap: 4px; min-width: 0; }
+.folha-convite__titulo { margin: 0; color: var(--tinta, var(--texto)); font-size: 1rem; font-weight: 800; line-height: 1.4; }
 .folha-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .folha-acoes > .botao { min-height: 48px; }
+.folha-acoes--visitante { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 10px; }
+.folha-acoes--visitante > .botao:first-child { width: 100%; min-height: 52px; }
+.folha-acoes--visitante > .botao--texto { width: auto; min-height: 44px; padding-inline: 16px; }
 .folha-acoes--empilhadas { display: grid; grid-template-columns: 1fr 1fr; }
 .folha-acoes--empilhadas:has(> .botao:only-child) { grid-template-columns: 1fr; }
 .folha-acoes--par { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .folha-acoes--par > .botao { white-space: nowrap; }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .folha-acoes, .folha-acoes--empilhadas, .folha-acoes--par { display: grid; grid-template-columns: 1fr; }
   .folha-acoes > .botao { width: 100%; }
+  .folha-acoes--visitante > .botao--texto { width: auto; }
 }
 .folha-esqueleto { display: grid; gap: 10px; }
 .folha-esqueleto span { display: block; height: 18px; border-radius: 8px; background: var(--gelo); }

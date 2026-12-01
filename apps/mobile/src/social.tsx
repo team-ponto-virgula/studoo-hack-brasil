@@ -418,7 +418,7 @@ export function Ficha({ rotulo, marcada, aoTocar, papel = 'checkbox', complement
       {marcada && <Text style={[socialEstilos.fichaTexto, compacta && { fontSize: 15 }, { color: cores.fundo, fontWeight: '900' }]}>✓</Text>}
       <Text style={[socialEstilos.fichaTexto, compacta && { fontSize: 15 }, marcada && { color: cores.fundo }]}>
         {rotulo}
-        {complemento && <Text style={[socialEstilos.fichaComplemento, marcada && { color: 'rgba(255, 255, 255, 0.9)' }]}> · {complemento}</Text>}
+        {complemento && <Text style={[socialEstilos.fichaComplemento, marcada && { color: 'rgba(255, 255, 255, 0.94)' }]}> · {complemento}</Text>}
       </Text>
     </Pressable>
   );
@@ -493,10 +493,10 @@ function FormPerfil({ cliente, inicial, enviarRotulo, aoSalvar }: {
   );
 }
 
-/** `.folha-acoes`: à direita, e uma embaixo da outra na largura toda até 420 de largura (como na web). */
+/** `.folha-acoes`: à direita em telas largas, e uma embaixo da outra na largura toda até 480 de largura (como na web). */
 function AcoesDaFolha({ children, empilhadas = false }: { children: ReactNode; empilhadas?: boolean }) {
   const { width } = useWindowDimensions();
-  const estreito = width <= 420;
+  const estreito = width <= 480;
   return (
     <View style={[socialEstilos.folhaAcoes, (estreito || empilhadas) && socialEstilos.folhaAcoesColuna]}>{children}</View>
   );
@@ -789,26 +789,37 @@ export function FolhaCompartilhar({ cliente, planoId, visitante, entrar, comunid
           onPress={() => { if (!ocupado && etapa !== 'parar') aoFechar(); }} />
         <View testID="folha-compartilhar" accessibilityViewIsModal role="dialog" aria-modal
           style={[socialEstilos.folha, { paddingBottom: 20 + insets.bottom }]}>
-          {/* Cabeçalho preso no topo ao rolar: "Compartilhar trilha", o nome da trilha e o fechar (como a web na rodada de banca). */}
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={socialEstilos.folhaConteudo} bounces={false} stickyHeaderIndices={[0]}>
-            <View style={[socialEstilos.folhaTopo, socialEstilos.folhaTopoPreso]}>
-              <View style={socialEstilos.folhaTopoTexto}>
-                <Text style={socialEstilos.folhaContexto} importantForAccessibility={tituloDaEtapa === m.folhaTitulo ? 'no' : 'auto'}>
-                  {tituloDaEtapa === m.folhaTitulo ? '' : m.folhaTitulo}
-                </Text>
-                {previa && etapa === 'pronto' && (
-                  <Text numberOfLines={1} importantForAccessibility="no" style={socialEstilos.folhaTopoTrilha}>{previa.titulo}</Text>
-                )}
-              </View>
-              {etapa !== 'parar' && <BotaoIcone icone="fechar" rotulo={m.fechar} testID="folha-fechar" desativado={ocupado} acao={aoFechar} />}
+          <View style={socialEstilos.folhaAlca} accessible={false} importantForAccessibility="no" />
+          {/* Cabeçalho fixo fora da rolagem: contexto (quando muda de etapa), título da etapa à esquerda e o fechar à direita. */}
+          <View style={[socialEstilos.folhaTopo, socialEstilos.folhaTopoPreso]}>
+            <View style={socialEstilos.folhaTopoTexto}>
+              {tituloDaEtapa !== m.folhaTitulo && (
+                <Text style={socialEstilos.folhaContexto}>{m.folhaTitulo}</Text>
+              )}
+              <Text ref={titulo} accessibilityRole="header" style={socialEstilos.folhaTitulo}>{tituloDaEtapa}</Text>
+              {previa && etapa === 'pronto' && (
+                <Text numberOfLines={1} importantForAccessibility="no" style={socialEstilos.folhaTopoTrilha}>{previa.titulo}</Text>
+              )}
             </View>
-            <Text ref={titulo} accessibilityRole="header" style={socialEstilos.folhaTitulo}>{tituloDaEtapa}</Text>
-
+            {etapa !== 'parar' && <BotaoIcone icone="fechar" rotulo={m.fechar} testID="folha-fechar" desativado={ocupado} acao={aoFechar} />}
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={socialEstilos.folhaConteudo} bounces={false} showsVerticalScrollIndicator={false}>
             {etapa === 'carregando' && <Esqueleto />}
             {etapa === 'visitante' && (
               <>
-                <Text style={socialEstilos.folhaTexto}>{m.visitante}</Text>
-                <AcoesDaFolha><Botao rotulo={mensagens.login.entrar} acao={entrar} /><Botao variante="secundario" rotulo={m.fechar} acao={aoFechar} /></AcoesDaFolha>
+                <View style={socialEstilos.folhaConvite}>
+                  <View style={socialEstilos.folhaConviteIcone} accessible={false} importantForAccessibility="no">
+                    <Icone nome="compartilhar" tamanho={22} cor={cores.tinta} traco={2.4} />
+                  </View>
+                  <View style={socialEstilos.folhaConviteTexto}>
+                    <Text style={socialEstilos.folhaConviteTitulo}>{m.visitante}</Text>
+                    <Text style={socialEstilos.folhaTextoMiudo}>{m.visitanteDica}</Text>
+                  </View>
+                </View>
+                <View style={socialEstilos.folhaAcoesVisitante}>
+                  <Botao rotulo={mensagens.login.entrar} testID="folha-entrar" estilo={socialEstilos.botaoLarguraTotal} acao={entrar} />
+                  <Botao variante="texto" rotulo={m.fechar} testID="folha-visitante-fechar" estilo={socialEstilos.botaoFecharTexto} acao={aoFechar} />
+                </View>
               </>
             )}
             {etapa === 'erro' && (
@@ -1206,7 +1217,7 @@ export const socialEstilos = StyleSheet.create({
   fichaCompacta: { paddingHorizontal: 12 },
   fichaMarcada: { borderColor: cores.acao, backgroundColor: cores.acao },
   fichaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
-  fichaComplemento: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 13, fontWeight: '700', fontStyle: 'italic' },
+  fichaComplemento: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 13, fontWeight: '700' },
 
   formPerfil: { gap: 16 },
   formPerfilPrevia: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: cores.nevoa },
@@ -1215,22 +1226,33 @@ export const socialEstilos = StyleSheet.create({
   // .folha: sobe de baixo; 480 no máximo, 20 de respiro, borda de 2 sem a de baixo, cantos de 24 em cima.
   folhaFundo: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)' },
   // Fita: o contorno de 2 da folha na tinta (.folha em compartilhar.css).
-  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', paddingTop: 20, borderWidth: 2, borderBottomWidth: 0, borderColor: cores.tinta,
+  folha: { width: '100%', maxWidth: 480, maxHeight: '92%', paddingTop: 10, borderWidth: 2, borderBottomWidth: 0, borderColor: cores.tinta,
     borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: cores.fundo, shadowColor: '#0F172A', shadowOpacity: 0.2, shadowRadius: 40,
     shadowOffset: { width: 0, height: -12 }, elevation: 16 },
-  folhaConteudo: { gap: 14, paddingHorizontal: 20 },
-  folhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44, marginTop: -6, marginRight: -6, marginBottom: -10 },
-  folhaContexto: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 13, lineHeight: 19.5, fontWeight: '900', letterSpacing: 0.52, textTransform: 'uppercase' },
-  // .folha-topo--preso: preso no alto ao rolar, na largura toda da folha, com a linha de 2 em névoa embaixo.
-  folhaTopoPreso: { marginTop: -20, marginRight: -20, marginLeft: -20, marginBottom: -4, paddingTop: 16, paddingRight: 14, paddingBottom: 10, paddingLeft: 20,
-    borderBottomWidth: 2, borderBottomColor: cores.nevoa, backgroundColor: cores.fundo, zIndex: 3 },
+  folhaAlca: { alignSelf: 'center', width: 40, height: 5, marginBottom: 6, borderRadius: 3, backgroundColor: cores.gelo },
+  folhaConteudo: { gap: 16, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
+  folhaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
+  folhaContexto: { color: cores.tintaSuave, fontFamily: fontes.mono, fontSize: 11, lineHeight: 15, fontWeight: '700', letterSpacing: 1.3, textTransform: 'uppercase' },
+  // Cabeçalho fixo fora do ScrollView: ocupa 100% da folha sem margens negativas nem bugs de stickyHeader no iOS.
+  folhaTopoPreso: { paddingTop: 4, paddingRight: 14, paddingBottom: 14, paddingLeft: 20,
+    borderBottomWidth: 1.5, borderBottomColor: cores.nevoa, backgroundColor: cores.fundo },
   folhaTopoTexto: { flex: 1, gap: 2, minWidth: 0 },
-  folhaTopoTrilha: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24, fontWeight: '800' },
-  folhaTitulo: { color: cores.texto, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 22, lineHeight: 27.5, letterSpacing: -0.33 },
+  folhaTopoTrilha: { color: cores.textoSecundario, fontFamily: fontes.corpo, fontSize: 14, lineHeight: 20, fontWeight: '800' },
+  folhaTitulo: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 22, lineHeight: 27.5, letterSpacing: -0.33 },
   folhaTexto: { color: cores.texto, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 24 },
   folhaTextoMiudo: { color: cores.textoSecundario, fontSize: 14, lineHeight: 21 },
+  folhaConvite: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16, borderWidth: 2, borderColor: cores.tinta, borderRadius: 18,
+    backgroundColor: cores.papel },
+  folhaConviteIcone: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.tinta,
+    borderRadius: 12, backgroundColor: cores.ceu },
+  folhaConviteTexto: { flex: 1, minWidth: 0, gap: 4 },
+  folhaConviteTitulo: { color: cores.tinta, fontFamily: fontes.corpo, fontSize: 16, lineHeight: 22, fontWeight: '800' },
+  folhaAcoesVisitante: { width: '100%', gap: 10, marginTop: 4 },
+  botaoLarguraTotal: { width: '100%', minHeight: 52 },
+  botaoFecharTexto: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 16 },
   folhaAcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
-  folhaAcoesColuna: { flexDirection: 'column', alignItems: 'stretch' },
+  // flexWrap: 'nowrap' impede o Yoga (iOS/Android) de encolher os botões ao conteúdo quando em coluna; gap 14 compensa o degrau (-4).
+  folhaAcoesColuna: { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', width: '100%', gap: 14 },
   folhaAcoesPar: { flexDirection: 'row', gap: 10, marginTop: 4 },
   folhaAcoesUma: { flexDirection: 'column', alignItems: 'stretch' },
   botaoMetade: { flex: 1 },
