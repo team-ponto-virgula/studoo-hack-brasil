@@ -254,8 +254,8 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
   faixaColada?: boolean;
   /** Referência da rolagem, para a tela levar a pessoa até um ponto do conteúdo (como o nó liberado na trilha). */
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
-  /** Altura visível da rolagem, para a tela saber se um ponto do conteúdo já está à vista. */
-  aoMedir?: (altura: number) => void;
+  /** Altura visível da rolagem e, no mapa, o espaço do cartão que a própria tela reserva. */
+  aoMedir?: (altura: number, cartao: number) => void;
   /** Quanto a pessoa já rolou, para a tela acompanhar o conteúdo que chega sem tirar a pessoa do lugar. */
   aoRolar?: (y: number) => void;
   /** Altura de todo o conteúdo, para a tela saber se ainda tem coisa abaixo da parte visível. */
@@ -322,6 +322,7 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
   // Antes da medida: 8 + 54 + 2,5 do fio + o respiro de baixo.
   const zonaDaBarra = comBarra ? alturaBarra || 64.5 + Math.max(8, fundoSeguro) : 0;
   const zonaDoPreso = rodapePreso ? CAPSULA.acimaDaCapsula + alturaRodape : 0;
+  const espacoDoCartao = rodapeSolto && rodape ? alturaRodape + (comBarra ? CAPSULA.acimaDaCapsula : 0) : 0;
   // O que cobre o conteúdo no pé da tela: a cápsula, a ação presa (menos o cartão do mapa, que a tela já desconta) e o
   // rodapé de vidro.
   const sobreposicao = zonaDaBarra + (rodapeSolto ? 0 : zonaDoPreso) + (rodapeSobreposto ? alturaRodape : 0);
@@ -392,10 +393,10 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
   }, []);
   // A área visível muda quando as barras por cima do conteúdo são medidas: quem acompanha recebe a medida nova.
   useEffect(() => {
-    if (alturaRolagem.current) aoMedir?.(alturaRolagem.current - sobreposicao);
+    if (alturaRolagem.current) aoMedir?.(alturaRolagem.current - sobreposicao, espacoDoCartao);
     // Só quando a parte coberta muda.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sobreposicao]);
+  }, [sobreposicao, espacoDoCartao]);
   // Como na web, a barra da marca rola junto com a página e sai de vista; só a faixa própria da tela (a barra da aula, o
   // nome da trilha) fica parada no alto.
   // Entrada e recuperação usam o logo de 112 da web (.entrada-cabecalho, .recuperar-topo); as telas de estudo, o de 102
@@ -499,7 +500,7 @@ export function Tela({ children, marca, acoes, topo, rodape, pagina, avisoNoFlux
           stickyHeaderIndices={indiceDaFaixa !== null ? [indiceDaFaixa] : undefined}
           onLayout={(evento) => {
             alturaRolagem.current = evento.nativeEvent.layout.height;
-            aoMedir?.(evento.nativeEvent.layout.height - sobreposicao);
+            aoMedir?.(evento.nativeEvent.layout.height - sobreposicao, espacoDoCartao);
             if (campoEmFoco.current) mostrarCampoEmFoco();
           }}
           onScroll={(evento) => {

@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa da trilha · Studoo</title>
+  <style>
+    @font-face {
+      font-family: Quicksand;
+      src: url('../../../public/marca/quicksand-wght-latim.woff2') format('woff2');
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: Nunito;
+      src: url('../../../public/marca/nunito-wght-latim.woff2') format('woff2');
+      font-style: normal;
+      font-weight: 200 1000;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body, main { background: transparent; }
+    main { max-inline-size: 46rem; margin-inline: auto; }
+    body, h1, h2, p { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    [hidden] { display: none !important; }
+
+    .visualmente-oculto {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .estudo {
+      container-type: inline-size;
+      --papel: #f6f4ff;
+      --tinta: #0b1b5c;
+      --tinta-suave: #3a4472;
+      --azul: #2457dd;
+      --azul-escuro: #173b9c;
+      --ouro: #fbbf24;
+      --linha: #d9dcef;
+      --sucesso: #1f7a5a;
+      --recuo: clamp(.75rem, 4vw, 1.5rem);
+      --faixa: clamp(4.75rem, 18vw, 7.25rem);
+      --mono: ui-monospace, Menlo, Consolas, monospace;
+      --titulo: Quicksand, Nunito, system-ui, sans-serif;
+      border-radius: var(--radius, 1rem);
+      background: var(--papel);
+      color: var(--tinta);
+      font: 100%/1.35 Nunito, system-ui, sans-serif;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .estudo :focus-visible {
+      outline: 2px solid var(--azul-escuro);
+      outline-offset: 3px;
+    }
+
+    .estudo [tabindex="-1"]:focus { outline: none; }
+
+    .icone {
+      display: block;
+      flex: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .olho {
+      color: var(--tinta-suave);
+      font: 700 .6875em/1.4 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .cabecalho {
+      display: grid;
+      gap: .52em;
+      padding: .65em var(--recuo) .88em;
+      background: var(--papel);
+    }
+
+    .cabecalho-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .3em .75rem;
+    }
+
+    .cabecalho-meta, .cabecalho-titulo { flex: 1 1 9.2em; min-inline-size: 0; }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      margin-block-start: .15em;
+      color: var(--tinta-suave);
+      font-size: .8125em;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .meta .icone {
+      width: 1rem;
+      height: 1rem;
+      padding: .12rem;
+      border-radius: 50%;
+      background: var(--ouro);
+      color: var(--tinta);
+      stroke-width: 3;
+    }
+
+    .atalhos { display: flex; gap: .2rem; margin-inline-start: auto; }
+    .botao-icone {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: .7rem;
+      background: transparent;
+      color: var(--tinta);
+    }
+
+    .atalhos .botao-icone { background: #eae8fa; }
+    .botao-icone[aria-expanded="true"], .botao-icone:active { background: #dbdef6; }
+
+    .cabecalho h1 {
+      font: 700 clamp(1.6em, 1.3em + 1.5vw, 2.15em)/1.04 var(--titulo);
+      letter-spacing: -.043em;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    .progresso {
+      display: grid;
+      flex: none;
+      justify-items: center;
+      gap: .06em;
+      min-inline-size: 3.45rem;
+      margin-inline-start: auto;
+      color: var(--tinta-suave);
+      font-size: .75em;
+      font-weight: 800;
+    }
+
+    .progresso strong {
+      color: var(--tinta);
+      font: 700 2.5em/1 var(--titulo);
+      letter-spacing: -.055em;
+    }
+
+    .progresso strong span:last-child { color: #56638b; }
+    .segmentos {
+      display: flex;
+      gap: 2px;
+      width: 100%;
+      min-inline-size: 2.95rem;
+      margin-block-start: .16em;
+    }
+
+    .segmentos span { flex: 1; block-size: 3px; border-radius: 1rem; background: #d3d8ef; }
+    .segmentos span[data-cheio] { background: var(--azul); }
+
+    .painel-atalho {
+      display: grid;
+      gap: .4em;
+      padding: .35em .75em .75em;
+      border: 1px solid var(--linha);
+      border-radius: .85rem;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+
+    .painel-atalho p { color: var(--tinta-suave); font-size: .875em; }
+    .painel-atalho input, .painel-atalho select {
+      width: 100%;
+      min-block-size: 44px;
+      padding: .4em .55em;
+      border: 1px solid #8995b8;
+      border-radius: .55rem;
+      background: #fff;
+      color: var(--tinta);
+    }
+
+    .mapa {
+      block-size: 23.625rem;
+      overflow: auto;
+      overflow-anchor: none;
+      scrollbar-width: thin;
+      scrollbar-color: #aeb9df transparent;
+      border-block: 1px solid var(--linha);
+      background: linear-gradient(180deg, #eeecfb 0, var(--papel) 3rem, var(--papel) 82%, #ecebfb 100%);
+    }
+
+    .mapa:focus-visible { outline-offset: -3px; }
+
+    .mapa-conteudo { padding-inline: var(--recuo); }
+
+    .passos {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .passo { position: relative; }
+
+    .passo-botao {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--faixa) minmax(0, 1fr);
+      align-items: center;
+      width: 100%;
+      min-block-size: max(63px, 3.7em);
+      padding: 0;
+      border: 0;
+      border-radius: .65rem;
+      background: transparent;
+      color: var(--tinta);
+      text-align: start;
+    }
+
+    .passo-botao:focus-visible { z-index: 1; outline-offset: -2px; }
+
+    .fita {
+      position: absolute;
+      inset: -.5px auto -.5px 0;
+      width: var(--faixa);
+      background: linear-gradient(90deg, #214fc5, #2b62e6 50%, #204ec5);
+      clip-path: polygon(37% 0, 63% 0, 61% 16%, 50% 32%, 45% 43%, 45% 57%, 50% 68%, 61% 84%, 63% 100%, 37% 100%, 35% 87%, 24% 72%, 20% 59%, 20% 41%, 24% 28%, 35% 13%);
+      clip-path: shape(from 37% 0, line to 63% 0, curve to 45% 50% with 63% 28% / 45% 29%, curve to 63% 100% with 45% 71% / 63% 72%, line to 37% 100%, curve to 20% 50% with 37% 81% / 20% 74%, curve to 37% 0 with 20% 26% / 37% 19%, close);
+      pointer-events: none;
+    }
+
+    .passo:nth-child(even) .fita { transform: scaleX(-1); }
+
+    .passo-no {
+      position: relative;
+      display: grid;
+      place-items: center;
+      justify-self: start;
+      width: 2.55rem;
+      height: 2.55rem;
+      margin-inline-start: max(0px, calc(var(--faixa) * .325 - 1.275rem));
+      border: 2px solid var(--tinta);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--tinta);
+      font: 750 .83rem/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .passo:nth-child(even) .passo-no { margin-inline-start: calc(var(--faixa) * .675 - 1.275rem); }
+    [data-situacao="atual"] .passo-no { background: var(--ouro); }
+    [data-situacao="feita"] .passo-no { border-color: var(--azul-escuro); background: #e7efff; }
+
+    .passo-botao[aria-expanded="true"] .passo-no,
+    .passo-botao:active .passo-no { box-shadow: 0 0 0 3px #c7d5fe; }
+
+    .passo-textos {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .4rem;
+      min-inline-size: 0;
+      padding: .5em .45em .5em .44em;
+      border-radius: .65rem;
+    }
+
+    .passo-botao[aria-expanded="true"] .passo-textos,
+    .passo-botao:active .passo-textos { background: #e7eafb; }
+
+    .passo-estado {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      margin-block-end: .08em;
+      font-family: Nunito, system-ui, sans-serif;
+      font-size: .73em;
+      font-weight: 850;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .passo-estado .icone { width: .88rem; height: .88rem; }
+    [data-situacao="atual"] .passo-estado { color: var(--azul-escuro); }
+    [data-situacao="feita"] .passo-estado { color: var(--sucesso); }
+
+    .passo-titulo {
+      display: block;
+      font-size: .9375em;
+      font-weight: 850;
+      line-height: 1.16;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    .passo-chevron { width: 1rem; height: 1rem; color: var(--tinta-suave); }
+    .passo-botao[aria-expanded="true"] .passo-chevron { transform: rotate(180deg); }
+
+    .balao-espaco {
+      position: relative;
+      padding-block: .32em .65em;
+    }
+
+    .balao-espaco::before, .fim::before {
+      position: absolute;
+      inset: -1px auto -1px calc(var(--faixa) * .37);
+      width: calc(var(--faixa) * .26);
+      background: linear-gradient(90deg, #214fc5, #2b62e6 50%, #204ec5);
+      content: '';
+    }
+
+    .balao {
+      position: relative;
+      display: grid;
+      gap: .3em;
+      margin-inline-start: calc(var(--faixa) * .68);
+      padding: .25em .58em .5em .76em;
+      border: 1px solid #cbd3eb;
+      border-radius: .9rem;
+      background: #fff;
+      box-shadow: 0 2px 0 #e0e4f5;
+      overflow-wrap: anywhere;
+    }
+
+    .balao::before {
+      position: absolute;
+      top: -5px;
+      left: calc(var(--faixa) * .32);
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      border-block-start: 1px solid #cbd3eb;
+      border-inline-start: 1px solid #cbd3eb;
+      background: #fff;
+      content: '';
+    }
+
+    .titulo-com-fechar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: .25em;
+    }
+
+    .titulo-com-fechar h2 { font: 700 1.0625em/1.12 var(--titulo); letter-spacing: -.021em; }
+    .titulo-com-fechar .botao-icone { color: var(--tinta-suave); }
+    .balao p { color: var(--tinta-suave); font-size: .8125em; line-height: 1.36; }
+
+    .botao-texto {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: .38rem;
+      max-inline-size: 100%;
+      min-block-size: 44px;
+      padding: .25em .38em;
+      margin-inline-start: -.38em;
+      border: 0;
+      border-radius: .45rem;
+      background: transparent;
+      color: var(--azul-escuro);
+      font-weight: 850;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+
+    .botao-texto .icone { width: 1.05rem; height: 1.05rem; }
+    .botao-texto:active { background: #e6edff; }
+    .balao .botao-texto { font-size: .825em; line-height: 1.18; text-wrap: balance; }
+
+    .fim {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--faixa) minmax(0, 1fr);
+      align-items: center;
+      min-block-size: 5.1em;
+    }
+
+    .fim::before {
+      inset-block-end: 50%;
+      background: repeating-linear-gradient(180deg, #838ec1 0 4px, transparent 4px 9px) center / 2px 100% no-repeat;
+    }
+
+    .fim[data-conquistado]::before { background: var(--azul); }
+
+    .trofeu {
+      position: relative;
+      display: grid;
+      place-items: center;
+      justify-self: center;
+      width: 3.05rem;
+      height: 3.05rem;
+      padding: .15rem;
+      border: 2px solid #ae8f46;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--tinta);
+    }
+
+    .trofeu img { display: block; width: 2.2rem; height: 2.2rem; object-fit: contain; filter: grayscale(1) opacity(.48); }
+    .fim[data-conquistado] .trofeu { border-color: #aa7411; background: #fff5d4; box-shadow: 0 0 0 4px #ffe5a1; }
+    .fim[data-conquistado] .trofeu img { filter: none; }
+    .trofeu:active { transform: scale(.95); }
+
+    .fim-texto { display: grid; gap: .18em; min-inline-size: 0; padding: .5em 0 .5em .44em; }
+    .fim-detalhe { color: var(--tinta-suave); font-size: .8125em; font-weight: 750; overflow-wrap: anywhere; }
+    .fim[data-conquistado] .olho { color: #795009; }
+
+    .rodape { padding: .63em var(--recuo) .69em; background: #fff; }
+
+    .proxima {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .48em .47rem;
+      width: 100%;
+      min-block-size: 52px;
+      padding: .62em .7em .67em;
+      border: 0;
+      border-radius: 1rem;
+      background: var(--azul);
+      box-shadow: 0 3px 0 var(--azul-escuro);
+      color: #fff;
+      text-align: start;
+      transition: background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+    }
+
+    .proxima-texto { flex: 1 1 8.5em; min-inline-size: 0; }
+    .proxima .olho { display: flex; align-items: baseline; gap: .56em; margin-block-end: .23em; color: #fff; }
+    .proxima .olho::before {
+      flex: none;
+      width: .72em;
+      height: .26em;
+      margin-block-end: .17em;
+      border-radius: 1em;
+      background: var(--ouro);
+      content: '';
+    }
+
+    .proxima-titulo {
+      display: block;
+      font: 700 1.125em/1.16 var(--titulo);
+      letter-spacing: -.025em;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    .acao {
+      display: flex;
+      align-items: center;
+      gap: .38em;
+      max-inline-size: 100%;
+      margin-inline-start: auto;
+      font-size: .85em;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .seta {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 1.55em;
+      height: 1.55em;
+      border-radius: 50%;
+      background: var(--ouro);
+      color: var(--tinta);
+    }
+
+    .seta .icone { width: 70%; height: 70%; stroke-width: 2.5; }
+    .proxima:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--azul-escuro);
+      background: var(--azul-escuro);
+    }
+
+    .abas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .12rem;
+      padding: .25em .3rem .32em;
+      border-block-start: 1px solid #b9bed9;
+      background: #fff;
+      color: var(--tinta-suave);
+    }
+
+    .aba {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: .16em;
+      width: 100%;
+      min-block-size: 44px;
+      padding: .23em .15rem;
+      border: 0;
+      border-radius: .72rem;
+      background: transparent;
+      color: inherit;
+      text-align: center;
+      font-size: .69em;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .aba:focus-visible { outline-offset: -2px; }
+    .aba:active { background: #edf0ff; }
+    .aba[aria-current] { color: var(--tinta); font-weight: 850; }
+    .aba-icone {
+      display: grid;
+      place-items: center;
+      width: 2.65rem;
+      height: 1.65rem;
+      border: 1.5px solid transparent;
+      border-radius: .55rem;
+    }
+
+    .aba[aria-current] .aba-icone { border-color: var(--tinta); background: var(--ouro); }
+    .aba .icone { width: 1.19rem; height: 1.19rem; }
+    .aba span:last-child { min-inline-size: 0; max-inline-size: 100%; }
+
+    .tela-secundaria {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: .7em;
+      min-block-size: 13em;
+      padding: .85em var(--recuo) 1.25em;
+      overflow-wrap: anywhere;
+    }
+
+    .tela-secundaria h2 { font: 700 1.7em/1.12 var(--titulo); letter-spacing: -.035em; }
+    .tela-secundaria p:not(.olho) { max-inline-size: 46ch; color: var(--tinta-suave); }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-block-start: .75rem;
+      color: var(--foreground, #19223b);
+      font: 600 .8125rem/1.25 var(--font-sans, system-ui, sans-serif);
+    }
+
+    .controle { display: grid; flex: 1 1 auto; gap: .3rem; min-inline-size: 0; }
+    .controle select {
+      width: 100%;
+      min-block-size: 44px;
+      padding: .35rem .5rem;
+      border: 1px solid var(--border, #778197);
+      border-radius: var(--radius, .5rem);
+      background: var(--secondary, #f1f3f9);
+      color: var(--secondary-foreground, #19223b);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .restaurar {
+      min-block-size: 44px;
+      padding: .4rem .75rem;
+      border: 1px solid var(--border, #bbc4dd);
+      border-radius: var(--radius, .5rem);
+      background: transparent;
+      color: inherit;
+    }
+    .restaurar:hover { background: var(--secondary, #f1f3f9); }
+    .controles :focus-visible { outline: 2px solid var(--ring, #2457dd); outline-offset: 2px; }
+
+    /* Com espaço de sobra, mantenha a trilha na largura de um celular. */
+    @media (min-width: 39rem) {
+      main { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+      .controles { flex-direction: column; margin-block-start: .65rem; gap: 1rem; }
+    }
+
+    @container (max-width: 20.5rem) {
+      .cabecalho h1 { flex-basis: 8em; font-size: 1.4em; }
+      .proxima-titulo { font-size: 1em; }
+      .mapa { block-size: 25.5rem; }
+    }
+
+    /* O limite em em acompanha o tamanho de texto escolhido para a trilha. */
+    @container (max-width: 18em) {
+      .cabecalho { gap: .35em; }
+      .cabecalho-meta { flex-basis: 5em; }
+      .meta { font-size: min(.8125em, 5.4cqi); }
+      .cabecalho h1 { flex-basis: 100%; font-size: min(1.45em, 10.5cqi); }
+      .progresso { display: flex; align-items: center; gap: .45rem; width: 100%; font-size: .65em; }
+      .progresso strong { font-size: 1.45em; }
+      .segmentos { margin-inline-start: .3rem; }
+      .mapa { --faixa: 3.75rem; block-size: min(19em, 34rem); }
+      .passo-textos { grid-template-columns: minmax(0, 1fr); padding: .4em .2em; }
+      .passo-estado { padding-inline-end: 1.25rem; }
+      .passo-chevron { position: absolute; top: .7em; right: .25em; }
+      .balao { margin-inline-start: 0; padding-inline: .4em; }
+      .balao::before { left: calc(var(--faixa) + .5rem); }
+      .titulo-com-fechar h2 { font-size: min(1.0625em, 8cqi); }
+      .proxima-texto { flex-basis: 100%; }
+      .proxima-titulo { font-size: min(1.125em, 10cqi); }
+      .abas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (hover: hover) {
+      .proxima:hover { background: #204dc4; }
+      .botao-texto:hover { background: #edf2ff; }
+      .passo-botao:hover .passo-textos, .aba:hover { background: #e9edff; }
+      .botao-icone:hover { background: #e2e6fa; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .proxima { transition: none; }
+    }
+
+    @media (forced-colors: active) {
+      .proxima, .aba[aria-current] .aba-icone { border: 1px solid ButtonText; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="visualmente-oculto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <!-- Traços dos ícones de src/ui/caminho.tsx. -->
+    <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.3 8 4.8 4.5 5v12.5c3.5-.2 5.8.3 7.5 1.5 1.7-1.2 4-1.7 7.5-1.5V5c-3.5-.2-5.8.3-7.5 1.5zM12 6.5V19"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bussola" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.8 3.7-5.8 7.2-5.8s6.3 2 7.2 5.8z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-compartilhar" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3L9 4.7V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1.5 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <main>
+    <div class="estudo" id="estudo">
+      <div id="trilha">
+        <header class="cabecalho">
+          <div class="cabecalho-linha">
+            <div class="cabecalho-meta">
+              <p class="olho">Sua trilha</p>
+              <p class="meta"><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Hoje · 1 de 1 lição</p>
+            </div>
+            <div class="atalhos">
+              <button type="button" class="botao-icone" id="abrir-compartilhar" aria-label="Compartilhar trilha" aria-expanded="false" aria-controls="painel-compartilhar"><svg class="icone" aria-hidden="true"><use href="#i-compartilhar"/></svg></button>
+              <button type="button" class="botao-icone" id="abrir-ajustes" aria-label="Ajustes da trilha" aria-expanded="false" aria-controls="painel-ajustes"><svg class="icone" aria-hidden="true"><use href="#i-ajustes"/></svg></button>
+            </div>
+          </div>
+          <div class="cabecalho-linha">
+            <h1 class="cabecalho-titulo">Desenvolvimento de aplicativos</h1>
+            <div class="progresso">
+              <span class="visualmente-oculto" id="progresso-falado">1 lição concluída de 6</span>
+              <strong aria-hidden="true"><span id="concluidas">1</span><span>/6</span></strong>
+              <span aria-hidden="true">lições</span>
+              <span class="segmentos" aria-hidden="true"><span data-cheio></span><span></span><span></span><span></span><span></span><span></span></span>
+            </div>
+          </div>
+          <section class="painel-atalho" id="painel-compartilhar" aria-labelledby="compartilhar-titulo" hidden>
+            <div class="titulo-com-fechar">
+              <h2 id="compartilhar-titulo" tabindex="-1">Compartilhar trilha</h2>
+              <button type="button" class="botao-icone fechar-atalho" aria-label="Fechar compartilhamento"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+            </div>
+            <input id="texto-compartilhar" aria-label="Texto para compartilhar" value="Estou estudando Desenvolvimento de aplicativos no Studoo." readonly>
+            <button type="button" class="botao-texto" id="copiar">Copiar texto</button>
+            <p id="retorno-copia" role="status"></p>
+          </section>
+          <section class="painel-atalho" id="painel-ajustes" aria-labelledby="ajustes-titulo" hidden>
+            <div class="titulo-com-fechar">
+              <h2 id="ajustes-titulo" tabindex="-1">Ajustes da trilha</h2>
+              <button type="button" class="botao-icone fechar-atalho" aria-label="Fechar ajustes"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+            </div>
+            <label for="escala-ajustes">Tamanho do texto</label>
+            <select id="escala-ajustes">
+              <option value="100%">100%</option>
+              <option value="150%">150%</option>
+              <option value="200%">200%</option>
+            </select>
+          </section>
+        </header>
+
+        <section class="mapa" id="mapa" aria-label="Mapa de lições" tabindex="0">
+          <div class="mapa-conteudo">
+            <ol class="passos" id="passos" role="list"></ol>
+            <section class="fim" id="fim" aria-labelledby="fim-titulo">
+              <button class="trofeu" id="trofeu" type="button" aria-label="Ver progresso do troféu" aria-pressed="false" aria-controls="fim-detalhe">
+                <img src="../../../public/marca/stu/acessorio-trofeu-96.webp" width="48" height="48" alt="">
+              </button>
+              <div class="fim-texto">
+                <h2 class="olho" id="fim-titulo">Fim da trilha</h2>
+                <p class="fim-detalhe" id="fim-detalhe" role="status">Conclua as 6 lições para conquistar o troféu.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <div class="rodape">
+          <button class="proxima" id="abrir" type="button" aria-labelledby="verbo" aria-describedby="rotulo-licao titulo-licao">
+            <span class="proxima-texto">
+              <span class="olho" id="rotulo-licao">Próxima lição</span>
+              <span class="proxima-titulo" id="titulo-licao">Modelar consistência dos dados</span>
+            </span>
+            <span class="acao"><span id="verbo">Começar</span><span class="seta"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg></span></span>
+          </button>
+        </div>
+      </div>
+
+      <section class="tela-secundaria" id="licao" aria-labelledby="titulo-aberto" hidden>
+        <button class="botao-texto voltar" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar à trilha</button>
+        <p class="olho" id="numero-aberto"></p>
+        <h2 id="titulo-aberto" tabindex="-1"></h2>
+        <p id="trecho"></p>
+      </section>
+      <section class="tela-secundaria" id="tela-aba" aria-labelledby="titulo-aba" hidden>
+        <h2 id="titulo-aba" tabindex="-1"></h2>
+        <p id="texto-aba"></p>
+        <button class="botao-texto voltar" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar"/></svg><span id="voltar-da-aba">Voltar à trilha</span></button>
+      </section>
+
+      <nav class="abas" aria-label="Abas do Studoo">
+        <button class="aba" type="button" data-aba="trilhas" aria-current="page"><span class="aba-icone"><svg class="icone" aria-hidden="true"><use href="#i-livro"/></svg></span><span>Minhas trilhas</span></button>
+        <button class="aba" type="button" data-aba="nova"><span class="aba-icone"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg></span><span>Nova trilha</span></button>
+        <button class="aba" type="button" data-aba="explorar"><span class="aba-icone"><svg class="icone" aria-hidden="true"><use href="#i-bussola"/></svg></span><span>Explorar</span></button>
+        <button class="aba" type="button" data-aba="perfil"><span class="aba-icone"><svg class="icone" aria-hidden="true"><use href="#i-pessoa"/></svg></span><span>Perfil</span></button>
+      </nav>
+    </div>
+
+    <div class="controles" role="group" aria-label="Controles do protótipo">
+      <label class="controle">Estado
+        <select id="estado">
+          <option value="inicio">Para começar</option>
+          <option value="andamento">Em andamento</option>
+          <option value="concluida">Trilha concluída</option>
+        </select>
+      </label>
+      <label class="controle">Título da lição
+        <select id="amostra">
+          <option value="original">Original</option>
+          <option value="longo">Longo</option>
+        </select>
+      </label>
+      <label class="controle">Texto
+        <select id="escala">
+          <option value="100%">100%</option>
+          <option value="150%">150%</option>
+          <option value="200%">200%</option>
+        </select>
+      </label>
+      <button type="button" class="restaurar" id="restaurar">Restaurar prévia</button>
+    </div>
+  </main>
+
+  <template id="modelo-passo">
+    <li class="passo">
+      <button type="button" class="passo-botao" aria-expanded="false" aria-controls="balao">
+        <span class="fita" aria-hidden="true"></span>
+        <span class="passo-no"><span class="visualmente-oculto">Lição </span><span class="passo-numero"></span><span class="visualmente-oculto">. </span></span>
+        <span class="passo-textos">
+          <span>
+            <span class="olho passo-estado"><svg class="icone" aria-hidden="true"><use/></svg><span></span></span>
+            <span class="passo-titulo"></span>
+          </span>
+          <svg class="icone passo-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <div class="balao-espaco" id="balao" hidden>
+    <section class="balao" aria-labelledby="balao-titulo">
+      <div class="titulo-com-fechar">
+        <h2 id="balao-titulo" tabindex="-1"></h2>
+        <button type="button" class="botao-icone" id="fechar-balao" aria-label="Fechar detalhes da lição"><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+      <p id="balao-texto"></p>
+      <button class="botao-texto" id="balao-acao" type="button"><span></span><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </section>
+  </div>
+
+  <script>
+    const buscar = id => document.getElementById(id);
+    const estudo = buscar('estudo');
+    const trilha = buscar('trilha');
+    const mapa = buscar('mapa');
+    const passos = buscar('passos');
+    const licao = buscar('licao');
+    const telaAba = buscar('tela-aba');
+    const abrir = buscar('abrir');
+    const estado = buscar('estado');
+    const amostra = buscar('amostra');
+    const escala = buscar('escala');
+    const escalaAjustes = buscar('escala-ajustes');
+    const balao = buscar('balao');
+    const balaoTitulo = buscar('balao-titulo');
+    const balaoAcao = buscar('balao-acao');
+    const abas = [...document.querySelectorAll('.aba')];
+    const segmentos = [...document.querySelectorAll('.segmentos span')];
+    const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+    const atual = 2;
+
+    const licoes = [
+      ['Definir o fluxo do aplicativo', 'Revise as decisões que organizam o caminho de uma pessoa pelo aplicativo.'],
+      ['Modelar consistência dos dados', 'Imagine que duas pessoas editem o mesmo cadastro ao mesmo tempo. Como você decide o que salvar?'],
+      ['Sincronizar alterações entre dispositivos', 'Compare o que acontece quando cada dispositivo salva uma versão diferente.'],
+      ['Tratar falhas e recuperar sessões', 'Veja como recuperar alterações depois que uma operação é interrompida.'],
+      ['Proteger dados e acessos', 'Revise como permissões limitam quem pode consultar ou alterar os dados.'],
+      ['Monitorar o app em produção', 'Identifique quais sinais ajudam a descobrir falhas no aplicativo.'],
+    ];
+
+    const nomesSituacao = {
+      feita: ['Concluída', 'check'],
+      atual: ['Lição atual', 'livro'],
+      bloqueada: ['Bloqueada', 'cadeado'],
+    };
+
+    const conteudoAbas = {
+      trilhas: ['Minhas trilhas', 'Sua trilha de Desenvolvimento de aplicativos está disponível para retomar.'],
+      nova: ['Nova trilha', 'Escolha um assunto para criar um novo percurso de estudo no Studoo.'],
+      explorar: ['Explorar', 'Encontre trilhas por tema e descubra seu próximo assunto de estudo.'],
+      perfil: ['Perfil', 'Acompanhe as lições concluídas e os troféus das suas trilhas.'],
+    };
+
+    let liSelecionada = null;
+    let indiceAberto = null;
+    let retorno = abrir;
+    let atalhoAberto = null;
+    let trofeuDetalhado = false;
+    let aindaNoInicio = true;
+
+    const nos = licoes.map((_, indice) => {
+      const item = buscar('modelo-passo').content.firstElementChild.cloneNode(true);
+      const botao = item.querySelector('button');
+      item.querySelector('.passo-numero').textContent = String(indice + 1).padStart(2, '0');
+      botao.addEventListener('click', () => alternarBalao(indice + 1));
+      passos.append(item);
+      return {
+        item,
+        botao,
+        situacao: item.querySelector('.passo-estado span'),
+        situacaoIcone: item.querySelector('.passo-estado use'),
+        titulo: item.querySelector('.passo-titulo'),
+      };
+    });
+    const fim = buscar('fim');
+    const trofeu = buscar('trofeu');
+
+    function situacao(numero) {
+      if (estado.value === 'concluida' || numero < atual) return 'feita';
+      return numero === atual ? 'atual' : 'bloqueada';
+    }
+
+    function titulo(numero) {
+      if (numero === atual && amostra.value === 'longo') {
+        return 'Modelar consistência dos dados entre dispositivos com sincronização offline';
+      }
+      return licoes[numero - 1][0];
+    }
+
+    function descreverBalao() {
+      if (!liSelecionada) return;
+      const numero = liSelecionada;
+      const tipo = situacao(numero);
+      balaoTitulo.textContent = tipo === 'bloqueada' ? 'Como desbloquear' : titulo(numero);
+      const faltam = numero - atual;
+      const verboAtual = estado.value === 'andamento' ? 'Continue' : 'Comece';
+      const bloqueio = faltam === 1 ? 'Falta 1 lição antes desta.' : `Faltam ${faltam} lições antes desta.`;
+      const explicacoes = {
+        bloqueada: `${bloqueio} ${verboAtual} por “${titulo(atual)}”.`,
+        atual: estado.value === 'andamento' ? 'Retome do ponto em que você parou.' : 'Esta é a próxima lição da trilha.',
+        feita: 'Lição concluída. Você pode rever o conteúdo.',
+      };
+      const acoes = {
+        bloqueada: 'Mostrar a lição atual no mapa',
+        atual: estado.value === 'andamento' ? 'Continuar lição' : 'Começar lição',
+        feita: 'Rever lição',
+      };
+      buscar('balao-texto').textContent = explicacoes[tipo];
+      balaoAcao.firstElementChild.textContent = acoes[tipo];
+    }
+
+    function moverMapa(alvo, animar = true) {
+      aindaNoInicio = false;
+      const distancia = alvo.getBoundingClientRect().top - mapa.getBoundingClientRect().top;
+      mapa.scrollTo({
+        top: mapa.scrollTop + distancia - 7,
+        behavior: animar && !movimentoReduzido.matches ? 'smooth' : 'instant',
+      });
+    }
+
+    function fecharBalao(focar = false) {
+      if (!liSelecionada) return;
+      const no = nos[liSelecionada - 1];
+      no.botao.setAttribute('aria-expanded', 'false');
+      balao.hidden = true;
+      liSelecionada = null;
+      if (focar) no.botao.focus();
+    }
+
+    function mostrarBalao(numero, interativo = true) {
+      fecharBalao();
+      liSelecionada = numero;
+      const no = nos[numero - 1];
+      no.item.append(balao);
+      no.botao.setAttribute('aria-expanded', 'true');
+      descreverBalao();
+      balao.hidden = false;
+      if (interativo) {
+        balaoTitulo.focus({ preventScroll: true });
+        moverMapa(no.item);
+      }
+    }
+
+    function alternarBalao(numero) {
+      if (numero === liSelecionada) fecharBalao(true);
+      else mostrarBalao(numero);
+    }
+
+    function localizarAtual() {
+      fecharBalao();
+      const no = nos[atual - 1];
+      no.botao.focus({ preventScroll: true });
+      moverMapa(no.item);
+    }
+
+    function atualizarChegada() {
+      const concluida = estado.value === 'concluida';
+      fim.toggleAttribute('data-conquistado', concluida);
+      trofeu.setAttribute('aria-pressed', String(trofeuDetalhado));
+      buscar('fim-titulo').textContent = concluida ? 'Trilha concluída' : 'Fim da trilha';
+      const meta = concluida ? 'Troféu conquistado · 6 de 6 lições' : 'Conclua as 6 lições para conquistar o troféu.';
+      const detalhe = concluida ? 'Você completou todas as lições!' : 'Você concluiu 1 de 6 lições. Faltam 5 para conquistar o troféu.';
+      buscar('fim-detalhe').textContent = trofeuDetalhado ? detalhe : meta;
+    }
+
+    function atualizarLicaoAberta() {
+      if (!indiceAberto) return;
+      const numero = indiceAberto;
+      const retomando = numero === atual && estado.value === 'andamento';
+      buscar('numero-aberto').textContent = `Lição ${String(numero).padStart(2, '0')} de 06`;
+      buscar('titulo-aberto').textContent = titulo(numero);
+      buscar('trecho').textContent = retomando
+        ? 'Você chegou à comparação de versões. Agora, teste como o app pode conciliar duas edições no mesmo cadastro.'
+        : licoes[numero - 1][1];
+    }
+
+    function atualizar() {
+      const concluida = estado.value === 'concluida';
+      const quantidade = concluida ? 6 : 1;
+      buscar('concluidas').textContent = quantidade;
+      buscar('progresso-falado').textContent = concluida ? '6 lições concluídas de 6' : '1 lição concluída de 6';
+      segmentos.forEach((segmento, indice) => segmento.toggleAttribute('data-cheio', indice < quantidade));
+      nos.forEach((no, indice) => {
+        const numero = indice + 1;
+        const tipo = situacao(numero);
+        const [rotulo, desenho] = nomesSituacao[tipo];
+        no.item.dataset.situacao = tipo;
+        if (tipo === 'atual') no.botao.setAttribute('aria-current', 'step');
+        else no.botao.removeAttribute('aria-current');
+        no.titulo.textContent = titulo(numero);
+        no.situacao.textContent = rotulo;
+        no.situacaoIcone.setAttribute('href', '#i-' + desenho);
+      });
+      buscar('rotulo-licao').textContent = concluida ? 'Trilha concluída' : 'Próxima lição';
+      buscar('titulo-licao').textContent = concluida ? 'Desenvolvimento de aplicativos' : titulo(atual);
+      buscar('verbo').textContent = concluida ? 'Rever lições' : estado.value === 'andamento' ? 'Continuar' : 'Começar';
+      atualizarChegada();
+      atualizarLicaoAberta();
+      descreverBalao();
+    }
+
+    function mudarEscala(valor) {
+      escala.value = valor;
+      escalaAjustes.value = valor;
+      estudo.style.fontSize = valor;
+      if (liSelecionada) moverMapa(nos[liSelecionada - 1].item, false);
+    }
+
+    function marcarAba(nome) {
+      for (const aba of abas) {
+        if (aba.dataset.aba === nome) aba.setAttribute('aria-current', 'page');
+        else aba.removeAttribute('aria-current');
+      }
+    }
+
+    function abrirLicao(numero, origem) {
+      indiceAberto = numero;
+      retorno = origem;
+      atualizarLicaoAberta();
+      trilha.hidden = true;
+      telaAba.hidden = true;
+      licao.hidden = false;
+      buscar('titulo-aberto').focus();
+    }
+
+    function voltarTrilha(focar = true) {
+      if (!licao.hidden && indiceAberto === atual && estado.value === 'inicio') {
+        estado.value = 'andamento';
+        atualizar();
+      }
+      indiceAberto = null;
+      licao.hidden = true;
+      telaAba.hidden = true;
+      trilha.hidden = false;
+      marcarAba('trilhas');
+      if (focar) retorno.focus({ preventScroll: true });
+    }
+
+    function abrirAba(nome) {
+      if (!licao.hidden) voltarTrilha(false);
+      const [tituloAba, textoAba] = conteudoAbas[nome];
+      marcarAba(nome);
+      trilha.hidden = true;
+      telaAba.hidden = false;
+      retorno = abrir;
+      buscar('titulo-aba').textContent = tituloAba;
+      buscar('texto-aba').textContent = textoAba;
+      buscar('voltar-da-aba').textContent = nome === 'trilhas' ? 'Desenvolvimento de aplicativos' : 'Voltar à trilha';
+      buscar('titulo-aba').focus();
+    }
+
+    function fecharAtalho(focar = false) {
+      if (!atalhoAberto) return;
+      const gatilho = buscar('abrir-' + atalhoAberto);
+      buscar('painel-' + atalhoAberto).hidden = true;
+      gatilho.setAttribute('aria-expanded', 'false');
+      atalhoAberto = null;
+      if (focar) gatilho.focus();
+    }
+
+    for (const nome of ['compartilhar', 'ajustes']) {
+      const painel = buscar('painel-' + nome);
+      const gatilho = buscar('abrir-' + nome);
+      gatilho.addEventListener('click', () => {
+        if (atalhoAberto === nome) return fecharAtalho(true);
+        fecharAtalho();
+        atalhoAberto = nome;
+        gatilho.setAttribute('aria-expanded', 'true');
+        painel.hidden = false;
+        painel.querySelector('h2').focus();
+      });
+      painel.querySelector('.fechar-atalho').addEventListener('click', () => fecharAtalho(true));
+    }
+
+    buscar('copiar').addEventListener('click', async () => {
+      const campo = buscar('texto-compartilhar');
+      const retornoCopia = buscar('retorno-copia');
+      try {
+        await navigator.clipboard.writeText(campo.value);
+        retornoCopia.textContent = 'Texto copiado.';
+      } catch {
+        campo.focus();
+        campo.select();
+        retornoCopia.textContent = 'Texto selecionado. Use a opção Copiar do seu dispositivo.';
+      }
+    });
+
+    abrir.addEventListener('click', () => {
+      if (estado.value === 'concluida') {
+        fecharBalao();
+        nos[0].botao.focus({ preventScroll: true });
+        moverMapa(nos[0].item);
+      } else {
+        abrirLicao(atual, abrir);
+      }
+    });
+
+    balaoAcao.addEventListener('click', () => {
+      const numero = liSelecionada;
+      if (situacao(numero) === 'bloqueada') localizarAtual();
+      else abrirLicao(numero, balaoAcao);
+    });
+
+    buscar('fechar-balao').addEventListener('click', () => fecharBalao(true));
+    document.querySelectorAll('.voltar').forEach(botao => botao.addEventListener('click', () => voltarTrilha()));
+    abas.forEach(aba => aba.addEventListener('click', () => abrirAba(aba.dataset.aba)));
+
+    trofeu.addEventListener('click', () => {
+      trofeuDetalhado = !trofeuDetalhado;
+      atualizarChegada();
+    });
+
+    estado.addEventListener('change', () => {
+      const escolhida = estado.value;
+      indiceAberto = null;
+      voltarTrilha(false);
+      trofeuDetalhado = false;
+      fecharBalao();
+      atualizar();
+      if (escolhida === 'concluida') moverMapa(fim);
+      else mostrarBalao(6);
+      estado.focus({ preventScroll: true });
+    });
+
+    amostra.addEventListener('change', () => {
+      atualizar();
+      if (liSelecionada) moverMapa(nos[liSelecionada - 1].item, false);
+    });
+    escala.addEventListener('change', () => mudarEscala(escala.value));
+    escalaAjustes.addEventListener('change', () => mudarEscala(escalaAjustes.value));
+
+    estudo.addEventListener('keydown', evento => {
+      if (evento.key !== 'Escape') return;
+      if (!licao.hidden || !telaAba.hidden) voltarTrilha();
+      else if (atalhoAberto) fecharAtalho(true);
+      else if (liSelecionada) fecharBalao(true);
+    });
+
+    mapa.addEventListener('pointerdown', () => { aindaNoInicio = false; });
+    mapa.addEventListener('wheel', () => { aindaNoInicio = false; }, { passive: true });
+    mapa.addEventListener('keydown', () => { aindaNoInicio = false; });
+
+    function restaurar() {
+      fecharAtalho();
+      fecharBalao();
+      indiceAberto = null;
+      voltarTrilha(false);
+      estado.value = 'inicio';
+      amostra.value = 'original';
+      trofeuDetalhado = false;
+      buscar('retorno-copia').textContent = '';
+      atualizar();
+      mudarEscala('100%');
+      mostrarBalao(6, false);
+      aindaNoInicio = true;
+      mapa.scrollTop = mapa.scrollHeight;
+    }
+
+    buscar('restaurar').addEventListener('click', restaurar);
+    restaurar();
+    document.fonts.ready.then(() => {
+      if (aindaNoInicio) mapa.scrollTop = mapa.scrollHeight;
+    });
+  </script>
+</body>
+</html>

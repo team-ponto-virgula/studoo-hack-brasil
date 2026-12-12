@@ -2165,14 +2165,15 @@ function ProximoPasso({ titulo, detalhe, abrindo, ocupado, aoAbrir, andamento = 
   aoAbrir: () => void;
 }) {
   const idTitulo = useId();
+  const nome = abrindo ? mensagens.trilha.abrindo : andamento ? mensagens.trilha.continuarLicao : mensagens.trilha.comecarLicao;
 
   return (
     <div className="trilha-proximo" ref={medirAcaoFixa}>
       <p className="trilha-proximo__rotulo">{mensagens.trilha.proxima}</p>
       <p className="trilha-proximo__titulo" id={idTitulo}>{titulo}</p>
       <p className="trilha-proximo__detalhe">{detalhe}</p>
-      <Botao disabled={ocupado} aria-describedby={idTitulo} onClick={aoAbrir}>
-        {abrindo ? mensagens.trilha.abrindo : andamento ? mensagens.trilha.continuarLicao : mensagens.trilha.comecarLicao}
+      <Botao disabled={ocupado || abrindo} aria-busy={abrindo} aria-label={nome} aria-describedby={idTitulo} onClick={aoAbrir}>
+        {abrindo ? mensagens.trilha.abrindo : andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}
       </Botao>
     </div>
   );

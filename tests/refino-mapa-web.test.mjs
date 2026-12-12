@@ -35,10 +35,37 @@ test('X20: depois da primeira lição, a interrupção aparece uma vez, junto de
   assert.match(renderizar('gerando'), /class="caminho-inicio__fala"/);
 });
 
+test('o cartão da próxima lição mantém o título, o nome acessível e o estado de abertura', async () => {
+  const { Plano } = await import('../src/app/estudo.tsx');
+  const titulo = 'Modelar consistência dos dados';
+  const plano = {
+    id: 'app', titulo: 'Aplicativos', objetivo: 'Desenvolver', progresso: { concluidas: 1, total: 2 },
+    fluxos: [{ proximaLicaoId: '2', licoes: [{ id: '1', titulo: 'Introdução', concluida: true }, { id: '2', titulo }] }],
+  };
+  const cartao = (abrindo) => renderToStaticMarkup(createElement(Plano, { tela: { tipo: 'plano', plano }, abrindo }))
+    .split('class="trilha-proximo"')[1].split('</button>')[0];
+  const pronto = cartao(null);
+  assert.ok(pronto.includes(titulo));
+  assert.match(pronto, /aria-label="Começar lição"/);
+  assert.match(pronto, />Começar$/);
+  const ocupado = cartao('2');
+  assert.match(ocupado, /aria-busy="true"/);
+  assert.match(ocupado, /disabled=""/);
+});
+
 test('X20: o balão de orientação que permanece no mapa fica à frente da fita', () => {
   const css = ler('src/app/fita-trilha.css');
   const camada = (classe) => Number(css.match(new RegExp(`\\.${classe} \\{[^}]*z-index: (\\d+)`))?.[1] ?? 0);
   assert.ok(camada('caminho-inicio__conteudo') > camada('caminho-fita'));
+});
+
+test('o balão da lição ocupa espaço na linha e afasta o próximo nó e o troféu', () => {
+  const css = ler('src/app/fita-trilha.css');
+  const estilo = /\.caminho-no \.caminho-balao \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(estilo, /position: relative;/);
+  assert.match(estilo, /inset: auto;/, 'remove os deslocamentos absolutos da serpentina');
+  assert.match(estilo, /margin: 20px /, 'preserva a distância da seta até a lição');
+  assert.doesNotMatch(estilo, /(?:max-)?height:/, 'o balão cresce com o título e a ação');
 });
 
 /** Todos os .css de src/, com o caminho relativo à raiz. */

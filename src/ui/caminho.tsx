@@ -1,6 +1,6 @@
 'use client';
 
-import { trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
+import { folgaDaLegenda, trechosDoLetreiro } from '../../packages/contratos/src/fita-letreiro';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CATALOGO_STU, textosPreparo, type AssuntoDoStu, type MotivoRever, type NomeStu } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
@@ -291,11 +291,16 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   const indiceStu = guiaNoCaminho && indiceAtual >= 0 ? Math.min(indiceAtual + 2, total - 1) : -1;
 
   // A fita passa pelo centro de cada nó: mede as posições do layout (offset*, relativas ao .caminho, sem as transformações
-  // da entrada) e refaz quando a lista muda de tamanho (fontes, rótulos, nó novo).
+  // da entrada). Trocar de balão pode mover os nós sem mudar a altura total da lista.
   useEffect(() => {
     const ol = lista.current;
     if (!ol) return;
+    const legendas = ol.querySelectorAll<HTMLElement>('.caminho-no__texto, .caminho-no__etiqueta');
     const medir = () => {
+      const folgas = Array.from(legendas, legenda => folgaDaLegenda(legenda.offsetHeight, legenda.classList.contains('caminho-no__etiqueta')));
+      legendas.forEach((legenda, indice) => {
+        legenda.closest('li')?.style.setProperty('--folga-legenda', `${folgas[indice]}px`);
+      });
       const pontos = Array.from(ol.children).flatMap((li) => {
         const alvo = li.querySelector<HTMLElement>(':scope > .caminho-no__alvo');
         if (!(li instanceof HTMLElement) || !alvo) return [];
@@ -304,15 +309,17 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
       if (pontos.length === 0) { setFita(null); return; }
       const largura = ol.offsetWidth;
       const altura = ol.offsetTop + ol.offsetHeight + 48;
-      setFita({ trechos: trechosDoLetreiro(pontos, comChegada ? { x: largura / 2, y: altura - 8 } : null, nos.map(no => no.titulo)), d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
+      const titulos = nos.map(no => no.id === aberto ? '' : no.titulo);
+      setFita({ trechos: trechosDoLetreiro(pontos, comChegada ? { x: largura / 2, y: altura - 8 } : null, titulos), d: tracadoDaFita(pontos, comChegada ? largura / 2 : null, altura - 8), largura, altura });
     };
     medir();
     if (typeof ResizeObserver === 'undefined') return;
     const observador = new ResizeObserver(medir);
     observador.observe(ol);
+    legendas.forEach(legenda => observador.observe(legenda));
     if (ol.parentElement) observador.observe(ol.parentElement);
     return () => observador.disconnect();
-  }, [nos, montando, comChegada]);
+  }, [nos, montando, comChegada, aberto]);
 
   // Enquanto a IA monta a trilha, uma dica nova a cada poucos segundos.
   useEffect(() => {
@@ -348,19 +355,31 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     const raiz = document.documentElement;
     const lente = idAtual ? botoes.current.get(idAtual) : undefined;
     if (!lente || typeof IntersectionObserver === 'undefined') return;
-    // Basta o balão ou a lente aparecer acima do pé da tela (onde o cartão flutua) para o cartão sair: com a lente só
-    // metade à vista, o cartão cobria o nó e o balão "Começar".
+    // A faixa do título e as abas podem crescer com a fonte. O cartão sai assim que a lição entra na área livre.
     const alvos = [lente, lente.querySelector<HTMLElement>('.caminho-no__etiqueta')].filter((alvo): alvo is HTMLElement => alvo !== null);
-    const vistos = new Set<Element>();
-    const observador = new IntersectionObserver((entradas) => {
-      for (const entrada of entradas) {
-        if (entrada.isIntersecting) vistos.add(entrada.target);
-        else vistos.delete(entrada.target);
-      }
-      raiz.toggleAttribute('data-atual-visivel', vistos.size > 0);
-    }, { rootMargin: '-40px 0px -170px 0px', threshold: 0 });
-    alvos.forEach((alvo) => observador.observe(alvo));
+    const topo = document.querySelector<HTMLElement>('.trilha-topo');
+    const abas = document.querySelector<HTMLElement>('.navegacao-mobile');
+    let observador: IntersectionObserver;
+    function medirArea() {
+      const cima = topo && getComputedStyle(topo).position === 'sticky' ? topo.offsetHeight : 0;
+      const baixo = abas?.offsetHeight ?? 0;
+      observador?.disconnect();
+      const vistos = new Set<Element>();
+      observador = new IntersectionObserver((entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) vistos.add(entrada.target);
+          else vistos.delete(entrada.target);
+        }
+        raiz.toggleAttribute('data-atual-visivel', vistos.size > 0);
+      }, { rootMargin: `-${cima}px 0px -${baixo}px 0px` });
+      alvos.forEach((alvo) => observador.observe(alvo));
+    }
+    medirArea();
+    const medidas = new ResizeObserver(medirArea);
+    if (topo) medidas.observe(topo);
+    if (abas) medidas.observe(abas);
     return () => {
+      medidas.disconnect();
       observador.disconnect();
       raiz.removeAttribute('data-atual-visivel');
     };
@@ -413,17 +432,20 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     }
     window.visualViewport?.addEventListener('resize', medir);
 
-    function aoTocarFora(evento: PointerEvent) {
+    // Fechar no início do toque moveria os botões abaixo do balão antes de receberem o clique.
+    function aoTocarFora(evento: MouseEvent) {
       const item = botoes.current.get(id)?.closest('li');
-      if (item && evento.target instanceof Node && !item.contains(evento.target)) setAberto(null);
+      if (item && evento.target instanceof Node && !item.contains(evento.target)) {
+        setAberto((atual) => atual === id ? null : atual);
+      }
     }
 
-    document.addEventListener('pointerdown', aoTocarFora);
+    document.addEventListener('click', aoTocarFora);
     return () => {
       cancelAnimationFrame(quadro);
       observador.disconnect();
       window.visualViewport?.removeEventListener('resize', medir);
-      document.removeEventListener('pointerdown', aoTocarFora);
+      document.removeEventListener('click', aoTocarFora);
     };
   }, [aberto]);
 
@@ -441,7 +463,11 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     const atual = nos.find((item) => item.estado === 'atual');
     if (atual) {
       setAberto(null);
-      botoes.current.get(atual.id)?.focus();
+      const botao = botoes.current.get(atual.id);
+      if (botao) {
+        botao.focus({ preventScroll: true });
+        requestAnimationFrame(() => enquadrarLicao(botao));
+      }
     }
   }
 
@@ -592,9 +618,10 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
               }}
               onBlur={(evento) => {
                 const destino = evento.relatedTarget;
+                if (destino instanceof Element && destino.matches(':active')) return;
                 if (estaAberto && destino instanceof Node && !evento.currentTarget.contains(destino)) setAberto(null);
               }}>
-              {indice === indiceStu && <span className="caminho-stu-fita" data-na-atual={atual || undefined} aria-hidden="true"><Mascote expressao="stu-feliz" tamanho={76} animado="uma-vez" className="stu" /></span>}
+              {indice === indiceStu && !estaAberto && <span className="caminho-stu-fita" data-na-atual={atual || undefined} aria-hidden="true"><Mascote expressao="stu-feliz" tamanho={76} animado="uma-vez" className="stu" /></span>}
               <span className="caminho-terreno" aria-hidden="true">
                 {atual && guiaNoCaminho
                   // De três quartos, olhando para o próximo nó: espelhado quando o caminho vira à esquerda.
