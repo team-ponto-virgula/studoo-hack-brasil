@@ -116,7 +116,7 @@ for (const [tipo, arquivo] of [
   ['exemplo', null],
   ['csv', csv],
   ['pdf', resolve('public/landing/regra-dos-tercos.pdf')],
-  ['foto com leitura simulada', resolve('public/landing/camera.webp')],
+  ['foto com leitura simulada', resolve('public/landing/stu-caderno-480.webp')],
 ]) {
   const piloto = tipo === 'csv' && Boolean(process.env.STUDOO_EMAIL && process.env.STUDOO_SENHA);
   test(`Ajustar duas vezes mantém páginas e objetivo sem reenviar o material de ${tipo}`, async t => {

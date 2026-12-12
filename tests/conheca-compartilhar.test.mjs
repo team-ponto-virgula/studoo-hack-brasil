@@ -47,10 +47,8 @@ test('a imagem de compartilhar: 1200 × 630, PNG, a mesma para todo mundo, e o t
   assert.deepEqual(imagem.size, { width: 1200, height: 630 });
   assert.equal(imagem.contentType, 'image/png');
   assert.equal(imagem.alt, textos.pagina.titulo);
-  const cartao = ler('src/app/conheca/opengraph-image.tsx');
-  assert.match(cartao, /linhasDoTitulo\[0\][\s\S]+linhasDoTitulo\[1\]/);
-  assert.match(cartao, /stu-caderno-780\.webp/);
-  assert.doesNotMatch(cartao, /from ["'][^"']*banco/);
+  assert.match(ler('src/app/conheca/opengraph-image.tsx'), /await imagemGenerica\(\)/);
+  assert.match(ler('src/servidor/og/base.tsx'), /Seu caderno vira lição\./);
   assert.doesNotMatch(ler('src/servidor/og/base.tsx'), /from ["'][^"']*banco/);
 });
 
@@ -66,10 +64,6 @@ test('a imagem sai do gerador do servidor como PNG de paleta, leve e do tamanho 
   assert.equal(meta.height, 630);
   assert.equal(bytes[25], 3, 'PNG de paleta (tipo de cor 3 no cabeçalho): o desenho é chapado');
   assert.ok(bytes.length < 150 * 1024, `leve para os aplicativos de mensagem: ${bytes.length} bytes`);
-  const ladoDoStu = await sharp(bytes).extract({ left: 600, top: 0, width: 600, height: 630 }).removeAlpha().raw().toBuffer();
-  let azuis = 0;
-  for (let i = 0; i < ladoDoStu.length; i += 3) {
-    if (ladoDoStu[i + 2] > ladoDoStu[i] + 80 && ladoDoStu[i + 2] > ladoDoStu[i + 1] + 40) azuis++;
-  }
-  assert.ok(azuis > 600 * 630 * 0.05, 'o desenho do Stu ocupa a metade direita do cartão');
+  const { data } = await sharp(bytes).extract({ left: 8, top: 8, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([...data], [233, 231, 255], 'fundo lavanda do cartão de marca');
 });

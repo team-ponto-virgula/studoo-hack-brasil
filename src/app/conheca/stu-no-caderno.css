@@ -1,0 +1,53 @@
+@font-face {
+  font-family: 'Caveat Studoo';
+  src: url('/marca/caveat-latim.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+.cn-stu-caderno {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 520px);
+}
+.cn-stu-caderno::before {
+  content: '';
+  position: absolute;
+  inset: -7%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#5589e718 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(90deg, #5589e718 1px, transparent 1px) 0 0 / 42px 42px,
+    radial-gradient(ellipse, #e2ecff 15%, #f2f6ff 70%);
+  mask-image: radial-gradient(ellipse at 52% 50%, #000 38%, transparent 75%);
+}
+.cn-stu-caderno__imagem {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 23px 17px rgb(38 67 162 / 0.14));
+}
+.cn-stu-caderno__rabiscos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #90adff;
+}
+.cn-stu-caderno__ola {
+  position: absolute;
+  z-index: 1;
+  top: 1.5%;
+  left: 2%;
+  color: #365fcb;
+  font: 700 clamp(1.08rem, 2.2vw, 1.9rem)/1.1 'Caveat Studoo', cursive;
+  white-space: nowrap;
+  transform: rotate(-9deg);
+}
+
+@media (max-width: 739px) {
+  .cn-stu-caderno { max-width: 420px; }
+  .cn-stu-caderno__ola { font-size: clamp(1rem, 4.7vw, 1.42rem); }
+}

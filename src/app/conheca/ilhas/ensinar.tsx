@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { STU_DA_PAGINA, type NomeDoStuDaPagina } from '../stu.gerado';
-import { IconeSeta } from '../icones';
 import { textos } from '../textos';
-import { useRetornoVisivel } from './retorno-visivel';
 
 const t = textos.ensinar;
 const ESPERA_OUVINDO_MS = 900;
@@ -40,7 +38,6 @@ export function EnsinarVivo({ fala }: { /** O que o Stu diz antes de ouvir: fica
   }
 
   const explicacao = indice === null ? null : t.explicacoes[indice];
-  const { controle, cartao } = useRetornoVisivel<HTMLLabelElement>(fase === 'retorno' && explicacao);
   // "Nenhuma ideia importante ficou de fora" é o retorno sem o que revisar: só a segunda explicação pede revisão.
   const stu = stuDoEnsino(fase, indice === 1);
 
@@ -60,12 +57,12 @@ export function EnsinarVivo({ fala }: { /** O que o Stu diz antes de ouvir: fica
         </div>
       </div>
 
-      <div ref={cartao} className="cn-caderno-stu" data-revelar>
+      <div className="cn-caderno-stu" data-revelar>
         <fieldset className="cn-explicacoes">
           <legend>{t.legenda}</legend>
           <div className="cn-explicacoes__lista">
             {t.explicacoes.map((opcao, i) => (
-              <label key={opcao.rotulo} ref={i === indice ? controle : undefined} className="cn-explicacao">
+              <label key={opcao.rotulo} className="cn-explicacao">
                 <input type="radio" name="cn-explicacao" value={i} checked={indice === i} onChange={() => escolher(i)} />
                 <span className="cn-explicacao__cartao">
                   <span className="cn-explicacao__rotulo">{opcao.rotulo}</span>
@@ -93,7 +90,6 @@ export function EnsinarVivo({ fala }: { /** O que o Stu diz antes de ouvir: fica
           )}
         </div>
         <p className="cn-legenda">{t.aviso}</p>
-        {fase === 'retorno' && <a className="cn-seguir" href="#assuntos">{t.seguir}<IconeSeta /></a>}
       </div>
     </div>
   );
