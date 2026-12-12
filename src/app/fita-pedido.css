@@ -106,8 +106,10 @@
 .estudo[data-direcao='clareza'] .pedido-novo .pedido-fitas__stu .stu { display: block; width: 88px; height: auto; }
 
 .estudo[data-direcao='clareza'] .pedido-novo .pedido-criar { width: 100%; min-height: 56px; }
+.pedido-atalho { display: none; }
+@media (min-width: 1024px) and (any-pointer: fine) { .pedido-atalho { display: block; } }
 
-/* Tela baixa (360 × 800 e menos): a fita encolhe para "Montar minha trilha" seguir à vista sem rolar. */
+/* A ação vem acima das fitas. Em telas baixas, os respiros e as fitas também encolhem. */
 @media (max-width: 767px) and (max-height: 820px) {
   .estudo[data-direcao='clareza'] .estudo-principal:has(.pedido-novo) { padding-top: 16px; }
   .estudo[data-direcao='clareza'] .pedido-novo { gap: 14px; }

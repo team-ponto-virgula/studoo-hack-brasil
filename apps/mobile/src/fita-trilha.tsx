@@ -1,6 +1,6 @@
 import { trechosDoLetreiro } from '../../../packages/contratos/src/fita-letreiro';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
 import { useAparecer } from './animacoes';
 import { Olho } from './fita';
@@ -22,20 +22,16 @@ import { selosDoNo, type NoCaminho } from './trilha';
  * - a pilha: o próximo passo em azul na frente e as outras trilhas atrás, inclinadas ±3°, em ouro e lavanda.
  */
 
-/** A coluna dos nós ocupa 54% da largura do mapa (--coluna: 54cqw na web); as legendas começam 14 depois dela. */
-export const COLUNA_DA_FITA = 54;
 /** O nó da Fita: 60 (a atual, 70); a web usa --lente-base: 60px e --lente: 70px na atual. */
 export const LENTE_DA_FITA = 60;
 export const LENTE_ATUAL_DA_FITA = 70;
 
-/** Posição do nó na Fita, em % da largura do mapa: alterna entre as duas bordas da coluna (24% e 76% dela), como a web. */
-export function posicaoNaFita(indice: number) {
-  return (COLUNA_DA_FITA * (indice % 2 ? 76 : 24)) / 100;
-}
-
-/** O começo da coluna das legendas e da etiqueta, em px. */
-export function inicioDasLegendas(largura: number) {
-  return (largura * COLUNA_DA_FITA) / 100 + 14;
+/** Com texto ampliado, a fita cede espaço às legendas sem cortar o anel esquerdo. Mesmas medidas da web. */
+export function medidasDaFita(largura: number, escala: number) {
+  const estreita = largura / escala <= 288;
+  const colunaPx = estreita ? Math.max(136, largura * 0.38) : largura * 0.54;
+  const posicaoNaFita = (indice: number) => colunaPx * (indice % 2 ? 76 : estreita ? 34 : 24) / largura;
+  return { colunaPx, posicaoNaFita };
 }
 
 /**
@@ -188,7 +184,7 @@ export function LenteDaFita({ no, numero, pressionado, focado = false, firme = f
         no.estado === 'concluida' && { backgroundColor: cores.ouro }]}>
         {no.estado === 'concluida'
           ? <Icone nome="check" tamanho={Math.round(lente * 0.46)} cor={cores.tinta} traco={3} />
-          : <Text style={[estilosTrilha.numero, atual && { fontSize: 26 }]}>{String(numero).padStart(2, '0')}</Text>}
+          : <Text maxFontSizeMultiplier={1.3} style={[estilosTrilha.numero, atual && { fontSize: 26 }]}>{String(numero).padStart(2, '0')}</Text>}
         {confete}
       </View>
       {focado && <View pointerEvents="none" style={[estilosTrilha.foco, { width: lente + 16, height: lente + 16, borderRadius: (lente + 16) / 2 }]} />}
@@ -203,12 +199,12 @@ function OlhoDaParte({ texto }: { texto?: string }) {
   return <View style={estilosTrilha.parte}><Olho cor={cores.tinta}>{texto}</Olho></View>;
 }
 
-export function LegendaDaFita({ no, numero, esquerda, largura, centro, parte }: { no: NoCaminho; numero: number; esquerda: number; largura: number; centro: number; parte?: string }) {
+export function LegendaDaFita({ no, numero, esquerda, largura, centro, parte, aoMedir }: { no: NoCaminho; numero: number; esquerda: number; largura: number; centro: number; parte?: string; aoMedir: (altura: number) => void }) {
   const [altura, setAltura] = useState(0);
   const selos = selosDoNo(no);
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      onLayout={(evento) => setAltura(evento.nativeEvent.layout.height)}
+      onLayout={({ nativeEvent: { layout } }) => { setAltura(layout.height); aoMedir(layout.height); }}
       style={[estilosTrilha.legenda, { left: esquerda, width: largura, top: centro - altura / 2, opacity: altura ? 1 : 0 }]}>
       <OlhoDaParte texto={parte} />
       <Olho>{`${mensagens.trilha.olhoLicao(numero)}${no.estado === 'concluida' ? ' ✓' : ''}`}</Olho>
@@ -295,7 +291,7 @@ const estilosBilhete = StyleSheet.create({
  * "AGORA · LIÇÃO 2", o título e o retrô "Começar/Continuar". Toca como o nó (o leitor de tela já ouve o nó com a ação).
  * Entra balançando de 10° até 2° (com movimento reduzido, já no lugar).
  */
-export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, atraso, desativado, tocar, parte }: {
+export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, atraso, desativado, tocar, parte, aoMedir }: {
   no: NoCaminho;
   /** A lição atual abre uma parte: o olho dela vem no alto da etiqueta. */
   parte?: string;
@@ -309,10 +305,11 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
   atraso: number;
   desativado: boolean;
   tocar: () => void;
+  aoMedir: (altura: number) => void;
 }) {
   const reduzir = useMovimentoReduzido();
-  // Mapa estreito (360): como o @container (max-width: 375px) da web, o olho "AGORA · LIÇÃO 1" não quebra e o título encolhe.
-  const estreita = largura < 150;
+  const { fontScale } = useWindowDimensions();
+  const estreita = largura / fontScale < 150;
   const selos = selosDoNo(no);
   const pose = poseDoNo(no);
   const [altura, setAltura] = useState(0);
@@ -329,7 +326,7 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
   }, [reduzir, atraso, entrada]);
   return (
     <Animated.View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      onLayout={(evento) => setAltura(evento.nativeEvent.layout.height)}
+      onLayout={({ nativeEvent: { layout } }) => { setAltura(layout.height); aoMedir(layout.height); }}
       style={[estilosTrilha.etiquetaLugar, { left: esquerda, width: largura, top: centro - altura / 2 }, {
         opacity: altura ? entrada.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) : 0,
         transform: [
@@ -346,15 +343,15 @@ export function EtiquetaDaFita({ no, numero, esquerda, largura, centro, cordao, 
               {/* A pose do Stu do assunto, como no bilhete da prévia e na web (enfeite: a etiqueta já fica fora do leitor de tela). */}
               {pose && <View style={[estilosBilhete.miniatura, estilosBilhete.miniaturaStu, { marginBottom: 8 }]}><Stu nome={pose} tamanho={48} /></View>}
               <Olho estilo={estreita && estilosTrilha.etiquetaOlhoEstreita}>{mensagens.trilha.olhoAgora(numero)}</Olho>
-              <Text numberOfLines={3} style={[estilosTrilha.etiquetaTitulo, estreita && estilosTrilha.etiquetaTituloEstreita, selos.length > 0 && { marginBottom: 4 }]}>{no.titulo}</Text>
+              <Text style={[estilosTrilha.etiquetaTitulo, estreita && estilosTrilha.etiquetaTituloEstreita, selos.length > 0 && { marginBottom: 4 }]}>{no.titulo}</Text>
               {/* O reforço ("Reforço", "Ponte construída", "Vale rever") continua à vista na lição atual, como na legenda. */}
               {selos.map((selo, i) => (
                 <Text key={selo.texto} style={[estilosTrilha.selo, selo.rever && { color: '#9A5B00' }, i === selos.length - 1 && { marginBottom: 10 }]}>{selo.texto}</Text>
               ))}
               <View style={[degrauFora(4, 14, cores.tinta, pressed)]}>
-                <View style={estilosTrilha.retro}>
+                <View style={[estilosTrilha.retro, estreita && { paddingHorizontal: 4, gap: 4 }]}>
                   <Text style={estilosTrilha.retroTexto}>{no.andamento ? mensagens.trilha.continuarNo : mensagens.trilha.comecar}</Text>
-                  <Icone nome="seta" tamanho={18} cor={cores.fundo} traco={2.5} />
+                  {!estreita && <Icone nome="seta" tamanho={18} cor={cores.fundo} traco={2.5} />}
                 </View>
               </View>
             </View>
@@ -387,11 +384,11 @@ export function AvisoDoStu({ texto }: { texto: string }) {
  */
 
 /** O placar da trilha: "1/6" grande com "lições" em mono embaixo, sem anel, pontos nem XP (D16). */
-export function PlacarDaTrilha({ concluidas, total }: { concluidas: number; total: number }) {
+export function PlacarDaTrilha({ concluidas, total, emLinha = false }: { concluidas: number; total: number; emLinha?: boolean }) {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={mensagens.planos.contagem(concluidas, total)}
-      accessibilityValue={{ min: 0, max: total, now: concluidas }} style={estilosTopo.placar}>
-      <Text style={estilosTopo.placarNumero}>{concluidas}<Text style={estilosTopo.placarTotal}>/{total}</Text></Text>
+      accessibilityValue={{ min: 0, max: total, now: concluidas }} style={[estilosTopo.placar, emLinha && estilosTopo.placarEmLinha]}>
+      <Text style={[estilosTopo.placarNumero, emLinha && estilosTopo.placarNumeroEmLinha]}>{concluidas}<Text style={estilosTopo.placarTotal}>/{total}</Text></Text>
       <Olho cor={cores.tintaSuave} estilo={estilosTopo.placarRotulo}>{mensagens.trilha.placar(total)}</Olho>
     </View>
   );
@@ -460,15 +457,19 @@ const estilosEsqueleto = StyleSheet.create({
 
 export const estilosTopo = StyleSheet.create({
   // O cabeçalho preso, opaco (papel a 100%): com a rolagem, nada aparece por trás dele.
-  barra: { alignItems: 'flex-start', backgroundColor: cores.papel },
+  barra: { width: '100%', maxWidth: 620, alignSelf: 'center', backgroundColor: cores.papel, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10 },
   linha: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
   olhos: { flexShrink: 1, gap: 2 },
   meta: { letterSpacing: 0.66 },
-  titulo: { marginTop: 2, fontSize: 34, lineHeight: 37, letterSpacing: -1.36 },
-  placar: { alignItems: 'flex-end', paddingTop: 4 },
-  placarNumero: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 52, lineHeight: 50, letterSpacing: -2.6 },
-  // O denominador escurece: 3,5:1 sobre o papel (texto grande), como na web.
-  placarTotal: { color: '#7A82A8' },
+  nomeEPlacar: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 4 },
+  nomeEPlacarEstreito: { flexDirection: 'column', alignItems: 'stretch', gap: 4 },
+  titulo: { flexShrink: 1, flexGrow: 1, minWidth: 0, fontSize: 26, lineHeight: 29, letterSpacing: -0.9 },
+  tituloEstreito: { fontSize: 22, lineHeight: 25 },
+  placar: { alignItems: 'center' },
+  placarEmLinha: { flexDirection: 'row', gap: 6 },
+  placarNumero: { color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 32, lineHeight: 36, letterSpacing: -1.4 },
+  placarNumeroEmLinha: { fontSize: 18, lineHeight: 22, letterSpacing: -0.5 },
+  placarTotal: { color: cores.tintaSuave },
   placarRotulo: { marginTop: 2, textTransform: 'none' },
   sincronia: { flexShrink: 1, color: cores.tintaSuave, fontFamily: fontes.mono, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' },
 });
@@ -673,7 +674,7 @@ export const estilosTrilha = StyleSheet.create({
   etiquetaTitulo: { marginTop: 6, marginBottom: 12, color: cores.tinta, fontFamily: fontes.titulo, fontWeight: '700', fontSize: 17, lineHeight: 19.5, letterSpacing: -0.34 },
   retro: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderWidth: 2,
     borderColor: cores.tinta, borderRadius: 14, backgroundColor: cores.acao },
-  retroTexto: { color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15 },
+  retroTexto: { flexShrink: 1, textAlign: 'center', color: cores.fundo, fontFamily: fontes.corpo, fontWeight: '800', fontSize: 15 },
   cordao: { position: 'absolute', top: '50%', height: 2.5, marginTop: -1.25, borderRadius: 2, backgroundColor: cores.tinta },
   parte: { alignSelf: 'stretch', marginBottom: 4, paddingTop: 6, borderTopWidth: 2.5, borderTopColor: cores.tinta },
   soLeitor: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },

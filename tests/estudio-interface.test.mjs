@@ -6,6 +6,7 @@ import * as react from 'react';
 import * as jsx from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { ErroStudoo } from '@studoo/contratos';
 
 const compilar = async (caminho) =>
   ts.transpileModule(
@@ -35,17 +36,20 @@ const fonteGravacao = await compilar('apps/mobile/src/gravacao-da-licao.ts');
 const fonteFormatos = await compilar('apps/mobile/src/aula-formatos.tsx');
 const adiado = () => {
   let resolve;
-  const promise = new Promise((r) => {
+  let reject;
+  const promise = new Promise((r, j) => {
     resolve = r;
+    reject = j;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 };
 const esperar = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
 };
 
 // Exercita handlers e efeitos reais dos componentes, sem câmera ou permissão física.
-function montar(nativo, { carregar, permissao, preparar, atividade = () => true, plataforma = 'android', frase, voz = { liberada: false }, largura = 390, ponteConcluida = false, extras = {} } = {}) {
+function montar(nativo, { carregar, permissao, preparar, atividade = () => true, plataforma = 'android', frase, voz = { liberada: false }, largura = 390, ponteConcluida = false,
+  extras = {}, componente = 'ApoioDaLicao', clienteExtra = {} } = {}) {
   let cursor = 0;
   const slots = [];
   let efeitos = [];
@@ -119,6 +123,9 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
       contagem.ensinos.push(texto);
       return { acertos: ['Ok'], lacuna: 'Nada', pergunta: 'E agora?', proximoPasso: 'Seguir', simulado: true };
     },
+    configuracaoAcesso: async () => ({ ia: 'falsa' }),
+    privacidade: async () => ({}),
+    ...clienteExtra,
   };
   const hooks = {
     useState(initial) {
@@ -149,7 +156,14 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
         });
       }
     },
+    useMemo(fn, deps) {
+      const i = cursor++;
+      const prev = slots[i];
+      if (!prev || deps.some((d, j) => d !== prev.deps[j])) slots[i] = { deps, valor: fn() };
+      return slots[i].valor;
+    },
   };
+  hooks.useLayoutEffect = hooks.useEffect;
   const jsx = (type, props) => ({ type, props });
   const imports = {
     react: hooks,
@@ -157,7 +171,8 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
     '@studoo/contratos': {
       CORES_DO_CODIGO: {},
       conferirFala: () => ({ acertos: 1 }),
-      ErroStudoo: class extends Error {},
+      ErroStudoo,
+      LIMITES_GERACAO: { objetivoMax: 800 },
       LIMITES_ESTUDIO: { arquivoBytes: 5 * 1024 * 1024 },
       estadoInicialVozAoVivo: () => ({ estado: 'pedindo_mic', mudo: false, segundos: 0, limiteSegundos: 180, avisoTempo: false, legendas: [], anuncioSr: '', erro: null }),
       formatarTempoVoz: (s) => `00:${String(s).padStart(2, '0')}`,
@@ -279,7 +294,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
     setTimeout, clearTimeout,
     requestAnimationFrame: () => 1,
     Blob,
-    window: { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({ matches: true }) },
+    window: { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({ matches: true }), setTimeout, clearTimeout },
   };
   const moduloGravacao = { ...contexto, exports: {} };
   vm.runInNewContext(fonteGravacao, moduloGravacao);
@@ -305,7 +320,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
   function render() {
     cursor = 0;
     efeitos = [];
-    arvore = frase ? falarNoAparelho(frase) : contexto.exports.ApoioDaLicao(props);
+    arvore = frase ? falarNoAparelho(frase) : contexto.exports[componente](props);
     efeitos.forEach((f) => f());
     return arvore;
   }
@@ -356,6 +371,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
   render();
   return {
     render,
+    atualizar: (parciais) => { Object.assign(props, parciais); render(); },
     clicar,
     /** O "Ver outro exemplo" do painel de retorno: um pedido novo de reforço. */
     pedirPonte() {
@@ -409,6 +425,106 @@ test('web (#206): a aula guarda o rascunho do Ensine ao Stu, passa ao apoio da e
   assert.match(aula, /useState\(\(\) => retomada\?\.rascunhoEnsino \?\? ''\)/);
   assert.match(aula, /\.\.\.\(rascunhoEnsino \? \{ rascunhoEnsino \} : \{\}\)/);
 });
+
+for (const nativo of [false, true]) {
+  const plataforma = nativo ? 'app' : 'web';
+  test(`${plataforma} #321: cada ajuste usa a mesma leitura e respostas antigas ficam sem efeito`, async (t) => {
+    const leituras = [];
+    const propostas = [];
+    const abertas = [];
+    const leitura = { id: 'leitura-1', nome: 'Frações · exemplo', paginas: [{ numero: 1, texto: 'Denominador' }],
+      leitura: 'demonstracao', expiraEm: new Date(Date.now() + 60_000).toISOString() };
+    let objetivo = 'Soma de frações';
+    let material = null;
+    let ui;
+    const abrirPedido = () => montar(nativo, { componente: 'MaterialParaTrilha', extras: {
+      ativo: true, material, objetivo, aoMudarMaterial: novo => { material = novo; }, aoMudarObjetivo: novo => { objetivo = novo; },
+      onProposta: proposta => abertas.push(proposta),
+    }, clienteExtra: {
+      materialDemo: async () => {
+        const nova = { ...leitura, id: `leitura-${leituras.length + 1}` };
+        leituras.push(nova.id);
+        return nova;
+      },
+      proporMaterial: (id, texto) => {
+        const espera = adiado();
+        propostas.push({ id, texto, ...espera });
+        return espera.promise;
+      },
+      excluirMaterial: async () => null,
+    } });
+    t.after(() => ui?.desmontar());
+    ui = abrirPedido();
+    ui.clicar(mensagens.inicio.demo);
+    await esperar();
+    ui.atualizar({ material });
+
+    for (const novo of ['Equivalência entre frações', 'Frações no caderno']) {
+      assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, objetivo);
+      assert.match(ui.texto(), /Frações · exemplo/);
+      ui.clicar(mensagens.estudio.gerar);
+      ui.clicar(mensagens.estudio.gerar);
+      await esperar();
+      propostas.at(-1).resolve({ titulo: 'Trilha' });
+      await esperar();
+      ui.desmontar();
+      ui = abrirPedido();
+      const campo = ui.tipo(nativo ? 'Campo' : 'textarea');
+      if (nativo) campo.props.onChangeText(novo);
+      else campo.props.onChange({ target: { value: novo } });
+      ui.atualizar({ objetivo });
+    }
+    assert.deepEqual(leituras, ['leitura-1']);
+    assert.deepEqual(propostas.map(({ id, texto }) => [id, texto]), [
+      ['leitura-1', 'Soma de frações'], ['leitura-1', 'Equivalência entre frações'],
+    ]);
+    assert.equal(abertas.length, 2);
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const modoAntigo = propostas.at(-1);
+    ui.atualizar({ ativo: false });
+    ui.atualizar({ ativo: true });
+    modoAntigo.resolve({ titulo: 'Resposta de outro modo' });
+    await esperar();
+    ui.render();
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const textoAntigo = propostas.at(-1);
+    objetivo = 'Frações e porcentagens';
+    ui.atualizar({ objetivo });
+    textoAntigo.resolve({ titulo: 'Resposta de outro objetivo' });
+    await esperar();
+    ui.render();
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const arquivoAntigo = propostas.at(-1);
+    ui.clicar(mensagens.estudio.remover);
+    await esperar();
+    ui.atualizar({ material });
+    assert.equal(material, null);
+    ui.clicar(mensagens.inicio.demo);
+    await esperar();
+    ui.atualizar({ material });
+    arquivoAntigo.resolve({ titulo: 'Resposta de outro arquivo' });
+    await esperar();
+    ui.render();
+    assert.equal(abertas.length, 2);
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    assert.equal(propostas.at(-1).id, 'leitura-2');
+    propostas.at(-1).reject(new ErroStudoo('nao_encontrado'));
+    await esperar();
+    ui.atualizar({ material });
+    assert.equal(material, null);
+    assert.ok(ui.texto().includes(mensagens.estudio.materialIndisponivel));
+    assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, objetivo);
+    assert.equal(nativo ? ui.tipo('BotaoArquivo').props.rotulo : ui.botao(mensagens.inicio.arquivo).props.children, mensagens.inicio.arquivo);
+  });
+}
 
 test('web: o reforço em preparação, falho, pronto ou reaberto tem um só indicador e a ação do estado', async () => {
   const componentes = { Botao: 'button', Stu: () => null, Icone: () => null };
@@ -765,12 +881,70 @@ test('desafio da ponte: depois de Verificar, a cor do retorno (errada e certa) v
 
 test('X22: no Ensine ao Stu, abaixo de 20 caracteres o campo diz o mínimo (aria-describedby) e o "Enviar" fica desativado; no mínimo, o aviso some', async () => {
   const fonte = await readFile(new URL('../src/app/estudio.tsx', import.meta.url), 'utf8');
+  const aula = await readFile(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
   const { mensagens } = await import('@studoo/contratos/experiencia');
   assert.equal(mensagens.estudio.minimoExplicacao, 'Escreva pelo menos 20 caracteres.');
   assert.match(fonte, /const abaixoDoMinimo = texto\.trim\(\)\.length < 20;/);
   assert.match(fonte, /id="ensino-texto"[\s\S]{0,400}?aria-describedby=\{abaixoDoMinimo \? 'ensino-minimo' : undefined\}/s, 'o campo aponta o aviso só enquanto ele aparece');
   assert.match(fonte, /\{abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">\{m\.minimoExplicacao\}<\/p>\}/);
-  assert.match(fonte, /disabled=\{ocupado \|\| gravando \|\| etapaVoz === 'ativa' \|\| abaixoDoMinimo\}/, 'o mesmo limite desativa o "Enviar"');
+  assert.match(fonte, /const envioDesativado = ensinoOcupado \|\| abaixoDoMinimo;/);
+  assert.match(aula, /type="submit" form="ensino-formulario" disabled=\{ocupado \|\| envioEnsino\.desativado\}[\s\S]*?Pular e concluir/,
+    'o botão associado ao formulário usa o mesmo limite e precede Pular e concluir');
   // O mesmo mínimo do servidor: 19 caracteres não passam, 20 passam.
   assert.match(await readFile(new URL('../src/servidor/estudio/apoio.ts', import.meta.url), 'utf8'), /explicacao\.trim\(\)\.length < 20/);
 });
+
+for (const nativo of [false, true]) {
+  test(`${nativo ? 'app' : 'web'} #321: envio no rodapé valida o texto, bloqueia duplicação e permite nova tentativa`, async () => {
+    const requests = [];
+    let envioWeb;
+    const ui = montar(nativo, { extras: {
+      avaliacao: null, ensinoDireto: true, aoMudarEnvioEnsino: valor => { envioWeb = valor; },
+    }, clienteExtra: {
+      ensinarStu: (_id, texto) => {
+        const espera = adiado();
+        requests.push({ texto, ...espera });
+        return espera.promise;
+      },
+    } });
+    const botao = () => ui.botao(mensagens.estudio.enviar);
+    const mudar = (valor) => {
+      if (nativo) ui.tipo('Campo').props.onChangeText(valor);
+      else ui.tipo('textarea').props.onChange({ target: { value: valor } });
+      ui.render();
+    };
+    const enviar = () => {
+      if (nativo) return ui.clicar(mensagens.estudio.enviar);
+      assert.equal(botao(), null, 'o componente do formulário não repete o envio do rodapé');
+      ui.tipo('form').props.onSubmit({ preventDefault() {} });
+    };
+    mudar(`  ${'a'.repeat(19)}  `);
+    assert.ok(ui.texto().includes(mensagens.estudio.minimoExplicacao));
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, true);
+    enviar();
+    assert.equal(requests.length, 0);
+
+    const explicacao = 'a'.repeat(20);
+    mudar(`  ${explicacao}  `);
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, false);
+    assert.ok(!ui.texto().includes(mensagens.estudio.minimoExplicacao));
+    enviar();
+    enviar();
+    assert.equal(requests.length, 1);
+    ui.render();
+    assert.equal(nativo ? ui.botao(mensagens.estudio.pensando).props.desativado : envioWeb.desativado, true);
+    requests[0].reject(new ErroStudoo('rede'));
+    await esperar();
+    ui.render();
+    assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, `  ${explicacao}  `);
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, false);
+    enviar();
+    assert.deepEqual(requests.map(p => p.texto), [explicacao, explicacao]);
+    requests[1].resolve({ acertos: ['Acertou'], lacuna: 'Nada', pergunta: 'E agora?', proximoPasso: 'Seguir', simulado: true });
+    await esperar();
+    ui.render();
+    assert.equal(nativo ? botao() : envioWeb.visivel, nativo ? null : false);
+    assert.ok(nativo ? ui.tipo('CadernoDoStu') : ui.texto().includes('Seguir'));
+    ui.desmontar();
+  });
+}

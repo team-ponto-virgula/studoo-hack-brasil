@@ -52,7 +52,7 @@
 }
 
 .trilha-proximo__rotulo { grid-area: rotulo; color: var(--acao); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-.trilha-proximo__titulo { grid-area: titulo; overflow: hidden; font-size: 1rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.trilha-proximo__titulo { grid-area: titulo; min-width: 0; font-size: 1rem; font-weight: 800; line-height: 1.25; }
 .trilha-proximo__detalhe { display: none; }
 .trilha-proximo > .botao { grid-area: botao; margin: 0; }
 
@@ -91,6 +91,7 @@
   .painel--trilha > .caminho { margin-inline: calc(-1 * var(--espaco-pagina)); }
 
   .trilha-proximo {
+    container: proxima-licao / inline-size;
     position: fixed;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom));
@@ -125,12 +126,17 @@
 /* Com um balão de nó aberto, o cartão da próxima lição sai da frente para não esconder a explicação. */
 .painel--trilha:has(.caminho-balao) .trilha-proximo { visibility: hidden; }
 
-/* O título da próxima lição aparece inteiro (até duas linhas) no cartão fixo. */
-.trilha-proximo__titulo { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.25; }
+/* Se o texto cresce, a ação ganha sua própria linha sem comprimir o título. */
+@container proxima-licao (max-width: 15.5rem) {
+  .trilha-proximo__rotulo { grid-area: 1 / 1 / 2 / -1; }
+  /* Com texto ampliado o atalho deixa o mapa acessível. O nome inteiro continua na lição e no aria-describedby. */
+  .trilha-proximo__titulo { grid-area: 2 / 1 / 3 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .trilha-proximo > .botao { grid-area: 3 / 1 / 4 / -1; margin-top: 6px; }
+}
 
 /* Celular: o mapa termina com cantos arredondados, como um cartão, em vez de um corte reto. */
 @media (max-width: 767px) {
-  .trilha-proximo__titulo { font-size: 0.9375rem; -webkit-line-clamp: 3; line-clamp: 3; }
+  .trilha-proximo__titulo { font-size: 0.9375rem; }
   /* O morro do troféu continua por baixo do cartão flutuante até a navegação: o mapa não termina num corte branco. */
   .painel--trilha > .caminho { margin-bottom: -120px; }
   .painel--trilha .caminho-chegada { --extra: 120px; }

@@ -1,4 +1,5 @@
 import { falarTextoComFormulas } from '@studoo/contratos';
+import { folgaDaLegenda } from '../../../packages/contratos/src/fita-letreiro';
 import { useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -28,8 +29,8 @@ import { Stu } from './mascote';
 import type { NomeStu } from '@studoo/contratos';
 import { RITMO_DA_GERACAO, atrasosDaLicao } from './geracao-ritmo';
 import { ouvirVoltar } from './voltar';
-import { AvisoDoStu, BilheteDaFita, COLUNA_DA_FITA, EsqueletoDaFita, TOPO_DO_BILHETE, EtiquetaDaFita, FitaDoMapa, LENTE_ATUAL_DA_FITA, LENTE_DA_FITA, LegendaDaFita, LenteDaFita, ParteDaFita,
-  espacoNaFita, inicioDasLegendas, posicaoNaFita } from './fita-trilha';
+import { AvisoDoStu, BilheteDaFita, EsqueletoDaFita, TOPO_DO_BILHETE, EtiquetaDaFita, FitaDoMapa, LENTE_ATUAL_DA_FITA, LENTE_DA_FITA, LegendaDaFita, LenteDaFita, ParteDaFita,
+  espacoNaFita, medidasDaFita } from './fita-trilha';
 
 /*
  * Caminho da trilha no app: a mesma lógica e o mesmo mundo da web (src/ui/caminho.tsx), com componentes nativos.
@@ -132,7 +133,7 @@ function coresDoCaminho(trecho: number, claro = false) {
 }
 
 export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false, ocupado = false, abrindo = null, liberadas = [],
-  rolarPara = null, recemConcluida = null, aoRolar, aoMedirAtual, acompanhar, aoAbrir, estilo, extraChegada = 0, semFala = false, respiroNoAlto = 0,
+  rolarPara = null, recemConcluida = null, aoRolar, aoMedirAtual, aoMudarBalao, acompanhar, aoAbrir, estilo, extraChegada = 0, semFala = false, respiroNoAlto = 0,
   aoMedirNo, stuNoNo1 = false, festaPermitida = true, trofeuDoZero = false, rascunho = false, claro = false, criacao = null, guardarNo1, stuAviso = false }: {
   /**
    * A fala `stu` é de preparo ou aviso (não a padrão): na Fita, vira um bilhete pequeno ao lado do Stu, embaixo à direita.
@@ -192,19 +193,21 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
    * a regra da web (com o céu cortado, sobe até a Parte 1 ficar logo abaixo do cabeçalho preso).
    */
   aoRolar?: (topo: number, base: number, sempre?: boolean, ceu?: { topo: number; parte: number; coberto: number }, cobertoNoAlto?: number) => void;
-  /** Posição da lente do nó atual na rolagem (topo e base), para a tela esconder o cartão fixo enquanto ele está à vista. */
-  aoMedirAtual?: (topo: number, base: number) => void;
+  /** Posição da lição atual na rolagem, incluindo a etiqueta, para esconder o cartão fixo enquanto ela está à vista. */
+  aoMedirAtual?: (topo: number, base: number, cabecalho: number) => void;
+  aoMudarBalao?: (visivel: boolean) => void;
   acompanhar?: (ultimo: Faixa, alvo: Faixa) => void;
   aoAbrir?: (no: NoCaminho) => void;
 }) {
   const medidas = useMedidas();
   const reduzir = useMovimentoReduzido();
-  const { width, height: alturaTela } = useWindowDimensions();
+  const { width, height: alturaTela, fontScale } = useWindowDimensions();
   const largo = width >= 768;
   // A cápsula da barra de baixo flutua sobre o fim do mapa (no mapa da trilha, com `fimSobABarra` na tela): o morro do
   // troféu continua por baixo dela, com a altura que ela cobre a mais, sem faixa branca no fim. Sem a barra, 0.
   const espacoDaBarra = useContext(EspacoDaBarra);
   const [aberto, setAberto] = useState<string | null>(null);
+  useEffect(() => { aoMudarBalao?.(aberto !== null); }, [aberto, aoMudarBalao]);
   // Spec 16, item 14 (ee85828): se o balão de um nó abre com o aviso do alto à vista (o da música), o aviso fecha na hora,
   // sem animação, para nunca disputar com o balão.
   const { aviso, dispensar } = useContext(AvisoDoApp);
@@ -261,19 +264,19 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
   else if (fita && stuAviso && !stuNaChegada) indiceStu = Math.min(2, total - 1);
   const avisoVisivel = fita && stuAviso && indiceStu >= 0 && !!stu;
   const [centros, setCentros] = useState<Record<string, number>>({});
-  // Prévia na Fita: a altura de cada bilhete (a linha cresce com ele).
-  const [alturasBilhete, setAlturasBilhete] = useState<Record<string, number>>({});
+  const [alturasRotulos, setAlturasRotulos] = useState<Record<string, number>>({});
   const [alturaLista, setAlturaLista] = useState(0);
   const [alturaInicio, setAlturaInicio] = useState(0);
-  const colunaPx = (largura * COLUNA_DA_FITA) / 100;
-  const legendas = inicioDasLegendas(largura);
+  const { colunaPx, posicaoNaFita } = medidasDaFita(largura, fontScale);
+  const legendas = colunaPx + 14;
   // Na proposta, a fita vira mais cedo para deixar espaço para o título e o resumo dos bilhetes.
   const previaDaFita = fita && nos.some((no) => no.estado === 'previa');
   const posicaoDoNoNaFita = (indice: number) => previaDaFita
     ? (indice % 2 ? 31 : Math.max(13, (48 * 100) / largura))
     : posicaoNaFita(indice);
   const esquerdaBilhete = (largura * posicaoDoNoNaFita(1)) / 100 + 44;
-  const titulos = nos.map(no => no.titulo);
+  // O balão cobre parte da fita. Nesse trecho o título já está no próprio balão.
+  const titulos = nos.map(no => no.id === aberto ? '' : no.titulo);
 
   useEffect(() => {
     if (!tituloLiberada) return;
@@ -302,13 +305,21 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     tentarAcompanhar();
   }, [montando]);
 
+  function faixaDaAtual(id: string, topo: number) {
+    if (!fita) return { inicio: topo - BALAO_DO_ATUAL, fim: topo + medidas.lente };
+    const centro = topo + LENTE_ATUAL_DA_FITA / 2;
+    const metade = Math.max(LENTE_ATUAL_DA_FITA + 20, alturasRotulos[id] ?? 0) / 2;
+    return { inicio: centro - metade, fim: centro + metade };
+  }
+
   function tentarRolar() {
     if (deslocamentoMedido === null) return;
     const atual = nos.find((no) => no.estado === 'atual');
     const medidaAtual = atual && posicoes.current.linhas.get(atual.id);
     if (aoMedirAtual && medidaAtual && posicoes.current.caminho !== null && posicoes.current.lista !== null) {
       const topoAtual = deslocamento + posicoes.current.caminho + posicoes.current.lista + medidaAtual.y;
-      aoMedirAtual(topoAtual, topoAtual + medidas.lente);
+      const { inicio, fim } = faixaDaAtual(atual.id, topoAtual);
+      aoMedirAtual(inicio, fim, coberto);
     }
     if (!rolarPara || !aoRolar || rolado.current === rolarPara) return;
     const { caminho, lista, linhas } = posicoes.current;
@@ -329,7 +340,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     tentarAcompanhar();
     informarNos();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deslocamentoMedido]);
+  }, [deslocamentoMedido, coberto, alturasRotulos]);
 
   /**
    * Acompanha o fim do caminho depois que as medidas chegam: o nó novo e o esqueleto (ou a chegada) só têm posição
@@ -383,8 +394,8 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
       // Spec 01 (e198866): na mesma conta da abertura (com as faixas do alto, `deslocamento`) e com a altura medida do
       // cabeçalho preso da trilha, para o nó nunca parar embaixo dele.
       const topo = deslocamento + caminho + lista + linha.y;
-      // O conjunto é o nó e o balão dele, que fica acima da lente: o topo que precisa caber é o do balão.
-      aoRolar(topo - BALAO_DO_ATUAL, topo + medidas.lente, true, undefined, coberto);
+      const { inicio, fim } = faixaDaAtual(atual.id, topo);
+      aoRolar(inicio, fim, true, undefined, coberto);
     }
     setTimeout(() => {
       const alvo = alvos.current.get(atual.id);
@@ -392,18 +403,12 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
     }, 350);
   }
 
-  /** O balão do nó aberto mediu a altura: a tela rola até o balão e o nó caberem na área livre (spec 01, e198866). */
-  const balaoEnquadrado = useRef<string | null>(null);
-  useEffect(() => { balaoEnquadrado.current = null; }, [aberto]);
-  function enquadrarBalao(id: string, altura: number, lente: number) {
-    if (balaoEnquadrado.current === id || !aoRolar) return;
-    const { caminho, lista, linhas } = posicoes.current;
-    const linha = linhas.get(id);
-    if (caminho === null || lista === null || !linha) return;
-    balaoEnquadrado.current = id;
+  /** A linha aberta já inclui o nó e o balão. Só o espaço até a próxima lição fica fora do enquadramento. */
+  function enquadrarBalao(linha: Caixa, espaco: number) {
+    const { caminho, lista } = posicoes.current;
+    if (!aoRolar || caminho === null || lista === null) return;
     const topo = deslocamento + caminho + lista + linha.y;
-    // O conjunto vai do topo do nó ao fim do balão (embaixo dele), com a folga: a tela rola o mínimo até caber.
-    aoRolar(topo, topo + lente + BALAO_ABAIXO + altura + BALAO_FOLGA_FIM, true, undefined, coberto);
+    aoRolar(topo, topo + linha.altura - espaco + BALAO_FOLGA_FIM, true, undefined, coberto);
   }
 
   function fechar(devolverFoco = true) {
@@ -463,8 +468,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           const vaiAteVindo = seguinte === undefined && montando;
           const x = fita ? posicaoDoNoNaFita(indice) : posicaoX(indice);
           const lenteDoNo = no.estado === 'atual' ? LENTE_ATUAL_DA_FITA : LENTE_DA_FITA;
-          const lenteDoBalao = vaiAteChegada && fita ? lenteDoNo : medidas.lente;
-          const comStu = indice === indiceStu;
+          const comStu = indice === indiceStu && aberto !== no.id;
           // Alvo B: a parte nova é o olho "PARTE 2" sobre a legenda (ou a etiqueta) da primeira lição dela.
           const parteNova = indice > 0 && nos[indice - 1].trecho !== no.trecho ? mensagens.trilha.parte(trechos.indexOf(no.trecho) + 1) : undefined;
           const xSeguinte = seguinte !== undefined || vaiAteVindo ? posicaoX(indice + 1) : 50;
@@ -504,7 +508,9 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
           if (fita) espaco = seguinte || vaiAteChegada ? espacoNaFita(no, seguinte, fimDoTrecho, comStu) : comStu ? 150 : 32;
           // Prévia na Fita: o bilhete (e o Stu embaixo dele, e o "PARTE N" do próximo) cabe antes do nó seguinte.
           const comBilhete = fita && no.estado === 'previa';
-          const alturaBilhete = alturasBilhete[no.id] ?? 120;
+          const medirRotulo = (altura: number) => setAlturasRotulos(antes => antes[no.id] === altura ? antes : { ...antes, [no.id]: altura });
+          const folga = fita && !comBilhete ? folgaDaLegenda(alturasRotulos[no.id] ?? 0, no.estado === 'atual') : 0;
+          const alturaBilhete = alturasRotulos[no.id] ?? 120;
           if (comBilhete) {
             espaco = Math.max(espaco, TOPO_DO_BILHETE + alturaBilhete - lenteDoNo + 36 + (fimDoTrecho ? 38 : 0) + (comStu ? 86 : 0));
           }
@@ -523,9 +529,10 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
 
           // O espaço até o próximo nó fica dentro da linha (padding), para o chão da região não ter falhas e o marco anunciado caber nela.
           return (
-            <Linha key={no.id} espaco={espaco} chao={fita ? 'transparent' : coresDoCaminho(no.trecho, claro).chao} elevada={aberto === no.id}
+            <Linha key={no.id} espaco={espaco} folga={folga} chao={fita ? 'transparent' : coresDoCaminho(no.trecho, claro).chao} elevada={aberto === no.id}
               aoMedir={(caixa) => {
                 posicoes.current.linhas.set(no.id, caixa);
+                if (aberto === no.id) enquadrarBalao(caixa, espaco);
                 if (fita) setCentros((anterior) => anterior[no.id] === caixa.y + lenteDoNo / 2 ? anterior : { ...anterior, [no.id]: caixa.y + lenteDoNo / 2 });
                 if (montando && indice === total - 1) setAlvoStu((anterior) => anterior?.x === x && anterior.topo === caixa.y ? anterior : { x, topo: caixa.y });
                 tentarRolar();
@@ -556,28 +563,28 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
               {comBilhete && (
                 <BilheteDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={esquerdaBilhete} largura={largura - esquerdaBilhete - 16}
                   cordao={esquerdaBilhete - ((largura * x) / 100 + lenteDoNo / 2)} atraso={comEntrada ? atrasoEntrada + 100 : undefined}
-                  aoMedir={(altura) => setAlturasBilhete((antes) => (antes[no.id] === altura ? antes : { ...antes, [no.id]: altura }))} />
+                  aoMedir={medirRotulo} />
               )}
               {fita && no.estado !== 'atual' && !comBilhete && (
-                <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <View pointerEvents="none" style={[StyleSheet.absoluteFill, aberto === no.id && folga > 0 && { opacity: 0 }]}>
                   <Entra ativo={comEntrada} atraso={atrasoEntrada + 100} reduzir={reduzir}>
-                    <LegendaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={legendas} largura={largura - legendas - 16} centro={lenteDoNo / 2} />
+                    <LegendaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={legendas} largura={largura - legendas - 16} centro={lenteDoNo / 2} aoMedir={medirRotulo} />
                   </Entra>
                 </View>
               )}
               {fita && no.estado === 'atual' && (
                 <EtiquetaDaFita no={no} numero={indice + 1} parte={parteNova} esquerda={colunaPx + 10} largura={largura - colunaPx - 24} centro={lenteDoNo / 2}
                   cordao={colunaPx + 10 - ((largura * x) / 100 + lenteDoNo / 2)} atraso={comRecem ? 1500 : 320 + indice * 120}
-                  desativado={ocupado} tocar={() => tocar(no)} />
+                  desativado={ocupado} tocar={() => tocar(no)} aoMedir={medirRotulo} />
               )}
               {fita && comStu && (guiaNoCaminho || avisoVisivel) && (
                 <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-                  style={[caminhoEstilos.stuDaFita, { top: comBilhete ? TOPO_DO_BILHETE + alturaBilhete + 10 : lenteDoNo / 2 + (no.estado === 'atual' ? 96 : 40) }]}>
+                  style={[caminhoEstilos.stuDaFita, { top: comBilhete ? TOPO_DO_BILHETE + alturaBilhete + 10 : lenteDoNo / 2 + folga + (no.estado === 'atual' ? 96 : 40) }]}>
                   <Stu nome="stu-feliz" tamanho={76} animado="uma-vez" />
                 </View>
               )}
               {fita && comStu && avisoVisivel && (
-                <View pointerEvents="none" style={[caminhoEstilos.avisoDoStu, { top: lenteDoNo / 2 + (no.estado === 'atual' ? 114 : 60), maxWidth: Math.min(180, largura - 28 - 76 - 24) }]}>
+                <View pointerEvents="none" style={[caminhoEstilos.avisoDoStu, { top: lenteDoNo / 2 + folga + (no.estado === 'atual' ? 114 : 60), maxWidth: Math.min(180, largura - 28 - 76 - 24) }]}>
                   <AvisoDoStu texto={stu} />
                 </View>
               )}
@@ -585,8 +592,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
                 <BalaoDoNo titulo={no.titulo} texto={explicar(nos, indice)} estado={no.estado} x={x} largura={largura} reduzir={reduzir}
                   refazer={no.estado === 'concluida' && aoAbrir ? () => { fechar(false); aoAbrir(no); } : undefined}
                   irParaAtual={no.estado === 'bloqueada' && nos.some((outro) => outro.estado === 'atual') ? irParaAtual : undefined}
-                  fechar={() => fechar()} aoMedir={(altura) => enquadrarBalao(no.id, altura, lenteDoBalao)}
-                  lente={lenteDoBalao} reservarEspaco={vaiAteChegada} />
+                  fechar={() => fechar()} />
               )}
               {montando && <Nascimento x={x} largura={largura} lente={medidas.lente} atraso={atrasos.no} animar={novo} reduzir={reduzir} />}
               {indice === (fita ? indiceStu : 0) && (criacao !== null || stuNoNo1) && (
@@ -621,7 +627,7 @@ export function Caminho({ nos, stu, dicas = [], chegada = true, montando = false
       </View>
       {comChegada && (
         <Chegada fita={fita} claro={claro} trecho={ultimoTrecho} trofeuSuspenso={ultimaLicaoAberta}
- lente={medidas.lente} feita={tudoFeito} total={montando ? 0 : total} extra={largo ? 0 : extraChegada + espacoDaBarra}
+          lente={medidas.lente} feita={tudoFeito} total={montando ? 0 : total} extra={largo ? 0 : extraChegada + espacoDaBarra}
           rascunho={rascunho} firmar={firmar}
           faltam={nos.filter((no) => no.estado !== 'concluida').length} stu={stuNaChegada} festa={(festaNaChegada && festaPermitida) || (comRecem && tudoFeito)}
           doZero={trofeuDoZero}
@@ -769,8 +775,9 @@ function Dica({ texto }: { texto: string }) {
 }
 
 /** Linha do caminho: a faixa da região, da altura do nó até o próximo, com o nó, a ligação, a fronteira e o marco. */
-function Linha({ espaco, chao, aoMedir, children, elevada = false }: {
+function Linha({ espaco, folga, chao, aoMedir, children, elevada = false }: {
   espaco: number;
+  folga: number;
   chao: string;
   /** A linha do nó com o balão aberto fica por cima das vizinhas (o balão sobe sobre a linha de cima). */
   elevada?: boolean;
@@ -779,7 +786,7 @@ function Linha({ espaco, chao, aoMedir, children, elevada = false }: {
 }) {
   // Item da lista "Lições da trilha": sem o papel, o leitor de tela via botões soltos dentro da lista (axe: aria-required-children).
   return (
-    <View role="listitem" style={{ paddingBottom: espaco, backgroundColor: chao, ...(elevada ? { zIndex: 20 } : null) }}
+    <View role="listitem" style={{ marginVertical: folga, paddingBottom: espaco, backgroundColor: chao, ...(elevada ? { zIndex: 20 } : null) }}
       onLayout={(evento) => aoMedir({ y: evento.nativeEvent.layout.y, altura: evento.nativeEvent.layout.height })}>
       {children}
     </View>
@@ -1831,16 +1838,13 @@ function Chegada({ trecho, lente: lenteDoMapa, feita, stu, festa, total, faltam,
   );
 }
 
-/** Explicação do nó concluído ou bloqueado, numa folha que sobe do rodapé, com área segura. */
 /**
  * O balão de uma lição concluída ou bloqueada, no mapa (spec 01, c7059a8: um componente só, como a web): título e
  * "fechar" de 44, o texto do estado (explicar()), "Refazer" na concluída e "Mostrar a lição atual no mapa" na bloqueada.
- * Abre sempre embaixo, 20 abaixo da lente, com a seta para cima (como a web), e mede a altura para a tela enquadrar o conjunto (e198866). Fecha pelo X,
+ * Abre sempre embaixo, 20 abaixo da lente, com a seta para cima. A linha cresce com o conteúdo e afasta os próximos nós e o troféu. Fecha pelo X,
  * pelo voltar do Android e ao tocar em outro nó; o foco vai ao título ao abrir e volta ao nó ao fechar.
  */
-function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irParaAtual, fechar, aoMedir, lente, reservarEspaco }: {
-  lente: number;
-  reservarEspaco: boolean;
+function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irParaAtual, fechar }: {
   titulo: string;
   texto: string;
   estado: EstadoNo;
@@ -1852,20 +1856,14 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
   /** Nó bloqueado: leva até a lição atual. */
   irParaAtual?: () => void;
   fechar: () => void;
-  aoMedir: (altura: number) => void;
 }) {
   const cabecalho = useRef<ComponentRef<typeof Text>>(null);
   const [focado, setFocado] = useState(false);
-  const [altura, setAltura] = useState(0);
   const entrada = useAparecer(0, reduzir === false ? 200 : 0);
   const concluida = estado === 'concluida';
   const largo = Math.min(320, Math.max(0, largura - 32));
   const centro = (largura * x) / 100;
   const esquerda = Math.min(Math.max(16, centro - largo / 2), Math.max(16, largura - largo - 16));
-  // Na última lição, o balão inteiro entra na altura da linha e empurra o troféu para baixo, inclusive com título longo.
-  const posicao: ViewStyle = reservarEspaco
-    ? { position: 'relative', marginTop: BALAO_ABAIXO }
-    : { top: lente + BALAO_ABAIXO };
   useEffect(() => {
     const espera = setTimeout(() => { if (cabecalho.current) AccessibilityInfo.sendAccessibilityEvent(cabecalho.current, 'focus'); }, 120);
     if (Platform.OS === 'web') return () => clearTimeout(espera);
@@ -1876,9 +1874,8 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
   }, []);
   return (
     <Animated.View testID="balao-no" role="dialog" aria-label={titulo} accessibilityViewIsModal
-      onLayout={(evento) => { const h = evento.nativeEvent.layout.height; if (Math.abs(h - altura) > 1) { setAltura(h); aoMedir(h); } }}
-      style={[caminhoEstilos.balaoNo, concluida && caminhoEstilos.balaoNoConcluido, posicao, { left: esquerda, width: largo,
-        opacity: altura > 0 ? entrada : 0, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+      style={[caminhoEstilos.balaoNo, concluida && caminhoEstilos.balaoNoConcluido, { marginLeft: esquerda, width: largo,
+        opacity: entrada, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
       <View style={[caminhoEstilos.balaoNoSeta, concluida && caminhoEstilos.balaoNoConcluido, { left: Math.min(Math.max(16, centro - esquerda - 7), largo - 30) }]} />
       <View style={caminhoEstilos.folhaTopo}>
         {/* Só o título e o "fechar", sem o ícone de estado (9709288); a concluída tem o título no âmbar da web. */}
@@ -1892,7 +1889,7 @@ function BalaoDoNo({ titulo, texto, estado, x, largura, reduzir, refazer, irPara
       </View>
       <Text style={estilos.textoSecundario}>{texto}</Text>
       {refazer && <View style={caminhoEstilos.folhaAcao}><Botao testID="balao-no-refazer" rotulo={mensagens.trilha.refazer} variante="secundario" acao={refazer} /></View>}
-      {irParaAtual && <View style={caminhoEstilos.folhaAcao}><Botao testID="balao-no-ir-atual" rotulo={mensagens.trilha.irParaAtual} icone="seta" variante="secundario" acao={irParaAtual} /></View>}
+      {irParaAtual && <View style={caminhoEstilos.folhaAcao}><Botao testID="balao-no-ir-atual" rotulo={mensagens.trilha.irParaAtual} icone="seta" variante="secundario" fonte={15} estilo={{ paddingHorizontal: 10 }} acao={irParaAtual} /></View>}
     </Animated.View>
   );
 }
@@ -2023,7 +2020,7 @@ const caminhoEstilos = StyleSheet.create({
   folhaPuxador: { alignSelf: 'center', width: 40, height: 5, marginLeft: 8, borderRadius: 3, backgroundColor: cores.gelo },
   folhaTopo: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   // O balão da lição concluída ou bloqueada (spec 01, c7059a8): o mesmo desenho do balão do nó atual, mais largo, com a seta.
-  balaoNo: { position: 'absolute', zIndex: 30, gap: 10, paddingTop: 12, paddingBottom: 14, paddingLeft: 16, paddingRight: 8, borderRadius: 18,
+  balaoNo: { position: 'relative', marginTop: BALAO_ABAIXO, flexShrink: 0, zIndex: 30, gap: 10, paddingTop: 12, paddingBottom: 14, paddingLeft: 16, paddingRight: 8, borderRadius: 18,
     borderWidth: 2, borderColor: cores.gelo, backgroundColor: cores.fundo, boxShadow: `0 4px 0 ${cores.gelo}` },
   balaoNoConcluido: { borderColor: '#FFE08A' },
   balaoNoSeta: { position: 'absolute', top: -8, width: 14, height: 14, borderRadius: 2, borderTopWidth: 2, borderLeftWidth: 2,

@@ -283,6 +283,7 @@
 .painel--aula[data-ponte-aberta] .aula-rodape { display: none; }
 .aula-rodape[data-retorno='certa'] { --fundo-rodape: #e3f6ea; --linha-rodape: #e3f6ea; }
 .aula-rodape[data-retorno='errada'] { --fundo-rodape: #fff1e0; --linha-rodape: #fff1e0; }
+.aula-rodape[data-ensino] { inset-block-end: var(--teclado-ensino, 0px); }
 
 .aula-rodape__conteudo {
   display: flex;

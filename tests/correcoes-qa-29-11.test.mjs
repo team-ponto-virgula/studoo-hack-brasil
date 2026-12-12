@@ -16,7 +16,7 @@ test('#155: a parada do Stu volta sem fade quando a animada sai', async () => {
 // #156: no cabeçalho fixo do celular, "Experimentar sem conta" passava da cápsula e da tela.
 test('#156: o convite do cabeçalho encurta no celular e fica sozinho abaixo de 460 px, com o nome acessível inteiro', async () => {
   const [pagina, botao, textos, css] = await Promise.all([
-    ler('src/app/conheca/pagina.tsx'), ler('src/app/conheca/ilhas/visitante.tsx'), ler('src/app/conheca/textos.ts'), ler('src/app/conheca/conheca.css'),
+    ler('src/app/conheca/pagina.tsx'), ler('src/app/conheca/ilhas/visitante.tsx'), ler('src/app/conheca/textos.ts'), ler('src/app/conheca/cabecalho.css'),
   ]);
   assert.match(textos, /visitanteCurto: 'Experimentar',/);
   assert.match(pagina, /className="cn-capsula__convite" rotuloCurto=\{textos\.visitanteCurto\} \/>/);
@@ -27,7 +27,7 @@ test('#156: o convite do cabeçalho encurta no celular e fica sozinho abaixo de 
   assert.match(css, /\.cn-capsula__convite \.rotulo-curto \{ display: none; \}/);
   const celular = css.slice(css.indexOf('@media (max-width: 739px) {\n  .cn-pagina { --cn-cabecalho: 68px;'));
   assert.match(celular, /\.cn-capsula__convite \.rotulo-longo \{ display: none; \}\n\s*\.cn-capsula__convite \.rotulo-curto \{ display: inline; \}/);
-  assert.match(css, /@media \(max-width: 459px\) \{\n[^\n]*\n\s*\.cn-cabecalho\[data-passou-do-alto\] \.cn-cabecalho__acoes\[data-convite='experimentar'\] \.cn-entrar:not\(\.cn-entrar--abrir\) \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 459px\) \{\s*\.cn-cabecalho\[data-passou-do-alto\] \.cn-cabecalho__acoes\[data-convite='experimentar'\] \.cn-entrar:not\(\.cn-entrar--abrir\) \{ display: none; \}/);
 });
 
 test('#171: o Stu elogia quando o retorno traz algum acerto', async () => {

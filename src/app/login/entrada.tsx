@@ -184,7 +184,7 @@ export function Entrada({ configInicial, sessaoVerificada = false }: { configIni
   }
 
   return (
-    <div className="entrada">
+    <div className="entrada entrada--login">
       <main className="entrada-conteudo" id="conteudo-principal">
         <div className="entrada-forma">
           <header className="entrada-cabecalho">

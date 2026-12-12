@@ -90,6 +90,8 @@ export const mensagens = {
           : 'Com a IA ativa, o texto e as imagens são enviados à OpenAI para leitura, verificação de segurança e criação da trilha. Envie somente material que pode compartilhar, sem dados pessoais. O texto fica disponível por 24 horas; as citações ficam nas lições salvas.',
       revisar: 'Confira o conteúdo antes de gerar', ocr: 'A leitura de imagens pode errar números e fórmulas. Se houver erro, remova e envie uma imagem mais nítida.',
       remover: 'Remover material', gerar: 'Criar trilha deste material', objetivo: 'Estudar este material',
+      objetivoOpcional: 'Objetivo de estudo (opcional)',
+      materialIndisponivel: 'Esta leitura não está mais disponível. Escolha um arquivo, tire outra foto ou use o exemplo para continuar.',
       tabela: 'Prévia da tabela', linha: 'Linha',
       pagina: (n: number) => `Página ${n}`, simulado: 'Modo demonstração', origem: 'De onde veio esta ideia',
       verPonte: 'Ver outro jeito de entender', ponte: 'Outro jeito de entender',
@@ -1064,6 +1066,7 @@ export const mensagens = {
         curto: (minimo: number) => `Escreva pelo menos ${contagemDeCaracteres(minimo)} para a IA entender o que você quer estudar.`,
         contador: (usados: number, maximo: number) => `${usados} de ${contagemDeCaracteres(maximo)}`,
         sugestoes: 'Ideias para começar',
+        atalho: 'Ctrl + Enter ou ⌘ + Enter para continuar',
         areas: 'Áreas de interesse',
         temas: [
             { id: 'populares', nome: 'Populares', exemplos: ['Frações', 'História do Brasil para a prova', 'Inglês para conversar em viagens', 'Violão do zero: primeiros acordes', 'Culinária: receitas básicas', 'Fotografia com o celular'] },
@@ -1239,6 +1242,8 @@ export const mensagens = {
         anuncioProntas: 'Lições prontas. Abrindo a primeira lição.'
     },
     licao: {
+        indisponivelUrl: 'Não foi possível abrir essa lição. Escolha uma lição disponível no mapa.',
+        sairPergunta: 'Sair da lição? Você pode continuar de onde parou.',
         carregando: 'Abrindo a lição',
         voltar: 'Voltar à trilha',
         posicao: (etapa: number, total: number) => `Etapa ${etapa} de ${total}`,

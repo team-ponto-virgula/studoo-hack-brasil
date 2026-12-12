@@ -47,7 +47,7 @@ import { permiteReconhecimentoNoNavegador } from '@studoo/contratos/privacidade'
 import { clienteStudooWeb } from '../contratos/cliente-web';
 import { Botao, Confete, EstadoErro, Icone, Mascote, Stu, precarregarAnimacoesStu, type NomeIcone } from '../ui';
 import { FiguraDoExercicio, VisuaisDaLicao, alturaDoDesenhoDaFigura, caixaDaFigura, descricaoDaFiguraRevelada } from './desenho';
-import { ApoioDaLicao } from './estudio';
+import { ApoioDaLicao, type EnvioEnsino } from './estudio';
 import { useFolgaDaEtapa } from './aula-folga';
 import { podeSairDaLicao } from './pedido-em-curso';
 import { useResolvaComigo } from './resolva-comigo';
@@ -58,8 +58,6 @@ import { tocaSons } from './sons';
 
 const t = mensagens.licao;
 
-/** Quantas vezes uma aula montou: separa a saída de verdade da remontagem do modo estrito do React. */
-let montagensDaAula = 0;
 
 /**
  * O que a pessoa fez na lição, para o resumo da conclusão: `acertos` de `exercicios` (quem segue com um erro termina com
@@ -319,6 +317,8 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   const [revisaoTotal, setRevisaoTotal] = useState(retomada?.revisao?.length ?? 0);
   /** O "Explique com suas palavras" já foi enviado: o convite no acerto do último exercício sai. */
   const [ensinou, setEnsinou] = useState(() => retomada?.ensinou ?? false);
+  const [envioEnsino, setEnvioEnsino] = useState<EnvioEnsino | null>(null);
+  const rodapeRef = useRef<HTMLElement>(null);
   const [rascunhoEnsino, setRascunhoEnsino] = useState(() => retomada?.rascunhoEnsino ?? '');
   /** O "Explique com suas palavras" está aberto: o rodapé fica só com as ações. */
   const [confirmandoRecomeco, setConfirmandoRecomeco] = useState(false);
@@ -349,7 +349,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   /** A última operação enviada (corrigir a resposta ou concluir), que o "Tentar novamente" do cartão de erro repete. */
   const ultimaOperacao = useRef<'avaliar' | 'concluir' | null>(null);
   const continuarAgora = useRef<() => void>(() => undefined);
-  const sairAgora = useRef<(peloVoltar?: boolean) => boolean>(() => false);
   const envioAtual = useRef<AbortController | null>(null);
   useEffect(() => {
     tocaSons.prepararEfeitos('toque_opcao', 'ordenar_soltar', 'acerto', 'erro', 'ponte_abrir', 'gravacao_inicio', 'gravacao_fim');
@@ -402,6 +401,24 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   );
   const total = etapas.length;
   const ultima = passo === total - 1;
+  const ensinando = etapa.tipo === 'ensino';
+  useLayoutEffect(() => {
+    const rodape = rodapeRef.current;
+    const viewport = window.visualViewport;
+    if (!ensinando || !rodape || !viewport || !window.matchMedia('(pointer: coarse)').matches) return;
+    const medir = () => {
+      const recuo = viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      rodape.style.setProperty('--teclado-ensino', `${recuo}px`);
+    };
+    medir();
+    viewport.addEventListener('resize', medir);
+    viewport.addEventListener('scroll', medir);
+    return () => {
+      viewport.removeEventListener('resize', medir);
+      viewport.removeEventListener('scroll', medir);
+      rodape.style.removeProperty('--teclado-ensino');
+    };
+  }, [ensinando]);
   // O último exercício é o único sem acerto: pular leva direto à revisão rápida, com ele mesmo.
   const ultimoExercicioDaVez = etapa.tipo === 'exercicio' && etapas[passo + 1]?.tipo === 'ensino';
   const soEsteFalta = ultimoExercicioDaVez && exercicios.every((_, numero) => numero === indice || avaliacoes[numero]?.correta);
@@ -538,35 +555,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   useEffect(() => () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
-
-  // O voltar do navegador (ou do celular) faz o mesmo que o X: a aula ganha um passo no histórico, e voltar pede a
-  // confirmação no meio da lição em vez de sair do Studoo e perder o que foi feito.
-  useEffect(() => {
-    montagensDaAula += 1;
-    const montagem = montagensDaAula;
-    const marca = { studooLicao: licao.id };
-    const naMarca = () => (window.history.state as { studooLicao?: string } | null)?.studooLicao === licao.id;
-    if (!naMarca()) window.history.pushState(marca, '');
-    let saiuPeloVoltar = false;
-    function aoVoltar(evento: PopStateEvent) {
-      if ((evento.state as { studooLicao?: string } | null)?.studooLicao === licao.id) return;
-      if (!sairAgora.current(true)) {
-        window.history.pushState(marca, '');
-        return;
-      }
-      saiuPeloVoltar = true;
-    }
-    window.addEventListener('popstate', aoVoltar);
-    return () => {
-      window.removeEventListener('popstate', aoVoltar);
-      if (saiuPeloVoltar) return;
-      // Saiu pelo X ou pela conclusão: tira o passo extra do histórico. Espera um instante, porque o modo estrito do
-      // React desmonta e monta de novo na mesma hora (no desenvolvimento), e aí a aula continua aberta.
-      window.setTimeout(() => {
-        if (montagensDaAula === montagem && naMarca()) window.history.back();
-      }, 0);
-    };
-  }, [licao.id]);
 
   // Atalhos: no exercício de escolha, A, B, C (ou 1, 2, 3…) marcam a opção; Enter envia e, depois do retorno, continua.
   // WCAG 2.1.4: as teclas de um caractere só valem com o foco dentro do exercício (a pergunta recebe o foco ao chegar nele).
@@ -771,16 +759,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     if (avaliacao) void avancar();
   };
 
-  /**
-   * Sair da lição: o andamento fica guardado, então sai direto (e continua de onde parou na volta). Devolve se saiu. Com a rede lenta, o X também sai durante a correção de uma
-   * resposta ("Verificando…"): o pedido é abandonado (estudo.tsx) e a resposta digitada, que já está no andamento, é corrigida de novo na volta. Na conclusão o X segue travado.
-   */
-  sairAgora.current = (peloVoltar = false) => {
-    if (!podeSairDaLicao(pendente, peloVoltar)) return false;
-    voltar();
-    return true;
-  };
-
   let acao: ReactNode;
   if (etapa.tipo === 'exercicio' && avaliacao) {
     acao = (
@@ -797,12 +775,18 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         {pendente === 'avaliar' ? t.avaliando : t.avaliar}
       </Botao>
     );
-  } else if (etapa.tipo === 'ensino') {
+  } else if (ensinando) {
     const vaiPraticar = Boolean(licao.pratica && !autoAvaliacao);
-    acao = <Botao variante={ensinou ? 'sucesso' : 'texto'} disabled={ocupado} onClick={() => void avancar()} data-ocupado={pendente === 'concluir' || undefined}>
-      {pendente === 'concluir' && <span className="botao__giro" aria-hidden="true" />}
-      {ensinou ? (vaiPraticar ? 'Ir para a prática' : 'Concluir lição') : (vaiPraticar ? 'Pular' : 'Pular e concluir')}
-    </Botao>;
+    acao = <>
+      {envioEnsino?.visivel && <Botao type="submit" form="ensino-formulario" disabled={ocupado || envioEnsino.desativado} aria-busy={envioEnsino.enviando || undefined}>
+        {envioEnsino.enviando && <span className="botao__giro" aria-hidden="true" />}
+        {envioEnsino.enviando ? mensagens.estudio.pensando : mensagens.estudio.enviar}
+      </Botao>}
+      <Botao variante={ensinou && !envioEnsino?.visivel ? 'sucesso' : 'secundario'} disabled={ocupado || envioEnsino?.ocupado} onClick={() => void avancar()} data-ocupado={pendente === 'concluir' || undefined}>
+        {pendente === 'concluir' && <span className="botao__giro" aria-hidden="true" />}
+        {ensinou ? (vaiPraticar ? 'Ir para a prática' : 'Concluir lição') : (vaiPraticar ? 'Pular' : 'Pular e concluir')}
+      </Botao>
+    </>;
   } else if (etapa.tipo === 'pratica') {
     acao = (
       <>
@@ -842,7 +826,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   return (
     <article ref={telaDaAula} className="painel painel--aula" data-retorno={retorno} data-ponte-aberta={ponteAberta || undefined}>
       <header className="aula-topo">
-        <button type="button" className="aula-fechar" aria-label={t.voltar} disabled={!podeSairDaLicao(pendente)} onClick={() => sairAgora.current()}>
+        <button type="button" className="aula-fechar" aria-label={t.voltar} disabled={!podeSairDaLicao(pendente)} onClick={voltar}>
           <Icone nome="fechar" />
         </button>
         <div className="aula-andamento">
@@ -875,7 +859,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       <div className="aula-miolo" key={`${passo}-${rodadaDeOpcoes}`} ref={refDoMiolo} data-folga={folga || undefined} data-voltando={etapaVista.voltando || undefined}>
         {passo > 0 && !revisao && (
           // Fita: a ação de texto comum (tinta, sublinhado de 2 px); a classe só põe no lugar.
-          <Botao variante="texto" className="aula-voltar-etapa" disabled={ocupado}
+          <Botao variante="texto" className="aula-voltar-etapa" disabled={ocupado || (ensinando && envioEnsino?.ocupado)}
             onClick={() => { voltandoEtapa.current = true; setPasso((atual) => Math.max(0, atual - 1)); }}>
             <Icone nome="seta" />{t.etapaAnterior}
           </Botao>
@@ -990,9 +974,10 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       )}
       {etapa.tipo === 'ensino' && (
         <ApoioDaLicao key="ensino" licao={licao} avaliacao={null} ensinoDireto rascunhoEnsino={rascunhoEnsino} aoMudarRascunhoEnsino={setRascunhoEnsino}
-          aoEnsinar={() => setEnsinou(true)} aoDesconectar={aoDesconectar} />
+          recuperarEnsino={ensinou} aoMudarEnvioEnsino={setEnvioEnsino} aoEnsinar={() => setEnsinou(true)} aoDesconectar={aoDesconectar} />
       )}
-      <footer className="aula-rodape" data-retorno={retorno} data-compacto={compacto || undefined} data-resolva={etapa.tipo === 'exemplo' && resolva.ativo ? '' : undefined}>
+      <footer className="aula-rodape" data-retorno={retorno} data-compacto={compacto || undefined} ref={rodapeRef}
+        data-ensino={ensinando || undefined} data-resolva={etapa.tipo === 'exemplo' && resolva.ativo ? '' : undefined}>
         {temAbaixo && (
           <button type="button" className="aula-mais-abaixo" onClick={lerMais}><Icone nome="seta" />{t.maisAbaixo}</button>
         )}

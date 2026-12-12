@@ -90,11 +90,13 @@ test('web: a ponte, o material, a proposta, o Explique, a transcrição, a confe
   assert.match(ler('src/app/ponte-reforco.tsx'), /\{!ponte \? \(erro \? <p role="status">\{erro\}<\/p> : <EsperaViva motivo="ponte" \/>\) : <>/);
   const estudio = ler('src/app/estudio.tsx');
   assert.match(estudio, /motivoDaEspera: MotivoDaEspera \| null = lendo \? 'material' : null/);
-  assert.match(estudio, /\}, false, 'proposta', true\)/);
+  assert.match(estudio, /\{propostaAtiva && <EsperaViva motivo="proposta" compacta \/>\}/);
   assert.match(estudio, /\}, 'transcricao'\);/);
   assert.match(estudio, /criarPonte\(licao\.id\)\), 'ponte'\);/);
   assert.match(estudio, /\}, 'correcao'\);/);
-  assert.equal((estudio.match(/\}, 'ensino'\)/g) ?? []).length, 2, 'as duas formas de enviar a explicação (texto e voz)');
+  assert.match(estudio, /enviarExplicacao\(preparada\);/, 'a voz usa a mesma ação de envio do texto');
+  assert.match(estudio, /if \(!envioDesativado && envioVisivel\) enviarExplicacao\(texto\.trim\(\)\);/);
+  assert.match(estudio, /function enviarExplicacao\(explicacao: string\) \{[\s\S]*?\}, 'ensino'\)/);
   assert.match(estudio, /\{ocupado && \(motivo === 'ensino' \|\| motivo === 'transcricao'\) && <EsperaViva key=\{motivo\} motivo=\{motivo\} compacta \/>\}/);
   assert.match(ler('src/app/diagnostico.tsx'), /\{ocupado && <EsperaViva motivo="diagnostico" compacta \/>\}/);
   // Os botões que esperam a resposta do servidor afundam e giram.

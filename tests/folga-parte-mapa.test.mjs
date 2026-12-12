@@ -4,11 +4,26 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { folgaDaLegenda } from '../packages/contratos/src/fita-letreiro.ts';
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
 const SOBREPOSICAO_COM_84 = 17;
 const VAO_MINIMO = 12;
 const folgaMinima = 84 + SOBREPOSICAO_COM_84 + VAO_MINIMO;
+
+test('as legendas crescem pelos dois lados sem invadir a lição vizinha, mesmo com texto ampliado', () => {
+  assert.equal(folgaDaLegenda(60, false), 0);
+  assert.equal(folgaDaLegenda(140, true), 0);
+  // Distância entre centros no mapa compacto, com a etiqueta da lição atual em qualquer lado.
+  for (const [atual, proxima, passo] of [[false, false, 116], [false, true, 137], [true, false, 137]]) {
+    for (const altura of [60, 140, 223, 518]) {
+      for (const outra of [60, 140, 223, 518]) {
+        const distancia = passo + folgaDaLegenda(altura, atual) + folgaDaLegenda(outra, proxima);
+        assert.ok(distancia - (altura + outra) / 2 >= VAO_MINIMO);
+      }
+    }
+  }
+});
 
 test('web: a atual no fim de uma parte reserva folga para a etiqueta de três linhas', () => {
   const regra = /\.caminho-no\[data-fim-trecho\]\[data-estado='atual'\] \{ padding-bottom: (\d+)px !important; \}/.exec(ler('src/app/fita-trilha.css'));

@@ -30,20 +30,6 @@ div.cn-pagina {
   font-family: var(--mono); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
 }
 
-/* ---------- Cabeçalho: a cápsula vira bilhete; a parada da vez acende em ouro, como a aba do app ---------- */
-.cn-pagina .cn-cabecalho[data-rolou] .cn-capsula { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); }
-.cn-pagina .cn-trilha__parada a { border: 2px solid transparent; border-radius: 10px; color: var(--tinta2); font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.cn-pagina .cn-trilha__no, .cn-pagina .cn-trilha__parada[data-estado] .cn-trilha__no { width: 12px; height: 12px; border: 2px solid var(--tinta); background: var(--fundo); box-shadow: none; }
-.cn-pagina .cn-trilha__parada[data-estado='feito'] .cn-trilha__no { background: var(--tinta); }
-.cn-pagina .cn-trilha__parada[data-estado='atual'] a { border-color: var(--tinta); background: var(--marca); color: var(--tinta); }
-@media (hover: hover) { .cn-pagina .cn-trilha__parada:not([data-estado='atual']) a:hover { background: var(--lavanda); color: var(--tinta); } }
-.cn-pagina .cn-trilha__barra { background: var(--lavanda); }
-/* A ação de texto da Fita: tinta sublinhada (2 px); com ponteiro, a marca-texto passa por baixo das letras. */
-.cn-pagina .cn-cabecalho .cn-entrar.botao--texto { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@media (hover: hover) {
-  .cn-pagina .cn-cabecalho .cn-entrar.botao--texto:hover { text-decoration-color: var(--marca); text-decoration-thickness: 0.45em; text-underline-offset: -0.28em; text-decoration-skip-ink: none; }
-}
-
 /* ---------- Botões: contorno de 2 e degrau de 4 na tinta; no toque, a face desce 3 e sobra 1 ---------- */
 .cn-pagina .botao.cn-botao-principal { border-radius: 16px; box-shadow: 0 4px 0 var(--labio); }
 .cn-pagina .botao.cn-botao-principal:active:not(:disabled) { box-shadow: 0 1px 0 var(--labio); transform: translateY(3px); }
@@ -58,11 +44,8 @@ div.cn-pagina {
 .cn-pagina .cn-heroi__frase:last-child { padding-inline: 0.08em; margin-inline: -0.08em; color: var(--tinta); background: linear-gradient(var(--marca), var(--marca)) no-repeat 0 88% / 100% 34%; }
 .cn-pagina .cn-heroi__frase:last-child::after { content: none; }
 .cn-pagina .cn-heroi__subtitulo { color: var(--tinta2); }
-.cn-pagina .cn-heroi__stu::after, .cn-pagina .cn-ensinar__stu::after, .cn-pagina .cn-chegada__stu::after { content: none; }
+.cn-pagina .cn-ensinar__stu::after, .cn-pagina .cn-chegada__stu::after { content: none; }
 .cn-pagina .cn-fala { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
-.cn-pagina .cn-entrada { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); color: var(--tinta); }
-.cn-pagina .cn-entrada .cn-entrada__icone, .cn-pagina .cn-entrada:nth-child(n) .cn-entrada__icone { background: var(--lavanda); color: var(--tinta); }
-.cn-pagina .cn-entrada:nth-child(1) .cn-entrada__icone { background: var(--marca); }
 .cn-pagina .cn-comecar { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
 .cn-pagina .cn-comecar__selo { padding: 5px 9px; border: 2px solid var(--tinta); border-radius: 9px; background: var(--marca); color: var(--tinta); font-size: 0.6875rem; }
 .cn-pagina .cn-comecar .cn-icone { color: var(--tinta); }
@@ -234,7 +217,6 @@ div.cn-pagina {
   .cn-adesiva { height: 42px; font-size: 0.75rem; }
   .cn-adesiva[data-cor='amarela'] { top: 26px; transform: rotate(4deg); }
   .cn-adesiva[data-cor='azul'] { top: 46px; transform: rotate(-6deg); }
-  .cn-pagina .cn-trilha__barra { background: var(--lavanda); }
 }
 /* Celular deitado: o alto continua compacto, com as fitas mais perto do convite. */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {

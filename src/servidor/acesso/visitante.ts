@@ -18,9 +18,8 @@ function inteiroPositivo(valor: string | undefined, padrao: number): number {
   return Number.isInteger(n) && n > 0 ? n : padrao;
 }
 
-export function visitanteAtivo() {
-  return process.env.STUDOO_VISITANTE === "1";
-}
+export { visitanteAtivo } from "./visitante-ativo";
+export { enderecoRede } from "./rede";
 
 export function ehEmailVisitante(email: string) {
   return email.startsWith(PREFIXO_EMAIL_VISITANTE) && email.endsWith(DOMINIO_EMAIL_VISITANTE);
@@ -33,13 +32,6 @@ export function timestampEmailVisitante(email: string): number | null {
   if (traco <= inicio) return null;
   const valor = Number(email.slice(inicio, traco));
   return Number.isFinite(valor) && valor > 0 ? valor : null;
-}
-
-export function enderecoRede(request: Request): string {
-  if (process.env.STUDOO_PROXY_HTTPS !== "1") return "loopback";
-  const encaminhado = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const real = request.headers.get("x-real-ip")?.trim();
-  return encaminhado || real || "desconhecido";
 }
 
 type ResultadoVisitante =

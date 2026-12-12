@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { LIMITES_GERACAO } from '@studoo/contratos';
 import { clienteStudooWeb as cliente } from '../contratos/cliente-web';
 import { mensagens } from '../mensagens/pt-BR';
@@ -9,7 +9,7 @@ import './pedido.css';
 import { pedirAceiteIa } from './aceite-ia';
 import { MaterialParaTrilha } from './estudio';
 import { DiagnosticoDoPedido } from './diagnostico';
-import type { PropostaPlano, RascunhoDiagnostico } from '@studoo/contratos';
+import type { MaterialEstudo, PropostaPlano, RascunhoDiagnostico } from '@studoo/contratos';
 
 type Tema = (typeof mensagens.pedido.temas)[number];
 export type IdTema = Tema['id'];
@@ -36,6 +36,11 @@ function iconeDoExemplo(tema: Tema, exemplo: string): NomeDesenho {
 
 const todosOsExemplos = Array.from(new Set(mensagens.pedido.temas.flatMap((tema) => tema.exemplos as readonly string[])));
 
+export function deveAcionarAtalhoDoPedido(evento: Pick<KeyboardEvent, 'defaultPrevented' | 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat' | 'nativeEvent'>) {
+  return !evento.defaultPrevented && evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)
+    && !evento.altKey && !evento.shiftKey && !evento.repeat && !evento.nativeEvent.isComposing && evento.nativeEvent.keyCode !== 229;
+}
+
 /** Na volta inerte, o navegador entrega o toque ao trilho. Aciona a ideia na mesma posição da primeira volta. */
 function tocarVoltaDaFita(evento: MouseEvent<HTMLDivElement>) {
   const trilho = evento.currentTarget;
@@ -57,7 +62,7 @@ function tocarVoltaDaFita(evento: MouseEvent<HTMLDivElement>) {
  * "Surpreenda-me" sorteia uma. Tocar numa ideia preenche o campo, e a pessoa ainda pode ajustar o texto.
  */
 export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos, visitante, criarConta, areaInicial, aoMudar, anunciar, gerar, repetirGeracao, verPlanos, comoFunciona,
-  focarCampo = false, porLink, aoDesconectar, rascunho, ofertaRascunho, aoRascunho, modoInicial = 'ideia' }: {
+  focarCampo = false, porLink, aoDesconectar, rascunho, ofertaRascunho, aoRascunho, modoInicial = 'ideia', material, aoMudarMaterial }: {
   /** Onboarding com material abre diretamente o envio real, sem pedir de novo o mesmo objetivo. */
   modoInicial?: 'ideia' | 'material';
   /** "Adicionar por link" (spec 09, com a flag de compartilhar): logo antes de "Ver como funciona". */
@@ -69,6 +74,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   ofertaRascunho?: ReactNode;
   aoRascunho?: (id: string, encerrar?: boolean) => void;
   onProposta: (p: PropostaPlano) => void;
+  material: MaterialEstudo | null;
+  aoMudarMaterial: (material: MaterialEstudo | null) => void;
   objetivo: string;
   /** Área que abre primeiro, como a escolhida no fim da apresentação; sem ela, Populares. */
   areaInicial?: IdTema;
@@ -140,7 +147,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   const tema = mensagens.pedido.temas.find((item) => item.id === (areaInicial ?? 'populares')) ?? mensagens.pedido.temas[0];
   const mostrarCurto = curto && texto.length < LIMITES_GERACAO.objetivoMin;
   const mostrarContador = objetivo.length >= LIMITES_GERACAO.objetivoMax - 100;
-  const descricao = [mostrarCurto && 'objetivo-erro', 'objetivo-dica', 'objetivo-privacidade', mostrarContador && 'objetivo-contador']
+  const descricao = [mostrarCurto && 'objetivo-erro', 'objetivo-dica', 'objetivo-privacidade', 'objetivo-atalho', mostrarContador && 'objetivo-contador']
     .filter(Boolean).join(' ');
   const demoCheia = visitante && falha === 'limite_geracoes';
   const codigoErro = recusado ? 'conteudo_nocivo' : falha;
@@ -157,7 +164,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   }
 
   function tentar() {
-    if (ocupado || !texto) return;
+    if (ocupado || diagnosticoAberto || modo !== 'ideia' || !texto) return;
     if (texto.length < LIMITES_GERACAO.objetivoMin) {
       setCurto(true);
       campo.current?.focus();
@@ -169,6 +176,12 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    tentar();
+  }
+
+  function atalhoDoCampo(evento: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!deveAcionarAtalhoDoPedido(evento)) return;
     evento.preventDefault();
     tentar();
   }
@@ -252,7 +265,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
         </EstadoErro>
       )}
       <div hidden={modo !== 'material'} className="pedido-material">
-        <MaterialParaTrilha objetivo={objetivo} onProposta={onProposta} mostrarCabeca={false} aoDesconectar={aoDesconectar}
+        <MaterialParaTrilha objetivo={objetivo} aoMudarObjetivo={mudarTema} material={material} aoMudarMaterial={aoMudarMaterial}
+          onProposta={onProposta} mostrarCabeca={false} aoDesconectar={aoDesconectar}
           aoMudarLeitura={setLendoMaterial} ativo={modo === 'material'} />
       </div>
       <form hidden={modo !== 'ideia'} className="formulario pedido-formulario" method="post" noValidate onSubmit={enviar}>
@@ -266,16 +280,18 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
               <textarea ref={campo} id="objetivo" name="objetivo" rows={2} maxLength={LIMITES_GERACAO.objetivoMax} required
                 value={objetivo} disabled={ocupado} aria-invalid={mostrarCurto || undefined} aria-describedby={descricao}
                 placeholder={mensagens.inicio.exemplo} data-brilho={brilho ? (brilho % 2 ? 'a' : 'b') : undefined}
-                onChange={evento => mudarTema(evento.target.value)} />
+                onChange={evento => mudarTema(evento.target.value)} onKeyDown={atalhoDoCampo} />
             </div>
             {mostrarCurto && <p className="campo-erro" id="objetivo-erro">{mensagens.pedido.curto(LIMITES_GERACAO.objetivoMin)}</p>}
             <small id="objetivo-dica" className="somente-leitor">{mensagens.inicio.ajuda}</small>
             <small id="objetivo-privacidade" className="somente-leitor">{mensagens.pedido.privacidade}</small>
+            <small id="objetivo-atalho" className="pedido-atalho">{mensagens.pedido.atalho}</small>
             {mostrarContador && <small id="objetivo-contador">{mensagens.pedido.contador(objetivo.length, LIMITES_GERACAO.objetivoMax)}</small>}
           </div>
           <div className="picote" aria-hidden="true" />
           {alternar}
         </div>
+        <Botao type="submit" className="pedido-criar" aria-keyshortcuts="Control+Enter Meta+Enter" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
         {/* Fita: as ideias são fitas adesivas que rolam como letreiro (a amarela por cima, com o Stu em pé nela) e param no toque.
             A segunda volta do letreiro é só a continuação visual: fora do leitor de tela e do Tab, mas tocável. */}
         <div className="pedido-ideias" role="group" aria-label={mensagens.pedido.sugestoes}>
@@ -301,8 +317,6 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           ))}
           <div className="pedido-fitas__stu" aria-hidden="true">{stu}</div>
         </div>
-        {/* Protótipo s1-b: as fitas entre o ingresso e "Montar minha trilha". O DOM segue a ordem visual, então o Tab também. */}
-        <Botao type="submit" className="pedido-criar" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
       </form>
       {modo === 'material' && alternar}
       {/* Fita: o rodapé vira "Outros caminhos" (olho mono, bilhetes-faixa e o link discreto em fita-pedido.css). As saídas seguem

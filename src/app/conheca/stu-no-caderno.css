@@ -1,0 +1,117 @@
+@font-face {
+  font-family: 'Caveat Studoo';
+  src: url('/marca/caveat-latim.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+.cn-stu-caderno {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 520px);
+  margin-block: 12px 38px;
+}
+.cn-stu-caderno::before {
+  content: '';
+  position: absolute;
+  inset: -7%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#5589e718 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(90deg, #5589e718 1px, transparent 1px) 0 0 / 42px 42px,
+    radial-gradient(ellipse, #e2ecff 15%, #f2f6ff 70%);
+  mask-image: radial-gradient(ellipse at 52% 50%, #000 38%, transparent 75%);
+}
+.cn-stu-caderno__imagem {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 23px 17px rgb(38 67 162 / 0.14));
+}
+.cn-stu-caderno__rabiscos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #90adff;
+}
+.cn-stu-caderno__ola {
+  position: absolute;
+  z-index: 1;
+  top: 1.5%;
+  left: 2%;
+  color: #365fcb;
+  font: 700 clamp(1.08rem, 2.2vw, 1.9rem)/1.1 'Caveat Studoo', cursive;
+  white-space: nowrap;
+  transform: rotate(-9deg);
+}
+
+@media (max-width: 739px) {
+  .cn-stu-caderno { width: min(92%, 420px); margin-block: 26px 52px; }
+  .cn-stu-caderno__ola { font-size: clamp(1rem, 4.7vw, 1.42rem); }
+}
+
+/* Os selos acompanham a ilustração, com espaço para a saudação e o rosto do Stu. */
+.cn-entradas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.cn-entrada {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 7px;
+  border: 2px solid var(--tinta);
+  border-radius: 17px;
+  background: var(--fundo);
+  box-shadow: 0 3px 0 var(--tinta);
+  color: var(--tinta);
+  font: 800 clamp(0.8rem, 1.1vw, 0.96rem)/1.2 Nunito, sans-serif;
+  white-space: nowrap;
+}
+.cn-entrada__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--lavanda);
+}
+.cn-entrada:nth-child(1) { top: -3%; right: -8%; rotate: 5deg; }
+.cn-entrada:nth-child(1) .cn-entrada__icone { background: var(--marca); }
+.cn-entrada:nth-child(2) { top: 49%; left: -21%; rotate: -5deg; }
+.cn-entrada:nth-child(3) { top: 93%; right: -4%; rotate: 4deg; }
+
+@media (max-width: 1039px) {
+  .cn-entrada:nth-child(1) { top: -22px; right: -3%; }
+  .cn-entrada:nth-child(2) { top: 99%; left: -3%; }
+  .cn-entrada:nth-child(3) { top: 93%; right: -3%; }
+}
+@media (max-width: 739px) {
+  .cn-entrada {
+    gap: 6px;
+    padding: 4px 8px 4px 4px;
+    border-radius: 12px;
+    font-size: clamp(0.69rem, 2.9vw, 0.8rem);
+  }
+  .cn-entrada__icone { width: 24px; height: 24px; border-radius: 7px; }
+  .cn-entrada__icone .cn-icone { width: 16px; height: 16px; }
+  .cn-entrada:nth-child(1) { top: -18px; }
+  .cn-entrada:nth-child(3) { top: 94%; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (max-width: 739px) {
+  .cn-stu-caderno { margin-block-start: 60px; }
+  .cn-stu-caderno__ola { left: 0; font-size: 1.05rem; }
+  .cn-entrada { font-size: 0.75rem; white-space: normal; }
+  .cn-entrada:nth-child(1) { top: -59px; right: -6%; }
+  .cn-entrada:nth-child(2) { left: -10%; max-width: 108px; }
+  .cn-entrada:nth-child(3) { right: -8%; max-width: 98px; }
+}

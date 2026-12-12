@@ -2,9 +2,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cookies, headers } from 'next/headers';
 import { nomeCookieSessao, origemStudoo } from '@/servidor/acesso/origem';
-import { usuarioDaSessao } from '@/servidor/acesso/sessao';
-import { ehEmailVisitante, enderecoRede } from '@/servidor/acesso/visitante';
-import { banco } from '@/servidor/banco/cliente';
 import { Logo } from '../ui';
 import './compartilhar.css';
 import './perfil.css';
@@ -20,22 +17,27 @@ export function PaginaPublica({ children }: { children: ReactNode }) {
   );
 }
 
-/** A sessão da web, se houver (as páginas públicas funcionam sem ela). */
+// O Next também inclui esta moldura pela página 404. Só carregamos o banco ao consultar uma sessão.
 export async function usuarioDaPagina(): Promise<string | null> {
   const token = (await cookies()).get(nomeCookieSessao())?.value;
-  return token ? usuarioDaSessao(token, 'WEB') : null;
+  if (!token) return null;
+  const { usuarioDaSessao } = await import('@/servidor/acesso/sessao');
+  return usuarioDaSessao(token, 'WEB');
 }
 
 /** Sessão da página com indicação de visitante (evita consultar duas vezes onde precisa diferenciar visitante). */
 export async function sessaoDaPagina(): Promise<{ usuarioId: string; visitante: boolean } | null> {
   const usuarioId = await usuarioDaPagina();
   if (!usuarioId) return null;
+  const { banco } = await import('@/servidor/banco/cliente');
+  const { ehEmailVisitante } = await import('@/servidor/acesso/visitante');
   const usuario = await banco.usuario.findUnique({ where: { id: usuarioId }, select: { email: true } });
   return { usuarioId, visitante: Boolean(usuario && ehEmailVisitante(usuario.email)) };
 }
 
 /** O endereço de rede da página, do mesmo jeito que nas rotas da API (para o limite das rotas públicas). */
 export async function redeDaPagina(): Promise<string> {
+  const { enderecoRede } = await import('@/servidor/acesso/visitante');
   return enderecoRede(new Request('http://studoo.local/', { headers: await headers() }));
 }
 

@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { ehHostDaApresentacao, ORIGEM_APRESENTACAO, ORIGEM_APP_STUDOO } from '@/enderecos-publicos';
 import { nomeCookieSessao } from '@/servidor/acesso/origem';
+import { visitanteAtivo } from '@/servidor/acesso/visitante-ativo';
 import { Desenho } from '../../ui/mundo';
 import { SemMusica } from './ilhas/sem-musica';
 import { detectarAparelho, type Aparelho } from './aparelho';
@@ -11,7 +12,7 @@ import { Celular, CapturaDaTela, JanelaDoNavegador, TAMANHOS } from './celular';
 import { Enfeite, Fala, FitasAdesivas, LinkDaCaptura, Marco, NoApp, Onda, Regiao, StuGrande } from './cenario';
 import { CAPTURAS } from './imagens.gerado';
 import { telasDoHeroi } from './heroi';
-import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCamera, IconeCelular, IconeFala, IconeFolha, IconeLampada, IconePonte, IconeTrofeu } from './icones';
+import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCelular, IconeFala, IconePonte, IconeTrofeu } from './icones';
 import { LogoDaPagina } from './ilhas/logo';
 import { AcoesDeInstalar, SecaoInstalar } from './ilhas/instalar';
 import { Fichas } from './ilhas/fichas';
@@ -29,15 +30,16 @@ import { linksDoSite, tamanhoDoApk, type LinksDoSite } from './links';
 import { origemPublica } from './origem-publica';
 import { jsonLdDoStudoo, REPOSITORIO_PUBLICO } from './dados-estruturados';
 import { svgDoQr } from './qr';
+import { StuNoCaderno } from './stu-no-caderno';
 import { linhasDoTitulo, textos } from './textos';
 import './conheca.css';
 // A pele Fita vem depois da folha da página: só troca cor, contorno, sombra e letra (docs/ui/DIRECAO-FITA.md).
 import './conheca-fita.css';
+import './cabecalho.css';
+import './stu-no-caderno.css';
 
 /** O ícone do marco de cada parada, na ordem de `textos.paradas`. */
 const ICONES_DAS_PARADAS: readonly ReactNode[] = [<IconeCaderno key="caderno" />, <IconePonte key="ponte" />, <IconeFala key="fala" />, <IconeBussola key="bussola" />, <IconeCelular key="celular" />];
-/** O ícone de cada entrada do Studoo nas fichas do alto (foto, documento e só o assunto), na ordem de `textos.heroi.entradas`. */
-const ICONES_DAS_ENTRADAS: readonly ReactNode[] = [<IconeCamera key="foto" />, <IconeFolha key="documento" />, <IconeLampada key="assunto" />];
 
 const [PARADA_MATERIAL, PARADA_PONTE, PARADA_ENSINAR, PARADA_ASSUNTOS, PARADA_BAIXAR] = textos.paradas;
 const TOTAL_DE_PARADAS = textos.paradas.length;
@@ -87,12 +89,12 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
       <a className="pular" href="#conteudo">{textos.pular}</a>
       <header className="cn-cabecalho">
         <div className="cn-capsula">
-          <LogoDaPagina />
+          <a href="#conteudo" className="cn-inicio"><LogoDaPagina /></a>
           <Trilha />
           <div className="cn-cabecalho__acoes" data-convite={experimentarNoCabecalho ? 'experimentar' : undefined}>
-            <Link className={comSessao ? 'botao botao--primario cn-entrar cn-entrar--abrir' : 'botao botao--texto cn-entrar'} href={entrar.href}>{entrar.rotulo}</Link>
+            <Link className={comSessao ? 'botao botao--primario cn-entrar cn-entrar--abrir' : 'botao botao--texto cn-entrar'} href={entrar.href} prefetch={false}>{entrar.rotulo}</Link>
             {!comSessao && (experimentarNoCabecalho
-              ? <BotaoVisitante ativo={visitante} comSessao={comSessao} variante="primario" className="cn-capsula__convite" rotuloCurto={textos.visitanteCurto} />
+              ? <BotaoVisitante ativo={visitante} comSessao={comSessao} variante="primario" rotulo={textos.cabecalho.comecar} className="cn-capsula__convite" rotuloCurto={textos.visitanteCurto} />
               : <a className="botao botao--primario cn-capsula__convite" href="#baixar">{textos.cabecalho.instalar}</a>)}
           </div>
         </div>
@@ -116,15 +118,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
               <AcoesDeInstalar {...dados} lugar="heroi" reservarIpad={podeSerIpad} />
             </div>
             <div className="cn-heroi__palco">
-              <ul className="cn-entradas" aria-hidden="true">
-                {textos.heroi.entradas.map((entrada, indice) => <li key={entrada} className="cn-entrada"><span className="cn-entrada__icone">{ICONES_DAS_ENTRADAS[indice]}</span>{entrada}</li>)}
-              </ul>
-              <div className="cn-heroi__figura">
-                <Fala className="cn-heroi__ola">{textos.heroi.ola}</Fala>
-                <span className="cn-heroi__stu" aria-hidden="true">
-                  <StuGrande nome="stu-acolhida" tamanhos="(min-width: 1040px) 360px, (min-width: 740px) 290px, 210px" prioridade />
-                </span>
-              </div>
+              <StuNoCaderno />
             </div>
           </div>
           <div className="cn-heroi__chao" aria-hidden="true">
@@ -318,8 +312,6 @@ export async function PaginaDeApresentacao({ naRaiz = false }: { naRaiz?: boolea
   const biscoitos = await cookies();
   const agente = cabecalhos.get('user-agent') ?? '';
   const dominioProprio = ehHostDaApresentacao(cabecalhos.get('host'));
-  // O módulo do visitante abre o cliente do banco ao ser importado: aqui, só na hora do pedido, a página (e o teste dela) não depende do banco.
-  const { visitanteAtivo } = await import('@/servidor/acesso/visitante');
   return (
     <PaginaVista
       aparelho={detectarAparelho(agente)}

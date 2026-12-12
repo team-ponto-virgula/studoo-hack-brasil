@@ -77,15 +77,23 @@ test('no celular: sem faixa até 860 px de altura (120 px acima), título 28/34,
   assert.match(bloco, /\.entrada-cabecalho \.acesso-link \{ min-height: 44px; \}/);
 });
 
+test('#321: o login desktop baixo reduz o espaço acima dos campos e mantém a ação no formulário', () => {
+  const fita = readFileSync(join(raiz, 'src/app/fita-contas.css'), 'utf8');
+  const compacto = fita.slice(fita.indexOf('@media (min-width: 1024px) and (max-height: 920px)'));
+  assert.match(entrada, /className="entrada entrada--login"/);
+  assert.match(compacto, /\.entrada--login \.entrada-conteudo \{ padding-block: 20px;/);
+  assert.match(compacto, /\.entrada--login \.entrada-forma \.formulario \{ margin-top: 12px; padding-block-start: 14px; gap: 12px;/);
+  assert.match(entrada, /id="senha"[\s\S]*?<div className="entrada-entrar">\s*<Botao type="submit" variante=\{visitanteDisponivel \? 'secundario' : 'primario'\}/);
+});
+
 // Fita (docs/ui/DIRECAO-FITA.md §3, 28/11): a fileira rolável de ideias virou duas fitas adesivas que rolam como letreiro e
 // param no toque (src/app/fita-pedido.css); com movimento reduzido, a fita para e rola com o dedo. Cada ideia segue um botão de 44.
-// Revisão da Garça (28/11): a ordem vem do HTML renderizado, não da posição no fonte. Regra do Miguel (28/11, protótipo primeiro):
-// volta o s1-b, com as fitas entre o ingresso e "Montar minha trilha"; o DOM segue a ordem visual, então o Tab vai do campo à
-// "Tenho um material" (canhoto), às ideias e por fim à ação principal. A segunda volta do letreiro fica fora do Tab e do leitor.
+// #321: a ação vem antes das fitas tanto no layout quanto no HTML. A segunda volta fica fora do Tab e do leitor.
 test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me fecha a fita azul', async () => {
   const { Pedido } = await import('../src/app/pedido.tsx');
   const html = renderToStaticMarkup(createElement(Pedido, {
     onProposta: () => {}, objetivo: '', ocupado: false, aviso: null, falha: null, temPlanos: false, aoMudar: () => {}, anunciar: () => {},
+    material: null, aoMudarMaterial: () => {},
     gerar: () => {}, verPlanos: () => {}, comoFunciona: () => {},
   }));
   const formulario = html.slice(html.indexOf('<form'), html.indexOf('</form>'));
@@ -94,8 +102,8 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
     .map(([, tag, atributos]) => tag === 'textarea' ? 'campo' : (atributos.match(/class="([^"]*)"/)?.[1] ?? ''));
   assert.equal(controles[0], 'campo');
   assert.match(controles[1], /pedido-alternar/);
-  assert.match(controles.at(-1), /pedido-criar/, 'a ação principal depois das fitas, como na tela');
-  const ideias = controles.slice(2, -1);
+  assert.match(controles[2], /pedido-criar/, 'a ação principal vem antes das fitas');
+  const ideias = controles.slice(3);
   assert.ok(ideias.length >= 3 && ideias.every((classe) => /pedido-ideia/.test(classe)), 'depois, só as ideias');
   assert.match(ideias.at(-1), /pedido-ideia--surpresa/, 'Surpreenda-me fecha a fita azul');
   assert.equal((formulario.match(/class="pedido-fita__volta" aria-hidden="true" inert=""/g) ?? []).length, 2, 'a cópia inteira é inerte e fica fora da leitura e do foco');
@@ -107,4 +115,25 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
   assert.match(estilo, /\.pedido-ideias:has\(:focus-visible\)[\s\S]*?\.pedido-fita__volta\s*\{[^}]*flex-wrap: wrap/);
   assert.match(estilo, /prefers-reduced-motion: reduce\) \{[^@]*\.pedido-fita \{ overflow-x: auto;/);
   assert.match(estilo, /\.pedido-ideia \{[^}]*min-height: 44px/);
+  assert.match(estilo, /\.pedido-criar \{ width: 100%; min-height: 56px;/);
+  const app = readFileSync(join(raiz, 'apps/mobile/src/estudo.tsx'), 'utf8');
+  assert.match(app, /testID="gerar-trilha"[\s\S]*?<FitasDeIdeias/);
+  assert.match(app, /criar: \{ minHeight: 56 \}/);
+  assert.match(formulario, /aria-describedby="[^"]*objetivo-atalho/);
+  assert.match(formulario, /aria-keyshortcuts="Control\+Enter Meta\+Enter"/);
+});
+
+test('#321: o atalho de assunto aceita Ctrl ou Cmd com Enter e ignora composição, repetição e outras teclas', async () => {
+  const { deveAcionarAtalhoDoPedido } = await import('../src/app/pedido.tsx');
+  const tecla = { key: 'Enter', ctrlKey: false, metaKey: false, nativeEvent: { isComposing: false, keyCode: 13 } };
+  assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, ctrlKey: true }), true);
+  assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, metaKey: true }), true);
+  assert.equal(deveAcionarAtalhoDoPedido(tecla), false);
+  for (const outro of [{ repeat: true }, { shiftKey: true }, { altKey: true }, { key: 'Tab' }, { defaultPrevented: true },
+    { nativeEvent: { ...tecla.nativeEvent, isComposing: true } }, { nativeEvent: { ...tecla.nativeEvent, keyCode: 229 } }]) {
+    assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, ctrlKey: true, ...outro }), false);
+  }
+  const fonte = readFileSync(join(raiz, 'src/app/pedido.tsx'), 'utf8');
+  assert.match(fonte, /<textarea ref=\{campo\} id="objetivo"[^>]*onChange=\{evento => mudarTema\(evento\.target\.value\)\} onKeyDown=\{atalhoDoCampo\}/);
+  assert.match(fonte, /function tentar\(\) \{\s*if \(ocupado \|\| diagnosticoAberto \|\| modo !== 'ideia' \|\| !texto\) return;/);
 });

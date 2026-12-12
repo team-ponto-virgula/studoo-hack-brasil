@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -19,6 +19,7 @@ import {
   falarTextoComFormulas,
   ErroStudoo,
   LIMITES_ESTUDIO,
+  LIMITES_GERACAO,
   estadoInicialVozAoVivo,
   prepararExplicacaoParaAvaliacao,
   type ApoioEstudo,
@@ -96,12 +97,14 @@ export async function arquivo(uri: string, nome: string, tipo: string) {
 export function MaterialParaTrilha({
   cliente,
   objetivo,
+  aoMudarObjetivo,
   material,
   aoMudarMaterial,
   ativo,
   editarTema,
   pedidoRecusado,
   onProposta,
+  aoDesconectar,
   ia,
   mostrarCabeca = true,
   aoEsperar,
@@ -110,12 +113,14 @@ export function MaterialParaTrilha({
 }: {
   cliente: ClienteEstudio;
   objetivo: string;
+  aoMudarObjetivo: (objetivo: string) => void;
   material: MaterialEstudo | null;
   aoMudarMaterial: (material: MaterialEstudo | null) => void;
   ativo: boolean;
   editarTema: () => void;
   pedidoRecusado: boolean;
   onProposta: (p: PropostaPlano) => void;
+  aoDesconectar: () => void;
   /** Espera de mais de 1 s começou (true) ou acabou (false): quem mostra o Stu da tela o deixa concentrado (spec 13). */
   aoEsperar?: (longa: boolean) => void;
   /** Provedor de IA do servidor (configuracaoAcesso): o aviso de privacidade diz quem lê o material. */
@@ -136,9 +141,14 @@ export function MaterialParaTrilha({
   const [motivo, setMotivo] = useState<MotivoDaEspera | null>(null);
   const emExecucao = useRef(false);
   const [erro, setErro] = useState<{ texto: string; codigo?: string; aoPropor?: boolean } | null>(null);
-  const objetivoDoMaterial = objetivo.trim() || m.objetivo;
-  const pedidoAtual = useRef({ objetivoDoMaterial, ativo });
-  pedidoAtual.current = { objetivoDoMaterial, ativo };
+  const pedido = useMemo(() => ({ ativo, objetivo: objetivo.trim() || m.objetivo, material }), [ativo, objetivo, material]);
+  const emProposta = useRef<typeof pedido | null>(null);
+  const pedidoAtual = useRef(pedido);
+  pedidoAtual.current = pedido;
+  const [propondo, setPropondo] = useState<typeof pedido | null>(null);
+  const propostaAtiva = propondo === pedido;
+  const mudarMaterial = useRef(aoMudarMaterial);
+  mudarMaterial.current = aoMudarMaterial;
   const recusado = pedidoRecusado || (erro?.codigo === 'conteudo_nocivo' && Boolean(material));
   const [detalhes, setDetalhes] = useState(false);
   const vivo = useRef(true);
@@ -148,32 +158,46 @@ export function MaterialParaTrilha({
       vivo.current = false;
     };
   }, []);
-  useEffect(() => { setErro(null); }, [objetivoDoMaterial, material?.id]);
+  useEffect(() => {
+    setErro(anterior => anterior?.aoPropor && anterior.codigo !== 'nao_encontrado' ? null : anterior);
+  }, [objetivo]);
+  useEffect(() => {
+    if (!material) return;
+    const relogio = setTimeout(() => {
+      if (pedidoAtual.current.material !== material) return;
+      mudarMaterial.current(null);
+      setErro({ texto: m.materialIndisponivel, codigo: 'nao_encontrado' });
+    }, Math.max(0, Date.parse(material.expiraEm) - Date.now()));
+    return () => clearTimeout(relogio);
+  }, [material]);
   // Spec 13 (§B4, §E1): a espera de mais de 1 s (ler o material, montar a proposta) é avisada a quem mostra o Stu da tela;
   // menos que isso, só o texto. Um Stu por tela: no pedido, é o do alto que fica concentrado.
   const avisarEspera = useRef(aoEsperar);
   avisarEspera.current = aoEsperar;
   useEffect(() => {
-    if (!ocupado) {
+    if (!ocupado && !propostaAtiva) {
       avisarEspera.current?.(false);
       return;
     }
     const espera = setTimeout(() => avisarEspera.current?.(true), 1000);
     return () => clearTimeout(espera);
-  }, [ocupado]);
-  async function executar(f: () => Promise<void>, aoPropor = false, motivoDaEspera: MotivoDaEspera | null = aoPropor ? 'proposta' : 'material', verificarAceite = aoPropor) {
+  }, [ocupado, propostaAtiva]);
+  async function executar(f: () => Promise<void>, motivoDaEspera: MotivoDaEspera | null = 'material', verificarAceite = false) {
     if (emExecucao.current) return;
     emExecucao.current = true;
     setErro(null);
     try {
       if (verificarAceite) await garantir(true);
-      if (!vivo.current) return;
+      if (!vivo.current || (verificarAceite && pedidoAtual.current !== pedido)) return;
       setOcupado(true);
       setMotivo(motivoDaEspera);
       await f();
     } catch (e) {
-      if (vivo.current && (!aoPropor || pedidoAtual.current.objetivoDoMaterial === objetivoDoMaterial)) {
-        setErro({ texto: erroTexto(e), codigo: e instanceof ErroStudoo ? e.codigo : undefined, aoPropor });
+      if (vivo.current) {
+        if (e instanceof ErroStudoo && e.codigo === 'nao_autenticado') aoDesconectar();
+        else if (motivoDaEspera !== 'material' || pedidoAtual.current === pedido) {
+          setErro({ texto: erroTexto(e), codigo: e instanceof ErroStudoo ? e.codigo : undefined });
+        }
       }
     } finally {
       emExecucao.current = false;
@@ -227,27 +251,52 @@ export function MaterialParaTrilha({
         nome = a.name;
         tipo = a.mimeType ?? '';
       }
-      const novo = await cliente.enviarMaterial(await arquivo(uri, nome, tipo));
-      if (vivo.current) aoMudarMaterial(novo);
-    }, false, 'material', true);
+      const dados = await arquivo(uri, nome, tipo);
+      if (!vivo.current || pedidoAtual.current !== pedido) return;
+      const novo = await cliente.enviarMaterial(dados);
+      if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(novo);
+    }, 'material', true);
   }
-  const gerar = () =>
-    void executar(async () => {
-      if (!material || recusado) return;
-      const p = await cliente.proporMaterial(material.id, objetivoDoMaterial);
-      if (vivo.current && pedidoAtual.current.ativo && pedidoAtual.current.objetivoDoMaterial === objetivoDoMaterial) onProposta(p);
-    }, true);
+  async function gerar() {
+    if (!material || !ativo || recusado || emExecucao.current || emProposta.current === pedido) return;
+    emProposta.current = pedido;
+    setPropondo(pedido);
+    setErro(null);
+    const aindaAtual = () => vivo.current && pedidoAtual.current === pedido;
+    try {
+      await garantir(true);
+      if (!aindaAtual()) return;
+      const proposta = await cliente.proporMaterial(material.id, pedido.objetivo);
+      if (aindaAtual()) onProposta(proposta);
+    } catch (e) {
+      if (!vivo.current) return;
+      const codigo = e instanceof ErroStudoo ? e.codigo : undefined;
+      if (codigo === 'nao_autenticado') aoDesconectar();
+      else if (aindaAtual()) {
+        if (codigo === 'nao_encontrado') {
+          mudarMaterial.current(null);
+          setErro({ texto: m.materialIndisponivel, codigo });
+        } else setErro({ texto: erroTexto(e), codigo, aoPropor: true });
+      }
+    } finally {
+      if (emProposta.current === pedido) {
+        emProposta.current = null;
+        if (vivo.current) setPropondo(null);
+      }
+    }
+  }
   const rotuloCriar = erro?.aoPropor && erro.codigo === 'ia_indisponivel' ? mensagens.tentarNovamente
     : erro?.aoPropor && erro.codigo === 'consentimento_ia' ? mensagens.privacidade.permitirAgora : m.gerar;
-  const botaoCriar = material ? <Botao rotulo={rotuloCriar} testID="criar-trilha-material" peso="900" desativado={ocupado || recusado} acao={gerar} /> : null;
+  const desativarCriar = ocupado || propostaAtiva || recusado;
+  const botaoCriar = material ? <Botao rotulo={rotuloCriar} testID="criar-trilha-material" peso="900" desativado={desativarCriar} acao={gerar} /> : null;
   // A ação presa acompanha o material e o estado de ocupado; sai da tela junto com o cartão (desmontado ou sem material).
   const acaoPresa = useRef(definirAcaoPresa);
   acaoPresa.current = definirAcaoPresa;
   const gerarAgora = useRef(gerar);
   gerarAgora.current = gerar;
   useEffect(() => {
-    acaoPresa.current?.(material ? <Botao rotulo={rotuloCriar} testID="criar-trilha-material" peso="900" desativado={ocupado || recusado} acao={() => gerarAgora.current()} /> : null);
-  }, [material, ocupado, recusado, rotuloCriar]);
+    acaoPresa.current?.(material ? <Botao rotulo={rotuloCriar} testID="criar-trilha-material" peso="900" desativado={desativarCriar} acao={() => void gerarAgora.current()} /> : null);
+  }, [material, desativarCriar, rotuloCriar]);
   useEffect(() => () => acaoPresa.current?.(null), []);
   return (
     <Card bilhete>
@@ -272,6 +321,9 @@ export function MaterialParaTrilha({
       )}
       {/* Antes de ler a configuração do provedor, vale o texto geral de privacidade. */}
       {detalhes && <View><Text style={[estilos.legenda, s.legendaCartao]}>{m.limites}</Text><Text style={[estilos.legenda, s.legendaCartao]}>{ia ? m.privacidadePorProvedor(ia) : m.privacidade}</Text></View>}
+      {(material || erro?.codigo === 'nao_encontrado') && <Campo rotulo={m.objetivoOpcional} testID="objetivo-material" value={objetivo} placeholder={m.objetivo}
+        multiline maxLength={LIMITES_GERACAO.objetivoMax} onChangeText={aoMudarObjetivo} />}
+      {erro?.codigo === 'nao_encontrado' && <AvisoAlerta texto={erro.texto} />}
       {!material ? (
         <View style={s.acoesMaterial}>
           {/* Como .estudio-arquivo da web: contorno tracejado azul, texto à esquerda; o seletor é o do sistema. */}
@@ -288,7 +340,7 @@ export function MaterialParaTrilha({
             acao={() =>
               void executar(async () => {
                 const x = await cliente.materialDemo();
-                if (vivo.current) aoMudarMaterial(x);
+                if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(x);
               })
             }
           />
@@ -312,13 +364,14 @@ export function MaterialParaTrilha({
             desativado={ocupado}
             acao={() =>
               void executar(async () => {
+                mudarMaterial.current(null);
                 await cliente.excluirMaterial(material.id);
-                if (vivo.current) aoMudarMaterial(null);
-              }, false, null)
+              }, null)
             }
           />
         </>
       )}
+      {propostaAtiva && <EsperaViva motivo="proposta" compacta testID="espera-proposta-material" />}
       {ocupado && (motivo ? <EsperaViva key={motivo} motivo={motivo} compacta testID="espera-material" /> : (
         <Text testID="espera-material" accessibilityLiveRegion="polite" style={estilos.texto}>
           {m.pensando}
@@ -327,7 +380,7 @@ export function MaterialParaTrilha({
       {/* Como na web (<p role="alert">): o erro (rede, material) é texto neutro, sem ícone; o leitor de tela vai até ele. */}
       {erro?.codigo === 'conteudo_nocivo' ? <EstadoErro mensagem={erro.texto} testID="recusa-material" foco={ativo}
         acao={{ rotulo: mensagens.pedido.editarTema, testID: 'editar-tema-material', acao: editarTema }} />
-        : erro && <AvisoAlerta texto={erro.texto} />}
+        : erro && erro.codigo !== 'nao_encontrado' && <AvisoAlerta texto={erro.texto} />}
     </Card>
   );
 }
@@ -819,9 +872,11 @@ export function ApoioDaLicao({
   useEffect(() => () => definirRodapePonte?.(null), [definirRodapePonte]);
 
   function enviarEnsino() {
-    const explicacao = texto.trim();
+    const explicacao = textoRef.current.trim();
+    if (ocupado || gravando || etapaVoz !== 'inativa' || explicacao.length < 20 || (ensino && explicacao === enviado)) return;
     void executar(async () => {
       const r = await cliente.ensinarStu(licao.id, explicacao);
+      if (!vivo.current) return;
       atualizarApoio((a) => ({ ...(a ?? { erros: 0, ponte: null }), ensino: r }));
       setEnsino(r);
       setEnviado(explicacao);
@@ -836,8 +891,9 @@ export function ApoioDaLicao({
   useEffect(() => () => aoOcuparEnsino?.(false), [aoOcuparEnsino]);
 
   const prenderEnvio = Boolean(definirRodapeEnsino && ensinoEmEtapa && (!ensino || texto.trim() !== enviado));
+  const abaixoDoMinimo = texto.trim().length < 20;
   const botaoEnviar = <Botao testID="enviar-explicacao" rotulo={ocupado ? m.pensando : m.enviar} ocupado={ocupado} giro={ocupado && motivo === 'ensino'}
-    desativado={ocupado || gravando || etapaVoz === 'ativa' || texto.trim().length < 20} acao={enviarEnsino} />;
+    desativado={ocupado || gravando || etapaVoz !== 'inativa' || abaixoDoMinimo} acao={enviarEnsino} />;
   useEffect(() => {
     definirRodapeEnsino?.(prenderEnvio ? botaoEnviar : null);
     // O botão muda com o texto e o estado de envio. A ação lê estes valores do desenho atual.
@@ -1022,10 +1078,12 @@ export function ApoioDaLicao({
               numberOfLines={estreita ? 3 : 4}
               maxLength={3000}
               value={texto}
+              accessibilityHint={abaixoDoMinimo ? m.minimoExplicacao : undefined}
               onChangeText={setTexto}
               editable={!ocupado && !gravando && etapaVoz !== 'ativa'}
               style={[s.campoEnsino, { minHeight: estreita ? 96 : 120 }, (ocupado || gravando || etapaVoz === 'ativa') && s.campoEnsinoDesligado]}
             />
+            {abaixoDoMinimo && <Text style={estilos.legenda}>{m.minimoExplicacao}</Text>}
             <Botao
               variante="secundario"
               rotulo={gravando ? m.parar : m.gravar}

@@ -1,5 +1,11 @@
 type Ponto = { x: number; y: number };
 
+/** A legenda é centrada no nó. Dividir o excedente entre os dois lados mantém o passo da fita para nomes curtos. */
+export function folgaDaLegenda(altura: number, atual: boolean) {
+  const espaco = atual ? 140 : 80;
+  return Math.max(0, Math.ceil((altura - espaco) / 2));
+}
+
 /** Cada inscrição acompanha um trecho do zigue-zague da esquerda para a direita. */
 export function trechosDoLetreiro(pontos: readonly Ponto[], fim: Ponto | null, titulos: readonly string[]) {
   const centros = fim ? [...pontos, fim] : pontos;

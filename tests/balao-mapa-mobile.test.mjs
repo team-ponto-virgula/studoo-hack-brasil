@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-// Spec 01 (e198866; achado do dono: o balão abria atrás do cabeçalho preso da trilha). No app, a lição concluída ou
-// bloqueada abre uma folha (Modal) por cima de tudo, que nunca fica atrás do cabeçalho; a atual abre a aula. O que rola é
-// "Mostrar a lição atual no mapa": o nó inteiro na área livre, 16 abaixo do cabeçalho preso medido e acima do card.
+// O balão da lição concluída ou bloqueada precisa caber entre o cabeçalho preso e o cartão da próxima lição.
 
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFile(new URL(caminho, raiz), 'utf8');
@@ -21,9 +19,9 @@ test('o nó concluído ou bloqueado abre o balão no mapa, sem folha (c7059a8), 
   assert.match(balao, /testID="balao-no-ir-atual" rotulo=\{mensagens\.trilha\.irParaAtual\} icone="seta" variante="secundario"/);
   assert.match(balao, /ouvirVoltar\(\(\) => \{ fechar\(\); return true; \}\)/, 'o voltar do Android fecha');
   // Sempre embaixo do nó, 20 abaixo da lente, com a seta para cima, como a web (9709288); a tela rola até o conjunto caber.
-  assert.match(caminho, /aoRolar\(topo, topo \+ lente \+ BALAO_ABAIXO \+ altura \+ BALAO_FOLGA_FIM, true, undefined, coberto\);/);
+  assert.match(caminho, /if \(aberto === no\.id\) enquadrarBalao\(caixa, espaco\);/);
+  assert.match(caminho, /aoRolar\(topo, topo \+ linha\.altura - espaco \+ BALAO_FOLGA_FIM, true, undefined, coberto\);/);
   assert.match(caminho, /const BALAO_ABAIXO = 20;/);
-  assert.match(balao, /top: lente \+ BALAO_ABAIXO/);
   assert.doesNotMatch(caminho, /cabeAcima|balaoAbaixo/, 'o balão nunca troca de lado');
   // Topo só com o título e o fechar; a concluída no âmbar da web.
   assert.doesNotMatch(balao, /folhaIcone/);
@@ -31,14 +29,16 @@ test('o nó concluído ou bloqueado abre o balão no mapa, sem folha (c7059a8), 
   assert.match(caminho, /balaoNoConcluido: \{ borderColor: '#FFE08A' \}/);
 });
 
-test('o balão da última lição reserva a altura do conteúdo e suspende o troféu até fechar', async () => {
+test('o balão reserva a altura do conteúdo em qualquer linha, inclusive na penúltima e na última', async () => {
   const caminho = await ler('apps/mobile/src/caminho.tsx');
-  assert.match(caminho, /const vaiAteChegada = seguinte === undefined && comChegada;/);
-  assert.match(caminho, /lente=\{lenteDoBalao\} reservarEspaco=\{vaiAteChegada\}/);
   const balao = caminho.slice(caminho.indexOf('function BalaoDoNo('), caminho.indexOf('/** Carregando a trilha'));
-  assert.match(balao, /reservarEspaco\s*\? \{ position: 'relative', marginTop: BALAO_ABAIXO \}/);
-  assert.match(balao, /style=\{\[caminhoEstilos\.balaoNo, .*posicao, /);
-  assert.doesNotMatch(balao, /numberOfLines/);
+  assert.match(caminho, /balaoNo: \{ position: 'relative', marginTop: BALAO_ABAIXO, flexShrink: 0,/);
+  assert.match(balao, /style=\{\[caminhoEstilos\.balaoNo,/);
+  assert.doesNotMatch(balao, /numberOfLines|reservarEspaco|position: 'absolute'/);
+});
+
+test('a última lição suspende a interação com o troféu até fechar o balão', async () => {
+  const caminho = await ler('apps/mobile/src/caminho.tsx');
   assert.match(caminho, /const ultimaLicaoAberta = indiceAberto >= 0 && indiceAberto === total - 1;/);
   assert.match(caminho, /trofeuSuspenso=\{ultimaLicaoAberta\}/);
   assert.match(caminho, /disabled=\{trofeuSuspenso \|\| \(total === 0 && !feita\)\}/);
@@ -50,9 +50,16 @@ test('"Mostrar a lição atual no mapa" mede com as faixas do alto e com a altur
   const caminho = await ler('apps/mobile/src/caminho.tsx');
   const ir = caminho.slice(caminho.indexOf('function irParaAtual'), caminho.indexOf('function fechar('));
   assert.match(ir, /const topo = deslocamento \+ caminho \+ lista \+ linha\.y;/);
-  assert.match(ir, /aoRolar\(topo - BALAO_DO_ATUAL, topo \+ medidas\.lente, true, undefined, coberto\);/, 'o topo do conjunto é o do balão do nó atual');
-  assert.match(caminho, /const BALAO_DO_ATUAL = 22 \+ 96;/);
+  assert.match(ir, /const \{ inicio, fim \} = faixaDaAtual\(atual\.id, topo\);\s*aoRolar\(inicio, fim, true, undefined, coberto\);/);
+  assert.match(caminho, /Math\.max\(LENTE_ATUAL_DA_FITA \+ 20, alturasRotulos\[id\] \?\? 0\) \/ 2/, 'inclui o anel e toda a etiqueta medida da lição');
   assert.match(caminho, /const coberto = useContext\(AlturaDaFaixaFixa\);/);
+});
+
+test('o cartão de próxima lição sai da frente do balão e reserva a própria altura no fim da trilha', async () => {
+  const estudo = await ler('apps/mobile/src/estudo.tsx');
+  assert.match(estudo, /aoMudarBalao=\{setBalaoAberto\}/);
+  assert.match(estudo, /rodape=\{largo \|\| balaoAberto \|\| \(atualVisivel && passo\) \? null/);
+  assert.match(estudo, /extraChegada=\{alturaCartao\}/);
 });
 
 test('a rolagem: 16 abaixo do cabeçalho, nada rola se já cabe, rola o mínimo, e o topo tem prioridade', async () => {

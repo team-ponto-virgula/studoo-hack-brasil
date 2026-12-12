@@ -6,7 +6,7 @@ export const textos = {
     descricao: 'Transforme uma foto, um PDF ou um assunto em lições curtas. Resolva uma questão com o Stu e descubra como ele ajuda quando você erra. Projeto do Hack Brasil 2026, trilha Acesso à educação.',
   },
   pular: 'Pular para o conteúdo',
-  cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar' },
+  cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar', comecar: 'Experimentar grátis' },
   visitante: 'Experimentar sem conta',
   /** O mesmo convite no cabeçalho fixo do celular, onde "sem conta" não cabe ao lado de "Entrar" (#156). */
   visitanteCurto: 'Experimentar',
@@ -115,6 +115,7 @@ export const textos = {
   falaDoStu: 'O Stu diz: ',
   trilha: {
     rotulo: 'Paradas desta página',
+    menu: 'Menu de navegação',
     parada: (numero: number, total: number) => `Parada ${numero} de ${total}`,
   },
   /**
@@ -123,19 +124,19 @@ export const textos = {
    */
   paradas: [
     {
-      id: 'material', regiao: 'floresta', atalho: 'Caderno', lugar: 'Floresta das Anotações',
+      id: 'material', regiao: 'floresta', atalho: 'Como funciona', lugar: 'Floresta das Anotações',
       titulo: 'Seu caderno vira lição.',
       linha: 'Mande uma foto, um PDF ou um documento. Cada lição mostra de onde tirou a ideia, com o trecho do seu material.',
       fala: 'Eu não invento nada. Toque no [1] e veja de onde saiu.',
     },
     {
-      id: 'ponte', regiao: 'lago', atalho: 'Ponte', lugar: 'Lago da Ponte',
+      id: 'ponte', regiao: 'lago', atalho: 'Lição interativa', lugar: 'Lago da Ponte',
       titulo: 'Errar não tira ponto. Vira ponte.',
       linha: 'O Stu explica a mesma ideia por outro caminho, em 3 passos curtos, e você tenta de novo.',
       fala: 'Eu também erro. Por isso ando com tábuas na mochila.',
     },
     {
-      id: 'ensinar', regiao: 'montanhas', atalho: 'Ensinar', lugar: 'Pico do Entendi',
+      id: 'ensinar', regiao: 'montanhas', atalho: 'Ensine ao Stu', lugar: 'Pico do Entendi',
       titulo: 'Entendeu? Ensine ao Stu.',
       linha: 'Conte ao Stu o que entendeu. Ele mostra o que fez sentido e o que vale revisar.',
       fala: 'Me explica como se eu tivesse faltado na aula.',
@@ -147,7 +148,7 @@ export const textos = {
       fala: 'Já estudei violão, frações e receita de bolo. Qual é o seu?',
     },
     {
-      id: 'baixar', regiao: 'nuvens', atalho: 'Instalar', lugar: 'Acima das Nuvens',
+      id: 'baixar', regiao: 'nuvens', atalho: 'Baixar app', lugar: 'Acima das Nuvens',
       titulo: 'Leve o Stu no celular',
       linha: 'Com uma conta, a sua trilha é a mesma no site e no app. Você continua de onde parou.',
       fala: 'Me leva no bolso?',

@@ -1,4 +1,4 @@
-import { TEMAS, type Tema } from '@studoo/contratos';
+import { ErroStudoo, TEMAS, type LicaoDetalhe, type PlanoDetalhe, type Tema } from '@studoo/contratos';
 import { mensagens } from '../mensagens/pt-BR';
 
 export type AbaExplorar = 'todos' | 'seguindo';
@@ -17,6 +17,35 @@ export type EstadoRotaWeb =
   | { tipo: 'plano'; planoId: string }
   | { tipo: 'configuracoes'; planoId: string }
   | { tipo: 'licao'; planoId: string; licaoId: string };
+
+/** A primeira lição pendente na ordem da trilha, usada no mapa e ao abrir um endereço de aula. */
+export function proximaDoCaminho(plano: PlanoDetalhe) {
+  return plano.fluxos.find(fluxo => fluxo.proximaLicaoId)?.proximaLicaoId ?? null;
+}
+
+export async function abrirRotaDaLicao(
+  rota: Extract<EstadoRotaWeb, { tipo: 'licao' }>,
+  cliente: { obterPlano: (id: string) => Promise<PlanoDetalhe>; obterLicao: (id: string) => Promise<LicaoDetalhe> },
+): Promise<{ tipo: 'licao'; plano: PlanoDetalhe; licao: LicaoDetalhe } | { tipo: 'plano'; plano: PlanoDetalhe; aviso: string } | { tipo: 'planos' }> {
+  let plano: PlanoDetalhe;
+  try {
+    plano = await cliente.obterPlano(rota.planoId);
+  } catch (falha) {
+    if (falha instanceof ErroStudoo && falha.codigo === 'nao_encontrado') return { tipo: 'planos' };
+    throw falha;
+  }
+  if (plano.id !== rota.planoId) return { tipo: 'planos' };
+  const item = plano.fluxos.flatMap(fluxo => fluxo.licoes).find(licao => licao.id === rota.licaoId);
+  if (item && !item.emPreparo && (item.concluida || item.id === proximaDoCaminho(plano))) {
+    try {
+      const licao = await cliente.obterLicao(rota.licaoId);
+      if (licao.id === rota.licaoId && licao.planoId === plano.id) return { tipo: 'licao', plano, licao };
+    } catch (falha) {
+      if (!(falha instanceof ErroStudoo && falha.codigo === 'nao_encontrado')) throw falha;
+    }
+  }
+  return { tipo: 'plano', plano, aviso: mensagens.licao.indisponivelUrl };
+}
 
 const ehTema = (valor: string | null): valor is Tema =>
   valor !== null && (TEMAS as readonly string[]).includes(valor);

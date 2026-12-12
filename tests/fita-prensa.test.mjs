@@ -48,13 +48,12 @@ test('impressora: cada lição impressa é um botão com o resumo, e a área aco
   assert.match(estudo, /if \(ultimaImpressa\.current\) rolarAteLicao\(ultimaImpressa\.current\);/);
 });
 
-// Regra do Miguel (28/11, protótipo primeiro): como o s1-b e a web, as fitas vêm antes de "Montar minha trilha" (a ordem de foco
-// segue a visual) e a fala do Stu nas ideias é só do leitor de tela (região viva).
-test('pedido no app: as fitas antes da ação principal, a fala só no leitor, e as fitas saem de cena com o material aberto', () => {
+// #321: a ação vem antes das fitas, com a mesma ordem visual e de foco da web.
+test('pedido no app: as fitas depois da ação principal, a fala só no leitor, e as fitas saem de cena com o material aberto', () => {
   const estudo = ler('apps/mobile/src/estudo.tsx');
   const criar = estudo.indexOf('testID="gerar-trilha"');
   const fitas = estudo.indexOf("{modo === 'ideia' && <FitasDeIdeias");
-  assert.ok(fitas > 0 && criar > fitas);
+  assert.ok(criar > 0 && fitas > criar);
   assert.match(estudo, /accessibilityLiveRegion="polite" style=\{\[estudoEstilos\.pedidoFala, modo === 'material' \? estudoEstilos\.pedidoFalaMaterial : estudoEstilos\.pedidoFalaOculta\]\}/);
 });
 

@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ErroStudoo,
   LIMITES_ESTUDIO,
+  LIMITES_GERACAO,
   type ApoioEstudo,
   type Avaliacao,
   type LicaoDetalhe,
@@ -92,6 +93,9 @@ export function lerBase64(blob: Blob): Promise<string> {
 
 export function MaterialParaTrilha({
   objetivo,
+  aoMudarObjetivo,
+  material,
+  aoMudarMaterial,
   onProposta,
   mostrarCabeca = true,
   aoDesconectar,
@@ -99,6 +103,9 @@ export function MaterialParaTrilha({
   ativo = true,
 }: {
   objetivo: string;
+  aoMudarObjetivo: (objetivo: string) => void;
+  material: MaterialEstudo | null;
+  aoMudarMaterial: (material: MaterialEstudo | null) => void;
   onProposta: (p: PropostaPlano) => void;
   /** O modo material está à vista no pedido: uma proposta que chega com ele oculto não assume a tela (como no app). */
   ativo?: boolean;
@@ -106,7 +113,6 @@ export function MaterialParaTrilha({
   aoDesconectar?: () => void;
   aoMudarLeitura?: (lendo: boolean) => void;
 }) {
-  const [material, setMaterial] = useState<MaterialEstudo | null>(null);
   const [provedorIa, setProvedorIa] = useState<ProvedorIa>('falsa');
   const [toque, setToque] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -115,13 +121,19 @@ export function MaterialParaTrilha({
   const emExecucao = useRef(false);
   const [erro, setErro] = useState('');
   const vivo = useRef(true);
-  // A proposta só navega se o pedido ainda é o mesmo de quando foi pedida: mesmo modo e mesmo objetivo (paridade com o app).
-  const objetivoDoMaterial = objetivo.trim() || m.objetivo;
-  const pedidoAtual = useRef({ objetivoDoMaterial, ativo });
-  pedidoAtual.current = { objetivoDoMaterial, ativo };
+  // Cada edição invalida a resposta anterior, inclusive quando a pessoa volta ao modo ou ao texto de antes.
+  const pedido = useMemo(() => ({ ativo, objetivo: objetivo.trim() || m.objetivo, material }), [ativo, objetivo, material]);
+  const emProposta = useRef<typeof pedido | null>(null);
+  const pedidoAtual = useRef(pedido);
+  pedidoAtual.current = pedido;
+  const [propondo, setPropondo] = useState<typeof pedido | null>(null);
+  const propostaAtiva = propondo === pedido;
+  const mudarMaterial = useRef(aoMudarMaterial);
+  mudarMaterial.current = aoMudarMaterial;
   const inputArquivoRef = useRef<HTMLInputElement>(null);
   const inputCameraRef = useRef<HTMLInputElement>(null);
   const acoesMaterialRef = useRef<HTMLDivElement>(null);
+  const leituraJaExibida = useRef(material);
   useEffect(() => {
     vivo.current = true;
     setToque(window.matchMedia('(pointer: coarse)').matches);
@@ -134,6 +146,17 @@ export function MaterialParaTrilha({
   }, []);
   useEffect(() => {
     if (!material) return;
+    const relogio = window.setTimeout(() => {
+      if (pedidoAtual.current.material !== material) return;
+      mudarMaterial.current(null);
+      setErro(m.materialIndisponivel);
+    }, Math.max(0, Date.parse(material.expiraEm) - Date.now()));
+    return () => window.clearTimeout(relogio);
+  }, [material]);
+  useEffect(() => {
+    const leituraNova = material && leituraJaExibida.current !== material;
+    leituraJaExibida.current = material;
+    if (!leituraNova) return;
     const quadro = window.requestAnimationFrame(() => {
       const el = acoesMaterialRef.current;
       if (!el?.getClientRects().length) return;
@@ -150,6 +173,36 @@ export function MaterialParaTrilha({
     });
     return () => window.cancelAnimationFrame(quadro);
   }, [material]);
+
+  async function propor() {
+    if (!material || !ativo || emExecucao.current || emProposta.current === pedido) return;
+    emProposta.current = pedido;
+    setPropondo(pedido);
+    setErro('');
+    const aindaAtual = () => vivo.current && pedidoAtual.current === pedido;
+    try {
+      const estado = await cliente.privacidade();
+      if (!aindaAtual() || (!consentimentoVigente(estado) && !await pedirAceiteIa(estado))) return;
+      if (!aindaAtual()) return;
+      const proposta = await cliente.proporMaterial(material.id, pedido.objetivo);
+      if (aindaAtual()) onProposta(proposta);
+    } catch (e) {
+      if (!vivo.current) return;
+      if (aoDesconectar && e instanceof ErroStudoo && e.codigo === 'nao_autenticado') aoDesconectar();
+      else if (aindaAtual()) {
+        if (e instanceof ErroStudoo && e.codigo === 'nao_encontrado') {
+          mudarMaterial.current(null);
+          setErro(m.materialIndisponivel);
+        } else setErro(erroTexto(e));
+      }
+    } finally {
+      if (emProposta.current === pedido) {
+        emProposta.current = null;
+        if (vivo.current) setPropondo(null);
+      }
+    }
+  }
+
   async function executar(tarefa: () => Promise<void>, lendo = false, motivoDaEspera: MotivoDaEspera | null = lendo ? 'material' : null, verificarAceite = false) {
     if (emExecucao.current) return;
     emExecucao.current = true;
@@ -158,7 +211,7 @@ export function MaterialParaTrilha({
       if (verificarAceite) {
         const estado = await cliente.privacidade();
         if (!consentimentoVigente(estado) && !await pedirAceiteIa(estado)) return;
-        if (!vivo.current) return;
+        if (!vivo.current || pedidoAtual.current !== pedido) return;
       }
       setOcupado(true);
       setMotivo(motivoDaEspera);
@@ -170,7 +223,7 @@ export function MaterialParaTrilha({
         aoDesconectar();
         return;
       }
-      setErro(erroTexto(e));
+      if (!lendo || pedidoAtual.current === pedido) setErro(erroTexto(e));
     } finally {
       emExecucao.current = false;
       if (vivo.current) {
@@ -186,12 +239,14 @@ export function MaterialParaTrilha({
       return;
     }
     await executar(async () => {
+      const base64 = await lerBase64(f);
+      if (!vivo.current || pedidoAtual.current !== pedido) return;
       const novo = await cliente.enviarMaterial({
         nome: f.name,
         tipo: f.type,
-        base64: await lerBase64(f),
+        base64,
       });
-      if (vivo.current) setMaterial(novo);
+      if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(novo);
     }, true, 'material', true);
   }
   return (
@@ -212,6 +267,12 @@ export function MaterialParaTrilha({
       )}
       <p className="estudio-legenda">{mensagens.inicio.enviarSeguro}</p>
       <details><summary>{mensagens.inicio.detalhes}</summary><p className="estudio-legenda">{m.limites}</p><p className="estudio-legenda">{m.privacidadePorProvedor(provedorIa)}</p></details>
+      {(material || erro === m.materialIndisponivel) && <label className="campo estudio-objetivo-material">
+        <span>{m.objetivoOpcional}</span>
+        <textarea rows={2} maxLength={LIMITES_GERACAO.objetivoMax} value={objetivo} placeholder={m.objetivo}
+          onChange={e => aoMudarObjetivo(e.target.value)} />
+      </label>}
+      {erro === m.materialIndisponivel && <p role="alert">{erro}</p>}
       {!material ? (
         <div className="estudio-acoes">
           <Botao
@@ -267,7 +328,7 @@ export function MaterialParaTrilha({
             onClick={() =>
               void executar(async () => {
                 const x = await cliente.materialDemo();
-                if (vivo.current) setMaterial(x);
+                if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(x);
               }, true)
             }
           >
@@ -333,14 +394,8 @@ export function MaterialParaTrilha({
           <div ref={acoesMaterialRef} className="estudio-acoes estudio-acoes--previa estudio-acoes--material">
             <AcaoPrincipal ref={medirAcaoFixa}>
               <Botao
-                disabled={ocupado}
-                onClick={() =>
-                  void executar(async () => {
-                    const pedido = objetivoDoMaterial;
-                    const p = await cliente.proporMaterial(material.id, pedido);
-                    if (vivo.current && pedidoAtual.current.ativo && pedidoAtual.current.objetivoDoMaterial === pedido) onProposta(p);
-                  }, false, 'proposta', true)
-                }
+                disabled={ocupado || propostaAtiva}
+                onClick={() => void propor()}
               >
                 {m.gerar}
               </Botao>
@@ -350,8 +405,8 @@ export function MaterialParaTrilha({
               disabled={ocupado}
               onClick={() =>
                 void executar(async () => {
+                  mudarMaterial.current(null);
                   await cliente.excluirMaterial(material.id);
-                  if (vivo.current) setMaterial(null);
                 })
               }
             >
@@ -360,11 +415,14 @@ export function MaterialParaTrilha({
           </div>
         </>
       )}
+      {propostaAtiva && <EsperaViva motivo="proposta" compacta />}
       {ocupado && (motivo ? <EsperaViva key={motivo} motivo={motivo} compacta /> : <p role="status">{m.pensando}</p>)}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && erro !== m.materialIndisponivel && <p role="alert">{erro}</p>}
     </section>
   );
 }
+
+export type EnvioEnsino = { visivel: boolean; desativado: boolean; enviando: boolean; ocupado: boolean };
 
 export function ApoioDaLicao({
   licao,
@@ -378,6 +436,8 @@ export function ApoioDaLicao({
   aoVoltarExercicio,
   aoConcluirPonte,
   aoEnsinar,
+  recuperarEnsino = false,
+  aoMudarEnvioEnsino,
   aoAbrirExplique,
   aoDesconectar,
 }: {
@@ -399,14 +459,17 @@ export function ApoioDaLicao({
   aoConcluirPonte?: () => void;
   /** A explicação foi enviada: a lição tira o convite para explicar. */
   aoEnsinar?: () => void;
+  recuperarEnsino?: boolean;
+  aoMudarEnvioEnsino?: (envio: EnvioEnsino | null) => void;
   /** O "Explique" abriu ou fechou: a lição deixa o rodapé só com as ações enquanto ele está aberto. */
   aoAbrirExplique?: (aberto: boolean) => void;
   /** Sessão encerrada ou inválida (401): redireciona para o login sem mascarar o erro. */
   aoDesconectar?: () => void;
 }) {
   const [apoio, setApoio] = useState<ApoioEstudo | null>(null);
-  // O retorno do "Ensine ao Stu" é o desta visita: o guardado de outra vez não volta com o campo vazio.
   const [ensino, setEnsino] = useState<ApoioEstudo['ensino']>(null);
+  const recuperarEnvio = useRef(recuperarEnsino).current;
+  const [enviado, setEnviado] = useState<string | null>(() => recuperarEnsino ? rascunhoEnsino.trim() : null);
   const retornoDoEnsino = useRef<HTMLDivElement>(null);
   const acoesEnsinoRef = useRef<HTMLDivElement>(null);
   // O aviso do microfone (ou da transcrição) aparece junto do botão Gravar, no pé da página: a tela leva até ele.
@@ -414,12 +477,13 @@ export function ApoioDaLicao({
   const revisaoApoio = useRef(0);
   function garantirAcoesEnsinoVisiveis() {
     window.requestAnimationFrame(() => {
-      const el = acoesEnsinoRef.current;
+      const el = ensinoDireto ? campoEnsinoRef.current : acoesEnsinoRef.current;
       if (!el) return;
       const rodape = document.querySelector<HTMLElement>('.aula-rodape');
-      const alturaRodape = rodape ? rodape.getBoundingClientRect().height : 0;
+      const viewport = window.visualViewport;
       const rect = el.getBoundingClientRect();
-      const limite = window.innerHeight - alturaRodape - 20;
+      const base = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const limite = Math.min(base, rodape?.getBoundingClientRect().top ?? base) - 16;
       if (rect.bottom > limite) {
         const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollBy({ top: rect.bottom - limite, behavior: reduzido ? 'auto' : 'smooth' });
@@ -455,6 +519,15 @@ export function ApoioDaLicao({
   const ondasVozRef = useRef<HTMLDivElement>(null);
   const controlesVozRef = useRef<HTMLDivElement>(null);
   const campoEnsinoRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!ensinoDireto || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const revelar = () => {
+      if (document.activeElement === campoEnsinoRef.current) garantirAcoesEnsinoVisiveis();
+    };
+    viewport.addEventListener('resize', revelar);
+    return () => viewport.removeEventListener('resize', revelar);
+  }, [ensinoDireto]);
   const painelPrivacidadeRef = useRef<HTMLDivElement>(null);
   const painelVozRef = useRef<HTMLDivElement>(null);
   const legendasVozRef = useRef<HTMLDivElement>(null);
@@ -519,13 +592,7 @@ export function ApoioDaLicao({
       return;
     }
     setTexto(preparada);
-    void executar(async () => {
-      const r = await cliente.ensinarStu(licao.id, preparada);
-      atualizarApoio((a) => ({ ...(a ?? { erros: 0, ponte: null }), ensino: r }));
-      setEnsino(r);
-      setAviso('');
-      aoEnsinar?.();
-    }, 'ensino');
+    enviarExplicacao(preparada);
   }
 
   function iniciarConversaAoVivo() {
@@ -567,6 +634,14 @@ export function ApoioDaLicao({
   const [motivo, setMotivo] = useState<MotivoDaEspera | null>(null);
   const emExecucao = useRef(false);
   const [gravando, setGravando] = useState(false);
+  const ensinoOcupado = ocupado || gravando || etapaVoz !== 'inativa';
+  const envioVisivel = texto.trim() !== enviado;
+  const envioDesativado = ensinoOcupado || abaixoDoMinimo;
+  const enviando = ocupado && motivo === 'ensino';
+  useLayoutEffect(() => {
+    aoMudarEnvioEnsino?.({ visivel: envioVisivel, desativado: envioDesativado, enviando, ocupado: ensinoOcupado });
+  }, [aoMudarEnvioEnsino, envioVisivel, envioDesativado, enviando, ensinoOcupado]);
+  useLayoutEffect(() => () => aoMudarEnvioEnsino?.(null), [aoMudarEnvioEnsino]);
   const [segundos, setSegundos] = useState(0);
   const [aviso, setAviso] = useState('');
   const recorder = useRef<MediaRecorder | null>(null);
@@ -611,7 +686,10 @@ export function ApoioDaLicao({
     cliente
       .apoioLicao(licao.id)
       .then((x) => {
-        if (ativo && revisao === revisaoApoio.current) setApoio(x);
+        if (ativo && revisao === revisaoApoio.current) {
+          setApoio(x);
+          if (recuperarEnvio && x.ensino) setEnsino(x.ensino);
+        }
       })
       .catch((e) => {
         if (!ativo || revisao !== revisaoApoio.current) return;
@@ -659,6 +737,18 @@ export function ApoioDaLicao({
       emExecucao.current = false;
       if (vivo.current) setOcupado(false);
     }
+  }
+  function enviarExplicacao(explicacao: string) {
+    if (explicacao.length < 20 || explicacao === enviado) return;
+    void executar(async () => {
+      const r = await cliente.ensinarStu(licao.id, explicacao);
+      if (!vivo.current) return;
+      atualizarApoio((a) => ({ ...(a ?? { erros: 0, ponte: null }), ensino: r }));
+      setEnviado(explicacao);
+      setEnsino(r);
+      setAviso('');
+      aoEnsinar?.();
+    }, 'ensino');
   }
   async function gravar() {
     await executar(async () => {
@@ -772,6 +862,7 @@ export function ApoioDaLicao({
   useEffect(() => {
     if (!ensino) return;
     const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    retornoDoEnsino.current?.focus({ preventScroll: true });
     retornoDoEnsino.current?.scrollIntoView({ block: 'start', behavior: reduzido ? 'auto' : 'smooth' });
   }, [ensino]);
   // "De onde veio esta ideia" (a citação do material): fica sob o exercício e, spec 16 item 27, também na ponte, depois do cartão do passo. Lição sem material não o mostra.
@@ -1013,20 +1104,24 @@ export function ApoioDaLicao({
             </div>
           </div>
         )}
-        <label htmlFor="ensino-texto">{m.explicacao}</label>
-        <textarea
-          ref={campoEnsinoRef}
-          id="ensino-texto"
-          rows={4}
-          maxLength={3000}
-          value={texto}
-          onFocus={garantirAcoesEnsinoVisiveis}
-          onChange={(e) => setTexto(e.target.value)}
-          disabled={ocupado || gravando || etapaVoz === 'ativa'}
-          aria-describedby={abaixoDoMinimo ? 'ensino-minimo' : undefined}
-        />
-        {/* X22: o "Enviar" fica desativado abaixo de 20 caracteres; enquanto isso, o campo diz qual é o mínimo. */}
-        {abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">{m.minimoExplicacao}</p>}
+        <form id="ensino-formulario" method="post" onSubmit={evento => {
+          evento.preventDefault();
+          if (!envioDesativado && envioVisivel) enviarExplicacao(texto.trim());
+        }}>
+          <label htmlFor="ensino-texto">{m.explicacao}</label>
+          <textarea
+            ref={campoEnsinoRef}
+            id="ensino-texto"
+            rows={4}
+            maxLength={3000}
+            value={texto}
+            onFocus={garantirAcoesEnsinoVisiveis}
+            onChange={(e) => setTexto(e.target.value)}
+            disabled={ensinoOcupado}
+            aria-describedby={abaixoDoMinimo ? 'ensino-minimo' : undefined}
+          />
+          {abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">{m.minimoExplicacao}</p>}
+        </form>
         <div ref={acoesEnsinoRef} className="estudio-acoes">
           <Botao
             variante="secundario"
@@ -1049,25 +1144,9 @@ export function ApoioDaLicao({
               <span>{m.gravando} {segundos}/60 s</span>
             </div>
           )}
-          <Botao
-            disabled={ocupado || gravando || etapaVoz === 'ativa' || abaixoDoMinimo}
-            aria-busy={ocupado || undefined}
-            onClick={() =>
-              void executar(async () => {
-                const r = await cliente.ensinarStu(licao.id, texto);
-                atualizarApoio((a) => ({
-                  ...(a ?? { erros: 0, ponte: null }),
-                  ensino: r,
-                }));
-                setEnsino(r);
-                setAviso('');
-                aoEnsinar?.();
-              }, 'ensino')
-            }
-          >
-            {ocupado && motivo === 'ensino' && <span className="botao__giro" aria-hidden="true" />}
-            {ocupado ? m.pensando : m.enviar}
-          </Botao>
+          {!ensinoDireto && envioVisivel && <Botao type="submit" form="ensino-formulario" disabled={envioDesativado} aria-busy={enviando || undefined}>
+            {enviando && <span className="botao__giro" aria-hidden="true" />}{enviando ? m.pensando : m.enviar}
+          </Botao>}
         </div>
         {aviso && <p role="status" ref={avisoRef}>{aviso}</p>}
         {/* Spec 19, L1: a ajuda fica depois dos botões, para o campo e o "Enviar" caberem na primeira tela. */}
@@ -1079,7 +1158,7 @@ export function ApoioDaLicao({
         {/* O retorno do Stu e a transcrição levam alguns segundos: a espera viva aparece onde o retorno vai entrar. */}
         {ocupado && (motivo === 'ensino' || motivo === 'transcricao') && <EsperaViva key={motivo} motivo={motivo} compacta />}
         {ensino && (
-          <div className="estudio-feedback ensino-caderno" role="status" ref={retornoDoEnsino}>
+          <div className="estudio-feedback ensino-caderno" role="status" tabIndex={-1} ref={retornoDoEnsino}>
             {ensino.acertos.length > 0 && (
               <div className="ensino-caderno__cartao" data-tipo="acertos">
                 <h2>{m.acertos}</h2>
