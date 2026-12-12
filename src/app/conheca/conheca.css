@@ -88,7 +88,7 @@
   border-radius: 55% 25% 45% 15%; background: #ffd666; transform: rotate(-2deg); transform-origin: left center;
 }
 .cn-heroi__subtitulo { max-width: 40ch; margin-top: 22px; font: 650 clamp(1.04rem, 1.5vw, 1.3rem)/1.5 Nunito, sans-serif; color: var(--cn-tinta); }
-.cn-heroi__palco { position: relative; display: grid; justify-items: center; align-content: center; min-width: 0; gap: 12px; margin-bottom: calc(-1 * clamp(26px, 4vw, 64px)); }
+.cn-heroi__palco { position: relative; display: grid; justify-items: center; align-content: center; min-width: 0; margin-bottom: calc(-1 * clamp(26px, 4vw, 64px)); }
 .cn-stu { display: block; width: 100%; height: auto; }
 
 /* O que o Stu diz: um balão. */
@@ -96,15 +96,6 @@
   position: relative; max-width: 30ch; padding: 11px 16px 12px; border: 2px solid rgb(11 27 92 / 0.08); border-radius: 20px 20px 20px 6px;
   background: #fff; box-shadow: 0 4px 0 var(--cn-labio); color: var(--cn-marinho); font: 800 1.02rem/1.35 Nunito, sans-serif; text-wrap: balance;
 }
-.cn-entradas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; list-style: none; pointer-events: none; }
-.cn-entrada {
-  display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 7px; border: 2px solid rgb(11 27 92 / 0.07); border-radius: 17px;
-  background: #fff; box-shadow: 0 4px 0 var(--cn-labio); color: var(--cn-marinho); font: 800 clamp(0.8rem, 1.1vw, 0.96rem)/1.2 Nunito, sans-serif; white-space: nowrap;
-}
-.cn-entrada__icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #e9efff; color: var(--acao-escura); }
-.cn-entrada:nth-child(1) .cn-entrada__icone { background: #fff0c9; color: #8a5a00; }
-.cn-entrada:nth-child(3) .cn-entrada__icone { background: #efe7ff; color: var(--violeta-texto); }
-
 .cn-heroi__chao { position: absolute; right: 0; bottom: 0; left: 0; z-index: 1; height: clamp(190px, 25vw, 360px); pointer-events: none; }
 .cn-colinas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* A estrada sai dos pés do Stu, que só fica à direita nas telas largas. */
@@ -519,9 +510,6 @@
   .cn-heroi__subtitulo { max-width: 42ch; margin-top: 14px; }
   .cn-heroi .cn-acoes { max-width: 430px; margin-top: 20px; }
   .cn-heroi__palco { margin-bottom: -22px; }
-  .cn-entrada { padding: 5px 11px 5px 5px; border-radius: 14px; }
-  .cn-entrada__icone { width: 28px; height: 28px; border-radius: 9px; }
-  .cn-entrada__icone .cn-icone { width: 18px; height: 18px; }
   .cn-heroi__sol { top: 62px; right: -34px; --tam: 104px; }
   .cn-nuvem--1 { top: auto; bottom: 42%; left: -6%; }
   .cn-pagina .cn-nuvem--2, .cn-pagina .cn-heroi__balao { display: none; }
@@ -563,7 +551,6 @@
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .cn-heroi__miolo { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 20px; padding-bottom: 190px; }
   .cn-heroi__titulo { font-size: 2.7rem; }
-  .cn-entradas { display: none; }
 }
 
 /* ---------- Movimento: só com movimento permitido, e nada se mexe sozinho por mais que uns segundos ---------- */

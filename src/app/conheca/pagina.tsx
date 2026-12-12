@@ -12,7 +12,7 @@ import { Celular, CapturaDaTela, JanelaDoNavegador, TAMANHOS } from './celular';
 import { Enfeite, Fala, FitasAdesivas, LinkDaCaptura, Marco, NoApp, Onda, Regiao, StuGrande } from './cenario';
 import { CAPTURAS } from './imagens.gerado';
 import { telasDoHeroi } from './heroi';
-import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCamera, IconeCelular, IconeFala, IconeFolha, IconeLampada, IconePonte, IconeTrofeu } from './icones';
+import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCelular, IconeFala, IconePonte, IconeTrofeu } from './icones';
 import { LogoDaPagina } from './ilhas/logo';
 import { AcoesDeInstalar, SecaoInstalar } from './ilhas/instalar';
 import { Fichas } from './ilhas/fichas';
@@ -40,8 +40,6 @@ import './stu-no-caderno.css';
 
 /** O ícone do marco de cada parada, na ordem de `textos.paradas`. */
 const ICONES_DAS_PARADAS: readonly ReactNode[] = [<IconeCaderno key="caderno" />, <IconePonte key="ponte" />, <IconeFala key="fala" />, <IconeBussola key="bussola" />, <IconeCelular key="celular" />];
-/** O ícone de cada entrada do Studoo nas fichas do alto (foto, documento e só o assunto), na ordem de `textos.heroi.entradas`. */
-const ICONES_DAS_ENTRADAS: readonly ReactNode[] = [<IconeCamera key="foto" />, <IconeFolha key="documento" />, <IconeLampada key="assunto" />];
 
 const [PARADA_MATERIAL, PARADA_PONTE, PARADA_ENSINAR, PARADA_ASSUNTOS, PARADA_BAIXAR] = textos.paradas;
 const TOTAL_DE_PARADAS = textos.paradas.length;
@@ -121,9 +119,6 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
             </div>
             <div className="cn-heroi__palco">
               <StuNoCaderno />
-              <ul className="cn-entradas" aria-hidden="true">
-                {textos.heroi.entradas.map((entrada, indice) => <li key={entrada} className="cn-entrada"><span className="cn-entrada__icone">{ICONES_DAS_ENTRADAS[indice]}</span>{entrada}</li>)}
-              </ul>
             </div>
           </div>
           <div className="cn-heroi__chao" aria-hidden="true">

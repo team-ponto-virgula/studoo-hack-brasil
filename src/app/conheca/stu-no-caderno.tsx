@@ -1,4 +1,7 @@
+import { IconeCamera, IconeFolha, IconeLampada } from './icones';
 import { textos } from './textos';
+
+const iconesDasEntradas = [IconeCamera, IconeFolha, IconeLampada] as const;
 
 /** A ilustração é decorativa. A apresentação do Stu é texto, mesmo sem imagens. */
 export function StuNoCaderno() {
@@ -15,8 +18,14 @@ export function StuNoCaderno() {
       </svg>
       <img className="cn-stu-caderno__imagem" src="/landing/stu-caderno-480.webp" width={480} height={406} alt=""
         srcSet="/landing/stu-caderno-480.webp 480w, /landing/stu-caderno-780.webp 780w, /landing/stu-caderno-1200.webp 1200w"
-        sizes="(min-width: 1200px) 520px, (min-width: 740px) 44vw, (min-width: 540px) 420px, 88vw"
+        sizes="(min-width: 1200px) 520px, (min-width: 740px) 44vw, (min-width: 540px) 420px, 82vw"
         loading="eager" fetchPriority="high" decoding="async" draggable={false} />
+      <ul className="cn-entradas" aria-hidden="true">
+        {textos.heroi.entradas.map((entrada, indice) => {
+          const Icone = iconesDasEntradas[indice];
+          return <li key={entrada} className="cn-entrada"><span className="cn-entrada__icone"><Icone /></span>{entrada}</li>;
+        })}
+      </ul>
     </div>
   );
 }

@@ -46,9 +46,6 @@ div.cn-pagina {
 .cn-pagina .cn-heroi__subtitulo { color: var(--tinta2); }
 .cn-pagina .cn-ensinar__stu::after, .cn-pagina .cn-chegada__stu::after { content: none; }
 .cn-pagina .cn-fala { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
-.cn-pagina .cn-entrada { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 3px 0 var(--tinta); color: var(--tinta); }
-.cn-pagina .cn-entrada .cn-entrada__icone, .cn-pagina .cn-entrada:nth-child(n) .cn-entrada__icone { background: var(--lavanda); color: var(--tinta); }
-.cn-pagina .cn-entrada:nth-child(1) .cn-entrada__icone { background: var(--marca); }
 .cn-pagina .cn-comecar { border-color: var(--tinta); background: var(--fundo); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
 .cn-pagina .cn-comecar__selo { padding: 5px 9px; border: 2px solid var(--tinta); border-radius: 9px; background: var(--marca); color: var(--tinta); font-size: 0.6875rem; }
 .cn-pagina .cn-comecar .cn-icone { color: var(--tinta); }
