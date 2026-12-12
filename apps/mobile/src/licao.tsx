@@ -726,7 +726,7 @@ export function Licao({ cliente, licao, erro, pendente, voltar, saida, avaliar, 
     rodape = <View style={{ gap: 8 }}>
       {rodapeEnsino}
       <Botao plano testID="ensino-seguir" desativado={ocupado || ensinoOcupado}
-        variante={ensinou ? 'primario' : 'secundario'}
+        variante={ensinou && !rodapeEnsino ? 'primario' : 'secundario'}
         rotulo={ensinou ? (ultima ? 'Concluir lição' : 'Ir para a prática') : (ultima ? 'Pular e concluir' : 'Pular')}
         acao={() => void avancar()} />
     </View>;

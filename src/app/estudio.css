@@ -604,6 +604,7 @@ html[data-teclado='true'] .estudio-acoes > .acao-principal { display: contents; 
 
 /* 3b: Caderno do Stu no Ensine ao Stu. */
 .ensino-caderno {
+  scroll-margin-top: 80px;
   display: grid;
   gap: 12px;
   padding-top: 16px;
@@ -898,8 +899,7 @@ html[data-teclado='true'] .estudio-acoes > .acao-principal { display: contents; 
 
 .estudio-ensino > summary[hidden] { display: none; }
 
-/* Spec 19, L1: o "Ensine ao Stu" como etapa da aula. O cartão encosta no título da etapa, o campo mostra quatro linhas
-   inteiras (três até 600 px) e a ajuda vem depois dos botões: o campo e o "Enviar" ficam na primeira tela. */
+/* Spec 19, L1: o cartão do "Ensine ao Stu" encosta no título da etapa e o campo mostra quatro linhas, três até 600 px. */
 .estudio-ensino[data-direto] { margin-top: 0; }
 .estudio-ensino[data-direto] > .ensino-stu { margin-top: 0; }
 .estudio-ensino textarea { height: 120px; min-height: 120px; padding-block: 10px; line-height: 24px; }

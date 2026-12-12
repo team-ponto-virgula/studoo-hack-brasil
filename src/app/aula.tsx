@@ -47,7 +47,7 @@ import { permiteReconhecimentoNoNavegador } from '@studoo/contratos/privacidade'
 import { clienteStudooWeb } from '../contratos/cliente-web';
 import { Botao, Confete, EstadoErro, Icone, Mascote, Stu, precarregarAnimacoesStu, type NomeIcone } from '../ui';
 import { FiguraDoExercicio, VisuaisDaLicao, alturaDoDesenhoDaFigura, caixaDaFigura, descricaoDaFiguraRevelada } from './desenho';
-import { ApoioDaLicao } from './estudio';
+import { ApoioDaLicao, type EnvioEnsino } from './estudio';
 import { useFolgaDaEtapa } from './aula-folga';
 import { podeSairDaLicao } from './pedido-em-curso';
 import { useResolvaComigo } from './resolva-comigo';
@@ -317,6 +317,8 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   const [revisaoTotal, setRevisaoTotal] = useState(retomada?.revisao?.length ?? 0);
   /** O "Explique com suas palavras" já foi enviado: o convite no acerto do último exercício sai. */
   const [ensinou, setEnsinou] = useState(() => retomada?.ensinou ?? false);
+  const [envioEnsino, setEnvioEnsino] = useState<EnvioEnsino | null>(null);
+  const rodapeRef = useRef<HTMLElement>(null);
   const [rascunhoEnsino, setRascunhoEnsino] = useState(() => retomada?.rascunhoEnsino ?? '');
   /** O "Explique com suas palavras" está aberto: o rodapé fica só com as ações. */
   const [confirmandoRecomeco, setConfirmandoRecomeco] = useState(false);
@@ -399,6 +401,24 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   );
   const total = etapas.length;
   const ultima = passo === total - 1;
+  const ensinando = etapa.tipo === 'ensino';
+  useLayoutEffect(() => {
+    const rodape = rodapeRef.current;
+    const viewport = window.visualViewport;
+    if (!ensinando || !rodape || !viewport || !window.matchMedia('(pointer: coarse)').matches) return;
+    const medir = () => {
+      const recuo = viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      rodape.style.setProperty('--teclado-ensino', `${recuo}px`);
+    };
+    medir();
+    viewport.addEventListener('resize', medir);
+    viewport.addEventListener('scroll', medir);
+    return () => {
+      viewport.removeEventListener('resize', medir);
+      viewport.removeEventListener('scroll', medir);
+      rodape.style.removeProperty('--teclado-ensino');
+    };
+  }, [ensinando]);
   // O último exercício é o único sem acerto: pular leva direto à revisão rápida, com ele mesmo.
   const ultimoExercicioDaVez = etapa.tipo === 'exercicio' && etapas[passo + 1]?.tipo === 'ensino';
   const soEsteFalta = ultimoExercicioDaVez && exercicios.every((_, numero) => numero === indice || avaliacoes[numero]?.correta);
@@ -755,12 +775,18 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
         {pendente === 'avaliar' ? t.avaliando : t.avaliar}
       </Botao>
     );
-  } else if (etapa.tipo === 'ensino') {
+  } else if (ensinando) {
     const vaiPraticar = Boolean(licao.pratica && !autoAvaliacao);
-    acao = <Botao variante={ensinou ? 'sucesso' : 'texto'} disabled={ocupado} onClick={() => void avancar()} data-ocupado={pendente === 'concluir' || undefined}>
-      {pendente === 'concluir' && <span className="botao__giro" aria-hidden="true" />}
-      {ensinou ? (vaiPraticar ? 'Ir para a prática' : 'Concluir lição') : (vaiPraticar ? 'Pular' : 'Pular e concluir')}
-    </Botao>;
+    acao = <>
+      {envioEnsino?.visivel && <Botao type="submit" form="ensino-formulario" disabled={ocupado || envioEnsino.desativado} aria-busy={envioEnsino.enviando || undefined}>
+        {envioEnsino.enviando && <span className="botao__giro" aria-hidden="true" />}
+        {envioEnsino.enviando ? mensagens.estudio.pensando : mensagens.estudio.enviar}
+      </Botao>}
+      <Botao variante={ensinou && !envioEnsino?.visivel ? 'sucesso' : 'secundario'} disabled={ocupado || envioEnsino?.ocupado} onClick={() => void avancar()} data-ocupado={pendente === 'concluir' || undefined}>
+        {pendente === 'concluir' && <span className="botao__giro" aria-hidden="true" />}
+        {ensinou ? (vaiPraticar ? 'Ir para a prática' : 'Concluir lição') : (vaiPraticar ? 'Pular' : 'Pular e concluir')}
+      </Botao>
+    </>;
   } else if (etapa.tipo === 'pratica') {
     acao = (
       <>
@@ -833,7 +859,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       <div className="aula-miolo" key={`${passo}-${rodadaDeOpcoes}`} ref={refDoMiolo} data-folga={folga || undefined} data-voltando={etapaVista.voltando || undefined}>
         {passo > 0 && !revisao && (
           // Fita: a ação de texto comum (tinta, sublinhado de 2 px); a classe só põe no lugar.
-          <Botao variante="texto" className="aula-voltar-etapa" disabled={ocupado}
+          <Botao variante="texto" className="aula-voltar-etapa" disabled={ocupado || (ensinando && envioEnsino?.ocupado)}
             onClick={() => { voltandoEtapa.current = true; setPasso((atual) => Math.max(0, atual - 1)); }}>
             <Icone nome="seta" />{t.etapaAnterior}
           </Botao>
@@ -948,9 +974,10 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
       )}
       {etapa.tipo === 'ensino' && (
         <ApoioDaLicao key="ensino" licao={licao} avaliacao={null} ensinoDireto rascunhoEnsino={rascunhoEnsino} aoMudarRascunhoEnsino={setRascunhoEnsino}
-          aoEnsinar={() => setEnsinou(true)} aoDesconectar={aoDesconectar} />
+          recuperarEnsino={ensinou} aoMudarEnvioEnsino={setEnvioEnsino} aoEnsinar={() => setEnsinou(true)} aoDesconectar={aoDesconectar} />
       )}
-      <footer className="aula-rodape" data-retorno={retorno} data-compacto={compacto || undefined} data-resolva={etapa.tipo === 'exemplo' && resolva.ativo ? '' : undefined}>
+      <footer className="aula-rodape" data-retorno={retorno} data-compacto={compacto || undefined} ref={rodapeRef}
+        data-ensino={ensinando || undefined} data-resolva={etapa.tipo === 'exemplo' && resolva.ativo ? '' : undefined}>
         {temAbaixo && (
           <button type="button" className="aula-mais-abaixo" onClick={lerMais}><Icone nome="seta" />{t.maisAbaixo}</button>
         )}

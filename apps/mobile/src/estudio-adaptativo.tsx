@@ -872,9 +872,11 @@ export function ApoioDaLicao({
   useEffect(() => () => definirRodapePonte?.(null), [definirRodapePonte]);
 
   function enviarEnsino() {
-    const explicacao = texto.trim();
+    const explicacao = textoRef.current.trim();
+    if (ocupado || gravando || etapaVoz !== 'inativa' || explicacao.length < 20 || (ensino && explicacao === enviado)) return;
     void executar(async () => {
       const r = await cliente.ensinarStu(licao.id, explicacao);
+      if (!vivo.current) return;
       atualizarApoio((a) => ({ ...(a ?? { erros: 0, ponte: null }), ensino: r }));
       setEnsino(r);
       setEnviado(explicacao);
@@ -889,8 +891,9 @@ export function ApoioDaLicao({
   useEffect(() => () => aoOcuparEnsino?.(false), [aoOcuparEnsino]);
 
   const prenderEnvio = Boolean(definirRodapeEnsino && ensinoEmEtapa && (!ensino || texto.trim() !== enviado));
+  const abaixoDoMinimo = texto.trim().length < 20;
   const botaoEnviar = <Botao testID="enviar-explicacao" rotulo={ocupado ? m.pensando : m.enviar} ocupado={ocupado} giro={ocupado && motivo === 'ensino'}
-    desativado={ocupado || gravando || etapaVoz === 'ativa' || texto.trim().length < 20} acao={enviarEnsino} />;
+    desativado={ocupado || gravando || etapaVoz !== 'inativa' || abaixoDoMinimo} acao={enviarEnsino} />;
   useEffect(() => {
     definirRodapeEnsino?.(prenderEnvio ? botaoEnviar : null);
     // O botão muda com o texto e o estado de envio. A ação lê estes valores do desenho atual.
@@ -1075,10 +1078,12 @@ export function ApoioDaLicao({
               numberOfLines={estreita ? 3 : 4}
               maxLength={3000}
               value={texto}
+              accessibilityHint={abaixoDoMinimo ? m.minimoExplicacao : undefined}
               onChangeText={setTexto}
               editable={!ocupado && !gravando && etapaVoz !== 'ativa'}
               style={[s.campoEnsino, { minHeight: estreita ? 96 : 120 }, (ocupado || gravando || etapaVoz === 'ativa') && s.campoEnsinoDesligado]}
             />
+            {abaixoDoMinimo && <Text style={estilos.legenda}>{m.minimoExplicacao}</Text>}
             <Botao
               variante="secundario"
               rotulo={gravando ? m.parar : m.gravar}

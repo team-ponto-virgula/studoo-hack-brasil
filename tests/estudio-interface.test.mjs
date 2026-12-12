@@ -881,12 +881,70 @@ test('desafio da ponte: depois de Verificar, a cor do retorno (errada e certa) v
 
 test('X22: no Ensine ao Stu, abaixo de 20 caracteres o campo diz o mínimo (aria-describedby) e o "Enviar" fica desativado; no mínimo, o aviso some', async () => {
   const fonte = await readFile(new URL('../src/app/estudio.tsx', import.meta.url), 'utf8');
+  const aula = await readFile(new URL('../src/app/aula.tsx', import.meta.url), 'utf8');
   const { mensagens } = await import('@studoo/contratos/experiencia');
   assert.equal(mensagens.estudio.minimoExplicacao, 'Escreva pelo menos 20 caracteres.');
   assert.match(fonte, /const abaixoDoMinimo = texto\.trim\(\)\.length < 20;/);
   assert.match(fonte, /id="ensino-texto"[\s\S]{0,400}?aria-describedby=\{abaixoDoMinimo \? 'ensino-minimo' : undefined\}/s, 'o campo aponta o aviso só enquanto ele aparece');
   assert.match(fonte, /\{abaixoDoMinimo && <p id="ensino-minimo" className="estudio-legenda ensino-minimo">\{m\.minimoExplicacao\}<\/p>\}/);
-  assert.match(fonte, /disabled=\{ocupado \|\| gravando \|\| etapaVoz === 'ativa' \|\| abaixoDoMinimo\}/, 'o mesmo limite desativa o "Enviar"');
+  assert.match(fonte, /const envioDesativado = ensinoOcupado \|\| abaixoDoMinimo;/);
+  assert.match(aula, /type="submit" form="ensino-formulario" disabled=\{ocupado \|\| envioEnsino\.desativado\}[\s\S]*?Pular e concluir/,
+    'o botão associado ao formulário usa o mesmo limite e precede Pular e concluir');
   // O mesmo mínimo do servidor: 19 caracteres não passam, 20 passam.
   assert.match(await readFile(new URL('../src/servidor/estudio/apoio.ts', import.meta.url), 'utf8'), /explicacao\.trim\(\)\.length < 20/);
 });
+
+for (const nativo of [false, true]) {
+  test(`${nativo ? 'app' : 'web'} #321: envio no rodapé valida o texto, bloqueia duplicação e permite nova tentativa`, async () => {
+    const requests = [];
+    let envioWeb;
+    const ui = montar(nativo, { extras: {
+      avaliacao: null, ensinoDireto: true, aoMudarEnvioEnsino: valor => { envioWeb = valor; },
+    }, clienteExtra: {
+      ensinarStu: (_id, texto) => {
+        const espera = adiado();
+        requests.push({ texto, ...espera });
+        return espera.promise;
+      },
+    } });
+    const botao = () => ui.botao(mensagens.estudio.enviar);
+    const mudar = (valor) => {
+      if (nativo) ui.tipo('Campo').props.onChangeText(valor);
+      else ui.tipo('textarea').props.onChange({ target: { value: valor } });
+      ui.render();
+    };
+    const enviar = () => {
+      if (nativo) return ui.clicar(mensagens.estudio.enviar);
+      assert.equal(botao(), null, 'o componente do formulário não repete o envio do rodapé');
+      ui.tipo('form').props.onSubmit({ preventDefault() {} });
+    };
+    mudar(`  ${'a'.repeat(19)}  `);
+    assert.ok(ui.texto().includes(mensagens.estudio.minimoExplicacao));
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, true);
+    enviar();
+    assert.equal(requests.length, 0);
+
+    const explicacao = 'a'.repeat(20);
+    mudar(`  ${explicacao}  `);
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, false);
+    assert.ok(!ui.texto().includes(mensagens.estudio.minimoExplicacao));
+    enviar();
+    enviar();
+    assert.equal(requests.length, 1);
+    ui.render();
+    assert.equal(nativo ? ui.botao(mensagens.estudio.pensando).props.desativado : envioWeb.desativado, true);
+    requests[0].reject(new ErroStudoo('rede'));
+    await esperar();
+    ui.render();
+    assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, `  ${explicacao}  `);
+    assert.equal(nativo ? botao().props.desativado : envioWeb.desativado, false);
+    enviar();
+    assert.deepEqual(requests.map(p => p.texto), [explicacao, explicacao]);
+    requests[1].resolve({ acertos: ['Acertou'], lacuna: 'Nada', pergunta: 'E agora?', proximoPasso: 'Seguir', simulado: true });
+    await esperar();
+    ui.render();
+    assert.equal(nativo ? botao() : envioWeb.visivel, nativo ? null : false);
+    assert.ok(nativo ? ui.tipo('CadernoDoStu') : ui.texto().includes('Seguir'));
+    ui.desmontar();
+  });
+}
