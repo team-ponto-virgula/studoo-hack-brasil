@@ -64,3 +64,22 @@ node scripts/qa/carga-da-pagina.mjs --base=http://localhost:3000 [--aparelho=and
 ```
 
 Chromium emulando um celular de 390 px com tela de 2x, contra o site de produção no ar. A primeira captura do herói é o LCP e não pode disputar a banda com mais nada de imagem. Confere o INÍCIO de cada pedido: até o `load` (mais 250 ms) só a primeira tela do herói, em AVIF e abaixo de 30 kB; as telas 2 e 3 do herói só ≥ 900 ms depois do `load`; as capturas dos momentos do S2 e a da janela do navegador só depois do `load`, e ao rolar chegam em AVIF e aparecem (`naturalWidth > 0`, uma vez cada); e, sem JavaScript, o `<noscript>` traz as capturas. Sai com 1 se falhar. Guarda dois defeitos: o `loading="lazy"` do navegador buscava as capturas do S2 junto com a do herói (folga de uns 1250 px), e o `display: block` da captura passava por cima do atributo `hidden`, então as telas 2 e 3 do herói "escondidas" eram buscadas na carga. Roda com o site no ar, sem banco e sem IA.
+
+## Criação, retomada e conclusão de trilhas no Chromium
+
+O [roteiro da #321](percurso-estudo.mjs) usa Node 24, Chromium e `playwright-core` na pasta privada descrita acima. Use uma bancada local descartável com banco migrado, conta sintética, `IA=falsa`, `EMAIL=falso` e `STUDOO_ORIGEM=http://localhost:3000` no `.env`. O ensaio cria sessões de visitante, materiais e trilhas nesse banco. Com `STUDOO_EMAIL` e `STUDOO_SENHA` da conta semeada, o caso do CSV também confere o fluxo autenticado.
+
+```sh
+npm run build
+STUDOO_VISITANTE=1 STUDOO_CADASTRO=1 STUDOO_COMPARTILHAR=1 STUDOO_COMUNIDADE=1 \
+  STUDOO_COMUNIDADE_DEMO=1 STUDOO_LIMITE_VISITANTES_IP=100 STUDOO_IA_FALSA_PAUSA_MS=120 npm run start
+```
+
+Em outro terminal na raiz da mesma cópia, execute o roteiro. Se o Chromium estiver fora do cache padrão, defina `STUDOO_CHROMIUM` com o caminho do executável. Omita `QA_OUT` para não salvar capturas.
+
+```sh
+QA_BASE=http://localhost:3000 QA_OUT=.studoo-local/qa-321 \
+  node --env-file=.env --test scripts/qa/percurso-estudo.mjs
+```
+
+A leitura de foto usa uma resposta de demonstração da mesma sessão. O CSV e o PDF passam pelo leitor local. O roteiro também simula uma falha temporária ao enviar a explicação e confere a nova tentativa. Veja as [medições e limitações](../../docs/qa/321/README.md).
