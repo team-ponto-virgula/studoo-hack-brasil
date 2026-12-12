@@ -13,7 +13,7 @@ export const textos = {
   visitanteIndisponivel: 'Entrar',
   heroi: {
     titulo: linhasDoTitulo.join(' '),
-    subtitulo: 'Mande uma foto, um PDF ou só o assunto que você quer estudar. O Stu cria lições curtas e explica de outro jeito quando você erra.',
+    subtitulo: 'Envie uma foto, um PDF ou só o assunto. O Stu cria exercícios curtos e, quando você erra, explica de outro jeito para você tentar de novo.',
     /** O que o Stu diz ao lado do título: é ele quem recebe a pessoa. */
     ola: 'Oi! Eu sou o Stu.',
     /** As três entradas do Studoo, nas fichas que flutuam ao lado do Stu. */
@@ -125,9 +125,9 @@ export const textos = {
   paradas: [
     {
       id: 'material', regiao: 'floresta', atalho: 'Como funciona', lugar: 'Floresta das Anotações',
-      titulo: 'Seu caderno vira lição.',
-      linha: 'Mande uma foto, um PDF ou um documento. Cada lição mostra de onde tirou a ideia, com o trecho do seu material.',
-      fala: 'Eu não invento nada. Toque no [1] e veja de onde saiu.',
+      titulo: 'De onde veio essa explicação?',
+      linha: 'Ao estudar com um arquivo, você pode abrir a fonte da lição e comparar a explicação com suas anotações.',
+      fala: 'Toque no [1] e confira o trecho no seu material.',
     },
     {
       id: 'ponte', regiao: 'lago', atalho: 'Lição interativa', lugar: 'Lago da Ponte',

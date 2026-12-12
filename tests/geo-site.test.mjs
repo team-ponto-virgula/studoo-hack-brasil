@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { regrasDeRastreamento } from '../src/app/robots.txt/regras.ts';
 import { dadosEstruturadosDoStudoo, jsonLdDoStudoo, REPOSITORIO_PUBLICO } from '../src/app/conheca/dados-estruturados.ts';
 
 // GEO (30/11): a página de apresentação precisa ser encontrada e entendida por buscadores e buscas por IA. Antes, o site inteiro
@@ -13,14 +14,29 @@ test('indexável só no domínio da apresentação; o app segue com o noindex do
   assert.match(ler('src/app/conheca/metadados.ts'), /dominioProprio \? \{ alternates: \{ canonical: ORIGEM_APRESENTACAO \}, robots: \{ index: true, follow: true \} \}/);
 });
 
-test('robots.txt: a apresentação libera a página, o deck, o llms.txt e o sitemap', () => {
-  const robots = ler('src/app/robots.txt/route.ts');
-  assert.match(robots, /'Allow: \/\$', 'Allow: \/conheca', 'Allow: \/baixar', 'Allow: \/deck\$', 'Allow: \/llms\.txt', 'Allow: \/sitemap\.xml', 'Allow: \/favicon\.ico', 'Allow: \/_next\/static\/', 'Allow: \/marca\/', 'Allow: \/landing\/', 'Allow: \/[0-9a-f]{32}\.txt', 'Disallow: \/'/);
-  // O sitemap só lista o que é indexável: /privacidade herda o noindex do layout raiz.
-  assert.doesNotMatch(ler('src/app/sitemap.xml/route.ts'), /privacidade/);
-  assert.match(robots, /Sitemap: \$\{ORIGEM_APRESENTACAO\}\/sitemap\.xml/);
-  assert.match(robots, /\['User-agent: \*', 'Allow: \/llms\.txt', 'Disallow: \/', ''\]/);
-  assert.match(ler('src/app/sitemap.xml/route.ts'), /if \(!ehHostDaApresentacao\(.*\)\) return new Response\('Não encontrado', \{ status: 404 \}\)/);
+test('robots.txt disponibiliza as mesmas páginas para buscadores e robôs de IA, sem abrir o app', () => {
+  const site = regrasDeRastreamento('hellostudoo.com.br');
+  assert.equal(site, regrasDeRastreamento('www.hellostudoo.com.br:443'));
+  const regras = site.split('\n');
+  for (const agente of ['*', 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'Claude-SearchBot', 'PerplexityBot']) {
+    assert.ok(regras.includes(`User-agent: ${agente}`));
+    assert.ok(regras.indexOf(`User-agent: ${agente}`) < regras.indexOf('Allow: /$'));
+  }
+  for (const rota of ['/', '/conheca', '/baixar', '/deck', '/privacidade', '/suporte', '/llms.txt', '/sitemap.xml']) {
+    assert.ok(regras.includes(`Allow: ${rota}$`), rota);
+  }
+  for (const rota of ['/marca/', '/landing/', '/_next/static/', '/favicon.ico', '/conheca/opengraph-image']) {
+    assert.ok(regras.includes(`Allow: ${rota}`), rota);
+  }
+  assert.ok(regras.includes('Disallow: /'));
+  assert.doesNotMatch(site, /^Allow: \/(?:$|api|login|cadastro|t\/|p\/|conheca\/continuar)/m);
+  assert.ok(regras.includes('Sitemap: https://hellostudoo.com.br/sitemap.xml'));
+  for (const host of ['app.hellostudoo.com.br', 'localhost', 'hellostudoo.com.br.exemplo.org', null]) {
+    assert.equal(regrasDeRastreamento(host), 'User-agent: *\nAllow: /llms.txt$\nDisallow: /\n');
+  }
+  const sitemap = ler('src/app/sitemap.xml/route.ts');
+  assert.match(sitemap, /\/privacidade/);
+  assert.match(sitemap, /if \(!ehHostDaApresentacao\(.*\)\) return new Response\('Não encontrado', \{ status: 404 \}\)/);
 });
 
 test('llms.txt: título, resumo, trilha do Hack Brasil e os links para conferir', () => {
@@ -33,6 +49,9 @@ test('llms.txt: título, resumo, trilha do Hack Brasil e os links para conferir'
 test('JSON-LD: SoftwareApplication grátis, em pt-BR, com o repositório; "<" escapado', () => {
   const dados = dadosEstruturadosDoStudoo();
   assert.equal(dados['@type'], 'SoftwareApplication');
+  assert.equal(dados.publisher['@type'], 'Organization');
+  assert.equal(dados.publisher.name, 'Ponto e Vírgula');
+  assert.equal(dados.isBasedOn.codeRepository, REPOSITORIO_PUBLICO);
   assert.equal(dados.applicationCategory, 'EducationalApplication');
   assert.equal(dados.inLanguage, 'pt-BR');
   assert.equal(dados.offers.price, '0');
@@ -47,5 +66,5 @@ test('IndexNow: a chave publicada em public/ é a mesma que o robots.txt libera'
   const chaves = readdirSync(new URL('../public/', import.meta.url)).filter((nome) => /^[0-9a-f]{32}\.txt$/.test(nome));
   assert.equal(chaves.length, 1);
   assert.equal(ler(`public/${chaves[0]}`), chaves[0].slice(0, 32));
-  assert.ok(ler('src/app/robots.txt/route.ts').includes(`'Allow: /${chaves[0]}'`));
+  assert.ok(regrasDeRastreamento('hellostudoo.com.br').includes(`Allow: /${chaves[0]}`));
 });

@@ -1,6 +1,7 @@
 // /baixar como página própria (antes só redirecionava por aparelho): dois cartões (Android e iPhone), o do aparelho detectado primeiro e em
 // destaque, sem redirecionar; o QR de cada um só no computador; o iPad no cartão do iPhone com a Tela de Início; "Experimentar sem conta" e a
 // política embaixo. Os links vêm de linksDoSite() a cada pedido. Também: metadados, robots e sitemap no domínio da apresentação.
+import { regrasDeRastreamento } from '../src/app/robots.txt/regras.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -120,7 +121,7 @@ test('metadados: "Baixar o Studoo", descrição com Android e iPhone, indexável
 });
 
 test('robots.txt libera /baixar e o sitemap da apresentação lista /baixar; os QR da landing seguem para /baixar', () => {
-  assert.match(ler('src/app/robots.txt/route.ts'), /'Allow: \/conheca', 'Allow: \/baixar'/);
+  assert.ok(regrasDeRastreamento('hellostudoo.com.br').split('\n').includes('Allow: /baixar$'));
   assert.match(ler('src/app/sitemap.xml/route.ts'), /`\$\{ORIGEM_APRESENTACAO\}\/baixar`/);
   assert.match(ler('src/app/conheca/pagina.tsx'), /svgDoQr\(`\$\{origem\}\/baixar`\)/);
 });

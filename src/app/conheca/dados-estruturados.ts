@@ -11,7 +11,20 @@ export function dadosEstruturadosDoStudoo() {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
+    '@id': `${ORIGEM_APRESENTACAO}/#studoo`,
     name: 'Studoo',
+    image: `${ORIGEM_APRESENTACAO}/conheca/opengraph-image`,
+    publisher: {
+      '@type': 'Organization',
+      '@id': `${ORIGEM_APRESENTACAO}/#equipe`,
+      name: 'Ponto e Vírgula',
+      url: ORIGEM_APRESENTACAO,
+      logo: `${ORIGEM_APRESENTACAO}/marca/logo-com-sorriso.png`,
+      member: [
+        { '@type': 'Person', name: 'Júlio Akamine', url: 'https://github.com/JulioAkaminee' },
+        { '@type': 'Person', name: 'Miguel Vaz', url: 'https://github.com/miguelvzs' },
+      ],
+    },
     alternateName: 'Studoo — Seu caderno vira lição',
     description:
       'Foto do caderno, PDF ou um assunto viram lições curtas que citam o trecho de onde saíram. Quando o estudante erra, a IA acha onde o raciocínio desviou e explica por outro caminho; no fim, o estudante ensina ao Stu com as próprias palavras. Funciona sem cadastro, em português, na web, no Android e no iPhone.',
@@ -25,7 +38,7 @@ export function dadosEstruturadosDoStudoo() {
     potentialAction: { '@type': 'UseAction', target: ORIGEM_APP_STUDOO, name: 'Experimentar sem conta' },
     sameAs: [REPOSITORIO_PUBLICO, ORIGEM_APP_STUDOO],
     subjectOf: { '@type': 'VideoObject', name: 'Studoo - Seu caderno vira lição | Pitch Hack Brasil 2026', url: 'https://youtu.be/lGHuugtIjQU', embedUrl: 'https://www.youtube.com/embed/lGHuugtIjQU', thumbnailUrl: 'https://i.ytimg.com/vi/lGHuugtIjQU/hqdefault.jpg' },
-    codeRepository: REPOSITORIO_PUBLICO,
+    isBasedOn: { '@type': 'SoftwareSourceCode', name: 'Studoo', codeRepository: REPOSITORIO_PUBLICO },
     keywords: 'educação, acesso à educação, estudo pelo celular, inteligência artificial, caderno, lições, reforço, Hack Brasil 2026',
   };
 }

@@ -29,6 +29,7 @@ export interface DadosDeInstalar {
   /** "118,6 MB", ou null quando o arquivo do link em uso não foi medido. */
   tamanho: string | null;
   visitanteAtivo: boolean;
+  dominioProprio?: boolean;
   /** A pessoa já tem sessão: "Experimentar sem conta" vira "Abrir o Studoo" e não cria outra sessão. */
   comSessao: boolean;
   appParaInstalar: string;
@@ -66,7 +67,7 @@ function useBaixando() {
  * e o iPhone quando o convite está desativado. Computador: "Experimentar sem conta" é o botão principal
  * e um link leva às instruções com o QR. O servidor já escolhe o aparelho certo no primeiro desenho; o navegador só corrige o iPad.
  */
-export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, visitanteAtivo, comSessao, appParaInstalar, lugar, reservarIpad = false }: DadosDeInstalar & { lugar: 'heroi' | 'final'; reservarIpad?: boolean }) {
+export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, visitanteAtivo, comSessao, dominioProprio, appParaInstalar, lugar, reservarIpad = false }: DadosDeInstalar & { lugar: 'heroi' | 'final'; reservarIpad?: boolean }) {
   const aparelho = useAparelho(inicial);
   const { baixando, comoInstalar, aoBaixar } = useBaixando();
   const [folha, setFolha] = useState(false);
@@ -74,7 +75,7 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
   const fecharFolha = useCallback(() => setFolha(false), []);
 
   const textoVisitante = (variante: 'texto' | 'primario') => (
-    <BotaoVisitante ativo={visitanteAtivo} comSessao={comSessao} variante={variante} className={variante === 'primario' ? 'cn-botao-principal' : 'cn-visitante-texto'} />
+    <BotaoVisitante dominioProprio={dominioProprio} ativo={visitanteAtivo} comSessao={comSessao} variante={variante} className={variante === 'primario' ? 'cn-botao-principal' : 'cn-visitante-texto'} />
   );
 
   if (aparelho === 'computador') {

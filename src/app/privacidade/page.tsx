@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { ehHostDaApresentacao, ORIGEM_APRESENTACAO } from '@/enderecos-publicos';
 import { CONTROLADOR_NOME, EMAIL_PRIVACIDADE, VERSAO_POLITICA_PRIVACIDADE } from '@studoo/contratos/privacidade';
 import { provedoresConfiguradosIa } from '@/servidor/privacidade/consentimento';
 import { VoltarDaPagina } from '../comunidade';
@@ -8,10 +10,15 @@ import '../fita-contas.css';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Política de privacidade · Studoo',
-  description: 'Quais dados o Studoo guarda, quem recebe e como excluir sua conta.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const apresentacao = ehHostDaApresentacao((await headers()).get('host'));
+  return {
+    title: 'Política de privacidade · Studoo',
+    description: 'Quais dados o Studoo guarda, quem recebe e como excluir sua conta.',
+    alternates: { canonical: `${ORIGEM_APRESENTACAO}/privacidade` },
+    robots: { index: apresentacao, follow: apresentacao },
+  };
+}
 
 /**
  * Política pública (sem login), aberta pela web, pelo login e pelo Perfil, e pelo app no navegador do sistema

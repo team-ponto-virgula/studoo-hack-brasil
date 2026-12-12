@@ -46,25 +46,13 @@ export function Enfeite({ nome, onde, className = '' }: { nome: NomeDesenho; ond
   return <Desenho nome={nome} className={`cn-enfeite ${className}`.trim()} style={onde as CSSProperties} />;
 }
 
-/** Quantas vezes as ideias se repetem em cada fita: o bastante para atravessar uma tela bem larga (cada volta tem uns 800 px). */
-const VOLTAS_DA_ADESIVA = 5;
-
-/**
- * As duas fitas adesivas do alto, as mesmas do pedido no app (docs/ui/DIRECAO-FITA.md): a azul por baixo e a amarela por cima, com as ideias da
- * parada 4 escritas. Aqui são só desenho: ficam paradas (nada na página se mexe sozinho) e fora da leitura de tela, porque as ideias de verdade
- * são os botões da parada 4.
- */
+/** Os assuntos clicáveis estão na parada 4. Nas fitas, só o CSS repete o desenho. */
 export function FitasAdesivas() {
   const nomes = IDEIAS_DO_S3.map((ideia) => fichaDaIdeia(ideia).nome);
   return (
     <div className="cn-adesivas">
-      {(['azul', 'amarela'] as const).map((cor) => (
-        <div key={cor} className="cn-adesiva" data-cor={cor}>
-          {Array.from({ length: VOLTAS_DA_ADESIVA }, (_, volta) => (cor === 'azul' ? [...nomes].reverse() : nomes).map((nome) => (
-            <span key={`${volta}-${nome}`} className="cn-adesiva__ideia">{nome}</span>
-          )))}
-        </div>
-      ))}
+      <div className="cn-adesiva" data-cor="azul" data-assuntos={nomes.toReversed().join('   ✦   ')} />
+      <div className="cn-adesiva" data-cor="amarela" data-assuntos={nomes.join('   ✦   ')} />
     </div>
   );
 }
@@ -104,12 +92,11 @@ export function Marco({ numero, total, lugar, icone, soLugar = false }: { numero
 export interface DadosDaParada { id: string; /** A região do mapa do app que dá o chão e o relevo da parada. */ regiao: IdDaRegiao; lugar: string; titulo: string; linha: string }
 
 /** Uma parada da página: a região (cores e onda), o marco, o título e a linha, e o conteúdo dela. */
-export function Regiao({ parada, numero, total, icone, enfeites, children, className = '' }: {
+export function Regiao({ parada, numero, total, icone, children, className = '' }: {
   parada: DadosDaParada;
   numero: number;
   total: number;
   icone: ReactNode;
-  enfeites?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -117,7 +104,6 @@ export function Regiao({ parada, numero, total, icone, enfeites, children, class
     <section id={parada.id} className={`cn-regiao cn-regiao--${parada.regiao} ${className}`.trim()} data-parada={numero} aria-labelledby={`cn-titulo-${parada.id}`}
       style={coresDaRegiaoDaPagina(parada.regiao)}>
       <Onda />
-      {enfeites && <div className="cn-regiao__enfeites" aria-hidden="true">{enfeites}</div>}
       <div className="cn-secao cn-regiao__miolo">
         <header className="cn-intro">
           <Marco numero={numero} total={total} lugar={parada.lugar} icone={icone} />

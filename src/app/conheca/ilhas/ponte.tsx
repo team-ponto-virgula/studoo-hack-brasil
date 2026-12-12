@@ -20,16 +20,11 @@ export const estadoDaPonte = (ponte: boolean, acertou: boolean): EstadoDaPonte =
  * de primeira pode ver a ponte mesmo assim. O lago ao lado é só o desenho do que o cartão diz (fora do leitor de tela): as tábuas caem no lugar e o
  * Stu atravessa; a fala dele, embaixo, acompanha. A resposta e as pistas ficam apenas nesta página.
  */
-export function PonteViva({ stu, fala, enfeites }: {
+export function PonteViva({ stu, fala }: {
   /** O Stu da parada, embaixo do lago. */
   stu: ReactNode;
   /** O que ele diz antes de a pessoa responder; depois, a fala acompanha a ponte. */
   fala: string;
-  /**
-   * Os desenhos do mundo em volta do lago (barco, árvore…). Vêm prontos do servidor: importar `ui/mundo` aqui levava a folha de estilos dele para o
-   * pedaço desta ilha, e o build com webpack a pedia como script (erro no console e os desenhos sem tamanho).
-   */
-  enfeites: ReactNode;
 }) {
   const [escolhida, setEscolhida] = useState<Resposta | null>(null);
   const [ponte, setPonte] = useState(false);
@@ -110,7 +105,6 @@ export function PonteViva({ stu, fala, enfeites }: {
             </g>
           ))}
         </svg>
-        {enfeites}
         <span className="cn-lago__placa cn-lago__placa--travou">{t.ondeTravou}</span>
         <span className="cn-lago__placa cn-lago__placa--exercicio">{t.exercicio}</span>
         <span className="cn-lago__stu">

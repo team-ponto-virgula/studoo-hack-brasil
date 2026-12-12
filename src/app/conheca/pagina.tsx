@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { ehHostDaApresentacao, ORIGEM_APRESENTACAO, ORIGEM_APP_STUDOO } from '@/enderecos-publicos';
 import { nomeCookieSessao } from '@/servidor/acesso/origem';
 import { visitanteAtivo } from '@/servidor/acesso/visitante-ativo';
-import { Desenho } from '../../ui/mundo';
 import { SemMusica } from './ilhas/sem-musica';
 import { detectarAparelho, type Aparelho } from './aparelho';
 import { CartaoQr } from './cartao-qr';
@@ -74,7 +73,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
   const svg = origem && aparelho === 'computador' ? svgDoQr(`${origem}/baixar`) : null;
   const baseDoApp = dominioProprio ? ORIGEM_APP_STUDOO : '';
   const appParaInstalar = comSessao && !dominioProprio ? '/' : ORIGEM_APP_STUDOO + '/';
-  const dados = { aparelho, apk: links.apk, testflight: links.testflight, tamanho, visitanteAtivo: visitante, comSessao, appParaInstalar };
+  const dados = { dominioProprio, aparelho, apk: links.apk, testflight: links.testflight, tamanho, visitanteAtivo: visitante, comSessao, appParaInstalar };
   const entrar = comSessao ? { rotulo: textos.cabecalho.abrir, href: baseDoApp + '/' } : { rotulo: textos.cabecalho.entrar, href: baseDoApp + '/login' };
   const telaDaTrilha = telasDoHeroi(aparelho)[1];
   const qrDoS4 = svg ? <CartaoQr svg={svg} apk={links.apk} tamanho={tamanho} idBase="cn-qr-s4" /> : null;
@@ -85,6 +84,8 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
   return (
     <div className="cn-pagina" data-na-raiz={naRaiz || undefined} data-sem-musica="">
       {dominioProprio && <link rel="preconnect" href={ORIGEM_APP_STUDOO} />}
+      {/* Antes das ilustrações para que uma leitura parcial já encontre os dados do produto. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdDoStudoo() }} />
       <SemMusica />
       <a className="pular" href="#conteudo">{textos.pular}</a>
       <header className="cn-cabecalho">
@@ -94,7 +95,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
           <div className="cn-cabecalho__acoes" data-convite={experimentarNoCabecalho ? 'experimentar' : undefined}>
             <Link className={comSessao ? 'botao botao--primario cn-entrar cn-entrar--abrir' : 'botao botao--texto cn-entrar'} href={entrar.href} prefetch={false}>{entrar.rotulo}</Link>
             {!comSessao && (experimentarNoCabecalho
-              ? <BotaoVisitante ativo={visitante} comSessao={comSessao} variante="primario" rotulo={textos.cabecalho.comecar} className="cn-capsula__convite" rotuloCurto={textos.visitanteCurto} />
+              ? <BotaoVisitante dominioProprio={dominioProprio} ativo={visitante} comSessao={comSessao} variante="primario" rotulo={textos.cabecalho.comecar} className="cn-capsula__convite" rotuloCurto={textos.visitanteCurto} />
               : <a className="botao botao--primario cn-capsula__convite" href="#baixar">{textos.cabecalho.instalar}</a>)}
           </div>
         </div>
@@ -102,20 +103,19 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
 
       <main>
         <section id="conteudo" className="cn-heroi" aria-labelledby="cn-titulo-heroi" tabIndex={-1}>
-          <div className="cn-heroi__ceu" aria-hidden="true">
-            <Desenho nome="sol" className="cn-heroi__sol" />
-            <Desenho nome="nuvem" className="cn-nuvem cn-nuvem--1" />
-            <Desenho nome="nuvem" className="cn-nuvem cn-nuvem--2" />
-            <Desenho nome="nuvem" className="cn-nuvem cn-nuvem--3" />
-            <Desenho nome="balao" className="cn-heroi__balao" />
-          </div>
           <div className="cn-secao cn-heroi__miolo">
             <div className="cn-heroi__texto">
+              <p className="cn-finalista"><a href="https://hackbrasil.com/projetos/studoo">Finalista do Hack Brasil 2026</a></p>
               <h1 id="cn-titulo-heroi" className="cn-heroi__titulo">
                 {linhasDoTitulo.map((linha, indice) => <Fragment key={linha}>{indice > 0 && ' '}<span className="cn-heroi__frase">{linha}</span></Fragment>)}
               </h1>
               <p className="cn-heroi__subtitulo">{textos.heroi.subtitulo}</p>
               <AcoesDeInstalar {...dados} lugar="heroi" reservarIpad={podeSerIpad} />
+              <p className="cn-acesso">
+                <a href={ORIGEM_APP_STUDOO}>Grátis na web</a>{' · '}
+                <a href="/privacidade">Privacidade</a>{' · '}
+                <a href={REPOSITORIO_PUBLICO} aria-label="GitHub do Studoo, código aberto">GitHub</a>
+              </p>
             </div>
             <div className="cn-heroi__palco">
               <StuNoCaderno />
@@ -123,19 +123,6 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
           </div>
           <div className="cn-heroi__chao" aria-hidden="true">
             <FitasAdesivas />
-            <svg className="cn-colinas" viewBox="0 0 1440 340" preserveAspectRatio="none" focusable="false">
-              <path d="M0 150C210 60 420 56 640 124S1060 216 1440 96V340H0Z" fill="#b9e3ab" />
-              <path d="M0 214C250 132 470 150 720 196S1180 250 1440 168V340H0Z" fill="#cdebc0" />
-              <path d="M0 274C300 214 560 232 800 256S1220 286 1440 244V340H0Z" fill="#e3f4da" />
-              <path className="cn-colinas__estrada" d="M1030 92C1004 168 880 176 800 222S722 300 720 340" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeDasharray="1 19" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <Enfeite nome="arvore" onde={{ '--x': '3%', '--b': '34%', '--tam': 'clamp(46px, 6.4vw, 104px)' }} />
-            <Enfeite nome="arbusto" onde={{ '--x': '12%', '--b': '26%', '--tam': 'clamp(38px, 4.6vw, 76px)' }} />
-            <Enfeite nome="flores" onde={{ '--x': '21%', '--b': '22%', '--tam': 'clamp(24px, 3vw, 46px)' }} />
-            <Enfeite nome="pinheiro" onde={{ '--xr': '2.5%', '--b': '40%', '--tam': 'clamp(34px, 4.6vw, 78px)' }} />
-            <Enfeite nome="arvore" onde={{ '--xr': '9%', '--b': '30%', '--tam': 'clamp(40px, 5.4vw, 90px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="relva" onde={{ '--xr': '24%', '--b': '24%', '--tam': 'clamp(18px, 2vw, 30px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="cogumelo" onde={{ '--x': '34%', '--b': '20%', '--tam': 'clamp(18px, 2.1vw, 32px)' }} className="cn-enfeite--largo" />
           </div>
           <a className="cn-comecar" href={`#${PARADA_MATERIAL.id}`}>
             <span className="cn-comecar__selo">{textos.heroi.comecar.selo}</span>
@@ -145,14 +132,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
         </section>
 
         <VisualizadorDeCapturas>
-          <Regiao parada={PARADA_MATERIAL} numero={1} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[0]} enfeites={<>
-            <Enfeite nome="pinheiro" onde={{ '--x': '2%', '--t': '9%', '--tam': 'clamp(34px, 4.4vw, 70px)' }} />
-            <Enfeite nome="pinheiro" onde={{ '--x': '7.5%', '--t': '15%', '--tam': 'clamp(26px, 3.2vw, 50px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="cogumelo" onde={{ '--x': '5%', '--b': '7%', '--tam': 'clamp(20px, 2.3vw, 36px)' }} />
-            <Enfeite nome="pinheiro" onde={{ '--xr': '3%', '--t': '12%', '--tam': 'clamp(30px, 4vw, 64px)' }} />
-            <Enfeite nome="tronco" onde={{ '--xr': '6%', '--b': '9%', '--tam': 'clamp(30px, 3.6vw, 58px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="arbusto" onde={{ '--xr': '14%', '--b': '5%', '--tam': 'clamp(30px, 3.4vw, 54px)' }} className="cn-enfeite--largo" />
-          </>}>
+          <Regiao parada={PARADA_MATERIAL} numero={1} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[0]}>
             <div className="cn-anfitriao" data-revelar>
               <StuGrande nome="stu-estudando" tamanhos="(min-width: 740px) 170px, 124px" className="cn-anfitriao__stu" />
               <Fala>{PARADA_MATERIAL.fala}</Fala>
@@ -170,34 +150,31 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
                 <a href="/landing/regra-dos-tercos.pdf" target="_blank" rel="noopener noreferrer" aria-label={textos.material.noApp.pdf.rotuloLeitor}>{textos.material.noApp.pdf.rotulo}</a>
               </NoApp>
             </div>
+            <aside className="cn-fontes" aria-label="Dados e fontes do Studoo">
+              <div>
+                <h3>Por que começar pelo celular?</h3>
+                <p>No Brasil, <strong>87% dos usuários de internet das classes D e E</strong> acessam a rede só pelo celular. Por isso dá para fazer a lição inteira no navegador, sem instalar o app.</p>
+                <a href="https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/">TIC Domicílios 2025 · Cetic.br</a>
+              </div>
+              <div>
+                <h3>Como conferimos as citações?</h3>
+                <p>Em <strong>21 de 22 lições</strong>, encontramos o primeiro trecho citado na página indicada. Usamos seis arquivos DOCX da equipe. O teste não avaliou manuscritos nem aprendizagem.</p>
+                <a href={`${REPOSITORIO_PUBLICO}/blob/main/docs/avaliacao-citacao/LEIA-ME.md`}>Ver o teste de 30/11/2026</a>
+              </div>
+              <p className="cn-dados"><strong>Você decide quando usar a IA.</strong> Pedimos sua permissão antes de enviar o material. O texto extraído expira em 24 horas. Citações e fotos reduzidas podem ficar na lição. <a href="/privacidade">Política de privacidade</a></p>
+            </aside>
           </Regiao>
 
-          <Regiao parada={PARADA_PONTE} numero={2} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[1]} enfeites={<>
-            <Enfeite nome="ondas" onde={{ '--x': '4%', '--t': '14%', '--tam': 'clamp(40px, 5vw, 80px)' }} />
-            <Enfeite nome="barco" onde={{ '--x': '7%', '--b': '12%', '--tam': 'clamp(34px, 4.2vw, 68px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="ondas" onde={{ '--xr': '5%', '--t': '22%', '--tam': 'clamp(36px, 4.4vw, 70px)' }} />
-            <Enfeite nome="ondas" onde={{ '--xr': '11%', '--b': '8%', '--tam': 'clamp(40px, 5vw, 80px)' }} className="cn-enfeite--largo" />
-          </>}>
+          <Regiao parada={PARADA_PONTE} numero={2} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[1]}>
             <div className="cn-palco cn-palco--ponte">
               <div className="cn-palco__demo">
-                <PonteViva fala={PARADA_PONTE.fala} stu={<StuGrande nome="stu-encorajador" tamanhos="(min-width: 740px) 132px, 104px" className="cn-anfitriao__stu" />} enfeites={<>
-                  <Desenho nome="barco" className="cn-lago__enfeite cn-lago__barco" />
-                  <Desenho nome="arvore" className="cn-lago__enfeite cn-lago__arvore" />
-                  <Desenho nome="arbusto" className="cn-lago__enfeite cn-lago__arbusto" />
-                  <Desenho nome="flores" className="cn-lago__enfeite cn-lago__flores" />
-                  <Desenho nome="bandeira" className="cn-lago__enfeite cn-lago__bandeira" />
-                </>} />
+                <PonteViva fala={PARADA_PONTE.fala} stu={<StuGrande nome="stu-encorajador" tamanhos="(min-width: 740px) 132px, 104px" className="cn-anfitriao__stu" />} />
               </div>
               <NoApp captura={CAPTURAS['momento-2']} alt={textos.ponte.noApp.alt} legenda={textos.ponte.noApp.legenda} />
             </div>
           </Regiao>
 
-          <Regiao parada={PARADA_ENSINAR} numero={3} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[2]} enfeites={<>
-            <Enfeite nome="picos" onde={{ '--x': '1.5%', '--t': '10%', '--tam': 'clamp(70px, 10vw, 170px)' }} />
-            <Enfeite nome="pedra" onde={{ '--x': '6%', '--b': '8%', '--tam': 'clamp(30px, 3.8vw, 60px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="picos" onde={{ '--xr': '1.5%', '--t': '18%', '--tam': 'clamp(60px, 8.4vw, 140px)' }} />
-            <Enfeite nome="pinheiro" onde={{ '--xr': '9%', '--b': '7%', '--tam': 'clamp(28px, 3.4vw, 54px)' }} className="cn-enfeite--largo" />
-          </>}>
+          <Regiao parada={PARADA_ENSINAR} numero={3} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[2]}>
             <div className="cn-palco cn-palco--ensinar">
               <div className="cn-palco__demo">
                 <EnsinarVivo fala={<Fala className="cn-ensinar__fala">{PARADA_ENSINAR.fala}</Fala>} />
@@ -206,13 +183,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
             </div>
           </Regiao>
 
-          <Regiao parada={PARADA_ASSUNTOS} numero={4} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[3]} enfeites={<>
-            <Enfeite nome="casa" onde={{ '--x': '2.5%', '--b': '6%', '--tam': 'clamp(40px, 5.6vw, 92px)' }} />
-            <Enfeite nome="arvore" onde={{ '--x': '10%', '--b': '5%', '--tam': 'clamp(32px, 4vw, 66px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="flores" onde={{ '--x': '16%', '--b': '4%', '--tam': 'clamp(22px, 2.6vw, 40px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="casa" onde={{ '--xr': '3%', '--t': '11%', '--tam': 'clamp(36px, 4.8vw, 80px)' }} />
-            <Enfeite nome="arbusto" onde={{ '--xr': '11%', '--t': '18%', '--tam': 'clamp(28px, 3.4vw, 54px)' }} className="cn-enfeite--largo" />
-          </>}>
+          <Regiao parada={PARADA_ASSUNTOS} numero={4} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[3]}>
             <div className="cn-palco cn-palco--assuntos">
               <div className="cn-palco__demo">
                 <div className="cn-anfitriao cn-anfitriao--lado" data-revelar>
@@ -221,20 +192,14 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
                 </div>
                 <div className="cn-pedido" data-revelar>
                   <AssuntoProprio ativo={visitante} comSessao={comSessao} />
-                  <Fichas visitanteAtivo={visitante} comSessao={comSessao} />
+                  <Fichas dominioProprio={dominioProprio} visitanteAtivo={visitante} comSessao={comSessao} />
                 </div>
               </div>
               <NoApp captura={telaDaTrilha.captura} alt={textos.assuntos.noApp.alt} legenda={textos.assuntos.noApp.legenda} />
             </div>
           </Regiao>
 
-          <Regiao parada={PARADA_BAIXAR} numero={5} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[4]} enfeites={<>
-            <Enfeite nome="nuvem" onde={{ '--x': '3%', '--t': '12%', '--tam': 'clamp(60px, 8vw, 130px)' }} />
-            <Enfeite nome="balao" onde={{ '--x': '9%', '--b': '12%', '--tam': 'clamp(28px, 3.6vw, 58px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="nuvem" onde={{ '--xr': '2%', '--t': '26%', '--tam': 'clamp(50px, 6.6vw, 110px)' }} />
-            <Enfeite nome="estrela" onde={{ '--xr': '12%', '--t': '13%', '--tam': 'clamp(16px, 1.8vw, 28px)' }} className="cn-enfeite--largo" />
-            <Enfeite nome="nuvem" onde={{ '--xr': '8%', '--b': '7%', '--tam': 'clamp(44px, 5.6vw, 92px)' }} className="cn-enfeite--largo" />
-          </>}>
+          <Regiao parada={PARADA_BAIXAR} numero={5} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[4]}>
             <div className="cn-palco cn-palco--levar">
               <div className="cn-instalador" data-revelar><SecaoInstalar {...dados} qr={qrDoS4} qrIphone={qrDoS4Iphone} /></div>
               <div className="cn-sincronia" data-revelar>
@@ -283,11 +248,10 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
         </section>
       </main>
 
-      {/* Dados estruturados (schema.org): o que buscadores e buscas por IA leem para entender o produto sem rodar a página. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdDoStudoo() }} />
       <footer className="cn-rodape">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="cn-rodape__logo" src="/marca/logo-com-sorriso-claro.png" width={140} height={46} alt="Studoo" loading="lazy" decoding="async" />
+        <p className="cn-rodape__linha">Ponto e Vírgula · Júlio Akamine e Miguel Vaz</p>
         <p className="cn-rodape__linha">{textos.s6.linha}</p>
         <nav className="cn-rodape__links" aria-label="Links do rodapé">
           <Link href="/privacidade">{textos.s6.privacidade}</Link>

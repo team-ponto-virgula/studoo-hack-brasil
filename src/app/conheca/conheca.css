@@ -68,18 +68,26 @@
   background: linear-gradient(180deg, #c3daff 0%, #d9e7ff 36%, #ecf3ff 70%, #f5f9ff 100%);
 }
 .cn-heroi:focus { outline: none; }
-.cn-heroi__ceu { position: absolute; inset: 0; pointer-events: none; }
-.cn-heroi__sol { position: absolute; top: clamp(70px, 9vw, 120px); right: clamp(8px, 6vw, 110px); --tam: clamp(86px, 12vw, 190px); }
-.cn-nuvem { position: absolute; }
-.cn-nuvem--1 { top: clamp(78px, 6.6vw, 98px); left: 49%; --tam: clamp(86px, 10.5vw, 168px); opacity: 0.95; }
-.cn-nuvem--2 { top: 46%; left: 46.5%; --tam: clamp(60px, 7.4vw, 120px); opacity: 0.75; }
-.cn-nuvem--3 { top: 31%; right: -1.5%; --tam: clamp(54px, 8vw, 128px); opacity: 0.8; }
-.cn-heroi__balao { position: absolute; top: 23%; left: 47.5%; --tam: clamp(22px, 2.6vw, 40px); }
 .cn-heroi__miolo {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: center;
   gap: clamp(24px, 4vw, 70px); padding-bottom: clamp(210px, 23vw, 330px);
 }
 .cn-heroi__texto { min-width: 0; }
+.cn-finalista { margin-bottom: 14px; font: 700 0.8rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.cn-finalista a { color: var(--acao-escura); text-decoration: none; }
+.cn-finalista a:hover { text-decoration: underline; }
+.cn-acesso { margin-top: 14px; font: 750 0.9375rem/1.5 Nunito, sans-serif; color: var(--cn-tinta); }
+.cn-acesso a, .cn-fontes a { display: inline-block; padding-block: 6px; color: var(--acao-escura); text-decoration: underline; text-underline-offset: 3px; }
+.cn-fontes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 24px 56px;
+  width: min(100%, 960px); margin: clamp(32px, 5vw, 60px) auto 0; padding-top: 24px; border-top: 2px dashed var(--cn-marinho);
+  font: 600 1rem/1.5 Nunito, sans-serif; text-align: left; color: var(--cn-tinta);
+}
+.cn-fontes h3 { font: 700 1.25rem/1.25 Quicksand, sans-serif; letter-spacing: -0.025em; color: var(--cn-marinho); }
+.cn-fontes p { margin-block: 10px 4px; }
+.cn-fontes strong { color: var(--cn-marinho); font-weight: 900; }
+.cn-fontes a { font-weight: 800; }
+.cn-fontes .cn-dados { grid-column: 1 / -1; padding: 16px 20px; margin: 0; border-left: 4px solid var(--acao); background: var(--fundo); }
 .cn-heroi__titulo { font: 900 clamp(3rem, 6.5vw, 6.1rem)/0.99 Nunito, sans-serif; letter-spacing: -0.047em; color: var(--cn-marinho); }
 .cn-heroi__frase { display: block; text-wrap: balance; }
 .cn-heroi__frase:last-child { position: relative; isolation: isolate; width: fit-content; color: #1f4fd8; }
@@ -97,13 +105,6 @@
   background: #fff; box-shadow: 0 4px 0 var(--cn-labio); color: var(--cn-marinho); font: 800 1.02rem/1.35 Nunito, sans-serif; text-wrap: balance;
 }
 .cn-heroi__chao { position: absolute; right: 0; bottom: 0; left: 0; z-index: 1; height: clamp(190px, 25vw, 360px); pointer-events: none; }
-.cn-colinas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-/* A estrada sai dos pés do Stu, que só fica à direita nas telas largas. */
-.cn-colinas__estrada { display: none; }
-@media (min-width: 1040px) {
-  .cn-colinas__estrada { display: inline; }
-  .cn-regiao[data-parada='1'] .cn-marco__estrada { visibility: hidden; }
-}
 .cn-enfeite { position: absolute; top: var(--t, auto); right: var(--xr, auto); bottom: var(--b, auto); left: var(--x, auto); }
 /* O convite do primeiro marco, como o balão do nó no mapa do app. */
 .cn-comecar {
@@ -119,11 +120,7 @@
 .cn-regiao, .cn-chegada { position: relative; scroll-margin-top: 124px; }
 .cn-regiao { padding-bottom: clamp(110px, 12vw, 176px); background: var(--chao); }
 .cn-onda { position: absolute; bottom: calc(100% - 1px); left: 0; display: block; width: 100%; height: clamp(30px, 4.6vw, 66px); }
-.cn-regiao__enfeites, .cn-chegada__ceu { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
-/* O relevo da região, como no mapa: duas manchas largas do tom de cima, atrás de tudo. */
-.cn-regiao__enfeites::before, .cn-regiao__enfeites::after { content: ''; position: absolute; border-radius: 50%; background: var(--relevo); opacity: 0.55; }
-.cn-regiao__enfeites::before { top: 16%; left: -14%; width: 46%; height: 30%; }
-.cn-regiao__enfeites::after { right: -16%; bottom: 9%; width: 52%; height: 34%; }
+.cn-chegada__ceu { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .cn-regiao__miolo, .cn-chegada__miolo { position: relative; }
 /*
  * A introdução e o marco são colunas flexíveis, e não grades: numa grade, a linha de um item com margem negativa maior que ele mesmo fica com zero de altura,
@@ -260,12 +257,6 @@
 .cn-lago__tabua text { fill: #fff; font: 900 20px Nunito, sans-serif; }
 .cn-ponte:not([data-ponte='vazia']) .cn-lago__tabua { opacity: 1; }
 .cn-ponte:not([data-ponte='vazia']) .cn-lago__encaixe { opacity: 0; }
-.cn-lago__enfeite { position: absolute; }
-.cn-lago__barco { top: 9%; left: 46%; --tam: 9cqw; }
-.cn-lago__arvore { top: 8%; left: 7%; --tam: 11cqw; }
-.cn-lago__arbusto { right: 5%; bottom: 7%; --tam: 11cqw; }
-.cn-lago__flores { top: 12%; left: 24%; --tam: 6cqw; }
-.cn-lago__bandeira { top: 39%; right: 9%; --tam: 6.4cqw; }
 .cn-lago__placa { position: absolute; bottom: 9%; padding: 0.9cqw 2cqw; border-radius: 2cqw; background: #fff; box-shadow: 0 0.6cqw 0 var(--cn-labio); color: var(--cn-marinho); font: 850 clamp(0.66rem, 2.7cqw, 0.86rem)/1.3 Nunito, sans-serif; white-space: nowrap; }
 .cn-lago__placa--travou { left: 4%; }
 .cn-lago__placa--exercicio { top: 22%; right: 3.5%; bottom: auto; }
@@ -510,10 +501,6 @@
   .cn-heroi__subtitulo { max-width: 42ch; margin-top: 14px; }
   .cn-heroi .cn-acoes { max-width: 430px; margin-top: 20px; }
   .cn-heroi__palco { margin-bottom: -22px; }
-  .cn-heroi__sol { top: 62px; right: -34px; --tam: 104px; }
-  .cn-nuvem--1 { top: auto; bottom: 42%; left: -6%; }
-  .cn-pagina .cn-nuvem--2, .cn-pagina .cn-heroi__balao { display: none; }
-  .cn-nuvem--3 { top: auto; right: -4%; bottom: 33%; }
   .cn-comecar { bottom: 104px; font-size: 0.94rem; }
   .cn-marco__icone .cn-icone { width: 28px; height: 28px; }
   .cn-anfitriao .cn-fala { margin-bottom: 22px; }
@@ -556,12 +543,9 @@
 /* ---------- Movimento: só com movimento permitido, e nada se mexe sozinho por mais que uns segundos ---------- */
 @media (prefers-reduced-motion: no-preference) {
 
-  /* O alto da página entra uma vez: as nuvens assentam, o marcador risca o título e o Stu chega acenando. */
+  /* O alto da página entra uma vez: o marcador risca o título e o Stu chega acenando. */
   .cn-stu-caderno__imagem { animation: cn-aceno 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms both; transform-origin: 50% 100%; }
   .cn-stu-caderno__ola { animation: cn-balao 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 900ms both; }
-  .cn-nuvem--1 { animation: cn-nuvem-chega 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .cn-nuvem--2 { animation: cn-nuvem-chega 1700ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both; --de: 40px; }
-  .cn-nuvem--3 { animation: cn-nuvem-chega 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both; --de: 32px; }
   .cn-heroi__frase:last-child::after { animation: cn-marcador 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 420ms both; }
   .cn-entrada { animation: cn-ficha-chega 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .cn-entrada:nth-child(1) { animation-delay: 1050ms; }
@@ -613,9 +597,8 @@
     .cn-comecar:hover { translate: -50% 3px; }
   }
 
-  /* Onde o navegador liga a animação à rolagem, o céu do alto se afasta devagar: quem move é a própria pessoa. */
+  /* Onde o navegador liga a animação à rolagem, a ilustração do Stu se afasta devagar: quem move é a própria pessoa. */
   @supports (animation-timeline: scroll()) {
-    .cn-heroi__ceu { animation: cn-ceu-se-afasta linear both; animation-timeline: scroll(root block); animation-range: 0 90vh; }
     .cn-heroi__palco { animation: cn-palco-se-afasta linear both; animation-timeline: scroll(root block); animation-range: 0 90vh; }
   }
 }
@@ -623,11 +606,9 @@
 @keyframes cn-aceno { 0% { opacity: 0; transform: translateY(9%) rotate(-5deg); } 55% { opacity: 1; transform: translateY(-2.5%) rotate(4deg); } 100% { opacity: 1; transform: none; } }
 @keyframes cn-balao { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
 @keyframes cn-ficha-chega { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
-@keyframes cn-nuvem-chega { from { opacity: 0; translate: calc(-1 * var(--de, 56px)) 0; } }
 @keyframes cn-marcador { from { transform: rotate(-2deg) scaleX(0); } to { transform: rotate(-2deg) scaleX(1); } }
 @keyframes cn-pulo { 0% { scale: 1; } 45% { scale: 1.14; } 100% { scale: 1; } }
 @keyframes cn-tabua-cai { from { opacity: 0; transform: translateY(-34px) rotate(-8deg); } to { opacity: 1; transform: none; } }
 @keyframes cn-tabua-do-cartao { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes cn-passos { 0%, 100% { translate: 0 0; } 12%, 37%, 62%, 87% { translate: 0 -14%; } 25%, 50%, 75% { translate: 0 0; } }
-@keyframes cn-ceu-se-afasta { to { translate: 0 90px; } }
 @keyframes cn-palco-se-afasta { to { translate: 0 -26px; } }
