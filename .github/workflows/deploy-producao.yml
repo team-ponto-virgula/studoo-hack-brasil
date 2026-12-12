@@ -1,6 +1,6 @@
 # Deploy da produção (studoo-web no Dokploy) a cada push na main, só depois de a Verificação passar nesse mesmo commit.
-# Chama o webhook de deploy do Dokploy (o segredo DOKPLOY_DEPLOY_URL, https://<dokploy>/api/deploy/<token> da aplicação),
-# que baixa a main e publica. Também roda à mão (workflow_dispatch), para republicar a main sem commit novo.
+# DOKPLOY_DEPLOY_URL guarda o webhook da aplicação. Ao mudar o painel de domínio, basta configurar o segredo
+# DOKPLOY_ORIGIN com a nova origem HTTPS. O disparo manual fora da main só confere a configuração.
 # Congelamento do Hack Brasil (#140): depois do prazo não há commit na main, então este fluxo não dispara sozinho.
 name: Deploy da produção
 
@@ -30,19 +30,40 @@ jobs:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       TITULO: ${{ github.event.workflow_run.display_title || 'Deploy manual da main' }}
     steps:
-      - name: Conferir o segredo
+      - name: Conferir o webhook e pedir o deploy
+        shell: bash
+        env:
+          DOKPLOY_ORIGIN: ${{ secrets.DOKPLOY_ORIGIN }}
         run: |
-          if [ -z "$DOKPLOY_DEPLOY_URL" ]; then
-            echo "::error::Falta o segredo DOKPLOY_DEPLOY_URL (Settings > Secrets and variables > Actions)."
+          if [[ ! "$DOKPLOY_DEPLOY_URL" =~ ^https?://[^/]+(/api/deploy/[a-zA-Z0-9_-]+)$ ]]; then
+            echo "::error::Confira DOKPLOY_DEPLOY_URL. Esperado o webhook da aplicação em /api/deploy/<token>."
             exit 1
           fi
+          caminho=${BASH_REMATCH[1]}
+          url=$DOKPLOY_DEPLOY_URL
+          if [[ -n "$DOKPLOY_ORIGIN" ]]; then
+            if [[ ! "$DOKPLOY_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$ ]]; then
+              echo "::error::DOKPLOY_ORIGIN deve conter apenas a origem HTTPS do painel."
+              exit 1
+            fi
+            url="${DOKPLOY_ORIGIN%/}$caminho"
+            echo "::add-mask::$url"
+            if [[ "$url" != "$DOKPLOY_DEPLOY_URL" ]]; then
+              echo "O webhook original usa outra origem. Aplicada a origem atual do painel."
+            fi
+          fi
 
-      # O Dokploy confere o evento e o branch como num push do GitHub; o título vira o nome do deploy no painel.
-      - name: Pedir o deploy
-        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "Configuração conferida. Fora da main nenhuma publicação é solicitada."
+            exit 0
+          fi
           corpo=$(jq -n --arg sha "$SHA" --arg titulo "$TITULO" '{ref: "refs/heads/main", after: $sha, head_commit: {id: $sha, message: $titulo}}')
-          curl -fsS --max-time 60 --retry 3 --retry-delay 15 --retry-all-errors -X POST "$DOKPLOY_DEPLOY_URL" \
+          status=$(curl -fsS --connect-timeout 10 --max-time 60 --retry 3 --retry-delay 15 --retry-connrefused \
+            --output /dev/null --write-out '%{http_code}' -X POST "$url" \
             -H 'Content-Type: application/json' -H 'X-GitHub-Event: push' \
-            --data "$corpo"
-          echo
-          echo "Deploy pedido para $SHA: $TITULO"
+            --data "$corpo")
+          if [[ "$status" != 2?? ]]; then
+            echo "::error::O Dokploy respondeu HTTP $status."
+            exit 1
+          fi
+          echo "Deploy pedido para $SHA (HTTP $status)."
