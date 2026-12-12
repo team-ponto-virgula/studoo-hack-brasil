@@ -77,6 +77,15 @@ test('no celular: sem faixa até 860 px de altura (120 px acima), título 28/34,
   assert.match(bloco, /\.entrada-cabecalho \.acesso-link \{ min-height: 44px; \}/);
 });
 
+test('#321: o login desktop baixo reduz o espaço acima dos campos e mantém a ação no formulário', () => {
+  const fita = readFileSync(join(raiz, 'src/app/fita-contas.css'), 'utf8');
+  const compacto = fita.slice(fita.indexOf('@media (min-width: 1024px) and (max-height: 820px)'));
+  assert.match(entrada, /className="entrada entrada--login"/);
+  assert.match(compacto, /\.entrada--login \.entrada-conteudo \{ padding-block: 20px;/);
+  assert.match(compacto, /\.entrada--login \.entrada-forma \.formulario \{ margin-top: 12px; padding-block-start: 14px; gap: 12px;/);
+  assert.match(entrada, /id="senha"[\s\S]*?<div className="entrada-entrar">\s*<Botao type="submit" variante=\{visitanteDisponivel \? 'secundario' : 'primario'\}/);
+});
+
 // Fita (docs/ui/DIRECAO-FITA.md §3, 28/11): a fileira rolável de ideias virou duas fitas adesivas que rolam como letreiro e
 // param no toque (src/app/fita-pedido.css); com movimento reduzido, a fita para e rola com o dedo. Cada ideia segue um botão de 44.
 // Revisão da Garça (28/11): a ordem vem do HTML renderizado, não da posição no fonte. Regra do Miguel (28/11, protótipo primeiro):

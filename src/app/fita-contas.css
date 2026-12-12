@@ -266,6 +266,13 @@ html :is(.jornada-preparo__conteudo, .boas-vindas__quadro, .primeira-vitoria) > 
 html .entrada-canhoto { display: grid; justify-items: center; gap: 0; }
 html .entrada-criar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0; color: var(--tinta2); font-size: 0.9375rem; }
 html .entrada-criar > .botao--texto { padding-inline: 6px; }
+@media (min-width: 1024px) and (max-height: 820px) {
+  .entrada--login .entrada-conteudo { padding-block: 20px; }
+  .entrada--login .entrada-cabecalho .som-marca { margin-bottom: 16px; }
+  .entrada--login .entrada-cabecalho h1 { font-size: 2.5rem; line-height: 1.1; }
+  html .entrada--login .entrada-forma .formulario { margin-top: 12px; padding-block-start: 14px; gap: 12px; }
+  .entrada--login .acesso-visitante { padding-block: 12px; }
+}
 /* "Ver como funciona" alinhado ao texto de cima (o padding do botão de texto fica para fora) e a política na tinta. */
 html .entrada-como { justify-self: start; align-self: flex-start; margin-inline-start: -12px; }
 html .entrada-privacidade { color: var(--tinta); }
