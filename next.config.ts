@@ -7,6 +7,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pdfjs-dist", "sharp"],
   transpilePackages: ["@studoo/contratos"],
+  async rewrites() {
+    return [{ source: "/deck", destination: "/landing/studoo-deck.pdf" }];
+  },
   async headers() {
     return [
       {
