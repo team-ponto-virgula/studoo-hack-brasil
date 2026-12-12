@@ -111,7 +111,7 @@ export function BotaoVisitante({ ativo, comSessao = false, variante, className =
 }) {
   const { entrar, enviando, erro } = useEntrada(ativo, comSessao);
   const classe = `botao botao--${variante} ${className}`.trim();
-  if (!ativo && !comSessao) return <Link id={id} className={classe} aria-label={ideia} title={ideia} href="/login" onClick={() => guardarIdeia(ideia)}>{icone}{rotulo && icone ? rotulo : textos.visitanteIndisponivel}</Link>;
+  if (!ativo && !comSessao) return <Link id={id} className={classe} aria-label={ideia} title={ideia} href="/login" prefetch={false} onClick={() => guardarIdeia(ideia)}>{icone}{rotulo && icone ? rotulo : textos.visitanteIndisponivel}</Link>;
 
   const texto = rotulo ?? (comSessao ? textos.cabecalho.abrir : textos.visitante);
   const curto = comSessao ? undefined : rotuloCurto;

@@ -5,6 +5,7 @@ import { Mascote } from '../../../ui/mascote';
 import { coresMundo } from '../../../ui/mundo-desenhos';
 import { STU_DA_PAGINA } from '../stu.gerado';
 import { textos } from '../textos';
+import { useRetornoVisivel } from './retorno-visivel';
 
 const t = textos.ponte;
 type Resposta = (typeof t.respostas)[number];
@@ -37,6 +38,7 @@ export function PonteViva({ stu, fala, enfeites }: {
   const acertou = escolhida?.fracao === t.certa;
   const resultado = escolhida ? (acertou ? 'acerto' : 'pista') : undefined;
   const estado = estadoDaPonte(ponte, acertou);
+  const { controle, cartao } = useRetornoVisivel(escolhida && `${escolhida.fracao}-${estado}`);
 
   function escolher(opcao: Resposta) {
     if (acertou) return;
@@ -46,13 +48,13 @@ export function PonteViva({ stu, fala, enfeites }: {
 
   return (
     <div className="cn-ponte" data-ponte={estado}>
-      <div className="cn-questao" data-revelar>
+      <div ref={cartao} className="cn-questao" data-revelar>
         <p className="cn-selo">{t.selo}</p>
         <h3 id="cn-pergunta">{t.pergunta}</h3>
         <div className="cn-fracao" role="img" aria-label={t.figura}>
           {Array.from({ length: 8 }, (_, i) => <span key={i} data-pintada={i < 3 || undefined} />)}
         </div>
-        <div className="cn-respostas" role="group" aria-labelledby="cn-pergunta">
+        <div ref={controle} className="cn-respostas" role="group" aria-labelledby="cn-pergunta">
           {t.respostas.map((opcao, i) => (
             <button key={opcao.fracao} ref={i === 0 ? primeira : undefined} type="button"
               aria-label={`${opcao.fracao}, ${opcao.nome}`} aria-pressed={escolhida === opcao} aria-disabled={acertou || undefined}
@@ -82,7 +84,7 @@ export function PonteViva({ stu, fala, enfeites }: {
         {acertou && (
           <div className="cn-questao__fim">
             {!ponte && <button type="button" className="cn-questao__ponte" onClick={() => setPonte(true)}>{t.verPonte}</button>}
-            <a href="#assuntos">{t.seguir} <span aria-hidden="true">↓</span></a>
+            <a href="#ensinar">{t.seguir} <span aria-hidden="true">↓</span></a>
             <button type="button" onClick={() => { setEscolhida(null); setPonte(false); primeira.current?.focus(); }}>{t.refazer}</button>
           </div>
         )}

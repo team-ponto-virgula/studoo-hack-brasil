@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { Mascote } from '../../../ui/mascote';
+import { IconeSeta } from '../icones';
 import { textos } from '../textos';
+import { useRetornoVisivel } from './retorno-visivel';
 
 const t = textos.material;
 
@@ -13,6 +15,7 @@ const t = textos.material;
  */
 export function MaterialVivo() {
   const [aberta, setAberta] = useState(false);
+  const { controle, cartao } = useRetornoVisivel<HTMLButtonElement, HTMLElement>(aberta);
   return (
     <div className="cn-material" data-fonte-aberta={aberta || undefined}>
       <figure className="cn-anotacao" data-revelar>
@@ -31,7 +34,7 @@ export function MaterialVivo() {
         <span>{t.vira}</span>
       </p>
 
-      <article className="cn-licao-exemplo" aria-labelledby="cn-licao-exemplo-titulo" data-revelar>
+      <article ref={cartao} className="cn-licao-exemplo" aria-labelledby="cn-licao-exemplo-titulo" data-revelar>
         <p className="cn-selo">{t.licao.selo}</p>
         <h3 id="cn-licao-exemplo-titulo">{t.licao.titulo}</h3>
         <div className="cn-explica">
@@ -39,7 +42,7 @@ export function MaterialVivo() {
           <div className="cn-explica__balao">
             <p className="cn-explica__quem">{t.licao.quem}</p>
             <p>{t.licao.texto}</p>
-            <button type="button" className="cn-citar" aria-expanded={aberta} aria-controls="cn-fonte-1" onClick={() => setAberta(!aberta)}>
+            <button ref={controle} type="button" className="cn-citar" aria-expanded={aberta} aria-controls="cn-fonte-1" onClick={() => setAberta(!aberta)}>
               {t.licao.baseado}<span className="cn-citar__numero"><span className="somente-leitor">, fonte </span><span aria-hidden="true">[</span>1<span aria-hidden="true">]</span></span>
             </button>
           </div>
@@ -49,6 +52,7 @@ export function MaterialVivo() {
           <blockquote>“{t.anotacao.marcada}”</blockquote>
         </div>
         <p className="cn-legenda">{t.licao.legenda}</p>
+        <a className="cn-seguir" href="#ponte">{t.seguir}<IconeSeta /></a>
       </article>
     </div>
   );

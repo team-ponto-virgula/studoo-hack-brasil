@@ -15,6 +15,7 @@ export async function resolve(especificador, contexto, proximo) {
   return proximo(especificador, contexto);
 }
 export async function load(url, contexto, proximo) {
+  if (url.endsWith('/src/servidor/banco/cliente.ts')) throw new Error('A apresentação carregou o banco de dados');
   if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
   return proximo(url, contexto);
 }`));
@@ -23,7 +24,7 @@ const ler = (caminho) => readFileSync(join(raiz, caminho), 'utf8');
 const { PaginaVista } = await import('../src/app/conheca/pagina.tsx');
 const { APK_PADRAO } = await import('../src/app/conheca/links.ts');
 const { svgDoQr } = await import('../src/app/conheca/qr.ts');
-const { textos, linhasDoTitulo } = await import('../src/app/conheca/textos.ts');
+const { textos, linhasDoTitulo, VIDEO_DE_APRESENTACAO } = await import('../src/app/conheca/textos.ts');
 const { IDEIAS_DO_S3, fichaDaIdeia } = await import('../src/app/conheca/ideias.ts');
 const { iconesDosTemas } = await import('../src/app/pedido.tsx');
 const { mensagens } = await import('../src/mensagens/pt-BR.ts');
@@ -87,7 +88,9 @@ test('a demo vem antes da instalação no herói do celular, também na ordem de
   for (const aparelho of ['iphone', 'android', 'ipad']) {
     const html = desenhar({ aparelho, links: { testflight: 'https://testflight.apple.com/join/ABC123' } });
     const heroi = html.split('data-lugar="heroi">')[1].split('class="cn-apoio"')[0];
-    const [demo, instalar] = botoes(heroi);
+    const [demo, video, instalar] = botoes(heroi);
+    assert.equal(video.texto, textos.heroi.video);
+    assert.ok(video.atributos.includes(`href="${VIDEO_DE_APRESENTACAO}"`));
     assert.equal(demo.texto, 'Experimentar sem conta');
     assert.match(demo.atributos, /botao--primario/);
     assert.match(instalar.atributos, /botao--texto/);
@@ -155,7 +158,8 @@ test('iPad: o app nativo é só de iPhone, então o caminho é sempre a Tela de 
 test('a trilha do cabeçalho é a navegação da página: as cinco paradas numa lista, cada nó levando à sua região, e cada região com o seu marco numerado', () => {
   const html = desenhar();
   const trilha = html.match(/<nav class="cn-trilha" aria-label="Paradas desta página">([\s\S]*?)<\/nav>/)[1];
-  assert.match(trilha, /^<ol class="cn-trilha__lista">/);
+  assert.match(trilha, /<button [^>]*aria-expanded="false" aria-controls="cn-navegacao"/);
+  assert.match(trilha, /<ol class="cn-trilha__lista" id="cn-navegacao">/);
   const links = [...trilha.matchAll(/<a href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], texto(m[2]).trim()]);
   assert.deepEqual(links, textos.paradas.map((parada) => [parada.id, parada.atalho]));
   assert.doesNotMatch(trilha, /aria-current/, 'no desenho do servidor ninguém está em parada nenhuma: a ilha marca conforme a rolagem');
@@ -198,31 +202,31 @@ test('fontes: cada família em duas partes complementares (o latim, pré-carrega
   assert.doesNotMatch(layout, /href="\/marca\/(nunito|quicksand)-wght\.woff2"/, 'a fonte inteira não é pré-carregada');
 });
 
-test('o marco fica com o centro do nó na fronteira da região, a etiqueta tem o texto no centro e o alto não cobre a primeira parada', () => {
-  const css = ler('src/app/conheca/conheca.css');
-  // A margem do marco é só a parte dele que fica por cima da região anterior: a chegada da estrada e a metade de cima do nó.
-  assert.match(css, /--cn-no: 76px;\n  --cn-chegada-da-estrada: 64px;/);
-  assert.match(css, /\.cn-marco \{ display: flex; flex: none; flex-direction: column; align-items: center; margin-top: calc\(-1 \* \(var\(--cn-chegada-da-estrada\) \+ var\(--cn-no\) \/ 2\)\); \}/);
-  assert.match(css, /\.cn-pagina \{ --cn-cabecalho: 68px; --cn-no: 66px; \}/, 'no celular o nó é menor, e a margem acompanha');
-  // As regiões não têm respiro em cima: quem ocupa o alto delas é o marco. Com respiro, a margem do marco passava da altura dele e a grade o esticava.
-  assert.match(css, /\.cn-regiao \{ padding-bottom: clamp\(110px, 12vw, 176px\); background: var\(--chao\); \}/);
-  assert.doesNotMatch(css, /cn-topo-da-regiao/);
-  // A introdução, o marco e a chegada são colunas flexíveis: uma grade repartia a sobra entre a estrada, o nó e a etiqueta, que ficava alta com o texto no alto.
-  assert.match(css, /\.cn-intro \{ display: flex; flex-direction: column; align-items: center; text-align: center;/);
-  assert.match(css, /\.cn-chegada__miolo \{ display: flex; flex-direction: column; align-items: center; \}/);
-  const etiqueta = css.match(/\.cn-marco__rotulo \{([^}]*)\}/)[1];
-  assert.match(etiqueta, /display: block; flex: none; margin-top: 18px; padding: 7px 16px;/, 'o mesmo respiro em cima e embaixo');
-  assert.match(etiqueta, /text-align: center;/);
-  assert.doesNotMatch(etiqueta, /flex-wrap|inline-flex/);
-  // O alto prende as camadas dele: sem isso o chão do alto (z-index 1) cortava o primeiro marco e escondia a onda da primeira parada.
-  assert.match(css, /\.cn-heroi \{\n  position: relative; isolation: isolate; overflow: clip;/);
-  // Nas telas largas a estrada que sai dos pés do Stu já chega ao primeiro marco, e o trecho próprio dele não aparece em dobro.
-  assert.match(css, /@media \(min-width: 1040px\) \{\n  \.cn-colinas__estrada \{ display: inline; \}\n  \.cn-regiao\[data-parada='1'\] \.cn-marco__estrada \{ visibility: hidden; \}\n\}/);
-  // O cartão de explicação mais curto não espalha o rótulo e o texto pela altura do vizinho.
-  assert.match(css, /\.cn-explicacao__cartao \{ display: grid; align-content: start; gap: 6px; height: 100%;/);
+test('abertura: o vídeo abre fora da demo e cada atalho ilustrado leva a uma etapa de frações, mesmo sem visitante', () => {
+  for (const visitante of [false, true]) {
+    const html = desenhar({ visitante });
+    const abertura = html.match(/<section id="conteudo"[\s\S]*?<\/section>/)[0];
+    const links = botoes(abertura).filter((b) => b.tag === 'a');
+    const video = links.find((b) => b.texto === textos.heroi.video);
+    assert.ok(video.atributos.includes(`href="${VIDEO_DE_APRESENTACAO}"`));
+    assert.match(video.atributos, /target="_blank" rel="noopener noreferrer"/);
+    assert.match(video.atributos, /aria-label="Ver vídeo [^"]*nova aba"/);
+    assert.doesNotMatch(html, /<iframe|<video/, 'a página não contata o YouTube ao abrir');
+    const atalhos = links.filter((b) => /class="cn-etapa"/.test(b.atributos));
+    assert.deepEqual(atalhos.map((b) => b.atributos.match(/href="([^"]+)"/)[1]), ['#material', '#ponte', '#ensinar']);
+    for (const [i, link] of atalhos.entries()) {
+      const parada = textos.paradas[i];
+      assert.ok(link.texto.includes(parada.resumo.titulo));
+      assert.ok(link.texto.includes(parada.resumo.texto));
+      assert.ok(abertura.includes(`src="/landing/${parada.resumo.imagem}.webp"`));
+    }
+    assert.ok(texto(abertura).includes('Hack Brasil 2026'));
+    assert.ok(texto(abertura).includes('Acesso à educação'));
+    assert.match(html, /<a class="cn-seguir" href="#ponte">Resolver o exercício/);
+  }
 });
 
-test('as regiões vêm na ordem da trilha, cada uma com o chão e o relevo do mapa do app, e o convite do alto leva à primeira parada', () => {
+test('as regiões vêm na ordem da trilha, cada uma com o chão e o relevo do mapa do app, e a sua marca de progresso', () => {
   const html = desenhar();
   const ids = [...html.matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id);
   assert.deepEqual(ids, ['conteudo', ...textos.paradas.map((parada) => parada.id)]);
@@ -239,15 +243,8 @@ test('as regiões vêm na ordem da trilha, cada uma com o chão e o relevo do ma
   const regraDoMundo = ler('src/ui/mundo.css').match(/\.mundo-desenho \{ ([^}]*) \}/)[1];
   assert.ok(css.includes(`.cn-pagina .mundo-desenho { ${regraDoMundo} }`), 'a página repete a regra de tamanho dos desenhos, com a mesma conta de mundo.css');
   assert.ok(css.indexOf('.cn-pagina .mundo-desenho {') < css.indexOf('.cn-cabecalho {'), 'e no alto da folha, antes das regras de cada lugar');
-  assert.match(html, /<a class="cn-comecar" href="#material">/);
+  assert.match(css, /\.cn-noapp::before \{ background: linear-gradient\(140deg, var\(--chao\), var\(--relevo\)\)/);
   assert.match(html, /<section class="cn-chegada" data-parada="6" aria-labelledby="cn-titulo-chegada"/);
-  // As ondas das fronteiras são as do mapa do app (a mesma forma, com o relevo atrás e o chão na frente).
-  assert.equal((html.match(/<svg class="cn-onda"/g) ?? []).length, textos.paradas.length + 1);
-  const onda = ler('src/app/conheca/cenario.tsx');
-  const mundo = ler('src/ui/mundo.tsx');
-  for (const caminho of ['M0 22C36 6 70 4 104 14S170 36 212 22 290 2 332 12 380 26 400 18V48H0Z', 'M0 32C40 16 76 14 110 24S176 44 218 30 296 10 338 20 384 34 400 28V48H0Z']) {
-    assert.ok(onda.includes(caminho) && mundo.includes(caminho), 'a onda da página é a da fronteira do mapa');
-  }
 });
 
 test('a anotação, a lição com a fonte e a questão chegam no HTML, inclusive sem conta ou com o visitante desligado', () => {
@@ -319,10 +316,14 @@ test('o QR só vai para quem usa computador (celular e tablet não carregam o de
   for (const aparelho of ['android', 'iphone', 'ipad']) assert.doesNotMatch(desenhar({ aparelho }), /cn-qr__codigo/, aparelho);
 });
 
-test('modo visitante desligado: no lugar de "Experimentar sem conta" entra "Entrar", que leva ao login; ligado, é botão', () => {
+test('com o visitante desligado, a abertura convida para a lição local e os outros acessos levam ao login', () => {
   const desligado = desenhar({ aparelho: 'android', visitante: false });
   assert.equal(achar(desligado, 'Experimentar sem conta').length, 0);
-  assert.ok(botoes(desligado).filter((b) => b.texto === 'Entrar' && /href="\/login"/.test(b.atributos)).length >= 3, 'cabeçalho, herói, final e rodapé');
+  assert.ok(botoes(desligado).filter((b) => b.texto === 'Entrar' && /href="\/login"/.test(b.atributos)).length >= 3, 'cabeçalho, final e rodapé');
+  for (const aparelho of ['computador', 'android', 'iphone', 'ipad']) {
+    const [demo] = achar(desenhar({ aparelho, visitante: false }), 'Testar uma lição');
+    assert.match(demo.atributos, /href="#ponte"/);
+  }
   const ligado = desenhar({ aparelho: 'android' });
   assert.ok(achar(ligado, 'Experimentar sem conta').every((b) => b.tag === 'button'));
 });
@@ -393,9 +394,23 @@ test('as imagens: largura e altura declaradas, só do site, o Stu do alto com pr
   // A maior imagem da primeira dobra é o Stu do alto: é a única com prioridade alta.
   const alta = imagens.filter((img) => /fetchPriority="high"|fetchpriority="high"/i.test(img));
   assert.equal(alta.length, 1, 'só uma imagem com prioridade alta');
-  const acolhida = STU_DA_PAGINA['stu-acolhida'];
-  assert.ok(alta[0].includes(`src="${acolhida.fontes[0].src}"`), 'e é o Stu do alto');
-  for (const fonte of acolhida.fontes) assert.ok(alta[0].includes(`${fonte.src} ${fonte.largura}w`), `${fonte.largura}w no srcSet`);
+  assert.match(alta[0], /src="\/landing\/stu-caderno-480\.webp"/);
+  const fontes = alta[0].match(/srcSet="([^"]+)"/i)[1].split(', ');
+  assert.deepEqual(fontes.map((f) => f.split(' ')[1]), ['480w', '780w', '1200w']);
+  for (const fonte of fontes) {
+    const [arquivo, largura] = fonte.split(' ');
+    const dados = readFileSync(join(raiz, 'public', arquivo));
+    const meta = await sharp(dados).metadata();
+    assert.equal(meta.width + 'w', largura);
+    assert.ok(meta.hasAlpha && Math.abs(meta.height / meta.width - 406 / 480) < 0.01);
+    assert.ok(dados.length <= (meta.width === 1200 ? 120 : 90) * 1024, arquivo);
+  }
+  for (const { resumo } of textos.paradas.filter((p) => 'resumo' in p)) {
+    const caminho = join(raiz, 'public/landing', resumo.imagem + '.webp');
+    const meta = await sharp(caminho).metadata();
+    assert.deepEqual([meta.width, meta.height], [216, 216]);
+    assert.ok(statSync(caminho).size < 18 * 1024);
+  }
   assert.match(alta[0], /loading="eager"/);
   assert.doesNotMatch(html, /fetchPriority="low"/);
   // Os outros Stus grandes da página só entram perto da tela, e todos são decorativos (o texto ao lado diz tudo).
@@ -537,35 +552,29 @@ test('a parada do app: o site numa janela de navegador desenhada pelo Studoo (ca
   assert.match(texto(baixar), /Com uma conta, a sua trilha é a mesma no site e no app\./);
 });
 
-test('contraste: o texto passa de 4,5:1 sobre o céu do alto, sobre o chão e o relevo de cada região e na chegada', () => {
+test('contraste de ao menos 4,5:1 na abertura, nos exemplos e na chegada', () => {
   const css = ler('src/app/conheca/conheca.css');
-  assert.match(css, /\.cn-pagina \.cn-entrar:not\(\.cn-entrar--abrir\), \.cn-pagina \.cn-visitante-texto, \.cn-pagina \.cn-instalar-celular \{ color: var\(--acao-escura\); \}/);
-  assert.match(ler('src/ui/jornada-tokens.css'), /--acao-escura: #173b9c;/i);
+  const tokens = ler('src/ui/jornada-tokens.css');
   const canais = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const luz = (hex) => { const [r, g, b] = canais(hex).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const razao = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  /** A cor que se vê com `cima` a `opacidade` sobre `baixo` (as manchas do relevo ficam a 55% sobre o chão). */
-  const mistura = (cima, baixo, opacidade) => '#' + canais(cima).map((c, i) => Math.round(c * opacidade + canais(baixo)[i] * (1 - opacidade)).toString(16).padStart(2, '0')).join('');
   const tinta = css.match(/--cn-tinta: (#[0-9a-f]{6});/)[1];
   const marinho = css.match(/--cn-marinho: (#[0-9a-f]{6});/)[1];
-  const azulEscuro = '#173b9c';
-  // O céu do alto: o cabeçalho, o título, o subtítulo e os botões de texto ficam sobre ele.
-  const ceu = [...css.match(/\.cn-heroi \{[\s\S]*?background: linear-gradient\(180deg, ([^)]*)\)/)[1].matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);
-  assert.equal(ceu.length, 4);
-  for (const fundo of ceu) {
-    for (const cor of [azulEscuro, tinta, marinho, '#47557a']) assert.ok(razao(cor, fundo) >= 4.5, `${cor} sobre o céu ${fundo}: ${razao(cor, fundo).toFixed(2)}`);
+  const azul = css.match(/--cn-azul: (#[0-9a-f]{6});/)[1];
+  const acao = tokens.match(/--acao: (#[0-9a-f]{6});/i)[1];
+  const azulEscuro = tokens.match(/--acao-escura: (#[0-9a-f]{6});/i)[1];
+  const abertura = css.match(/\.cn-heroi \{[\s\S]*?background: ([^;]+);/)[1];
+  const fundos = [...abertura.matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);
+  assert.ok(fundos.length >= 2);
+  for (const fundo of [...fundos, '#ffffff', '#f5f8ff']) {
+    for (const cor of [tinta, marinho, azulEscuro]) assert.ok(razao(cor, fundo) >= 4.5, `${cor} no fundo ${fundo}`);
+    assert.ok(razao(azul, fundo) >= 3, 'linha azul do título grande');
   }
-  assert.ok(razao('#2563ff', ceu[0]) < 4.5, 'e é por isso que o azul da ação não serve de texto ali');
-  // Cada região: o texto fica sobre o chão e, às vezes, sobre uma mancha do relevo (a 55%).
-  assert.match(css, /\.cn-regiao__enfeites::before, \.cn-regiao__enfeites::after \{[^}]*background: var\(--relevo\); opacity: 0\.55; \}/);
-  for (const parada of textos.paradas) {
-    const regiao = regioesMundo.find((r) => r.id === parada.regiao);
-    for (const fundo of [coresMundo[regiao.chao].toLowerCase(), mistura(coresMundo[regiao.relevo].toLowerCase(), coresMundo[regiao.chao].toLowerCase(), 0.55)]) {
-      for (const cor of [azulEscuro, tinta, marinho]) assert.ok(razao(cor, fundo) >= 4.5, `${parada.id}: ${cor} sobre ${fundo}: ${razao(cor, fundo).toFixed(2)}`);
-    }
+  for (const [cor, fundo] of [[acao, '#ffffff'], ['#ffffff', azul], ['#224ba9', '#eaf1ff'], ['#365fcb', '#f2f6ff'], [marinho, '#ffd04c']]) {
+    assert.ok(razao(cor, fundo) >= 4.5, `${cor} no fundo ${fundo}`);
   }
   // Os cartões e os avisos de dentro deles.
-  for (const [cor, fundo, onde] of [['#ffffff', '#2563ff', 'botão principal'], ['#ffffff', css.match(/--cn-madeira: (#[0-9a-f]{6});/)[1], 'número da tábua'], ['#5a3f0c', '#fff6de', 'pista'], ['#1c4c33', '#e6f6eb', 'acerto'],
+  for (const [cor, fundo, onde] of [['#ffffff', acao, 'botão do app'], ['#ffffff', css.match(/--cn-madeira: (#[0-9a-f]{6});/)[1], 'número da tábua'], ['#5a3f0c', '#fff6de', 'pista'], ['#1c4c33', '#e6f6eb', 'acerto'],
     ['#6b4424', '#fff9f1', 'título da ponte'], ['#505b78', '#ffffff', 'legenda'], ['#6d28d9', '#eef3ff', 'rótulo da explicação'], ['#ffffff', '#0d1f6b', 'chegada'], ['#d9e2ff', '#0a1750', 'rodapé'], ['#3d2900', '#ffd666', 'marco da chegada']]) {
     assert.ok(razao(cor, fundo) >= 4.5, `${onde}: ${cor} sobre ${fundo}: ${razao(cor, fundo).toFixed(2)}`);
   }
@@ -640,8 +649,10 @@ test('cada tela do app tem a sua descrição, e nada é anunciado sozinho', () =
   for (const alt of [textos.material.noApp.alt, textos.ponte.noApp.alt, textos.ensinar.noApp.alt, textos.assuntos.noApp.alt, textos.sincronia.celularAlt, textos.sincronia.janelaAlt]) assert.ok(html.includes(`alt="${alt}"`), alt);
   assert.doesNotMatch(html, /aria-live/);
   assert.equal((html.match(/role="status"/g) ?? []).length, 2, 'só o retorno da questão e o retorno do Stu: os dois respondem a um toque da pessoa');
-  // O cenário é desenho: fica fora do leitor de tela.
-  for (const classe of ['cn-heroi__ceu', 'cn-heroi__chao', 'cn-regiao__enfeites', 'cn-chegada__ceu', 'cn-entradas']) assert.match(html, new RegExp(`class="${classe}" aria-hidden="true"`), classe);
+  const abertura = html.match(/<section id="conteudo"[\s\S]*?<\/section>/)[0];
+  assert.match(abertura, /class="cn-heroi__rabiscos"[^>]*aria-hidden="true"/);
+  for (const [, atributos] of abertura.matchAll(/<img ([^>]*)>/g)) assert.match(atributos, /alt=""/);
+  for (const [, atributos] of abertura.matchAll(/<svg ([^>]*)>/g)) assert.match(atributos, /aria-hidden="true"/);
 });
 
 test('as molduras seguem a plataforma da captura e são realistas, desenhadas em CSS: ilha e botões dos dois lados no iPhone, furo de câmera e botões à direita no Android, e nada da barra de status desenhado', () => {
@@ -794,7 +805,7 @@ test('o endereço /baixar abre a parada do app: o id baixar na região e o id ip
   assert.match(html, /<section id="baixar" class="cn-regiao cn-regiao--nuvens"/);
   assert.match(html, /<span id="iphone" class="cn-ancora"/);
   const css = ler('src/app/conheca/conheca.css');
-  assert.match(css, /\.cn-regiao, \.cn-chegada \{ position: relative; scroll-margin-top: 124px; \}/, 'a âncora para abaixo da cápsula do cabeçalho, com o marco à vista');
+  assert.match(css, /\.cn-regiao, \.cn-chegada \{ position: relative; scroll-margin-top: var\(--cn-cabecalho\); \}/, 'a âncora para abaixo do cabeçalho em cada largura');
 });
 
 test('rodapé e metadados: logo, a linha do HackBrasil e os três links; o título e a descrição da spec', () => {
@@ -844,12 +855,25 @@ test('a apresentação é silenciosa em qualquer aparelho e só oferece o contro
   }
 });
 
-test('a página não importa o banco ao carregar (o módulo do visitante abre o cliente do banco): só na hora do pedido; por isso a suíte roda sem DATABASE_URL', () => {
-  const pagina = ler('src/app/conheca/pagina.tsx');
-  assert.doesNotMatch(pagina, /^import[^\n]*acesso\/visitante/m, 'sem importação estática do módulo do visitante');
-  assert.match(pagina, /const \{ visitanteAtivo \} = await import\('@\/servidor\/acesso\/visitante'\);/);
-  for (const arquivo of ['src/app/conheca/pagina.tsx', 'src/app/conheca/page.tsx', 'src/app/conheca/inicio.ts', 'src/app/conheca/links.ts']) {
-    assert.doesNotMatch(ler(arquivo), /^import[^\n]*(servidor\/banco|compartilhar\/servico|acesso\/sessao|acesso\/visitante)/m, `${arquivo} não importa o banco`);
+test('a apresentação e a moldura 404 que o Next carrega junto abrem sem importar o cliente do banco', async () => {
+  await import('../src/app/conheca/page.tsx');
+  await import('../src/app/conheca/continuar/page.tsx');
+  const { default: NaoEncontrada } = await import('../src/app/not-found.tsx');
+  assert.ok(texto(renderToStaticMarkup(createElement(NaoEncontrada))).includes(mensagens.naoEncontrada.titulo));
+  assert.ok(texto(desenhar({ visitante: false })).includes(textos.heroi.testar));
+});
+
+test('o servidor lê a opção de visitante em cada pedido', async () => {
+  const { visitanteAtivo } = await import('../src/servidor/acesso/visitante-ativo.ts');
+  const antes = process.env.STUDOO_VISITANTE;
+  try {
+    for (const valor of ['0', 'true', '1', '']) {
+      process.env.STUDOO_VISITANTE = valor;
+      assert.equal(visitanteAtivo(), valor === '1');
+    }
+  } finally {
+    if (antes === undefined) delete process.env.STUDOO_VISITANTE;
+    else process.env.STUDOO_VISITANTE = antes;
   }
 });
 
@@ -893,8 +917,8 @@ test('movimento só dentro de prefers-reduced-motion: no-preference, e nada se m
   for (const nome of ['cn-entrar', 'cn-aceno', 'cn-marcador', 'cn-tabua-cai', 'cn-passos', 'cn-pulo']) assert.match(css, new RegExp(`@keyframes ${nome} `));
   assert.match(css, /cubic-bezier\(0\.2, 0\.8, 0\.2, 1\)/);
   assert.match(css, /\[data-revelar\]\[data-oculto\]:not\(\[data-revelado\]\) \{ opacity: 0; transform: translateY\(16px\); \}/);
-  // O céu do alto só acompanha a rolagem onde o navegador liga a animação a ela: quem move é a própria pessoa.
-  assert.match(css, /@supports \(animation-timeline: scroll\(\)\) \{\n    \.cn-heroi__ceu \{ animation: cn-ceu-se-afasta linear both; animation-timeline: scroll\(root block\); animation-range: 0 90vh; \}/);
+  assert.match(css, /\.cn-heroi__frase:last-child::after \{ animation: cn-marcador/);
+  assert.match(css, /\.cn-heroi__stu \{ animation: cn-aceno/);
   // Parada, a página mostra o estado final inteiro: as tábuas no lugar e o Stu do outro lado.
   assert.ok(sobra.includes(".cn-ponte:not([data-ponte='vazia']) .cn-lago__tabua { opacity: 1; }"));
   assert.ok(sobra.includes(".cn-ponte[data-ponte='atravessada'] .cn-lago__stu { left: 70%; }"));
@@ -919,28 +943,15 @@ test('as ilhas de movimento respeitam o movimento reduzido e a aba escondida', (
   for (const ilha of ['ponte', 'material', 'trilha']) assert.doesNotMatch(ler(`src/app/conheca/ilhas/${ilha}.tsx`), /setInterval/, ilha);
 });
 
-test('a pele Fita vem depois da folha da página, usa os tokens da Fita e não põe nada novo para se mexer sozinho', () => {
-  const pagina = ler('src/app/conheca/pagina.tsx');
-  assert.ok(pagina.indexOf("import './conheca-fita.css';") > pagina.indexOf("import './conheca.css';"), 'a pele entra depois da estrutura');
-  const pele = ler('src/app/conheca/conheca-fita.css');
-  // Papel e tinta na página; bilhete (contorno de 2, raio 22 e degrau de 5 na tinta) nos cartões das demonstrações (docs/ui/DIRECAO-FITA.md §1 e §2).
-  assert.match(pele, /div\.cn-pagina \{[^}]*background: var\(--papel\);\n  color: var\(--tinta\);\n\}/);
-  assert.match(pele, /\.cn-pagina \.cn-lago \{\n  border: 2px solid var\(--tinta\); border-radius: 22px; background: var\(--fundo\); box-shadow: 0 5px 0 var\(--tinta\);\n\}/);
-  assert.match(pele, /\.cn-pagina \.cn-heroi__frase:last-child \{[^}]*background: linear-gradient\(var\(--marca\), var\(--marca\)\) no-repeat 0 88% \/ 100% 34%; \}/, 'a marca-texto pinta de 58% a 92% da altura, como no app');
-  assert.match(pele, /\.cn-pagina \.botao\.cn-botao-principal \{ border-radius: 16px; box-shadow: 0 4px 0 var\(--labio\); \}/, 'o botão principal tem o degrau de 4');
-  // Toda regra da pele vale só dentro da página (ou é das fitas adesivas, que só existem nela).
-  const semComentarios = pele.replace(/\/\*[\s\S]*?\*\//g, '');
-  const seletores = [...semComentarios.matchAll(/(?:^|[{}])\s*([^{}@]+?)\s*\{/g)].flatMap(([, lista]) => lista.split(/,(?![^()]*\))/).map((s) => s.trim())).filter((s) => s && s !== 'to' && s !== 'from');
-  assert.ok(seletores.length > 120, 'a folha tem as regras da pele');
-  for (const seletor of seletores) assert.match(seletor, /^(div\.cn-pagina|\.cn-pagina |\.cn-adesiva)/, seletor);
-  // Movimento: só a marca-texto do título, uma vez, e só com movimento permitido. Nada em laço.
-  assert.doesNotMatch(pele, /infinite/);
-  const semOBlocoDeMovimento = semComentarios.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/, '');
-  assert.doesNotMatch(semOBlocoDeMovimento, /animation:|transition:/);
-  // As fitas adesivas do alto: duas, a azul antes da amarela (a amarela fica por cima), com as ideias da parada 4 e nada que receba toque ou foco.
-  const chao = desenhar().match(/<div class="cn-heroi__chao" aria-hidden="true">([\s\S]*?)<a class="cn-comecar"/)[1];
-  assert.equal((chao.match(/class="cn-adesiva"/g) ?? []).length, 2);
-  assert.ok(chao.indexOf('data-cor="azul"') < chao.indexOf('data-cor="amarela"'));
-  for (const ideia of IDEIAS_DO_S3) assert.ok(chao.includes(`>${fichaDaIdeia(ideia).nome}<`), ideia);
-  assert.doesNotMatch(chao, /<(a|button|input)\b|tabindex/);
+test('o menu compacto tem um botão com nome, estado, lista de destinos e retorno de foco pelo Escape', () => {
+  const html = desenhar({ aparelho: 'iphone' });
+  assert.match(html, /<button type="button" class="cn-trilha__menu" aria-label="Menu de navegação" aria-expanded="false" aria-controls="cn-navegacao">/);
+  assert.equal((html.match(/id="cn-navegacao"/g) ?? []).length, 1);
+  const trilha = ler('src/app/conheca/ilhas/trilha.tsx');
+  assert.match(trilha, /evento.key !== 'Escape'[\s\S]*botao.current\?\.focus\(\)/);
+  assert.match(trilha, /onClick=\{\(\) => setAberto\(false\)\}>\{parada.atalho\}/);
+  for (const evento of ['keydown', 'focusin', 'pointerdown']) {
+    assert.ok(trilha.includes(`addEventListener('${evento}'`));
+    assert.ok(trilha.includes(`removeEventListener('${evento}'`));
+  }
 });

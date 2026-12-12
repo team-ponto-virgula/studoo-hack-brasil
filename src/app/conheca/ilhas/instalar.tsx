@@ -3,8 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ehIos, refinarAparelho, type Aparelho } from '../aparelho';
-import { IconeBaixar, IconeCelular, IconeCompartilharIos, IconeConfirmarIos, IconeVisto } from '../icones';
-import { textos } from '../textos';
+import { IconeBaixar, IconeCelular, IconeCompartilharIos, IconeConfirmarIos, IconeSeta, IconeVideo, IconeVisto } from '../icones';
+import { textos, VIDEO_DE_APRESENTACAO } from '../textos';
 import { AbrirAppNoSafari, Passos, PassosDoIphone } from './passos';
 import { BotaoVisitante } from './visitante';
 
@@ -73,28 +73,42 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
   const abrirFolha = useCallback(() => setFolha(true), []);
   const fecharFolha = useCallback(() => setFolha(false), []);
 
-  const textoVisitante = (variante: 'texto' | 'primario') => (
-    <BotaoVisitante ativo={visitanteAtivo} comSessao={comSessao} variante={variante} className={variante === 'primario' ? 'cn-botao-principal' : 'cn-visitante-texto'} />
+  const heroi = lugar === 'heroi';
+  const video = heroi && (
+    <a className="cn-video" href={VIDEO_DE_APRESENTACAO} target="_blank" rel="noopener noreferrer" aria-label={textos.heroi.videoLeitor}>
+      <IconeVideo />{textos.heroi.video}
+    </a>
+  );
+  const textoVisitante = (variante: 'texto' | 'primario') => heroi && !comSessao && !visitanteAtivo ? (
+    <a href="#ponte" className={estiloInstalarPrincipal}><IconeSeta />{textos.heroi.testar}</a>
+  ) : (
+    <BotaoVisitante ativo={visitanteAtivo} comSessao={comSessao} variante={variante} icone={heroi && <IconeSeta />} className={variante === 'primario' ? 'cn-botao-principal' : 'cn-visitante-texto'} />
   );
 
   if (aparelho === 'computador') {
     return (
       <div className="cn-acoes cn-acoes--computador" data-lugar={lugar}>
         {textoVisitante('primario')}
-        <a className="botao botao--texto cn-instalar-celular" href="#baixar"><IconeCelular />{textos.acoes.computador.instalarNoCelular}</a>
+        {video}
+        {heroi ? (
+          <div className="cn-vantagens">
+            {textos.heroi.vantagens.map((vantagem) => <span key={vantagem}><IconeVisto />{vantagem}</span>)}
+            <a href="#baixar"><IconeVisto />{textos.heroi.plataformas}</a>
+          </div>
+        ) : <a className="botao botao--texto cn-instalar-celular" href="#baixar"><IconeCelular />{textos.acoes.computador.instalarNoCelular}</a>}
         {reservarIpad && <p className="cn-apoio cn-reserva-ipad" aria-hidden="true">{textos.acoes.ipad.apoio}</p>}
       </div>
     );
   }
 
-  const demoPrimeiro = lugar === 'heroi';
-  const classeInstalar = demoPrimeiro ? estiloInstalarSecundario : estiloInstalarPrincipal;
+  const classeInstalar = heroi ? estiloInstalarSecundario : estiloInstalarPrincipal;
   if (aparelho === 'android') {
     return (
       <div className="cn-acoes cn-acoes--celular" data-lugar={lugar}>
-        {demoPrimeiro && textoVisitante('primario')}
+        {heroi && textoVisitante('primario')}
+        {video}
         <BotaoAndroid apk={apk} aoBaixar={aoBaixar} baixando={baixando} classe={classeInstalar} />
-        {!demoPrimeiro && textoVisitante('texto')}
+        {!heroi && textoVisitante('texto')}
         <p className="cn-apoio" id={`cn-apoio-${lugar}`}>{textos.acoes.android.apoio(tamanho)}</p>
         {comoInstalar && <p className="cn-apoio cn-apoio--instalar" role="status">{textos.acoes.android.comoInstalar}</p>}
       </div>
@@ -107,7 +121,8 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
   const telaDeInicio = ipad ? textos.acoes.ipad : textos.acoes.iphoneEmBreve;
   return (
     <div className="cn-acoes cn-acoes--celular" data-lugar={lugar}>
-      {demoPrimeiro && textoVisitante('primario')}
+      {heroi && textoVisitante('primario')}
+      {video}
       {testflightAqui ? (
         <a className={classeInstalar} href={testflightAqui} aria-label={textos.acoes.iphoneTestflight.rotuloLeitor}>
           <IconeBaixar />{textos.acoes.iphoneTestflight.rotulo}
@@ -117,7 +132,7 @@ export function AcoesDeInstalar({ aparelho: inicial, apk, testflight, tamanho, v
           <IconeCelular />{telaDeInicio.rotulo}
         </button>
       )}
-      {!demoPrimeiro && textoVisitante('texto')}
+      {!heroi && textoVisitante('texto')}
       <p className="cn-apoio">{testflightAqui ? textos.acoes.iphoneTestflight.apoio : telaDeInicio.apoio}</p>
       {folha && <FolhaIphone aoFechar={fecharFolha} appParaInstalar={appParaInstalar} ipad={ipad} />}
     </div>

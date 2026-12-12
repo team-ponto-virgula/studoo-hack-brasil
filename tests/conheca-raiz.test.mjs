@@ -32,7 +32,7 @@ const { PaginaVista, PaginaDeApresentacao } = await import('../src/app/conheca/p
 const { metadadosDaApresentacao, IMAGEM_DE_COMPARTILHAR } = await import('../src/app/conheca/metadados.ts');
 const { APK_PADRAO } = await import('../src/app/conheca/links.ts');
 const Pagina = await import('../src/app/page.tsx');
-const { Estudo } = await import('../src/app/estudo.tsx');
+const { EstudoInicial } = await import('../src/app/estudo-inicial.tsx');
 
 const TOKEN = 'A'.repeat(43);
 const pedido = (caminho, cabecalhos = {}) => new NextRequest(`http://localhost:3000${caminho}`, { headers: cabecalhos });
@@ -135,7 +135,7 @@ test('"/" escolhe no servidor pelo cookie e pela variável: sessão → o app (v
   for (const entrada of ['1', undefined, '0']) {
     await comEntrada(entrada, async () => {
       const app = await comCookie({ [nome]: TOKEN }, () => Pagina.default());
-      assert.equal(app.type, Estudo, `com sessão, o app (entrada ${entrada})`);
+      assert.equal(app.type, EstudoInicial, `com sessão, o app (entrada ${entrada})`);
     });
   }
   await comEntrada('1', async () => {
@@ -156,7 +156,7 @@ test('"/" escolhe no servidor pelo cookie e pela variável: sessão → o app (v
   // O cookie com o nome do https (__Host-) vale do mesmo jeito, e o do http não vale no https.
   await comEntrada('1', () => comOrigem('https://studoo.exemplo.test', async () => {
     assert.equal(nomeCookieSessao(), '__Host-studoo-sessao');
-    assert.equal((await comCookie({ '__Host-studoo-sessao': TOKEN }, () => Pagina.default())).type, Estudo);
+    assert.equal((await comCookie({ '__Host-studoo-sessao': TOKEN }, () => Pagina.default())).type, EstudoInicial);
     assert.equal((await comCookie({ 'studoo-sessao': TOKEN }, () => Pagina.default())).type, PaginaDeApresentacao);
   }));
 });
@@ -164,7 +164,7 @@ test('"/" escolhe no servidor pelo cookie e pela variável: sessão → o app (v
 test('a raiz carrega a página de apresentação e o app de forma estática e só decide qual desenha (a "/conheca" continua sem "naRaiz")', () => {
   const fonte = ler('src/app/page.tsx');
   assert.match(fonte, /if \(inicio === 'login'\) redirect\('\/login'\);/);
-  assert.match(fonte, /inicio === 'app' \? <Estudo \/> : <PaginaDeApresentacao naRaiz \/>/);
+  assert.match(fonte, /inicio === 'app' \? <EstudoInicial \/> : <PaginaDeApresentacao naRaiz \/>/);
   assert.match(ler('src/app/conheca/page.tsx'), /return <PaginaDeApresentacao \/>;/);
 });
 
@@ -184,13 +184,13 @@ test('a raiz dos domínios públicos encaminha ao produto certo e preserva sess�
     globalThis.__cabecalhos = { host: 'app.hellostudoo.com.br' };
     await comEntrada('1', async () => {
       await assert.rejects(() => comCookie({}, () => Pagina.default()), (e) => e.destino === '/login');
-      assert.equal((await comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.default())).type, Estudo);
+      assert.equal((await comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.default())).type, EstudoInicial);
     });
     for (const host of ['studoo-web.exemplo.test','hellostudoo.com.br.exemplo.test']) {
       globalThis.__cabecalhos = { host, 'x-forwarded-host': 'hellostudoo.com.br' };
       await comEntrada(undefined, async () => {
         await assert.rejects(() => comCookie({}, () => Pagina.default()), (e) => e.destino === '/login');
-        assert.equal((await comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.default())).type, Estudo);
+        assert.equal((await comCookie({ [nomeCookieSessao()]: TOKEN }, () => Pagina.default())).type, EstudoInicial);
       });
       assert.equal(proxy(pedido('/login', { host })).headers.has('location'), false);
     }

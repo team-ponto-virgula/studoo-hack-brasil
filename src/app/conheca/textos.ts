@@ -1,3 +1,4 @@
+export const VIDEO_DE_APRESENTACAO = 'https://youtu.be/lGHuugtIjQU';
 export const linhasDoTitulo = ['Seu caderno', 'vira lição.'] as const;
 
 export const textos = {
@@ -6,19 +7,23 @@ export const textos = {
     descricao: 'Transforme uma foto, um PDF ou um assunto em lições curtas. Resolva uma questão com o Stu e descubra como ele ajuda quando você erra. Projeto do Hack Brasil 2026, trilha Acesso à educação.',
   },
   pular: 'Pular para o conteúdo',
-  cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar' },
+  cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar', comecar: 'Experimentar grátis' },
   visitante: 'Experimentar sem conta',
   /** O mesmo convite no cabeçalho fixo do celular, onde "sem conta" não cabe ao lado de "Entrar" (#156). */
   visitanteCurto: 'Experimentar',
   visitanteIndisponivel: 'Entrar',
   heroi: {
     titulo: linhasDoTitulo.join(' '),
-    subtitulo: 'Mande uma foto, um PDF ou só o assunto que você quer estudar. O Stu cria lições curtas e explica de outro jeito quando você erra.',
-    /** O que o Stu diz ao lado do título: é ele quem recebe a pessoa. */
+    evento: 'Hack Brasil 2026',
+    categoria: 'Acesso à educação',
+    subtitulo: 'Envie uma foto, um PDF ou só um assunto. O Stu usa IA para criar lições curtas e te ajuda a entender cada erro.',
+    video: 'Ver vídeo',
+    testar: 'Testar uma lição',
+    videoLeitor: 'Ver vídeo de apresentação do Studoo no YouTube em nova aba',
     ola: 'Oi! Eu sou o Stu.',
-    /** As três entradas do Studoo, nas fichas que flutuam ao lado do Stu. */
-    entradas: ['Foto do caderno', 'PDF ou documento', 'Só o assunto'],
-    comecar: { selo: 'Começar', rotulo: 'Veja uma lição nascer' },
+    vantagens: ['Grátis', 'Em português'],
+    plataformas: 'Web, Android e iPhone',
+    etapas: 'Explore uma lição de exemplo',
   },
   acoes: {
     android: {
@@ -115,45 +120,47 @@ export const textos = {
   falaDoStu: 'O Stu diz: ',
   trilha: {
     rotulo: 'Paradas desta página',
+    menu: 'Menu de navegação',
     parada: (numero: number, total: number) => `Parada ${numero} de ${total}`,
   },
-  /**
-   * A página é uma trilha: cada parada é uma região do mundo do Studoo (as mesmas do mapa do app) e mostra um momento de uma lição só, a de frações,
-   * do caderno à chegada. `atalho` é o nome curto da trilha do cabeçalho; `lugar`, o nome da região no marco; `fala`, o que o Stu diz ali.
-   */
+  /** As três primeiras paradas também são atalhos ilustrados na abertura. */
   paradas: [
     {
-      id: 'material', regiao: 'floresta', atalho: 'Caderno', lugar: 'Floresta das Anotações',
-      titulo: 'Seu caderno vira lição.',
-      linha: 'Mande uma foto, um PDF ou um documento. Cada lição mostra de onde tirou a ideia, com o trecho do seu material.',
-      fala: 'Eu não invento nada. Toque no [1] e veja de onde saiu.',
+      id: 'material', regiao: 'floresta', atalho: 'Como funciona', lugar: 'Seu material',
+      resumo: { imagem: 'camera', titulo: 'Envie seu material', texto: 'Uma foto do caderno, um PDF ou um assunto.' },
+      titulo: 'De onde veio a lição?',
+      linha: 'O Stu transforma suas anotações em uma trilha de estudo. Em cada lição, você pode conferir o trecho que ele usou.',
+      fala: 'Toque no [1] para encontrar a frase no caderno.',
     },
     {
-      id: 'ponte', regiao: 'lago', atalho: 'Ponte', lugar: 'Lago da Ponte',
-      titulo: 'Errar não tira ponto. Vira ponte.',
-      linha: 'O Stu explica a mesma ideia por outro caminho, em 3 passos curtos, e você tenta de novo.',
-      fala: 'Eu também erro. Por isso ando com tábuas na mochila.',
+      id: 'ponte', regiao: 'lago', atalho: 'Lição interativa', lugar: 'Prática guiada',
+      resumo: { imagem: 'licao', titulo: 'Pratique com a IA', texto: 'Resolva exercícios e receba pistas a cada erro.' },
+      titulo: 'O erro vira ponte.',
+      linha: 'Experimente errar de propósito. O Stu usa sua resposta para explicar a ideia em três passos. Depois, tente de novo.',
+      fala: 'Escolha uma fração. Se precisar, eu monto a ponte!',
     },
     {
-      id: 'ensinar', regiao: 'montanhas', atalho: 'Ensinar', lugar: 'Pico do Entendi',
+      id: 'ensinar', regiao: 'montanhas', atalho: 'Ensine ao Stu', lugar: 'Revisão',
+      resumo: { imagem: 'conversa', titulo: 'Ensine ao Stu', texto: 'Explique o que aprendeu e descubra o que revisar.' },
       titulo: 'Entendeu? Ensine ao Stu.',
-      linha: 'Conte ao Stu o que entendeu. Ele mostra o que fez sentido e o que vale revisar.',
+      linha: 'No app, você explica por voz ou texto. Aqui, compare duas respostas e veja o que o Stu sugere revisar.',
       fala: 'Me explica como se eu tivesse faltado na aula.',
     },
     {
-      id: 'assuntos', regiao: 'vila', atalho: 'Assuntos', lugar: 'Vila dos Assuntos',
+      id: 'assuntos', regiao: 'vila', atalho: 'Assuntos', lugar: 'Sua trilha',
       titulo: 'O que você quer aprender?',
-      linha: 'Comece por uma ideia pronta ou escreva a sua.',
+      linha: 'Escreva seu objetivo ou escolha um dos temas para começar no app.',
       fala: 'Já estudei violão, frações e receita de bolo. Qual é o seu?',
     },
     {
-      id: 'baixar', regiao: 'nuvens', atalho: 'Instalar', lugar: 'Acima das Nuvens',
+      id: 'baixar', regiao: 'nuvens', atalho: 'Baixar app', lugar: 'No celular',
       titulo: 'Leve o Stu no celular',
       linha: 'Com uma conta, a sua trilha é a mesma no site e no app. Você continua de onde parou.',
       fala: 'Me leva no bolso?',
     },
   ],
   material: {
+    seguir: 'Resolver o exercício',
     le: 'O Studoo lê',
     formatos: ['Foto', 'PDF', 'DOCX', 'CSV'],
     ouAssunto: 'ou só o assunto',
@@ -211,12 +218,13 @@ export const textos = {
     falas: { montada: 'Três tábuas e a gente chega do outro lado.', atravessada: 'Chegamos! Errar fazia parte do caminho.' },
     verPonte: 'Ver a ponte mesmo assim',
     dePrimeira: 'De primeira! Se errasse, o Stu montaria uma ponte de 3 passos.',
-    seguir: 'Escolher meu assunto',
+    seguir: 'Ensinar ao Stu',
     refazer: 'Refazer',
     semScript: { resumo: 'Ver a resposta', texto: 'Três das oito partes estão pintadas. A resposta é 3/8.' },
     noApp: { legenda: 'No app, a ponte é assim', alt: 'A ponte do Studoo: outro jeito de entender, em 3 passos' },
   },
   ensinar: {
+    seguir: 'Escolher meu assunto',
     legenda: 'Escolha uma explicação de exemplo',
     explicacoes: [
       {

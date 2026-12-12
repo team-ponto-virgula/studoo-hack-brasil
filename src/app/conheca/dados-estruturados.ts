@@ -1,4 +1,5 @@
 import { ORIGEM_APP_STUDOO, ORIGEM_APRESENTACAO } from '@/enderecos-publicos';
+import { VIDEO_DE_APRESENTACAO } from './textos';
 
 /** O repositório público entregue ao Hack Brasil 2026 (o júri lê, roda e testa o código por ele). */
 export const REPOSITORIO_PUBLICO = 'https://github.com/team-ponto-virgula/studoo-hack-brasil';
@@ -24,7 +25,7 @@ export function dadosEstruturadosDoStudoo() {
     audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
     potentialAction: { '@type': 'UseAction', target: ORIGEM_APP_STUDOO, name: 'Experimentar sem conta' },
     sameAs: [REPOSITORIO_PUBLICO, ORIGEM_APP_STUDOO],
-    subjectOf: { '@type': 'VideoObject', name: 'Studoo - Seu caderno vira lição | Pitch Hack Brasil 2026', url: 'https://youtu.be/lGHuugtIjQU', embedUrl: 'https://www.youtube.com/embed/lGHuugtIjQU', thumbnailUrl: 'https://i.ytimg.com/vi/lGHuugtIjQU/hqdefault.jpg' },
+    subjectOf: { '@type': 'VideoObject', name: 'Studoo - Seu caderno vira lição | Pitch Hack Brasil 2026', url: VIDEO_DE_APRESENTACAO, embedUrl: 'https://www.youtube.com/embed/lGHuugtIjQU', thumbnailUrl: 'https://i.ytimg.com/vi/lGHuugtIjQU/hqdefault.jpg' },
     codeRepository: REPOSITORIO_PUBLICO,
     keywords: 'educação, acesso à educação, estudo pelo celular, inteligência artificial, caderno, lições, reforço, Hack Brasil 2026',
   };

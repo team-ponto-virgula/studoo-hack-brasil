@@ -7,7 +7,7 @@ import { nomeCookieSessao } from '@/servidor/acesso/origem';
 import { PaginaDeApresentacao } from './conheca/pagina';
 import { escolherInicio } from './conheca/inicio';
 import { metadadosDaApresentacao } from './conheca/metadados';
-import { Estudo } from './estudo';
+import { EstudoInicial } from './estudo-inicial';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,5 +25,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const inicio = await inicioDoSite();
   if (inicio === 'login') redirect('/login');
-  return inicio === 'app' ? <Estudo /> : <PaginaDeApresentacao naRaiz />;
+  return inicio === 'app' ? <EstudoInicial /> : <PaginaDeApresentacao naRaiz />;
 }
