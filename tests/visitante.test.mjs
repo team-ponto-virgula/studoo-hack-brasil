@@ -45,14 +45,16 @@ test('visitante desligado por padrão fecha /api/visitante e expõe visitante: f
   }
 });
 
-test('sem STUDOO_PROXY_HTTPS=1, enderecoRede ignora x-forwarded-for e usa loopback; com proxy ligado separa por IP', () => {
+test('enderecoRede usa o último IP encaminhado pelo proxy confiável', () => {
   const anteriorProxy = process.env.STUDOO_PROXY_HTTPS;
   try {
     delete process.env.STUDOO_PROXY_HTTPS;
     assert.equal(enderecoRede(req('/api/visitante', 'POST', { 'x-forwarded-for': '203.0.113.10' })), 'loopback');
 
     process.env.STUDOO_PROXY_HTTPS = '1';
-    assert.equal(enderecoRede(req('/api/visitante', 'POST', { 'x-forwarded-for': '203.0.113.10, 10.0.0.1' })), '203.0.113.10');
+    assert.equal(enderecoRede(req('/api/visitante', 'POST', { 'x-forwarded-for': '192.0.2.1, 203.0.113.10' })), '203.0.113.10');
+    assert.equal(enderecoRede(req('/api/visitante', 'POST', { 'x-forwarded-for': '2001:db8::1' })), '2001:db8::1');
+    assert.equal(enderecoRede(req('/api/visitante', 'POST', { 'x-forwarded-for': 'inválido', 'x-real-ip': '192.0.2.1' })), 'desconhecido');
   } finally {
     if (anteriorProxy === undefined) delete process.env.STUDOO_PROXY_HTTPS;
     else process.env.STUDOO_PROXY_HTTPS = anteriorProxy;

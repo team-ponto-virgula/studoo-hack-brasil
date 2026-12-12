@@ -14,9 +14,10 @@ const { mensagensApi } = await import('../src/mensagens/erros-api.ts');
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
 const p = (t) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`;
-const docx = (corpo) => Buffer.from(zipSync({
+const docx = (corpo, anexos = {}) => Buffer.from(zipSync({
   '[Content_Types].xml': strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
   'word/document.xml': strToU8(`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${W}" xmlns:m="${M}"><w:body>${corpo}</w:body></w:document>`),
+  ...anexos,
 }));
 const antes = p('Para resolver a equação do primeiro grau abaixo, primeiro subtraia três de cada lado:');
 const depois = p('Depois divida os dois lados por dois para encontrar o valor de x.');
@@ -35,6 +36,15 @@ test('#208: a equação digitada como texto continua sendo lida, com os três pa
   assert.equal(paginas.length, 1);
   assert.match(paginas[0].texto, /2x\+3=11/);
   assert.equal(paginas[0].rotulo, 'Parágrafos 1–3');
+});
+
+test('o DOCX inteiro respeita o limite expandido, incluindo anexos que o extrator de texto não usa', async () => {
+  const anexo = 'word/media/anexo.bin';
+  const pequeno = docx(antes + depois, { [anexo]: new Uint8Array(64) });
+  assert.match((await lerDocx(pequeno))[0].texto, /primeiro grau/);
+
+  const grande = docx(antes + depois, { [anexo]: new Uint8Array(20 * 1024 * 1024) });
+  await assert.rejects(lerDocx(grande), (erro) => erro.codigo === 'material_invalido');
 });
 
 test('#208: o aviso diz o que houve e a alternativa, igual na web e no app (texto do contrato)', () => {

@@ -51,4 +51,9 @@ export function proxy(request: NextRequest) {
   return resposta;
 }
 
-export const config = { matcher: ["/", "/login", "/cadastro", "/recuperar", "/privacidade", "/suporte", "/conheca", "/equipe/:path*", "/t/:codigo*", "/p/:id*", "/explorar"] };
+export const config = {
+  matcher: [
+    "/", "/login", "/cadastro", "/recuperar", "/privacidade", "/suporte", "/boas-vindas", "/onboarding",
+    "/conheca", "/conheca/continuar", "/baixar", "/equipe/:path*", "/t/:codigo*", "/p/:id*", "/explorar",
+  ],
+};

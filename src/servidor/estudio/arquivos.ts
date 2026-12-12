@@ -4,10 +4,14 @@ import {
   type PaginaMaterial,
 } from '@studoo/contratos';
 import sharp from 'sharp';
+import type { PDFPageProxy, TextContent } from 'pdfjs-dist/types/src/display/api';
 import { lerDocx, lerCsv } from './documentos';
 import { FalhaApi } from '../acesso/http';
 import { exigirTrilhaSegura } from '../ia/seguranca-trilhas';
+import { tipoDaImagem } from '../midia/formatos';
 import { objeto, lista, texto, pedirJson } from './ia';
+
+const LIMITE_TEXTO_PAGINA = 12_000;
 
 export function validarArquivo(entrada: unknown): {
   arquivo: ArquivoEstudo;
@@ -49,7 +53,7 @@ export function paginasValidas(
         p &&
         p.numero === i + 1 &&
         typeof p.texto === 'string' &&
-        p.texto.length <= 12000 &&
+        p.texto.length <= LIMITE_TEXTO_PAGINA &&
         (p.rotulo === undefined ||
           (typeof p.rotulo === 'string' && p.rotulo.length <= 100)) &&
         (p.imagem === undefined ||
@@ -70,6 +74,26 @@ export function paginasValidas(
     paginas.some((p) => p.texto.trim().length >= 30)
   );
 }
+
+async function textoDaPagina(pagina: PDFPageProxy, restante: number): Promise<string> {
+  const partes = pagina.streamTextContent().getReader() as ReadableStreamDefaultReader<TextContent>;
+  const limite = Math.min(LIMITE_TEXTO_PAGINA, restante);
+  let acumulado = '';
+  try {
+    while (true) {
+      const { done, value } = await partes.read();
+      if (done) return acumulado;
+
+      const trecho = value.items.map((item) => ('str' in item ? item.str : '')).join(' ').replace(/\s+/g, ' ').trim();
+      if (trecho) acumulado = acumulado ? `${acumulado} ${trecho}` : trecho;
+      if (acumulado.length > limite) throw new FalhaApi('material_invalido');
+    }
+  } finally {
+    await partes.cancel().catch(() => undefined);
+    partes.releaseLock();
+  }
+}
+
 export async function lerMaterial(entrada: unknown) {
   const { arquivo, bytes } = validarArquivo(entrada);
   const extensao = arquivo.nome.toLowerCase().split('.').pop();
@@ -102,6 +126,7 @@ export async function lerMaterial(entrada: unknown) {
   let paginas: PaginaMaterial[] = [];
   let anexo: unknown;
   let total = 1;
+  const tipoImagem = tipoDaImagem(bytes);
   // Foto enviada: uma miniatura acompanha a página, para a lição mostrar de onde veio a explicação.
   let miniatura: string | undefined;
   if (
@@ -120,26 +145,18 @@ export async function lerMaterial(entrada: unknown) {
       total = pdf.numPages;
       if (total > LIMITES_ESTUDIO.paginas)
         throw new FalhaApi('material_invalido');
+      let restante = LIMITES_ESTUDIO.texto;
       for (let i = 1; i <= total; i++) {
         const pagina = await pdf.getPage(i);
-        const content = await pagina.getTextContent();
-        const text = content.items
-          .map((x) => ('str' in x ? x.str : ''))
-          .join(' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        paginas.push({ numero: i, texto: text });
+        const texto = await textoDaPagina(pagina, restante);
+        restante -= texto.length;
+        paginas.push({ numero: i, texto });
       }
     } catch (erro) {
       throw erro instanceof FalhaApi ? erro : new FalhaApi('material_ilegivel');
     } finally {
       await tarefa.destroy();
     }
-    if (
-      paginas.some((p) => p.texto.length > 12000) ||
-      paginas.reduce((t, p) => t + p.texto.length, 0) > LIMITES_ESTUDIO.texto
-    )
-      throw new FalhaApi('material_invalido');
     if (
       paginasValidas(paginas) &&
       paginas.every((p) => p.texto.trim().length >= 30)
@@ -150,17 +167,11 @@ export async function lerMaterial(entrada: unknown) {
       filename: 'material.pdf',
       file_data: `data:application/pdf;base64,${arquivo.base64}`,
     };
-  } else if (['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.tipo)) {
+  } else if (tipoImagem && arquivo.tipo === `image/${tipoImagem}`) {
     try {
       const imagem = sharp(bytes, { limitInputPixels: 20_000_000 });
       const meta = await imagem.metadata();
-      if (
-        meta.format !==
-        { 'image/png': 'png', 'image/jpeg': 'jpeg', 'image/webp': 'webp' }[
-          arquivo.tipo
-        ]
-      )
-        throw new Error();
+      if (meta.format !== tipoImagem) throw new Error('formato');
       const normalizada = await imagem
         .rotate()
         .resize({
