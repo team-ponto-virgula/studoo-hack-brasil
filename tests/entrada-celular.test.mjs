@@ -86,6 +86,7 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
   const { Pedido } = await import('../src/app/pedido.tsx');
   const html = renderToStaticMarkup(createElement(Pedido, {
     onProposta: () => {}, objetivo: '', ocupado: false, aviso: null, falha: null, temPlanos: false, aoMudar: () => {}, anunciar: () => {},
+    material: null, aoMudarMaterial: () => {},
     gerar: () => {}, verPlanos: () => {}, comoFunciona: () => {},
   }));
   const formulario = html.slice(html.indexOf('<form'), html.indexOf('</form>'));

@@ -59,7 +59,8 @@ test('item 35: com o material lido, "Criar trilha deste material" é a ação pr
   assert.ok(presa, 'a ação presa da prévia, medida (a altura dela vira --altura-acao-fixa)');
   assert.match(presa[1], /\{m\.gerar\}/);
   assert.doesNotMatch(presa[1], /\{m\.remover\}/, '"Remover material" não vai junto na ação presa');
-  assert.match(presa[1], /cliente\.proporMaterial\(material\.id, pedido\)/, 'o clique continua propondo a trilha do material');
+  assert.match(presa[1], /onClick=\{\(\) => void propor\(\)\}/, 'o clique continua propondo a trilha do material');
+  assert.match(fonte, /cliente\.proporMaterial\(material\.id, pedido\.objetivo\)/);
   const depois = previa.slice(presa.index + presa[0].length);
   assert.match(depois, /^\s*<Botao\s+variante="texto"[\s\S]*?cliente\.excluirMaterial\(material\.id\)[\s\S]*?\{m\.remover\}/, '"Remover material" vem logo depois, no fluxo, como botão de texto');
   // Antes de escolher o material nada é preso: "Escolher arquivo", "Usar a câmera" e "Experimentar com frações" ficam na linha normal.

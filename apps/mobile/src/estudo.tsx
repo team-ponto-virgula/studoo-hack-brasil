@@ -639,6 +639,7 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
 
   /** A sessão terminou: guarda o pedido em andamento antes de voltar à entrada (o aviso da entrada diz o motivo). */
   const expirarGuardando = useCallback(async () => {
+    setMaterialDoPedido(null);
     guardarRascunho(objetivoAtual.current);
     await expirarAtual.current();
   }, []);
@@ -672,6 +673,10 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     // Saindo do perfil com os dados abertos e alteração não salva: o editor pergunta antes ("Sair sem salvar?"), como na web.
     if (guardaSaida.current?.(() => { guardaSaida.current = null; navegar(destino); })) return;
     diagnosticoVisivel.current = destino.tipo === 'diagnostico';
+    if (destino.tipo !== 'objetivo' && destino.tipo !== 'geracao' && destino.tipo !== 'diagnostico') {
+      setMaterialDoPedido(null);
+      setModoPedido('ideia');
+    }
     if (destino.tipo !== 'geracao') {
       if (aceiteAtual.current) terminarCriacao();
       pararGeracao();
@@ -1599,7 +1604,13 @@ export function Estudo({ cliente, visitante, destino, sair, expirar }: {
     }
 
     if (etapa.tipo === 'objetivo' || etapa.tipo === 'geracao') {
-      return <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => pedirParaSair(true, true) : undefined} cliente={cliente} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, propostaExpiraEm: expiraEmDaProposta(p), deMaterial: true }); }} objetivo={objetivo} ocupado={ocupado}
+      return <Pedido visitante={visitante} criarConta={cadastroDisponivel ? () => pedirParaSair(true, true) : undefined} cliente={cliente}
+        aoDesconectar={() => void expirarGuardando()}
+        onProposta={p => {
+          if (etapaAtual.current.tipo !== 'objetivo') return;
+          navegar({ tipo: 'geracao' });
+          setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, propostaExpiraEm: expiraEmDaProposta(p), deMaterial: true });
+        }} objetivo={objetivo} ocupado={ocupado}
         jornadaTopo={<>{ofertaRascunho}{pendenciaDaJornada()}</>}
         modo={modoPedido} setModo={setModoPedido} material={materialDoPedido}
         aoMudarMaterial={novo => {
@@ -1710,7 +1721,7 @@ function VigiaDaOpcao({ alvo, medida, aoMedir }: { alvo: { current: ComponentRef
   return null;
 }
 
-function Pedido({ cliente, visitante, criarConta, onProposta, objetivo, modo, setModo, material, aoMudarMaterial, ocupado, aviso, falha, erro, acaoErro, temPlanos, areaInicial, acoes, aoMudar, gerar, verPlanos, comoFunciona, porLink, jornadaTopo }: {
+function Pedido({ cliente, visitante, criarConta, onProposta, aoDesconectar, objetivo, modo, setModo, material, aoMudarMaterial, ocupado, aviso, falha, erro, acaoErro, temPlanos, areaInicial, acoes, aoMudar, gerar, verPlanos, comoFunciona, porLink, jornadaTopo }: {
   visitante: boolean;
   criarConta?: () => void;
   jornadaTopo?: ReactNode;
@@ -1718,6 +1729,7 @@ function Pedido({ cliente, visitante, criarConta, onProposta, objetivo, modo, se
   porLink?: ReactNode;
   cliente: ClienteNativo;
   onProposta: (p: PropostaPlano) => void;
+  aoDesconectar: () => void;
   objetivo: string;
   modo: ModoPedido;
   setModo: (modo: ModoPedido) => void;
@@ -1915,7 +1927,7 @@ function Pedido({ cliente, visitante, criarConta, onProposta, objetivo, modo, se
           : mostrarVerPlanos ? { rotulo: mensagens.pedido.verPlanos, testID: 'ver-planos', desativado: ocupado, acao: verPlanos }
           : semAceite ? { rotulo: mensagens.privacidade.permitirAgora, testID: 'permitir-ia-geracao', desativado: ocupado, acao: tentar }
           : repetivel ? { rotulo: mensagens.tentar, testID: 'tentar-geracao', desativado: ocupado, acao: tentar } : undefined} />}
-      <View style={modo !== 'material' ? { display: 'none' } : estudoEstilos.materialNoPedido}><MaterialParaTrilha cliente={cliente} objetivo={objetivo} onProposta={onProposta} ia={ia} mostrarCabeca={false}
+      <View style={modo !== 'material' ? { display: 'none' } : estudoEstilos.materialNoPedido}><MaterialParaTrilha cliente={cliente} objetivo={objetivo} aoMudarObjetivo={aoMudar} onProposta={onProposta} aoDesconectar={aoDesconectar} ia={ia} mostrarCabeca={false}
         material={material} aoMudarMaterial={aoMudarMaterial} ativo={modo === 'material'} editarTema={editarTema} pedidoRecusado={recusado}
         aoEsperar={setEsperaMaterial} definirAcaoPresa={setAcaoMaterial} ultimaOpcao={ultimaOpcao} /></View>
       <View style={modo !== 'ideia' && { display: 'none' }}>

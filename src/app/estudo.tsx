@@ -14,6 +14,7 @@ import {
   trilhaRepetida,
   type AutoAvaliacao,
   type LicaoDetalhe,
+  type MaterialEstudo,
   type LinkCompartilhado,
   type Perfil,
   type PlanoDetalhe,
@@ -184,6 +185,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   const [tinhaTrilhas, setTinhaTrilhas] = useState(false);
   const [puloVazio, setPuloVazio] = useState(0);
   const [objetivo, setObjetivo] = useState('');
+  const [materialDoPedido, setMaterialDoPedido] = useState<MaterialEstudo | null>(null);
   /** Área escolhida no fim da apresentação: o pedido abre com as ideias dela. */
   const [areaInicial, setAreaInicial] = useState<IdTema | undefined>();
   const [pendente, setPendente] = useState<Acao | null>(null);
@@ -283,6 +285,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
 
   const irParaLogin = useCallback((expirada = false, destino = '/login') => {
     invalidarElegibilidadeVozAoVivo();
+    setMaterialDoPedido(null);
     setInicio('carregando');
     setTinhaTrilhas(false);
     try { localStorage.removeItem('studoo.tinhaTrilhas'); } catch {}
@@ -561,6 +564,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       setInicio('carregando');
       setTela({ tipo: 'planos' });
       setObjetivo('');
+      setMaterialDoPedido(null);
       setPlanos([]);
       setErro(null);
       void carregar(() => cancelado);
@@ -721,6 +725,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       setPassagem(null);
       tocaSons.descartarEfeitosPendentes();
       if (destino.tipo !== 'geracao') pararGeracao();
+      if (destino.tipo !== 'objetivo' && destino.tipo !== 'geracao') setMaterialDoPedido(null);
       if (destino.tipo !== tela.tipo) voltarAoTopo();
       setErro(null);
       setFalhaGeracao(null);
@@ -888,7 +893,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   }
 
   function cancelarGeracao() {
-    navegar({ tipo: 'objetivo' });
+    navegar({ tipo: 'objetivo', material: geracao?.deMaterial });
     setAviso({ texto: mensagens.pedido.cancelada });
     anunciar(mensagens.pedido.cancelada);
   }
@@ -922,6 +927,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   /** O fim de um aceite que a pessoa acompanhou na própria prévia: leva a Minhas trilhas (salvar) ou abre a lição 1, com a passagem (começar). */
   async function finalizarAceite(plano: PlanoDetalhe, iniciar: boolean, painel: HTMLElement) {
     vincularPlanoDaJornada(plano);
+    setMaterialDoPedido(null);
     const somDoAceite = sinalDoSomDoAceite.current;
     if (!iniciar) {
       navegar({ tipo: 'planos' });
@@ -970,6 +976,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     const painel = painelDaPrevia.current;
     const naPrevia = telaRef.current.tipo === 'geracao' && geracaoRef.current?.proposta?.pedidoId === pedidoId && !!painel?.isConnected;
     if (!naPrevia || !painel) return;
+    if (geracaoRef.current?.deMaterial) setMaterialDoPedido(null);
     // Depois de uma falha que a pessoa viu (o limite com prazo), a aula não abre sozinha: a prévia mostra "Abrir lição 1" e o anúncio de "pronta" sai de aoMudarCriacoes.
     if (criacao.aposFalha) return;
     controlador.current?.descartar(pedidoId);
@@ -982,7 +989,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     const naPrevia = telaRef.current.tipo === 'geracao' && geracaoRef.current?.proposta?.pedidoId === pedidoId;
     if (!montado.current || !naPrevia) return;
     controlador.current?.descartar(pedidoId);
-    navegar({ tipo: 'objetivo' });
+    navegar({ tipo: 'objetivo', material: geracaoRef.current?.deMaterial });
     setFalhaGeracao('conteudo_nocivo');
   }
 
@@ -1007,7 +1014,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       const codigo = falha instanceof ErroStudoo ? falha.codigo : 'rede';
       if (codigo === 'nao_autenticado') { irParaLogin(true); return; }
       if (codigo === 'conteudo_nocivo') {
-        navegar({ tipo: 'objetivo' });
+        navegar({ tipo: 'objetivo', material: geracao.deMaterial });
         setFalhaGeracao(codigo);
         return;
       }
@@ -1022,6 +1029,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     ultimaBusca.current = salvoEm;
     setSincronia({ estado: 'atualizado', em: salvoEm });
     if (tentativa.signal.aborted) return;
+    setMaterialDoPedido(null);
     if (!iniciar) {
       navegar({ tipo: 'planos' });
       setObjetivo('');
@@ -1532,9 +1540,14 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
           {visivel && tela.tipo === 'apresentacao' && (
             <Apresentacao primeiraVez={tela.primeiraVez} concluir={concluirApresentacao} />
           )}
-          {visivel && tela.tipo === 'objetivo' && (
+          {inicio === 'pronto' && visivel && tela.tipo === 'objetivo' && (
             <Pedido key={tela.retomada?.vez} rascunho={tela.retomada?.rascunho} ofertaRascunho={ofertaRascunho} aoRascunho={registrarRascunho}
-              visitante={visitante} criarConta={cadastroDisponivel ? () => sair('/cadastro') : undefined} onProposta={p => { navegar({ tipo: 'geracao' }); setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p }); }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
+              visitante={visitante} criarConta={cadastroDisponivel ? () => sair('/cadastro') : undefined} onProposta={p => {
+                if (telaRef.current.tipo !== 'objetivo') return;
+                navegar({ tipo: 'geracao' });
+                setGeracao({ objetivo: p.objetivo, titulo: p.titulo, fluxos: p.fluxos.map(f => ({ titulo: f.titulo, licoes: f.licoes.map(l => l.titulo) })), proposta: p, deMaterial: true });
+              }} objetivo={objetivo} ocupado={ocupado} aviso={aviso?.texto ?? null} falha={falhaGeracao} temPlanos={planos.length > 0} areaInicial={areaInicial}
+              material={materialDoPedido} aoMudarMaterial={setMaterialDoPedido}
               modoInicial={tela.material ? 'material' : 'ideia'}
               focarCampo={tela.focarCampo} aoMudar={texto => { setObjetivo(texto); setFalhaGeracao(null); }} anunciar={anunciar} gerar={(texto, id) => void gerar(texto, id)}
               repetirGeracao={repetirGeracao}
@@ -1620,9 +1633,13 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
           })()}
           {previa && (
             <PreviaTrilha geracao={previa} aceite={aceiteDaPrevia} passagem={passagem} retomada={retomadaDaPrevia} dica={dicaDaPrevia}
-              cancelar={cancelarGeracao} sair={() => irPara({ tipo: 'planos' })} ajustar={() => irPara({ tipo: 'objetivo' })}
+              cancelar={cancelarGeracao} sair={() => irPara({ tipo: 'planos' })} ajustar={() => irPara({ tipo: 'objetivo', material: previa.deMaterial })}
               aceitar={painel => void comecar(painel)} salvar={painel => void comecar(painel, false)}
-              visitante={visitante} remontar={() => { if (pedidoDaPrevia) controlador.current?.descartar(pedidoDaPrevia); void gerar(previa.objetivo, previa.diagnosticoId); }}
+              visitante={visitante} remontar={() => {
+                if (pedidoDaPrevia) controlador.current?.descartar(pedidoDaPrevia);
+                if (previa.deMaterial) irPara({ tipo: 'objetivo', material: true });
+                else void gerar(previa.objetivo, previa.diagnosticoId);
+              }}
               existente={previa.proposta ? planos.find(plano => plano.id !== previa.proposta!.pedidoId && trilhaRepetida(plano.titulo, previa.proposta!.titulo) && mesmoDiagnostico(plano.diagnostico, previa.proposta!.diagnostico)) : undefined}
               abrirExistente={id => void abrirPlano(id)} />
           )}

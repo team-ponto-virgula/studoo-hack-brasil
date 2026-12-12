@@ -33,6 +33,7 @@
   font-size: 0.85rem;
   color: var(--texto2);
 }
+.estudio-objetivo-material { margin-block: 16px; }
 .estudio-acoes {
   display: flex;
   flex-wrap: wrap;

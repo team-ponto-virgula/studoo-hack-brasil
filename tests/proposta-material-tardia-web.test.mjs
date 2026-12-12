@@ -12,15 +12,14 @@ test('#212: o pedido diz ao material se o modo material está à vista', () => {
   assert.match(ler('src/app/pedido.tsx'), /<MaterialParaTrilha[^>]*ativo=\{modo === 'material'\}/);
 });
 
-test('#212: na web, a proposta só navega se o modo e o objetivo ainda são os do pedido', () => {
-  const fonte = ler('src/app/estudio.tsx');
-  assert.match(fonte, /pedidoAtual\.current = \{ objetivoDoMaterial, ativo \};/, 'o ref acompanha o render atual');
-  assert.match(fonte, /const pedido = objetivoDoMaterial;\s*const p = await cliente\.proporMaterial\(material\.id, pedido\);\s*if \(vivo\.current && pedidoAtual\.current\.ativo && pedidoAtual\.current\.objetivoDoMaterial === pedido\) onProposta\(p\);/);
-  assert.doesNotMatch(fonte, /if \(vivo\.current\) onProposta\(p\);/, 'nenhuma proposta navega só por estar montada');
-});
-
-test('#212: paridade, o app confere as mesmas duas condições', () => {
-  const app = ler('apps/mobile/src/estudio-adaptativo.tsx');
-  assert.match(app, /if \(vivo\.current && pedidoAtual\.current\.ativo && pedidoAtual\.current\.objetivoDoMaterial === objetivoDoMaterial\) onProposta\(p\);/);
+test('#212 e #321: modo, objetivo e material identificam cada edição nas duas plataformas', () => {
+  for (const caminho of ['src/app/estudio.tsx', 'apps/mobile/src/estudio-adaptativo.tsx']) {
+    const fonte = ler(caminho);
+    assert.match(fonte, /const pedido = useMemo\([\s\S]*?, \[ativo, objetivo, material\]\);/);
+    assert.match(fonte, /pedidoAtual\.current = pedido;/, 'o ref acompanha cada edição');
+    assert.match(fonte, /const aindaAtual = \(\) => vivo\.current && pedidoAtual\.current === pedido;/);
+    assert.match(fonte, /const proposta = await cliente\.proporMaterial\(material\.id, pedido\.objetivo\);\s*if \(aindaAtual\(\)\) onProposta\(proposta\);/);
+    assert.doesNotMatch(fonte, /if \(vivo\.current\) onProposta\(/, 'estar montada é insuficiente para a resposta assumir a tela');
+  }
   assert.match(ler('apps/mobile/src/estudo.tsx'), /<MaterialParaTrilha[\s\S]*?ativo=\{modo === 'material'\}/);
 });

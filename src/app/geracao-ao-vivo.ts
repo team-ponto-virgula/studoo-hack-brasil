@@ -8,6 +8,7 @@ const rota = '/api/aprendizado/propostas/ao-vivo';
 /** Trilha que está sendo montada na tela: o que já chegou do fluxo e, no fim, a proposta para o aceite. */
 export type TrilhaEmGeracao = {
   objetivo: string;
+  deMaterial?: boolean;
   diagnosticoId?: string;
   titulo: string | null;
   /** `resumos[i]`: o que a lição i ensina, quando o gerador diz (aparece na prévia). */

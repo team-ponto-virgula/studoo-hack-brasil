@@ -9,7 +9,7 @@ import './pedido.css';
 import { pedirAceiteIa } from './aceite-ia';
 import { MaterialParaTrilha } from './estudio';
 import { DiagnosticoDoPedido } from './diagnostico';
-import type { PropostaPlano, RascunhoDiagnostico } from '@studoo/contratos';
+import type { MaterialEstudo, PropostaPlano, RascunhoDiagnostico } from '@studoo/contratos';
 
 type Tema = (typeof mensagens.pedido.temas)[number];
 export type IdTema = Tema['id'];
@@ -57,7 +57,7 @@ function tocarVoltaDaFita(evento: MouseEvent<HTMLDivElement>) {
  * "Surpreenda-me" sorteia uma. Tocar numa ideia preenche o campo, e a pessoa ainda pode ajustar o texto.
  */
 export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos, visitante, criarConta, areaInicial, aoMudar, anunciar, gerar, repetirGeracao, verPlanos, comoFunciona,
-  focarCampo = false, porLink, aoDesconectar, rascunho, ofertaRascunho, aoRascunho, modoInicial = 'ideia' }: {
+  focarCampo = false, porLink, aoDesconectar, rascunho, ofertaRascunho, aoRascunho, modoInicial = 'ideia', material, aoMudarMaterial }: {
   /** Onboarding com material abre diretamente o envio real, sem pedir de novo o mesmo objetivo. */
   modoInicial?: 'ideia' | 'material';
   /** "Adicionar por link" (spec 09, com a flag de compartilhar): logo antes de "Ver como funciona". */
@@ -69,6 +69,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
   ofertaRascunho?: ReactNode;
   aoRascunho?: (id: string, encerrar?: boolean) => void;
   onProposta: (p: PropostaPlano) => void;
+  material: MaterialEstudo | null;
+  aoMudarMaterial: (material: MaterialEstudo | null) => void;
   objetivo: string;
   /** Área que abre primeiro, como a escolhida no fim da apresentação; sem ela, Populares. */
   areaInicial?: IdTema;
@@ -252,7 +254,8 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
         </EstadoErro>
       )}
       <div hidden={modo !== 'material'} className="pedido-material">
-        <MaterialParaTrilha objetivo={objetivo} onProposta={onProposta} mostrarCabeca={false} aoDesconectar={aoDesconectar}
+        <MaterialParaTrilha objetivo={objetivo} aoMudarObjetivo={mudarTema} material={material} aoMudarMaterial={aoMudarMaterial}
+          onProposta={onProposta} mostrarCabeca={false} aoDesconectar={aoDesconectar}
           aoMudarLeitura={setLendoMaterial} ativo={modo === 'material'} />
       </div>
       <form hidden={modo !== 'ideia'} className="formulario pedido-formulario" method="post" noValidate onSubmit={enviar}>

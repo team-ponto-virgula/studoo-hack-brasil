@@ -6,6 +6,7 @@ import * as react from 'react';
 import * as jsx from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { ErroStudoo } from '@studoo/contratos';
 
 const compilar = async (caminho) =>
   ts.transpileModule(
@@ -35,17 +36,20 @@ const fonteGravacao = await compilar('apps/mobile/src/gravacao-da-licao.ts');
 const fonteFormatos = await compilar('apps/mobile/src/aula-formatos.tsx');
 const adiado = () => {
   let resolve;
-  const promise = new Promise((r) => {
+  let reject;
+  const promise = new Promise((r, j) => {
     resolve = r;
+    reject = j;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 };
 const esperar = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
 };
 
 // Exercita handlers e efeitos reais dos componentes, sem câmera ou permissão física.
-function montar(nativo, { carregar, permissao, preparar, atividade = () => true, plataforma = 'android', frase, voz = { liberada: false }, largura = 390, ponteConcluida = false, extras = {} } = {}) {
+function montar(nativo, { carregar, permissao, preparar, atividade = () => true, plataforma = 'android', frase, voz = { liberada: false }, largura = 390, ponteConcluida = false,
+  extras = {}, componente = 'ApoioDaLicao', clienteExtra = {} } = {}) {
   let cursor = 0;
   const slots = [];
   let efeitos = [];
@@ -119,6 +123,9 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
       contagem.ensinos.push(texto);
       return { acertos: ['Ok'], lacuna: 'Nada', pergunta: 'E agora?', proximoPasso: 'Seguir', simulado: true };
     },
+    configuracaoAcesso: async () => ({ ia: 'falsa' }),
+    privacidade: async () => ({}),
+    ...clienteExtra,
   };
   const hooks = {
     useState(initial) {
@@ -149,7 +156,14 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
         });
       }
     },
+    useMemo(fn, deps) {
+      const i = cursor++;
+      const prev = slots[i];
+      if (!prev || deps.some((d, j) => d !== prev.deps[j])) slots[i] = { deps, valor: fn() };
+      return slots[i].valor;
+    },
   };
+  hooks.useLayoutEffect = hooks.useEffect;
   const jsx = (type, props) => ({ type, props });
   const imports = {
     react: hooks,
@@ -157,7 +171,8 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
     '@studoo/contratos': {
       CORES_DO_CODIGO: {},
       conferirFala: () => ({ acertos: 1 }),
-      ErroStudoo: class extends Error {},
+      ErroStudoo,
+      LIMITES_GERACAO: { objetivoMax: 800 },
       LIMITES_ESTUDIO: { arquivoBytes: 5 * 1024 * 1024 },
       estadoInicialVozAoVivo: () => ({ estado: 'pedindo_mic', mudo: false, segundos: 0, limiteSegundos: 180, avisoTempo: false, legendas: [], anuncioSr: '', erro: null }),
       formatarTempoVoz: (s) => `00:${String(s).padStart(2, '0')}`,
@@ -279,7 +294,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
     setTimeout, clearTimeout,
     requestAnimationFrame: () => 1,
     Blob,
-    window: { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({ matches: true }) },
+    window: { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, matchMedia: () => ({ matches: true }), setTimeout, clearTimeout },
   };
   const moduloGravacao = { ...contexto, exports: {} };
   vm.runInNewContext(fonteGravacao, moduloGravacao);
@@ -305,7 +320,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
   function render() {
     cursor = 0;
     efeitos = [];
-    arvore = frase ? falarNoAparelho(frase) : contexto.exports.ApoioDaLicao(props);
+    arvore = frase ? falarNoAparelho(frase) : contexto.exports[componente](props);
     efeitos.forEach((f) => f());
     return arvore;
   }
@@ -356,6 +371,7 @@ function montar(nativo, { carregar, permissao, preparar, atividade = () => true,
   render();
   return {
     render,
+    atualizar: (parciais) => { Object.assign(props, parciais); render(); },
     clicar,
     /** O "Ver outro exemplo" do painel de retorno: um pedido novo de reforço. */
     pedirPonte() {
@@ -409,6 +425,106 @@ test('web (#206): a aula guarda o rascunho do Ensine ao Stu, passa ao apoio da e
   assert.match(aula, /useState\(\(\) => retomada\?\.rascunhoEnsino \?\? ''\)/);
   assert.match(aula, /\.\.\.\(rascunhoEnsino \? \{ rascunhoEnsino \} : \{\}\)/);
 });
+
+for (const nativo of [false, true]) {
+  const plataforma = nativo ? 'app' : 'web';
+  test(`${plataforma} #321: cada ajuste usa a mesma leitura e respostas antigas ficam sem efeito`, async (t) => {
+    const leituras = [];
+    const propostas = [];
+    const abertas = [];
+    const leitura = { id: 'leitura-1', nome: 'Frações · exemplo', paginas: [{ numero: 1, texto: 'Denominador' }],
+      leitura: 'demonstracao', expiraEm: new Date(Date.now() + 60_000).toISOString() };
+    let objetivo = 'Soma de frações';
+    let material = null;
+    let ui;
+    const abrirPedido = () => montar(nativo, { componente: 'MaterialParaTrilha', extras: {
+      ativo: true, material, objetivo, aoMudarMaterial: novo => { material = novo; }, aoMudarObjetivo: novo => { objetivo = novo; },
+      onProposta: proposta => abertas.push(proposta),
+    }, clienteExtra: {
+      materialDemo: async () => {
+        const nova = { ...leitura, id: `leitura-${leituras.length + 1}` };
+        leituras.push(nova.id);
+        return nova;
+      },
+      proporMaterial: (id, texto) => {
+        const espera = adiado();
+        propostas.push({ id, texto, ...espera });
+        return espera.promise;
+      },
+      excluirMaterial: async () => null,
+    } });
+    t.after(() => ui?.desmontar());
+    ui = abrirPedido();
+    ui.clicar(mensagens.inicio.demo);
+    await esperar();
+    ui.atualizar({ material });
+
+    for (const novo of ['Equivalência entre frações', 'Frações no caderno']) {
+      assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, objetivo);
+      assert.match(ui.texto(), /Frações · exemplo/);
+      ui.clicar(mensagens.estudio.gerar);
+      ui.clicar(mensagens.estudio.gerar);
+      await esperar();
+      propostas.at(-1).resolve({ titulo: 'Trilha' });
+      await esperar();
+      ui.desmontar();
+      ui = abrirPedido();
+      const campo = ui.tipo(nativo ? 'Campo' : 'textarea');
+      if (nativo) campo.props.onChangeText(novo);
+      else campo.props.onChange({ target: { value: novo } });
+      ui.atualizar({ objetivo });
+    }
+    assert.deepEqual(leituras, ['leitura-1']);
+    assert.deepEqual(propostas.map(({ id, texto }) => [id, texto]), [
+      ['leitura-1', 'Soma de frações'], ['leitura-1', 'Equivalência entre frações'],
+    ]);
+    assert.equal(abertas.length, 2);
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const modoAntigo = propostas.at(-1);
+    ui.atualizar({ ativo: false });
+    ui.atualizar({ ativo: true });
+    modoAntigo.resolve({ titulo: 'Resposta de outro modo' });
+    await esperar();
+    ui.render();
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const textoAntigo = propostas.at(-1);
+    objetivo = 'Frações e porcentagens';
+    ui.atualizar({ objetivo });
+    textoAntigo.resolve({ titulo: 'Resposta de outro objetivo' });
+    await esperar();
+    ui.render();
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    const arquivoAntigo = propostas.at(-1);
+    ui.clicar(mensagens.estudio.remover);
+    await esperar();
+    ui.atualizar({ material });
+    assert.equal(material, null);
+    ui.clicar(mensagens.inicio.demo);
+    await esperar();
+    ui.atualizar({ material });
+    arquivoAntigo.resolve({ titulo: 'Resposta de outro arquivo' });
+    await esperar();
+    ui.render();
+    assert.equal(abertas.length, 2);
+
+    ui.clicar(mensagens.estudio.gerar);
+    await esperar();
+    assert.equal(propostas.at(-1).id, 'leitura-2');
+    propostas.at(-1).reject(new ErroStudoo('nao_encontrado'));
+    await esperar();
+    ui.atualizar({ material });
+    assert.equal(material, null);
+    assert.ok(ui.texto().includes(mensagens.estudio.materialIndisponivel));
+    assert.equal(ui.tipo(nativo ? 'Campo' : 'textarea').props.value, objetivo);
+    assert.equal(nativo ? ui.tipo('BotaoArquivo').props.rotulo : ui.botao(mensagens.inicio.arquivo).props.children, mensagens.inicio.arquivo);
+  });
+}
 
 test('web: o reforço em preparação, falho, pronto ou reaberto tem um só indicador e a ação do estado', async () => {
   const componentes = { Botao: 'button', Stu: () => null, Icone: () => null };

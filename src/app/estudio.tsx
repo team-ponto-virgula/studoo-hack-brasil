@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ErroStudoo,
   LIMITES_ESTUDIO,
+  LIMITES_GERACAO,
   type ApoioEstudo,
   type Avaliacao,
   type LicaoDetalhe,
@@ -92,6 +93,9 @@ export function lerBase64(blob: Blob): Promise<string> {
 
 export function MaterialParaTrilha({
   objetivo,
+  aoMudarObjetivo,
+  material,
+  aoMudarMaterial,
   onProposta,
   mostrarCabeca = true,
   aoDesconectar,
@@ -99,6 +103,9 @@ export function MaterialParaTrilha({
   ativo = true,
 }: {
   objetivo: string;
+  aoMudarObjetivo: (objetivo: string) => void;
+  material: MaterialEstudo | null;
+  aoMudarMaterial: (material: MaterialEstudo | null) => void;
   onProposta: (p: PropostaPlano) => void;
   /** O modo material está à vista no pedido: uma proposta que chega com ele oculto não assume a tela (como no app). */
   ativo?: boolean;
@@ -106,7 +113,6 @@ export function MaterialParaTrilha({
   aoDesconectar?: () => void;
   aoMudarLeitura?: (lendo: boolean) => void;
 }) {
-  const [material, setMaterial] = useState<MaterialEstudo | null>(null);
   const [provedorIa, setProvedorIa] = useState<ProvedorIa>('falsa');
   const [toque, setToque] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -115,13 +121,19 @@ export function MaterialParaTrilha({
   const emExecucao = useRef(false);
   const [erro, setErro] = useState('');
   const vivo = useRef(true);
-  // A proposta só navega se o pedido ainda é o mesmo de quando foi pedida: mesmo modo e mesmo objetivo (paridade com o app).
-  const objetivoDoMaterial = objetivo.trim() || m.objetivo;
-  const pedidoAtual = useRef({ objetivoDoMaterial, ativo });
-  pedidoAtual.current = { objetivoDoMaterial, ativo };
+  // Cada edição invalida a resposta anterior, inclusive quando a pessoa volta ao modo ou ao texto de antes.
+  const pedido = useMemo(() => ({ ativo, objetivo: objetivo.trim() || m.objetivo, material }), [ativo, objetivo, material]);
+  const emProposta = useRef<typeof pedido | null>(null);
+  const pedidoAtual = useRef(pedido);
+  pedidoAtual.current = pedido;
+  const [propondo, setPropondo] = useState<typeof pedido | null>(null);
+  const propostaAtiva = propondo === pedido;
+  const mudarMaterial = useRef(aoMudarMaterial);
+  mudarMaterial.current = aoMudarMaterial;
   const inputArquivoRef = useRef<HTMLInputElement>(null);
   const inputCameraRef = useRef<HTMLInputElement>(null);
   const acoesMaterialRef = useRef<HTMLDivElement>(null);
+  const leituraJaExibida = useRef(material);
   useEffect(() => {
     vivo.current = true;
     setToque(window.matchMedia('(pointer: coarse)').matches);
@@ -134,6 +146,17 @@ export function MaterialParaTrilha({
   }, []);
   useEffect(() => {
     if (!material) return;
+    const relogio = window.setTimeout(() => {
+      if (pedidoAtual.current.material !== material) return;
+      mudarMaterial.current(null);
+      setErro(m.materialIndisponivel);
+    }, Math.max(0, Date.parse(material.expiraEm) - Date.now()));
+    return () => window.clearTimeout(relogio);
+  }, [material]);
+  useEffect(() => {
+    const leituraNova = material && leituraJaExibida.current !== material;
+    leituraJaExibida.current = material;
+    if (!leituraNova) return;
     const quadro = window.requestAnimationFrame(() => {
       const el = acoesMaterialRef.current;
       if (!el?.getClientRects().length) return;
@@ -150,6 +173,36 @@ export function MaterialParaTrilha({
     });
     return () => window.cancelAnimationFrame(quadro);
   }, [material]);
+
+  async function propor() {
+    if (!material || !ativo || emExecucao.current || emProposta.current === pedido) return;
+    emProposta.current = pedido;
+    setPropondo(pedido);
+    setErro('');
+    const aindaAtual = () => vivo.current && pedidoAtual.current === pedido;
+    try {
+      const estado = await cliente.privacidade();
+      if (!aindaAtual() || (!consentimentoVigente(estado) && !await pedirAceiteIa(estado))) return;
+      if (!aindaAtual()) return;
+      const proposta = await cliente.proporMaterial(material.id, pedido.objetivo);
+      if (aindaAtual()) onProposta(proposta);
+    } catch (e) {
+      if (!vivo.current) return;
+      if (aoDesconectar && e instanceof ErroStudoo && e.codigo === 'nao_autenticado') aoDesconectar();
+      else if (aindaAtual()) {
+        if (e instanceof ErroStudoo && e.codigo === 'nao_encontrado') {
+          mudarMaterial.current(null);
+          setErro(m.materialIndisponivel);
+        } else setErro(erroTexto(e));
+      }
+    } finally {
+      if (emProposta.current === pedido) {
+        emProposta.current = null;
+        if (vivo.current) setPropondo(null);
+      }
+    }
+  }
+
   async function executar(tarefa: () => Promise<void>, lendo = false, motivoDaEspera: MotivoDaEspera | null = lendo ? 'material' : null, verificarAceite = false) {
     if (emExecucao.current) return;
     emExecucao.current = true;
@@ -158,7 +211,7 @@ export function MaterialParaTrilha({
       if (verificarAceite) {
         const estado = await cliente.privacidade();
         if (!consentimentoVigente(estado) && !await pedirAceiteIa(estado)) return;
-        if (!vivo.current) return;
+        if (!vivo.current || pedidoAtual.current !== pedido) return;
       }
       setOcupado(true);
       setMotivo(motivoDaEspera);
@@ -170,7 +223,7 @@ export function MaterialParaTrilha({
         aoDesconectar();
         return;
       }
-      setErro(erroTexto(e));
+      if (!lendo || pedidoAtual.current === pedido) setErro(erroTexto(e));
     } finally {
       emExecucao.current = false;
       if (vivo.current) {
@@ -186,12 +239,14 @@ export function MaterialParaTrilha({
       return;
     }
     await executar(async () => {
+      const base64 = await lerBase64(f);
+      if (!vivo.current || pedidoAtual.current !== pedido) return;
       const novo = await cliente.enviarMaterial({
         nome: f.name,
         tipo: f.type,
-        base64: await lerBase64(f),
+        base64,
       });
-      if (vivo.current) setMaterial(novo);
+      if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(novo);
     }, true, 'material', true);
   }
   return (
@@ -212,6 +267,12 @@ export function MaterialParaTrilha({
       )}
       <p className="estudio-legenda">{mensagens.inicio.enviarSeguro}</p>
       <details><summary>{mensagens.inicio.detalhes}</summary><p className="estudio-legenda">{m.limites}</p><p className="estudio-legenda">{m.privacidadePorProvedor(provedorIa)}</p></details>
+      {(material || erro === m.materialIndisponivel) && <label className="campo estudio-objetivo-material">
+        <span>{m.objetivoOpcional}</span>
+        <textarea rows={2} maxLength={LIMITES_GERACAO.objetivoMax} value={objetivo} placeholder={m.objetivo}
+          onChange={e => aoMudarObjetivo(e.target.value)} />
+      </label>}
+      {erro === m.materialIndisponivel && <p role="alert">{erro}</p>}
       {!material ? (
         <div className="estudio-acoes">
           <Botao
@@ -267,7 +328,7 @@ export function MaterialParaTrilha({
             onClick={() =>
               void executar(async () => {
                 const x = await cliente.materialDemo();
-                if (vivo.current) setMaterial(x);
+                if (vivo.current && pedidoAtual.current === pedido) mudarMaterial.current(x);
               }, true)
             }
           >
@@ -333,14 +394,8 @@ export function MaterialParaTrilha({
           <div ref={acoesMaterialRef} className="estudio-acoes estudio-acoes--previa estudio-acoes--material">
             <AcaoPrincipal ref={medirAcaoFixa}>
               <Botao
-                disabled={ocupado}
-                onClick={() =>
-                  void executar(async () => {
-                    const pedido = objetivoDoMaterial;
-                    const p = await cliente.proporMaterial(material.id, pedido);
-                    if (vivo.current && pedidoAtual.current.ativo && pedidoAtual.current.objetivoDoMaterial === pedido) onProposta(p);
-                  }, false, 'proposta', true)
-                }
+                disabled={ocupado || propostaAtiva}
+                onClick={() => void propor()}
               >
                 {m.gerar}
               </Botao>
@@ -350,8 +405,8 @@ export function MaterialParaTrilha({
               disabled={ocupado}
               onClick={() =>
                 void executar(async () => {
+                  mudarMaterial.current(null);
                   await cliente.excluirMaterial(material.id);
-                  if (vivo.current) setMaterial(null);
                 })
               }
             >
@@ -360,8 +415,9 @@ export function MaterialParaTrilha({
           </div>
         </>
       )}
+      {propostaAtiva && <EsperaViva motivo="proposta" compacta />}
       {ocupado && (motivo ? <EsperaViva key={motivo} motivo={motivo} compacta /> : <p role="status">{m.pensando}</p>)}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && erro !== m.materialIndisponivel && <p role="alert">{erro}</p>}
     </section>
   );
 }
