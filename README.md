@@ -21,14 +21,16 @@ Projeto do **Hack Brasil 2026** (HackBrasil) · Trilha **Acesso à educação** 
 
 ## Em 30 segundos
 
-- **O que é:** um app de estudo que transforma a foto do caderno, um PDF ou um assunto em lições curtas com exercícios. Cada lição cita o trecho e a página do material de onde saiu.
+- **O que é:** um app de estudo que transforma a foto do caderno, um PDF ou um assunto em lições curtas com exercícios. Em lições feitas com material, o servidor busca o trecho na página citada e avisa quando não o encontra.
 - **Para quem:** quem estuda sozinho, sobretudo pelo celular. É grátis, em português, abre sem cadastro e roda na web, no Android (7 ou mais novo) e no iPhone.
 - **O problema em números:** só 5,2% dos alunos do 3º ano do ensino médio da rede pública aprendem o esperado em matemática, quase o mesmo de 2003 ([Saeb 2023, Todos Pela Educação, p. 9](https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf)). No PISA 2022, 73% dos estudantes brasileiros ficaram abaixo do mínimo em matemática, contra 31% na OCDE ([Inep](https://agenciagov.ebc.com.br/noticias/202312/divulgados-os-resultados-do-pisa-2022)). E nas classes D e E, 87% só acessam a internet pelo celular ([TIC Domicílios 2025](https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/)).
 - **O que o diferencia:** quando o estudante erra, a IA acha onde o raciocínio desviou e monta uma ponte de três passos por outro caminho, e ele volta ao exercício. No fim, ele explica a lição ao Stu com as próprias palavras e descobre o que revisar.
-- **Prova de que funciona:** está no ar com IA real nas três plataformas e tem mais de 1.500 testes automatizados no CI. Numa medição na produção, [21 de 22 lições](#medição-a-fonte-das-lições-de-material) geradas de materiais enviados citaram um trecho que o servidor localizou na página indicada.
+- **Prova de que funciona:** está no ar com IA real nas três plataformas e tem mais de 1.500 testes automatizados no CI. Em um teste com seis DOCX da equipe, localizamos a primeira citação de [21 de 22 lições](#medição-a-fonte-das-lições-de-material). A medição não avaliou manuscritos nem aprendizagem.
 - **Conferir agora:** [vídeo de apresentação](https://youtu.be/lGHuugtIjQU) · [demo sem conta](https://app.hellostudoo.com.br) · [página com lição de exemplo](https://hellostudoo.com.br) · [teste em dois minutos](#teste-em-dois-minutos) · [resumo para assistentes de IA](https://hellostudoo.com.br/llms.txt)
 
 ## Para quem avalia
+
+Com **Node.js 24** na raiz do projeto, execute `npm ci` e depois `npm test`. Isso confere os fluxos nativos, a cobertura dos arquivos pelo CI e as suítes de interface e de formatos, incluindo domínio, paridade e IA simulada. Não precisa criar `.env`, iniciar PostgreSQL ou fornecer chaves. Para testar as rotas com banco e servidor, veja [como rodar localmente](#rodar-localmente).
 
 | Critério | O que o Studoo mostra | Onde conferir |
 |---|---|---|
@@ -305,7 +307,7 @@ Deixe o terminal do `db:local` aberto: ele mantém o PostgreSQL local no ar. Abr
 
 - **Modo demonstração.** O ambiente local usa `IA=falsa`. As ideias populares da tela inicial (violão, inglês, culinária, história do Brasil, frações e fotografia) abrem trilhas prontas, e **Experimentar com frações** mostra o percurso com material.
 - **IA real.** Crie um `.env.local` com `IA=openai` e `OPENAI_API_KEY`. O `npm run ia:conferir` confere a integração. [Passo a passo](docs/RODAR-LOCALMENTE.md#ia-da-openai)
-- **Testes.** `npm run typecheck`, `npm run test:dominio`, `npm run test:formatos` e `npm run test:ia` rodam sem servidor. [Guia do banco, dos testes e do app](docs/RODAR-LOCALMENTE.md)
+- **Testes.** `npm test` executa as suítes sem banco. Para verificações individuais, `npm run typecheck`, `npm run test:dominio`, `npm run test:formatos` e `npm run test:ia` rodam sem servidor. [Guia do banco, dos testes e do app](docs/RODAR-LOCALMENTE.md)
 - **App.** [Build Android](docs/BUILD-ANDROID.md) · [Build iOS e TestFlight](docs/BUILD-IOS-TESTFLIGHT.md)
 
 <details>

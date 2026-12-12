@@ -43,36 +43,37 @@ const CHAVE_EFEITOS = 'studoo.sons.efeitos';
 const CHAVE_FUNDO = 'studoo.sons.fundo';
 
 
+// O Metro embute os mesmos arquivos usados na web. O app toca sem rede e sem uma segunda cópia no Git.
 const FONTES_SFX: Record<IdEfeitoSonoro, AudioSource> = {
-  toque_opcao: require('../assets/sons/sfx/toque-opcao.wav'),
-  ordenar_soltar: require('../assets/sons/sfx/ordenar-soltar.wav'),
-  acerto: require('../assets/sons/sfx/acerto.wav'),
-  erro: require('../assets/sons/sfx/erro.wav'),
-  ponte_abrir: require('../assets/sons/sfx/ponte-abrir.wav'),
-  concluir_licao: require('../assets/sons/sfx/concluir-licao.wav'),
-  concluir_trilha: require('../assets/sons/sfx/concluir-trilha.wav'),
-  conta_criada: require('../assets/sons/sfx/conta-criada.wav'),
-  entrar: require('../assets/sons/sfx/entrar.wav'),
-  geracao_licao: require('../assets/sons/sfx/geracao-licao.wav'),
-  geracao_pronta: require('../assets/sons/sfx/geracao-pronta.wav'),
-  valeu: require('../assets/sons/sfx/valeu.wav'),
-  seguir: require('../assets/sons/sfx/seguir.wav'),
-  link_copiado: require('../assets/sons/sfx/link-copiado.wav'),
-  salvo: require('../assets/sons/sfx/salvo.wav'),
-  aviso: require('../assets/sons/sfx/aviso.wav'),
-  erro_rede: require('../assets/sons/sfx/erro-rede.wav'),
-  apagar: require('../assets/sons/sfx/apagar.wav'),
-  gravacao_inicio: require('../assets/sons/sfx/gravacao-inicio.wav'),
-  gravacao_fim: require('../assets/sons/sfx/gravacao-fim.wav'),
-  cronometro_inicio: require('../assets/sons/sfx/cronometro-inicio.wav'),
-  cronometro_fim: require('../assets/sons/sfx/cronometro-fim.wav'),
+  toque_opcao: require('../../../public/sons/sfx/toque-opcao.wav'),
+  ordenar_soltar: require('../../../public/sons/sfx/ordenar-soltar.wav'),
+  acerto: require('../../../public/sons/sfx/acerto.wav'),
+  erro: require('../../../public/sons/sfx/erro.wav'),
+  ponte_abrir: require('../../../public/sons/sfx/ponte-abrir.wav'),
+  concluir_licao: require('../../../public/sons/sfx/concluir-licao.wav'),
+  concluir_trilha: require('../../../public/sons/sfx/concluir-trilha.wav'),
+  conta_criada: require('../../../public/sons/sfx/conta-criada.wav'),
+  entrar: require('../../../public/sons/sfx/entrar.wav'),
+  geracao_licao: require('../../../public/sons/sfx/geracao-licao.wav'),
+  geracao_pronta: require('../../../public/sons/sfx/geracao-pronta.wav'),
+  valeu: require('../../../public/sons/sfx/valeu.wav'),
+  seguir: require('../../../public/sons/sfx/seguir.wav'),
+  link_copiado: require('../../../public/sons/sfx/link-copiado.wav'),
+  salvo: require('../../../public/sons/sfx/salvo.wav'),
+  aviso: require('../../../public/sons/sfx/aviso.wav'),
+  erro_rede: require('../../../public/sons/sfx/erro-rede.wav'),
+  apagar: require('../../../public/sons/sfx/apagar.wav'),
+  gravacao_inicio: require('../../../public/sons/sfx/gravacao-inicio.wav'),
+  gravacao_fim: require('../../../public/sons/sfx/gravacao-fim.wav'),
+  cronometro_inicio: require('../../../public/sons/sfx/cronometro-inicio.wav'),
+  cronometro_fim: require('../../../public/sons/sfx/cronometro-fim.wav'),
 };
 
 /** A única música do app: o Lo-fi de Estudo (os outros quatro climas saíram do pacote do app). */
 type IdMusica = 'lofi_estudo';
 const ID_DA_MUSICA: IdMusica = 'lofi_estudo';
 const FONTES_FUNDOS: Record<IdMusica, AudioSource> = {
-  lofi_estudo: require('../assets/sons/fundos/lofi-estudo.mp3'),
+  lofi_estudo: require('../../../public/sons/fundos/lofi-estudo.mp3'),
 };
 
 type OuvinteEstado = (estado: EstadoSomSnapshot) => void;

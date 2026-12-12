@@ -181,7 +181,9 @@ await Promise.all(Array.from({ length: vagas }, async (_, vaga) => {
     resultados.push(r);
     const segundos = (r.ms / 1000).toFixed(1).padStart(5);
     // A saída de cada arquivo fica num grupo recolhido do log; a de um arquivo que falhou fica aberta.
-    if (r.ok) {
+    if (r.ok && !process.env.GITHUB_ACTIONS) {
+      console.log(`✔ ${segundos} s  ${String(r.testes).padStart(3)} testes  ${r.arquivo}`);
+    } else if (r.ok) {
       console.log(`::group::✔ ${segundos} s  ${String(r.testes).padStart(3)} testes  ${r.arquivo}`);
       console.log(r.saida.trimEnd());
       console.log('::endgroup::');

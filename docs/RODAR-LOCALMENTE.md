@@ -41,6 +41,19 @@ O servidor mantém a cota antes das chamadas, envia `store: false` na Responses 
 
 ## Testes
 
+### Verificação sem servidor ou banco
+
+Na raiz do repositório, com Node.js 24 ou mais recente, use os dois comandos abaixo. Se as dependências já estiverem instaladas, basta o segundo.
+
+```sh
+npm ci
+npm test
+```
+
+O comando gera o cliente do Prisma, confere os fluxos nativos e o inventário de testes e roda as suítes `interface` e `formatos` da integração contínua. Não cria nem sobrescreve `.env`. Os testes de domínio, formatos e IA recebem uma configuração descartável em memória de [sem-banco.mjs](../scripts/ci/sem-banco.mjs). Os testes de integração com PostgreSQL e HTTP continuam separados.
+
+### Comandos por área
+
 ```sh
 npm run typecheck
 npm run typecheck --workspace apps/mobile
@@ -55,6 +68,18 @@ npm run test:trilha
 `test:dominio` não precisa de servidor: verifica o gerador falso, o teto de gerações e o token da proposta. `test:paridade` também não: confere que os desenhos do mundo da trilha, as ideias do pedido, os passos da apresentação e os textos da tela que escreve as lições são os mesmos na web e no app. `test:ia` confere a Responses API da OpenAI com servidores locais simulados: estrutura, conteúdo, triagem e falhas, sem chave real. Os testes web usam o banco local e o servidor em `http://localhost:3000`. Eles criam contas sintéticas temporárias. `test:marco` verifica acesso, aceite da proposta, feedback, conclusão e retomada do plano. `test:trilha` verifica a rota ao vivo: NDJSON válido, ordem dos eventos, cancelamento, aceite e as lições de uma trilha genérica. Ele também roda o percurso do site publicado (`scripts/verificar-publicado.mjs`, usado pelo agendamento `studoo-verificar` com `node scripts/verificar-publicado.mjs`) contra o servidor local, com cada tipo de exercício forçado como o primeiro da lição. Inicie o servidor com `STUDOO_IA_FALSA_PAUSA_MS=0` para os testes rodarem sem esperar as pausas.
 
 O GitHub Actions roda a mesma verificação em cada PR e em cada push para `development` e `main` (`.github/workflows/verificacao.yml`), em quatro jobs paralelos: os testes de interface (`test:estudio:interface`, `test:paridade`, `test:movimento`, `test:google-mobile`, `test:email`, `test:beta`); os de formatos, domínio e IA (`test:formatos`, `test:dominio`, `test:ia`); os testes com banco (`test:estudio`, `test:acesso`, `test:privacidade`, `test:feedback-aluno`, `test:cadastro-apple`), cada arquivo num banco novo; e os dois typechecks com o build, `test:marco`, `test:trilha` e `test:mobile`. As suítes e os arquivos de cada uma estão em `scripts/ci/rodar-testes.mjs`, que também falha se um arquivo de `tests/` não estiver em nenhuma. O CI usa só os adaptadores falsos e credenciais geradas na hora.
+
+## Recursos do app
+
+Os dois aplicativos usam as fontes e os sons que já existem em `public/marca` e `public/sons`. O Metro resolve os `require` estáticos no monorepo e inclui os arquivos no pacote local. Os desenhos do Stu mantêm as variantes nativas por densidade em `apps/mobile/assets/marca/stu`. O [teste do catálogo](../tests/mascote-mobile.test.mjs) identifica arquivos ausentes ou sem uso.
+
+Para conferir os recursos das duas plataformas sem instalar os SDKs nativos, execute o comando abaixo na raiz.
+
+```sh
+npm exec --workspace apps/mobile -- expo export --platform android --platform ios --dump-assetmap
+```
+
+Confira os caminhos em `apps/mobile/dist/assetmap.json` e os arquivos por plataforma em `apps/mobile/dist/metadata.json`. A exportação de JavaScript e recursos não assina nem publica o app.
 
 ## App Android em modo de desenvolvimento
 
