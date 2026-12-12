@@ -9,15 +9,15 @@ export const dynamic = 'force-static';
  */
 const CORPO = `# Studoo
 
-> Seu caderno vira lição. Foto do caderno, PDF ou um assunto viram lições curtas que citam o trecho de onde saíram. Quando o estudante erra, a IA acha onde o raciocínio desviou e explica por outro caminho; no fim, o estudante ensina ao Stu com as próprias palavras. Grátis, em português, sem cadastro, na web, no Android e no iPhone.
+> Seu caderno vira lição. O Studoo transforma uma foto do caderno, um PDF ou um assunto em lições curtas para quem estuda sozinho pelo celular. Com um arquivo, o estudante pode conferir a fonte. Quando erra, recebe uma nova explicação e tenta outra vez. No fim, explica ao Stu com as próprias palavras. Grátis, em português, sem cadastro, na web, no Android e no iPhone.
 
-Projeto finalista do time Ponto e Vírgula (Júlio Akamine e Miguel Vaz) no Hack Brasil 2026, trilha Acesso à educação.
+[Projeto finalista](https://hackbrasil.com/projetos/studoo) do time Ponto e Vírgula (Júlio Akamine e Miguel Vaz) no Hack Brasil 2026, trilha Acesso à educação.
 
 ## Para quem é e por quê
 
 - Para quem estuda sozinho, sobretudo pelo celular: no Brasil, 87% dos usuários de internet das classes D e E acessam a rede só pelo celular ([TIC Domicílios 2025, Cetic.br](https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/)).
-- 86% dos estudantes do ensino fundamental e médio que usam a internet já buscaram nela uma matéria ou tarefa que não entenderam bem, e 78% usaram a internet ou apps de celular para praticar o que estão aprendendo (TIC Educação 2024, Cetic.br). São 7,8 milhões de matrículas no ensino médio (Censo Escolar 2024).
-- Só 5,2% dos estudantes do 3º ano do ensino médio da rede pública aprendem o esperado em matemática (Saeb 2023, Todos Pela Educação).
+- 86% dos estudantes do ensino fundamental e médio que usam a internet já buscaram nela uma matéria ou tarefa que não entenderam bem, e 78% usaram a internet ou apps de celular para praticar o que estão aprendendo ([TIC Educação 2024, Cetic.br](https://cetic.br/media/analises/tic_educacao_2024_principais_resultados.pdf)). São 7,8 milhões de matrículas no ensino médio (Censo Escolar 2024).
+- Só 5,2% dos estudantes do 3º ano do ensino médio da rede pública aprendem o esperado em matemática ([Saeb 2023, Todos Pela Educação](https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf)).
 - O Studoo começa pelo que o estudante já tem, o caderno e o celular, e ensina a fazer em vez de entregar a resposta.
 
 ## Como funciona
@@ -26,6 +26,12 @@ Projeto finalista do time Ponto e Vírgula (Júlio Akamine e Miguel Vaz) no Hack
 2. O erro vira ponte: três passos a partir da resposta errada (outro caminho, um exemplo novo, um desafio) e a volta ao exercício.
 3. Ensine ao Stu: o estudante explica por texto, gravação ou voz ao vivo e recebe o que fez sentido, o que revisar e o próximo passo.
 4. O progresso fica no servidor e continua na web, no Android e no iPhone.
+
+## Demonstração no navegador
+
+- [Fonte da lição](${ORIGEM_APRESENTACAO}/#material). A citação de frações vem da página 1 de [um dos seis materiais do teste](${REPOSITORIO_PUBLICO}/blob/main/docs/avaliacao-citacao/materiais/fracoes.txt). A explicação foi adaptada para o site.
+- [Questão de frações](${ORIGEM_APRESENTACAO}/#ponte). A resposta 3/5 troca o total pelas partes em branco. A resposta 5/8 conta a parte em branco no lugar da pintada. Cada erro recebe um reforço próprio.
+- [Ensine ao Stu](${ORIGEM_APRESENTACAO}/#ensinar). Compare duas explicações. A página usa exemplos prontos. No app, a IA responde à explicação do estudante.
 
 ## Evidência técnica
 

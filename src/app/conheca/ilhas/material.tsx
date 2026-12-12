@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { Mascote } from '../../../ui/mascote';
+import { REPOSITORIO_PUBLICO } from '../dados-estruturados';
 import { textos } from '../textos';
 
 const t = textos.material;
 
 /**
- * Parada 1: a anotação de exemplo vira uma lição, e a lição mostra de onde tirou a ideia. A marca [1] da lição é um botão: ao tocar, a frase citada
- * acende na anotação e o cartão da fonte abre, como no app ("Baseado no seu material [1]"). A anotação e a lição são um exemplo pronto desta página
- * (dito na legenda de cada uma); a tela de verdade, com um PDF, fica ao lado. Sem JavaScript, a fonte já vem aberta (o CSS cuida).
+ * O trecho vem do teste com fracoes.docx. A explicação foi adaptada para esta página.
+ * O botão [1] destaca o trecho e abre a fonte. Sem JavaScript, a fonte já vem aberta pelo CSS.
  */
 export function MaterialVivo() {
   const [aberta, setAberta] = useState(false);
@@ -19,7 +19,7 @@ export function MaterialVivo() {
         <figcaption>{t.anotacao.legenda}</figcaption>
         <blockquote>
           <strong>{t.anotacao.titulo}</strong>
-          <p><mark className="cn-marca" id="cn-trecho-1">{t.anotacao.marcada}</mark> {t.anotacao.resto}</p>
+          <p><mark className="cn-marca" id="cn-trecho-1">{t.anotacao.marcada}</mark></p>
         </blockquote>
       </figure>
 
@@ -47,6 +47,7 @@ export function MaterialVivo() {
         <div className="cn-fonte" id="cn-fonte-1" hidden={!aberta}>
           <p className="cn-fonte__origem"><span className="cn-citar__numero" aria-hidden="true">[1]</span>{t.licao.fonte} · {t.licao.origem}</p>
           <blockquote>“{t.anotacao.marcada}”</blockquote>
+          <a className="cn-fonte__link" href={`${REPOSITORIO_PUBLICO}/blob/main/docs/avaliacao-citacao/materiais/fracoes.txt`}>Ler o texto original de frações</a>
         </div>
         <p className="cn-legenda">{t.licao.legenda}</p>
       </article>

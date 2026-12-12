@@ -87,6 +87,14 @@
 .cn-fontes p { margin-block: 10px 4px; }
 .cn-fontes strong { color: var(--cn-marinho); font-weight: 900; }
 .cn-fontes a { font-weight: 800; }
+.cn-fontes > div { min-width: 0; }
+.cn-medicao summary, .cn-exemplo summary { padding-block: 10px; color: var(--acao-escura); cursor: pointer; font-weight: 800; }
+.cn-medicao table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cn-medicao caption { padding-bottom: 8px; font-size: 0.9rem; text-align: left; }
+.cn-medicao th, .cn-medicao td { padding: 6px 0; border-bottom: 1px solid var(--cn-tinta); text-align: left; }
+.cn-medicao th:last-child, .cn-medicao td { text-align: right; }
+.cn-fonte__link, .cn-proximo { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; color: var(--acao-escura); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.cn-exemplo p { margin-bottom: 8px; }
 .cn-fontes .cn-dados { grid-column: 1 / -1; padding: 16px 20px; margin: 0; border-left: 4px solid var(--acao); background: var(--fundo); }
 .cn-heroi__titulo { font: 900 clamp(3rem, 6.5vw, 6.1rem)/0.99 Nunito, sans-serif; letter-spacing: -0.047em; color: var(--cn-marinho); }
 .cn-heroi__frase { display: block; text-wrap: balance; }

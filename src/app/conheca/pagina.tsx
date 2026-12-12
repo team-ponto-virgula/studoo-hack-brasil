@@ -14,6 +14,7 @@ import { telasDoHeroi } from './heroi';
 import { IconeAbaixo, IconeBussola, IconeCaderno, IconeCelular, IconeFala, IconePonte, IconeTrofeu } from './icones';
 import { LogoDaPagina } from './ilhas/logo';
 import { AcoesDeInstalar, SecaoInstalar } from './ilhas/instalar';
+import { Evidencias } from './evidencias';
 import { Fichas } from './ilhas/fichas';
 import { MaterialVivo } from './ilhas/material';
 import { PonteViva } from './ilhas/ponte';
@@ -150,19 +151,7 @@ export function PaginaVista({ aparelho, links, origem, dominioProprio = false, c
                 <a href="/landing/regra-dos-tercos.pdf" target="_blank" rel="noopener noreferrer" aria-label={textos.material.noApp.pdf.rotuloLeitor}>{textos.material.noApp.pdf.rotulo}</a>
               </NoApp>
             </div>
-            <aside className="cn-fontes" aria-label="Dados e fontes do Studoo">
-              <div>
-                <h3>Por que começar pelo celular?</h3>
-                <p>No Brasil, <strong>87% dos usuários de internet das classes D e E</strong> acessam a rede só pelo celular. Por isso dá para fazer a lição inteira no navegador, sem instalar o app.</p>
-                <a href="https://cetic.br/pt/tics/domicilios/2025/individuos/C16A/">TIC Domicílios 2025 · Cetic.br</a>
-              </div>
-              <div>
-                <h3>Como conferimos as citações?</h3>
-                <p>Em <strong>21 de 22 lições</strong>, encontramos o primeiro trecho citado na página indicada. Usamos seis arquivos DOCX da equipe. O teste não avaliou manuscritos nem aprendizagem.</p>
-                <a href={`${REPOSITORIO_PUBLICO}/blob/main/docs/avaliacao-citacao/LEIA-ME.md`}>Ver o teste de 30/11/2026</a>
-              </div>
-              <p className="cn-dados"><strong>Você decide quando usar a IA.</strong> Pedimos sua permissão antes de enviar o material. O texto extraído expira em 24 horas. Citações e fotos reduzidas podem ficar na lição. <a href="/privacidade">Política de privacidade</a></p>
-            </aside>
+            <Evidencias />
           </Regiao>
 
           <Regiao parada={PARADA_PONTE} numero={2} total={TOTAL_DE_PARADAS} icone={ICONES_DAS_PARADAS[1]}>

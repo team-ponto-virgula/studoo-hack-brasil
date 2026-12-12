@@ -89,7 +89,17 @@ export function EnsinarVivo({ fala }: { /** O que o Stu diz antes de ouvir: fica
             </>
           )}
         </div>
+        <noscript>
+          {t.explicacoes.map((opcao) => (
+            <details className="cn-exemplo" key={opcao.rotulo}>
+              <summary>“{opcao.texto}”</summary>
+              <p><strong>{t.fezSentido}</strong> — {opcao.fezSentido.join(' ')}</p>
+              <p><strong>{t.revisar}</strong> — {opcao.revisar.join(' ')}</p>
+            </details>
+          ))}
+        </noscript>
         <p className="cn-legenda">{t.aviso}</p>
+        {fase === 'retorno' && <a className="cn-proximo" href="#assuntos">{t.seguir} <span aria-hidden="true">↓</span></a>}
       </div>
     </div>
   );

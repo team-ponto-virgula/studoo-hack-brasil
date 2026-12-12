@@ -26,7 +26,7 @@ export function metadadosDaApresentacao({ imagem = false, dominioProprio = false
     ...(dominioProprio ? { alternates: { canonical: ORIGEM_APRESENTACAO }, robots: { index: true, follow: true } } : {}),
     title: textos.pagina.titulo,
     description: textos.pagina.descricao,
-    openGraph: { title: textos.pagina.titulo, description: textos.pagina.descricao, type: 'website', locale: 'pt_BR', siteName: 'Studoo', ...(imagens ? { images: imagens } : {}) },
+    openGraph: { title: textos.pagina.titulo, description: textos.pagina.descricao, type: 'website', locale: 'pt_BR', siteName: 'Studoo', ...(dominioProprio ? { url: ORIGEM_APRESENTACAO } : {}), ...(imagens ? { images: imagens } : {}) },
     twitter: { card: 'summary_large_image', title: textos.pagina.titulo, description: textos.pagina.descricao, ...(imagens ? { images: imagens } : {}) },
   };
 }

@@ -27,7 +27,9 @@ export function PonteViva({ stu, fala }: {
   fala: string;
 }) {
   const [escolhida, setEscolhida] = useState<Resposta | null>(null);
-  const [ponte, setPonte] = useState(false);
+  // Ao acertar depois da pista, mantenha visível o caminho que ajudou o estudante.
+  const [passos, setPassos] = useState<readonly string[] | null>(null);
+  const ponte = passos !== null;
   const primeira = useRef<HTMLButtonElement>(null);
   const acertou = escolhida?.fracao === t.certa;
   const resultado = escolhida ? (acertou ? 'acerto' : 'pista') : undefined;
@@ -36,7 +38,7 @@ export function PonteViva({ stu, fala }: {
   function escolher(opcao: Resposta) {
     if (acertou) return;
     setEscolhida(opcao);
-    if (opcao.fracao !== t.certa) setPonte(true);
+    if (opcao.fracao !== t.certa) setPassos(t.passosPorErro[opcao.fracao]);
   }
 
   return (
@@ -63,11 +65,11 @@ export function PonteViva({ stu, fala }: {
               : t.escolha}
           </p>
         </div>
-        {ponte && (
+        {passos && (
           <div className="cn-tabuas" role="group" aria-labelledby="cn-tabuas-titulo">
             <p className="cn-tabuas__titulo" id="cn-tabuas-titulo">{t.outroJeito}</p>
             <ol className="cn-tabuas__lista">
-              {t.passos.map((passo, i) => (
+              {passos.map((passo, i) => (
                 <li key={passo} style={{ '--i': i } as CSSProperties}><span className="cn-tabuas__numero" aria-hidden="true">{i + 1}</span>{passo}</li>
               ))}
             </ol>
@@ -76,9 +78,9 @@ export function PonteViva({ stu, fala }: {
         )}
         {acertou && (
           <div className="cn-questao__fim">
-            {!ponte && <button type="button" className="cn-questao__ponte" onClick={() => setPonte(true)}>{t.verPonte}</button>}
-            <a href="#assuntos">{t.seguir} <span aria-hidden="true">↓</span></a>
-            <button type="button" onClick={() => { setEscolhida(null); setPonte(false); primeira.current?.focus(); }}>{t.refazer}</button>
+            {!ponte && <button type="button" className="cn-questao__ponte" onClick={() => setPassos(t.passos)}>{t.verPonte}</button>}
+            <a href="#ensinar">{t.seguir} <span aria-hidden="true">↓</span></a>
+            <button type="button" onClick={() => { setEscolhida(null); setPassos(null); primeira.current?.focus(); }}>{t.refazer}</button>
           </div>
         )}
         <noscript><details><summary>{t.semScript.resumo}</summary>{t.semScript.texto}</details></noscript>

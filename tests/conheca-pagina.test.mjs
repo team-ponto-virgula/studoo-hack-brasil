@@ -252,11 +252,17 @@ test('a anotação, a lição com a fonte e a questão chegam no HTML, inclusive
   for (const visitante of [true, false]) {
     const html = desenhar({ visitante });
     const material = html.match(/<section id="material"[\s\S]*?<\/section>/)[0];
-    assert.match(material, /<figcaption>Anotação de exemplo<\/figcaption>/);
-    assert.match(material, /<mark class="cn-marca" id="cn-trecho-1">O número de baixo conta todas as partes iguais\.<\/mark>/);
+    assert.match(material, /<figcaption>Material do teste · página 1<\/figcaption>/);
+    const teste = JSON.parse(ler('docs/avaliacao-citacao/resultado.json'));
+    const fonte = teste.resultados.find((r) => r.material === 'fracoes.docx').detalhes[0];
+    assert.equal(fonte.pagina, 1);
+    assert.ok(ler('docs/avaliacao-citacao/materiais/fracoes.txt').includes(fonte.trecho));
+    assert.ok(material.includes(`<mark class="cn-marca" id="cn-trecho-1">${fonte.trecho}</mark>`));
+    assert.ok(material.includes(fonte.titulo));
     assert.match(material, /<button type="button" class="cn-citar" aria-expanded="false" aria-controls="cn-fonte-1">/);
     assert.match(material, /<div class="cn-fonte" id="cn-fonte-1" hidden="">/, 'a fonte abre quando a pessoa toca no [1]');
-    assert.ok(texto(material).includes('“O número de baixo conta todas as partes iguais.”'), 'a fonte cita a frase da anotação');
+    assert.ok(texto(material).includes(`“${fonte.trecho}”`), 'a fonte reproduz exatamente o trecho do teste');
+    assert.ok(material.includes('/docs/avaliacao-citacao/materiais/fracoes.txt'));
     assert.ok(texto(material).includes(textos.material.licao.legenda), 'a lição é um exemplo, e a página diz');
     const ponte = html.match(/<section id="ponte"[\s\S]*?<\/section>/)[0];
     assert.match(ponte, /role="img" aria-label="Retângulo dividido em oito partes iguais\. Três estão pintadas com listras\."/);
@@ -272,6 +278,10 @@ test('a anotação, a lição com a fonte e a questão chegam no HTML, inclusive
   assert.deepEqual([estadoDaPonte(false, false), estadoDaPonte(true, false), estadoDaPonte(true, true), estadoDaPonte(false, true)], ['vazia', 'montada', 'atravessada', 'vazia']);
   assert.equal(textos.ponte.respostas.filter((resposta) => resposta.fracao === textos.ponte.certa).length, 1, 'uma resposta certa só');
   assert.equal(textos.ponte.passos.length, 3, 'a ponte tem três tábuas, como no app');
+  const erros = textos.ponte.respostas.filter(({ fracao }) => fracao !== textos.ponte.certa);
+  const reforcos = erros.map(({ fracao }) => textos.ponte.passosPorErro[fracao]);
+  assert.ok(reforcos.every((passos) => passos.length === 3));
+  assert.equal(new Set(reforcos.map((passos) => passos.join(' '))).size, erros.length, 'cada erro ensina por um caminho próprio');
 });
 
 test('computador: nenhum botão baixa o arquivo; "Experimentar sem conta" é o principal e o QR está na seção de instalação', () => {
@@ -998,5 +1008,35 @@ test('a primeira leitura do HTML já mostra o produto, o acesso, as fontes e os 
     assert.match(principal, /href="[^"]+\/docs\/avaliacao-citacao\/LEIA-ME.md"/);
     assert.match(texto(principal), /permissão antes de enviar o material/);
     assert.equal(achar(desenhar({ aparelho, dominioProprio: true, visitante: false }), 'Experimentar sem conta').length, 0);
+  }
+});
+
+test('o recorte da fonte cobre a saudação do Stu e reduz o tamanho do download', () => {
+  const css = ler('src/app/conheca/stu-no-caderno.css');
+  assert.ok(css.includes("url('/marca/caveat-ola.woff2')"));
+  assert.ok(!css.includes("url('/marca/caveat-latim.woff2')"));
+  assert.ok([...textos.heroi.ola].every((letra) => 'Oi! Eu sou o Stu.'.includes(letra)), 'atualize o recorte da Caveat ao mudar a saudação');
+  const bytes = (nome) => statSync(join(raiz, 'public/marca', nome)).size;
+  assert.ok(bytes('caveat-ola.woff2') < bytes('caveat-latim.woff2'));
+});
+
+test('a tabela confere com os textos dos seis materiais e a explicação funciona também sem JavaScript', () => {
+  const html = desenhar();
+  const tabela = html.match(/<details class="cn-medicao">([\s\S]*?)<\/details>/)[1];
+  const linhas = [...tabela.matchAll(/<th scope="row">([^<]+)<\/th><td>(\d+) de (\d+)<\/td>/g)];
+  const { resultados } = JSON.parse(ler('docs/avaliacao-citacao/resultado.json'));
+  assert.equal(linhas.length, 6);
+  assert.equal(linhas.length, resultados.length);
+  for (const [i, { material, detalhes }] of resultados.entries()) {
+    const original = ler('docs/avaliacao-citacao/materiais/' + material.replace('.docx', '.txt')).replace(/\s+/g, ' ');
+    const encontrados = detalhes.filter(({ trecho }) => trecho && original.includes(trecho.replace(/\s+/g, ' ')));
+    assert.equal(Number(linhas[i][2]), encontrados.length, material);
+    assert.equal(Number(linhas[i][3]), detalhes.length, material);
+  }
+  assert.ok(linhas.some(([, nome, ok, total]) => nome === 'Verbos em inglês' && ok === '3' && total === '4'));
+  const semScript = html.match(/<section id="ensinar"[\s\S]*?<noscript>([\s\S]*?)<\/noscript>/)[1];
+  for (const opcao of textos.ensinar.explicacoes) {
+    assert.ok(semScript.includes(opcao.texto));
+    assert.ok(semScript.includes(opcao.revisar[0]));
   }
 });
