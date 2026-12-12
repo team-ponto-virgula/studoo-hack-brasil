@@ -9,11 +9,10 @@
 export const ACAO_ABANDONAVEL = 'avaliar';
 
 /**
- * Na lição, o X (e o voltar) só saem sem pedido em andamento ou durante a correção de uma resposta; durante a conclusão (e qualquer outro pedido) ficam travados.
- * `peloVoltar`: o voltar do navegador ou do celular, que já tinha o passe livre antes e continua com ele (quem decide se ele sai de fato é `voltar()`).
+ * Na lição, o X e o histórico só saem sem pedido em andamento ou durante a correção de uma resposta.
  */
-export function podeSairDaLicao(pendente: string | null, peloVoltar = false): boolean {
-  return pendente === null || pendente === ACAO_ABANDONAVEL || peloVoltar;
+export function podeSairDaLicao(pendente: string | null): boolean {
+  return pendente === null || pendente === ACAO_ABANDONAVEL;
 }
 
 /**

@@ -58,8 +58,6 @@ import { tocaSons } from './sons';
 
 const t = mensagens.licao;
 
-/** Quantas vezes uma aula montou: separa a saída de verdade da remontagem do modo estrito do React. */
-let montagensDaAula = 0;
 
 /**
  * O que a pessoa fez na lição, para o resumo da conclusão: `acertos` de `exercicios` (quem segue com um erro termina com
@@ -349,7 +347,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   /** A última operação enviada (corrigir a resposta ou concluir), que o "Tentar novamente" do cartão de erro repete. */
   const ultimaOperacao = useRef<'avaliar' | 'concluir' | null>(null);
   const continuarAgora = useRef<() => void>(() => undefined);
-  const sairAgora = useRef<(peloVoltar?: boolean) => boolean>(() => false);
   const envioAtual = useRef<AbortController | null>(null);
   useEffect(() => {
     tocaSons.prepararEfeitos('toque_opcao', 'ordenar_soltar', 'acerto', 'erro', 'ponte_abrir', 'gravacao_inicio', 'gravacao_fim');
@@ -538,35 +535,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   useEffect(() => () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
-
-  // O voltar do navegador (ou do celular) faz o mesmo que o X: a aula ganha um passo no histórico, e voltar pede a
-  // confirmação no meio da lição em vez de sair do Studoo e perder o que foi feito.
-  useEffect(() => {
-    montagensDaAula += 1;
-    const montagem = montagensDaAula;
-    const marca = { studooLicao: licao.id };
-    const naMarca = () => (window.history.state as { studooLicao?: string } | null)?.studooLicao === licao.id;
-    if (!naMarca()) window.history.pushState(marca, '');
-    let saiuPeloVoltar = false;
-    function aoVoltar(evento: PopStateEvent) {
-      if ((evento.state as { studooLicao?: string } | null)?.studooLicao === licao.id) return;
-      if (!sairAgora.current(true)) {
-        window.history.pushState(marca, '');
-        return;
-      }
-      saiuPeloVoltar = true;
-    }
-    window.addEventListener('popstate', aoVoltar);
-    return () => {
-      window.removeEventListener('popstate', aoVoltar);
-      if (saiuPeloVoltar) return;
-      // Saiu pelo X ou pela conclusão: tira o passo extra do histórico. Espera um instante, porque o modo estrito do
-      // React desmonta e monta de novo na mesma hora (no desenvolvimento), e aí a aula continua aberta.
-      window.setTimeout(() => {
-        if (montagensDaAula === montagem && naMarca()) window.history.back();
-      }, 0);
-    };
-  }, [licao.id]);
 
   // Atalhos: no exercício de escolha, A, B, C (ou 1, 2, 3…) marcam a opção; Enter envia e, depois do retorno, continua.
   // WCAG 2.1.4: as teclas de um caractere só valem com o foco dentro do exercício (a pergunta recebe o foco ao chegar nele).
@@ -771,16 +739,6 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
     if (avaliacao) void avancar();
   };
 
-  /**
-   * Sair da lição: o andamento fica guardado, então sai direto (e continua de onde parou na volta). Devolve se saiu. Com a rede lenta, o X também sai durante a correção de uma
-   * resposta ("Verificando…"): o pedido é abandonado (estudo.tsx) e a resposta digitada, que já está no andamento, é corrigida de novo na volta. Na conclusão o X segue travado.
-   */
-  sairAgora.current = (peloVoltar = false) => {
-    if (!podeSairDaLicao(pendente, peloVoltar)) return false;
-    voltar();
-    return true;
-  };
-
   let acao: ReactNode;
   if (etapa.tipo === 'exercicio' && avaliacao) {
     acao = (
@@ -842,7 +800,7 @@ export function Licao({ licao, pendente, avaliar, concluir, voltar, responderSua
   return (
     <article ref={telaDaAula} className="painel painel--aula" data-retorno={retorno} data-ponte-aberta={ponteAberta || undefined}>
       <header className="aula-topo">
-        <button type="button" className="aula-fechar" aria-label={t.voltar} disabled={!podeSairDaLicao(pendente)} onClick={() => sairAgora.current()}>
+        <button type="button" className="aula-fechar" aria-label={t.voltar} disabled={!podeSairDaLicao(pendente)} onClick={voltar}>
           <Icone nome="fechar" />
         </button>
         <div className="aula-andamento">

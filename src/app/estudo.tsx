@@ -52,7 +52,7 @@ import { medirPassagem, PreviaTrilha, type EstadoAceite, type PassagemCriada } f
 import { criarControladorDeCriacoes, type ControladorDeCriacoes, type CriacaoEmCurso } from './criacao-retomada';
 import { apresentarCriacao, type AcaoDaCriacaoNaTela } from './criacao-textos';
 import { CriacoesEmCurso } from './criacoes-em-curso';
-import { ACAO_ABANDONAVEL, criarVezes } from './pedido-em-curso';
+import { ACAO_ABANDONAVEL, criarVezes, podeSairDaLicao } from './pedido-em-curso';
 import { Pedido, type IdTema } from './pedido';
 import { useCabecalhoPreso } from './cabecalho-preso';
 import { AdicionarPorLink, Avatar, FolhaCompartilhar, caminhoDepoisDoLogin, planoParaAbrir } from './compartilhar';
@@ -64,10 +64,12 @@ import { Explorar } from './comunidade';
 import {
   lerFiltroExplorarDaUrl,
   lerRotaDaUrl,
+  proximaDoCaminho,
   tituloDaTelaWeb,
   urlDaTelaWeb,
   type EstadoRotaWeb,
   type FiltroExplorarUrl,
+  abrirRotaDaLicao,
 } from './navegacao-web';
 import { useAtualizacaoComunidade } from './seguranca-comunidade';
 import { tocaSons } from './sons';
@@ -149,8 +151,16 @@ function rotaDaTela(tela: Tela, filtroExplorar: FiltroExplorarUrl): EstadoRotaWe
     case 'explorar': return { tipo: 'explorar', filtro: filtroExplorar };
     case 'plano': return { tipo: 'plano', planoId: tela.plano.id };
     case 'configuracoes': return { tipo: 'configuracoes', planoId: tela.planoId };
+    case 'licao': return { tipo: 'licao', planoId: tela.plano.id, licaoId: tela.licao.id };
     default: return null;
   }
+}
+
+type MarcaHistorico = { studooPosicao?: number; studooLicao?: string };
+
+function voltaAoMapa(tela: Extract<Tela, { tipo: 'licao' | 'concluida' }>): TelaPlano {
+  return { tipo: 'plano', plano: tela.plano, origem: tela.licao.id,
+    ...(tela.tipo === 'concluida' ? { liberadas: tela.liberadas, concluida: tela.licao.id } : {}) };
 }
 
 export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciarOnboarding = false }: { abrirNoExplorar?: boolean; filtroExplorarInicial?: FiltroExplorarUrl; iniciarOnboarding?: boolean }) {
@@ -180,6 +190,10 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
   filtroExplorarRef.current = filtroExplorar;
   const navegandoPorHistorico = useRef(false);
   const ultimaUrlSincronizada = useRef('');
+  const posicaoHistorico = useRef(0);
+  const versaoHistorico = useRef(0);
+  const restaurandoLicao = useRef<{ destino: number; foco: HTMLElement | null } | null>(null);
+  const saidaAutorizada = useRef<number | null>(null);
   const listaVersao = useRef(0);
   const [planos, setPlanos] = useState<PlanoResumo[]>([]);
   const [tinhaTrilhas, setTinhaTrilhas] = useState(false);
@@ -217,6 +231,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     confirmarRotulo: string;
     cancelarRotulo?: string;
     destrutivo?: boolean;
+    saidaDaLicao?: boolean;
     aoConfirmar: () => Promise<void>;
   } | null>(null);
   const origemConfirmacao = useRef<HTMLElement | null>(null);
@@ -372,6 +387,20 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       ultimaBusca.current = momento;
       setAgora(momento);
       setSincronia({ estado: 'atualizado', em: momento });
+      const rota = lerRotaDaUrl(window.location.pathname, window.location.search);
+      if (rota?.tipo === 'licao') {
+        const destino = await abrirRotaDaLicao(rota, cliente);
+        if (cancelado()) return;
+        if (dadosJornada?.onboarding?.planoId === rota.planoId && !dadosJornada.onboarding.concluidoEm) {
+          setOnboardingAtivo(true);
+          destinoAposOnboarding.current = depois;
+        }
+        navegandoPorHistorico.current = destino.tipo !== 'licao';
+        setTela(destino);
+        if (destino.tipo === 'planos') setErro('nao_encontrado');
+        setInicio('pronto');
+        return;
+      }
       if (dadosJornada?.onboarding && !dadosJornada.onboarding.concluidoEm
         && (intencaoOnboarding.current || dadosJornada.iniciarAutomaticamente)) {
         destinoAposOnboarding.current = depois;
@@ -390,9 +419,8 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         return;
       }
       if (window.location.pathname === '/onboarding') window.history.replaceState(window.history.state, '', '/');
-      // Recarregou no meio de uma aula (o histórico guarda a marca da lição aberta): reabre a lição, e o andamento salvo
-      // a retoma na etapa em que estava, em vez de voltar ao mapa e perder a etapa.
-      const marcada = (window.history.state as { studooLicao?: string } | null)?.studooLicao;
+      // Compatibilidade com abas abertas antes de a lição ganhar endereço próprio.
+      const marcada = (window.history.state as MarcaHistorico | null)?.studooLicao;
       if (marcada) {
         try {
           const licao = await cliente.obterLicao(marcada);
@@ -427,7 +455,6 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
         }
       }
       // Recarregar a página (F5) ou abrir link interno mantém a tela e os filtros que estão na URL.
-      const rota = lerRotaDaUrl(window.location.pathname, window.location.search);
       if (rota && !abriuComRascunho.current) {
         if (rota.tipo === 'explorar' && config?.comunidade) {
           setFiltroExplorar(rota.filtro);
@@ -454,17 +481,6 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
             return;
           } catch {
             // Trilha não existe mais: cai no caminho padrão abaixo.
-          }
-        }
-        if (rota.tipo === 'licao') {
-          try {
-            const [plano, licao] = await Promise.all([cliente.obterPlano(rota.planoId), cliente.obterLicao(rota.licaoId)]);
-            if (cancelado()) return;
-            setTela({ tipo: 'licao', plano, licao });
-            setInicio('pronto');
-            return;
-          } catch {
-            // Lição não existe mais: cai no caminho padrão abaixo.
           }
         }
       }
@@ -593,65 +609,102 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
     if (!rota) return;
     const destino = urlDaTelaWeb(rota);
     const atual = `${window.location.pathname}${window.location.search}`;
-    if (navegandoPorHistorico.current) {
-      navegandoPorHistorico.current = false;
-      ultimaUrlSincronizada.current = atual;
-      return;
+    const estado = window.history.state as MarcaHistorico | null;
+    const registrar = (url: string, substituir: boolean, licao?: string) => {
+      if (!substituir) posicaoHistorico.current += 1;
+      const marca = { ...window.history.state, studooPosicao: posicaoHistorico.current, studooLicao: licao ?? null };
+      if (substituir) window.history.replaceState(marca, '', url);
+      else window.history.pushState(marca, '', url);
+    };
+    posicaoHistorico.current = estado?.studooPosicao ?? 0;
+    if (rota.tipo === 'licao') {
+      const mapa = urlDaTelaWeb({ tipo: 'plano', planoId: rota.planoId });
+      const anterior = lerRotaDaUrl(window.location.pathname, window.location.search);
+      if (estado?.studooPosicao !== undefined && estado.studooLicao && anterior?.tipo === 'licao' && anterior.planoId === rota.planoId) {
+        // Na recarga, a entrada já existe. Da conclusão para a próxima lição, o mapa continua sendo a entrada anterior.
+        if (atual !== destino) registrar(destino, true, rota.licaoId);
+      } else {
+        if (atual !== mapa || estado?.studooPosicao === undefined) registrar(mapa, atual === '/' || atual === destino || Boolean(estado?.studooLicao));
+        registrar(destino, false, rota.licaoId);
+      }
+    } else if (atual !== destino || estado?.studooPosicao === undefined || estado.studooLicao) {
+      registrar(destino, navegandoPorHistorico.current || atual === destino || atual === '/' || Boolean(estado?.studooLicao)
+        || (window.location.pathname === '/explorar' && destino.startsWith('/explorar')));
     }
-    if (atual !== destino) {
-      // Na abertura inicial em "/" sem parâmetros, só substitui a URL para não criar um passo extra antes da entrada.
-      if (atual === '/') window.history.replaceState(window.history.state, '', destino);
-      else if (window.location.pathname === '/explorar' && destino.startsWith('/explorar')) window.history.replaceState(window.history.state, '', destino);
-      else window.history.pushState(window.history.state, '', destino);
-    }
+    navegandoPorHistorico.current = false;
     ultimaUrlSincronizada.current = destino;
   }, [inicio, tela, filtroExplorar]);
 
   useEffect(() => {
     if (inicio !== 'pronto') return;
-    function aoNavegarHistorico(evento: PopStateEvent) {
+    async function aoNavegarHistorico(evento: PopStateEvent) {
       const atual = `${window.location.pathname}${window.location.search}`;
-      // A aula controla o próprio passo de histórico (`studooLicao`) e o desempilha ao concluir; se a URL não mudou,
-      // não derruba a tela atual (como a celebração de `concluida`).
-      if (
-        telaRef.current.tipo === 'licao' ||
-        (evento.state as { studooLicao?: string } | null)?.studooLicao ||
-        (telaRef.current.tipo === 'concluida' && atual === ultimaUrlSincronizada.current)
-      ) {
+      const posicao = (evento.state as MarcaHistorico | null)?.studooPosicao ?? posicaoHistorico.current - 1;
+      const origem = telaRef.current;
+      if (restaurandoLicao.current) {
+        if (posicao !== posicaoHistorico.current) {
+          window.history.go(posicaoHistorico.current - posicao);
+          return;
+        }
+        const { destino, foco } = restaurandoLicao.current;
+        restaurandoLicao.current = null;
+        if (origem.tipo === 'licao' && podeSairDaLicao(vezes.acao())) {
+          origemConfirmacao.current = foco;
+          setConfirmacao({ mensagem: mensagens.licao.sairPergunta, confirmarRotulo: mensagens.sair, saidaDaLicao: true, aoConfirmar: async () => {
+            if (restaurandoLicao.current || !podeSairDaLicao(vezes.acao())) return;
+            saidaAutorizada.current = destino;
+            window.history.go(destino - posicaoHistorico.current);
+          } });
+        }
         return;
       }
+      if (telaRef.current.tipo === 'concluida' && atual === ultimaUrlSincronizada.current) return;
       const rota = lerRotaDaUrl(window.location.pathname, window.location.search);
-      if (!rota) return;
+      if (origem.tipo === 'licao' && saidaAutorizada.current !== posicao) {
+        const restaurar = posicaoHistorico.current - posicao;
+        if (!restaurar) return;
+        restaurandoLicao.current = { destino: posicao, foco: document.activeElement instanceof HTMLElement ? document.activeElement : null };
+        window.history.go(restaurar);
+        return;
+      }
+      saidaAutorizada.current = null;
+      if (origem.tipo === 'licao') abandonarCorrecao();
+      const versao = ++versaoHistorico.current;
+      let destino: Tela = { tipo: 'planos' };
+      let falhaRota: string | null = null;
+      try {
+        if (rota?.tipo === 'explorar' && comunidade) {
+          setFiltroExplorar(rota.filtro);
+          destino = { tipo: 'explorar' };
+        } else if (rota?.tipo === 'objetivo' || rota?.tipo === 'perfil') {
+          destino = rota.tipo === 'objetivo' ? { tipo: 'objetivo', material: geracaoRef.current?.deMaterial } : { tipo: 'perfil' };
+        } else if (rota?.tipo === 'configuracoes') destino = { ...rota, volta: 'planos' };
+        else if (rota?.tipo === 'plano') {
+          destino = (origem.tipo === 'licao' || origem.tipo === 'concluida') && origem.plano.id === rota.planoId
+            ? voltaAoMapa(origem) : { tipo: 'plano', plano: await cliente.obterPlano(rota.planoId) };
+        } else if (rota?.tipo === 'licao') {
+          destino = await abrirRotaDaLicao(rota, cliente);
+          if (destino.tipo === 'planos') falhaRota = 'nao_encontrado';
+        }
+      } catch (falha) {
+        falhaRota = falha instanceof ErroStudoo ? falha.codigo : 'rede';
+      }
+      if (!montado.current || versao !== versaoHistorico.current) return;
+      if (falhaRota === 'nao_autenticado') { irParaLogin(true); return; }
       navegandoPorHistorico.current = true;
-      ultimaUrlSincronizada.current = atual;
-      if (rota.tipo === 'explorar') {
-        if (!comunidade) { navegandoPorHistorico.current = false; return; }
-        setFiltroExplorar(rota.filtro);
-        setTela({ tipo: 'explorar' });
-        return;
-      }
-      if (rota.tipo === 'planos' || rota.tipo === 'objetivo' || rota.tipo === 'perfil') {
-        setTela({ tipo: rota.tipo });
-        return;
-      }
-      if (rota.tipo === 'configuracoes') {
-        setTela({ tipo: 'configuracoes', planoId: rota.planoId, volta: 'planos' });
-        return;
-      }
-      if (rota.tipo === 'plano') {
-        void cliente.obterPlano(rota.planoId)
-          .then((plano) => {
-            if (!montado.current) return;
-            setTela({ tipo: 'plano', plano });
-          })
-          .catch(() => {
-            navegandoPorHistorico.current = false;
-          });
-      }
+      if (destino.tipo !== 'objetivo') setMaterialDoPedido(null);
+      pararGeracao();
+      setAviso(null);
+      setFalhaGeracao(null);
+      setErro(falhaRota);
+      setConfirmacao(null);
+      voltarAoTopo();
+      telaRef.current = destino;
+      setTela(destino);
     }
     window.addEventListener('popstate', aoNavegarHistorico);
     return () => window.removeEventListener('popstate', aoNavegarHistorico);
-  }, [inicio, comunidade]);
+  }, [inicio, comunidade, irParaLogin, vezes]);
 
   useEffect(() => {
     const vaiFocarCampo = tela.tipo === 'objetivo' && (tela.focarCampo || window.innerWidth >= 1024 || Boolean(objetivoRef.current.trim()));
@@ -718,6 +771,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       return;
     }
     const aplicar = () => {
+      versaoHistorico.current += 1;
       setPuloVazio(0);
       aceiteAtual.current?.abort();
       aceiteAtual.current = null;
@@ -732,6 +786,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
       setAviso(null);
       // "Nenhuma trilha ainda" não se anuncia com uma criação em curso: a tela mostra o aviso dela, não o convite da biblioteca vazia.
       setAnuncio(destino.tipo === 'planos' && planos.length === 0 && criacoes.length === 0 ? `${mensagens.planos.vazioTitulo}.` : '');
+      telaRef.current = destino;
       setTela(destino);
       opcoes.depois?.();
     };
@@ -1111,10 +1166,25 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
 
   async function abrirLicao(plano: PlanoDetalhe, id: string) {
     if (emExecucao.current) return;
+    const navegacao = versaoHistorico.current;
     setAbrindo(id);
     const resultado = await executar('abrir', () => obterLicaoComCache(id));
     setAbrindo(null);
-    if (resultado.ok) navegar({ tipo: 'licao', plano, licao: resultado.dados }, { animar: true });
+    if (resultado.ok && navegacao === versaoHistorico.current && resultado.dados.planoId === plano.id) {
+      navegar({ tipo: 'licao', plano, licao: resultado.dados }, { animar: true });
+    }
+  }
+
+  function voltarDaAulaOuConclusao(origem: Extract<Tela, { tipo: 'licao' | 'concluida' }>) {
+    if (!podeSairDaLicao(vezes.acao()) || restaurandoLicao.current || saidaAutorizada.current !== null) return;
+    const marca = window.history.state as MarcaHistorico | null;
+    if (marca?.studooLicao === origem.licao.id && marca.studooPosicao !== undefined) {
+      saidaAutorizada.current = marca.studooPosicao - 1;
+      window.history.back();
+    } else {
+      abandonarCorrecao();
+      irPara(voltaAoMapa(origem));
+    }
   }
 
   async function concluir(plano: PlanoDetalhe, licao: LicaoDetalhe, comprovante: string, resumo?: ResumoLicao, pratica?: AutoAvaliacao): Promise<true | string> {
@@ -1689,7 +1759,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
                 return resultado.ok ? resultado.dados : null;
               }}
               concluir={(comprovante, resumo, pratica) => concluir(tela.plano, tela.licao, comprovante, resumo, pratica)}
-              voltar={() => { abandonarCorrecao(); void abrirPlano(tela.plano.id, tela.licao.id); }}
+              voltar={() => voltarDaAulaOuConclusao(tela)}
               responderSuaVez={(escolha) => responderSuaVez(tela.licao.id, escolha)} />
           )}
           {visivel && tela.tipo === 'concluida' && (
@@ -1697,7 +1767,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
               primeiraVitoria={tela.primeiraVitoria} retencao={tela.retencao}
               destinoCompartilhado={destinoAposOnboarding.current ? () => { entregarDestinoPendente(); } : undefined}
               abrirLicao={(id) => void abrirLicao(tela.plano, id)}
-              voltar={() => irPara({ tipo: 'plano', plano: tela.plano, origem: tela.licao.id, liberadas: tela.liberadas, concluida: tela.licao.id })}
+              voltar={() => voltarDaAulaOuConclusao(tela)}
               novoAssunto={() => irPara({ tipo: 'objetivo' })}
               compartilhar={abrirFolha && !tela.plano.recebida ? () => abrirFolha(tela.plano.id) : undefined} />
           )}
@@ -1729,7 +1799,7 @@ export function Estudo({ abrirNoExplorar = false, filtroExplorarInicial, iniciar
           confirmarRotulo={confirmacao.confirmarRotulo}
           cancelarRotulo={confirmacao.cancelarRotulo}
           destrutivo={confirmacao.destrutivo}
-          ocupado={ocupado}
+          ocupado={ocupado && !(confirmacao.saidaDaLicao && pendente === 'avaliar')}
           aoCancelar={() => {
             setConfirmacao(null);
             window.requestAnimationFrame(() => origemConfirmacao.current?.focus());
@@ -2004,14 +2074,6 @@ function SkeletonLicao({ texto }: { texto: string }) {
       </div>
     </div>
   );
-}
-
-/**
- * Próxima lição do caminho: a `proximaLicaoId` do primeiro trecho que ainda tem lição pendente.
- * Como cada trecho aponta a sua primeira lição não concluída, é a primeira pendente na ordem da trilha.
- */
-function proximaDoCaminho(plano: PlanoDetalhe) {
-  return plano.fluxos.find((fluxo) => fluxo.proximaLicaoId)?.proximaLicaoId ?? null;
 }
 
 /** Lição que a conclusão liberou no caminho, para o nó animar quando a pessoa volta à trilha. */

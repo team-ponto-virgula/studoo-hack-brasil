@@ -1241,6 +1241,8 @@ export const mensagens = {
         anuncioProntas: 'Lições prontas. Abrindo a primeira lição.'
     },
     licao: {
+        indisponivelUrl: 'Não foi possível abrir essa lição. Escolha uma lição disponível no mapa.',
+        sairPergunta: 'Sair da lição? Você pode continuar de onde parou.',
         carregando: 'Abrindo a lição',
         voltar: 'Voltar à trilha',
         posicao: (etapa: number, total: number) => `Etapa ${etapa} de ${total}`,
