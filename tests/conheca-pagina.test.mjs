@@ -1009,6 +1009,8 @@ test('a primeira leitura do HTML já mostra o produto, o acesso, as fontes e os 
     assert.match(texto(principal), /permissão antes de enviar o material/);
     assert.match(texto(principal), /5,2% dos estudantes do 3º ano.*finalista do Hack Brasil 2026.*66 equipes finalistas entre 855 inscritas/);
     assert.match(principal, /href="https:\/\/todospelaeducacao\.org\.br\/[^"]+"/);
+    assert.match(texto(principal), /18 de 20 pessoas concluíram a atividade sem ajuda.*amostra de conveniência.*Ainda não medimos aprendizagem/);
+    assert.match(principal, /href="[^"]+#resultado-do-piloto"/);
     assert.equal(achar(desenhar({ aparelho, dominioProprio: true, visitante: false }), 'Experimentar sem conta').length, 0);
   }
 });

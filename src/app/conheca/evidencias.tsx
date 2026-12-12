@@ -18,6 +18,7 @@ const localizadas = resultados.reduce((soma, item) => soma + item.trechoNaPagina
 export function Evidencias() {
   return (
     <aside className="cn-fontes" aria-label="Dados e fontes do Studoo">
+      <p className="cn-dados"><strong>18 de 20 pessoas concluíram a atividade sem ajuda</strong> nos primeiros testes de uso da beta, e 12 enviaram fotos de atividades da aula. É um relato da equipe, de 12/12/2026, com amostra de conveniência. Ainda não medimos aprendizagem. <a href={`${REPOSITORIO_PUBLICO}#resultado-do-piloto`}>Ler o relato no repositório</a></p>
       <div>
         <h3>Por que começar pelo celular?</h3>
         <p>No Brasil, <strong>87% dos usuários de internet das classes D e E</strong> acessam a rede só pelo celular. Por isso dá para fazer a lição inteira no navegador, sem instalar o app.</p>
@@ -25,7 +26,7 @@ export function Evidencias() {
       </div>
       <div>
         <h3>Como conferimos as citações?</h3>
-        <p>Em <strong>{localizadas} de {total} lições</strong>, encontramos o primeiro trecho citado na página indicada. Usamos seis arquivos DOCX da equipe. O teste não avaliou manuscritos nem aprendizagem.</p>
+        <p>Em <strong>{`${localizadas} de ${total} lições`}</strong>, encontramos o primeiro trecho citado na página indicada. Usamos seis arquivos DOCX da equipe. O teste não avaliou manuscritos nem aprendizagem.</p>
         <details className="cn-medicao">
           <summary>Ver o resultado por matéria</summary>
           <table>
@@ -37,7 +38,7 @@ export function Evidencias() {
               {resultados.map(({ material, trechoNaPagina, licoes }) => (
                 <tr key={material}>
                   <th scope="row">{assuntos[material] ?? material}</th>
-                  <td>{trechoNaPagina} de {licoes}</td>
+                  <td>{`${trechoNaPagina} de ${licoes}`}</td>
                 </tr>
               ))}
             </tbody>

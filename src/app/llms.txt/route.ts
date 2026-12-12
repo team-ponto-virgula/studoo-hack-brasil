@@ -33,6 +33,10 @@ const CORPO = `# Studoo
 - [Questão de frações](${ORIGEM_APRESENTACAO}/#ponte). A resposta 3/5 troca o total pelas partes em branco. A resposta 5/8 conta a parte em branco no lugar da pintada. Cada erro recebe um reforço próprio.
 - [Ensine ao Stu](${ORIGEM_APRESENTACAO}/#ensinar). Compare duas explicações. A página usa exemplos prontos. No app, a IA responde à explicação do estudante.
 
+## Primeiros testes de uso
+
+- Relato da equipe (12/12/2026): em testes informais da beta, 18 de 20 pessoas concluíram a atividade sem ajuda e 12 enviaram fotos de atividades da aula. A amostra é de conveniência e o teste não mede aprendizagem nem retorno. O piloto com protocolo ainda não foi feito. [Relato](${REPOSITORIO_PUBLICO}#resultado-do-piloto).
+
 ## Evidência técnica
 
 - No ar com IA real (OpenAI, Structured Outputs em JSON Schema estrito), atrás de uma fronteira única no servidor, com triagem antes e depois da geração.

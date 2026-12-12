@@ -43,6 +43,7 @@ test('llms.txt: título, resumo, trilha do Hack Brasil e os links para conferir'
   const llms = ler('src/app/llms.txt/route.ts');
   assert.match(llms, /^const CORPO = `# Studoo\n\n> Seu caderno vira lição\./m);
   assert.match(llms, /Hack Brasil 2026, trilha Acesso à educação/);
+  assert.match(llms, /18 de 20 pessoas concluíram a atividade sem ajuda.*amostra é de conveniência.*piloto com protocolo ainda não foi feito/);
   for (const link of ['(${ORIGEM_APP_STUDOO})', '(${ORIGEM_APRESENTACAO})', '(${REPOSITORIO_PUBLICO})']) assert.ok(llms.includes(link), link);
 });
 
