@@ -97,7 +97,7 @@ function ambiente({ salvo = {}, plataforma = 'ios', registro = false, atrasoPlay
       }
       if (nome.endsWith('catalogo-sons')) return catalogo;
       if (nome.endsWith('som-estado')) return estado;
-      // Os arquivos de som (`require('../assets/sons/sfx/acerto.wav')`) viram o próprio nome.
+      // Os arquivos de som (`require('../../../public/sons/sfx/acerto.wav')`) viram o próprio nome.
       return nome.split('/').pop();
     },
   };

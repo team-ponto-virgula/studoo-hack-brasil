@@ -1,6 +1,8 @@
+/* Só a saudação usa essa letra. Para gerar o recorte a partir da versão latina, use
+ * fonttools subset public/marca/caveat-latim.woff2 --text="Oi! Eu sou o Stu." --flavor=woff2 --name-IDs='*' --name-languages='*' --output-file=public/marca/caveat-ola.woff2 */
 @font-face {
   font-family: 'Caveat Studoo';
-  src: url('/marca/caveat-latim.woff2') format('woff2');
+  src: url('/marca/caveat-ola.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -47,6 +49,7 @@
   white-space: nowrap;
   transform: rotate(-9deg);
 }
+.cn-stu-caderno__ola .somente-leitor { font-family: Nunito, sans-serif; }
 
 @media (max-width: 739px) {
   .cn-stu-caderno { width: min(92%, 420px); margin-block: 26px 52px; }

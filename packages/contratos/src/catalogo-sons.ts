@@ -34,7 +34,7 @@ export type PrioridadeSom = 'baixa' | 'media' | 'alta';
 
 export interface DefinicaoEfeitoSonoro {
   readonly id: IdEfeitoSonoro;
-  /** Nome do arquivo em `public/sons/sfx/` (web) e `apps/mobile/assets/sons/sfx/` (app). */
+  /** Nome do arquivo em `public/sons/sfx/` (web e app). */
   readonly arquivo: string;
   readonly duracaoMs: number;
   /** Ganho relativo (0..1) aplicado pelo toca-sons. */
@@ -48,7 +48,7 @@ export interface DefinicaoSomFundo {
   readonly id: Exclude<IdSomFundo, 'mudo'>;
   readonly rotulo: string;
   readonly descricao: string;
-  /** Nome do arquivo em `public/sons/fundos/` (web) e `apps/mobile/assets/sons/fundos/` (app). */
+  /** Nome do arquivo em `public/sons/fundos/` (web e app). */
   readonly arquivo: string;
   readonly duracaoMs: number;
   /** Ganho base (0..1) para ficar bem abaixo dos efeitos e da voz. */

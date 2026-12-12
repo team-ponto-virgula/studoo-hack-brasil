@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { statSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CARACTERES_ESPECIAIS_DO_TEXTO } from "@studoo/contratos";
 import { GLIFOS_400, GLIFOS_700, GLIFOS_800, UNIDADES_POR_EM } from "../packages/contratos/src/glifos.ts";
@@ -7,7 +7,18 @@ import { caminho, caracteresDaFonte, lerFonte } from "../scripts/fonte-truetype.
 
 const VARIAVEL = new URL("../public/marca/Nunito[wght].ttf", import.meta.url).pathname;
 const WEB = new URL("../public/marca/nunito-wght.woff2", import.meta.url).pathname;
-const APP = new URL("../apps/mobile/assets/fontes/Nunito.ttf", import.meta.url).pathname;
+const layout = new URL("../apps/mobile/app/_layout.tsx", import.meta.url);
+const codigoDoApp = readFileSync(layout, "utf8");
+const APP = new URL(codigoDoApp.match(/\[fontes\.corpo\]: require\('([^']+)'\)/)[1], layout).pathname;
+
+test("o app empacota os originais das fontes e as licenças acompanham o monorepo", () => {
+  assert.equal(APP, VARIAVEL);
+  for (const nome of ["Nunito", "Quicksand"]) {
+    assert.ok(codigoDoApp.includes(`require('../../../public/marca/${nome}[wght].ttf')`));
+    assert.ok(statSync(new URL(`../public/marca/${nome}[wght].ttf`, import.meta.url)).size > 0);
+    assert.ok(statSync(new URL(`../public/marca/OFL-${nome}.txt`, import.meta.url)).size > 0);
+  }
+});
 const TABELA = new URL("../packages/contratos/src/glifos.ts", import.meta.url).pathname;
 const GREGO_DA_NOTO = "ΔπαβγδθλμσφωΣΩ";
 

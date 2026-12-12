@@ -96,9 +96,10 @@ export function AssuntoProprio({ ativo, comSessao }: { ativo: boolean; comSessao
  * sem passar pela tela de login. Com o modo visitante desligado no servidor, o mesmo lugar leva ao login. Quem JÁ tem sessão (visitante ou
  * conta) não ganha outra: criar uma trocaria o cookie de quem entrou com a conta; o botão vira "Abrir o Studoo" e abre o app com a sessão de sempre.
  */
-export function BotaoVisitante({ ativo, comSessao = false, variante, className = '', ideia, rotulo, rotuloCurto, id, icone }: {
+export function BotaoVisitante({ ativo, dominioProprio, comSessao = false, variante, className = '', ideia, rotulo, rotuloCurto, id, icone }: {
   ativo: boolean;
   comSessao?: boolean;
+  dominioProprio?: boolean;
   variante: 'primario' | 'secundario' | 'texto';
   className?: string;
   ideia?: string;
@@ -115,10 +116,15 @@ export function BotaoVisitante({ ativo, comSessao = false, variante, className =
 
   const texto = rotulo ?? (comSessao ? textos.cabecalho.abrir : textos.visitante);
   const curto = comSessao ? undefined : rotuloCurto;
+  const conteudo = <>{icone}{curto ? <><span className="rotulo-longo">{texto}</span><span className="rotulo-curto" aria-hidden="true">{curto}</span></> : texto}</>;
+  // Entre domínios o navegador já pode seguir o link antes da hidratação. Só o app lê ou cria a sessão.
+  if (dominioProprio && !comSessao) {
+    return <a id={id} className={classe} aria-label={ideia ?? (curto ? texto : undefined)} title={ideia} href={enderecoParaExperimentar(ideia)}>{conteudo}</a>;
+  }
   return (
     <>
       <button id={id} type="button" className={classe} aria-label={ideia ?? (curto ? texto : undefined)} title={ideia} aria-busy={enviando || undefined} data-enviando={enviando || undefined} onClick={() => void entrar(ideia)}>
-        {icone}{curto ? <><span className="rotulo-longo">{texto}</span><span className="rotulo-curto" aria-hidden="true">{curto}</span></> : texto}
+        {conteudo}
       </button>
       {erro && <p className="cn-erro" role="alert">{erro}</p>}
     </>

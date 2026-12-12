@@ -904,9 +904,6 @@ def main() -> None:
             if clima == "lofi_estudo":
                 destino = os.path.join(args.raiz, "public/sons/fundos", ARQUIVOS[clima])
                 para_mp3(wav_tmp, destino, "80k")
-                copia = os.path.join(args.raiz, "apps/mobile/assets/sons/fundos", ARQUIVOS[clima])
-                os.makedirs(os.path.dirname(copia), exist_ok=True)
-                subprocess.run(["cp", destino, copia], check=True)
             elif args.todos:
                 destino = os.path.join(args.destino_extras, ARQUIVOS[clima])
                 os.makedirs(args.destino_extras, exist_ok=True)
@@ -923,10 +920,9 @@ def main() -> None:
         for nome, arquivo in EFEITOS.items():
             print(f"[{nome}]", flush=True)
             y = efeito(nome, rng)
-            for raiz in ("public/sons/sfx", "apps/mobile/assets/sons/sfx"):
-                destino = os.path.join(args.raiz, raiz, arquivo)
-                os.makedirs(os.path.dirname(destino), exist_ok=True)
-                escrever_wav(destino, y[:, None])
+            destino = os.path.join(args.raiz, "public/sons/sfx", arquivo)
+            os.makedirs(os.path.dirname(destino), exist_ok=True)
+            escrever_wav(destino, y[:, None])
             os.makedirs(args.destino_demo, exist_ok=True)
             escrever_wav(os.path.join(args.destino_demo, arquivo), y[:, None])
             print(f"  -> {arquivo} ({len(y)/SR*1000:.0f} ms)", flush=True)

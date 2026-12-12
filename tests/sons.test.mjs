@@ -8,28 +8,24 @@ import { MaquinaEstadoSom } from '../packages/contratos/src/som-estado.ts';
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const WEB_SFX = path.join(RAIZ, 'public/sons/sfx');
 const WEB_FUNDOS = path.join(RAIZ, 'public/sons/fundos');
-const MOB_SFX = path.join(RAIZ, 'apps/mobile/assets/sons/sfx');
-const MOB_FUNDOS = path.join(RAIZ, 'apps/mobile/assets/sons/fundos');
 
-test('Catálogo e arquivos batem nas duas plataformas (sem sobras nem faltas, bytes idênticos)', () => {
+test('os arquivos compartilhados conferem com o catálogo e com o pacote do app', () => {
   const sfxEsperados = Object.values(CATALOGO_EFEITOS).map((e) => e.arquivo).sort();
   const fundosEsperados = CATALOGO_FUNDOS.map((f) => f.arquivo).sort();
-
   assert.deepEqual(fs.readdirSync(WEB_SFX).sort(), sfxEsperados);
-  assert.deepEqual(fs.readdirSync(MOB_SFX).sort(), sfxEsperados);
   assert.deepEqual(fs.readdirSync(WEB_FUNDOS).sort(), fundosEsperados);
-  assert.deepEqual(fs.readdirSync(MOB_FUNDOS).sort(), fundosEsperados);
 
-  for (const arq of sfxEsperados) {
-    const a = fs.readFileSync(path.join(WEB_SFX, arq));
-    const b = fs.readFileSync(path.join(MOB_SFX, arq));
-    assert.equal(Buffer.compare(a, b), 0, `SFX ${arq} difere entre web e mobile`);
-  }
+  // O Metro inclui exatamente os sons do catálogo a partir dos originais da web.
+  const codigo = fs.readFileSync(path.join(RAIZ, 'apps/mobile/src/sons.ts'), 'utf8');
+  const inclusoes = [...codigo.matchAll(/require\(['"]([^'"]+\.(?:wav|mp3))['"]\)/g)]
+    .map(([, arq]) => path.resolve(RAIZ, 'apps/mobile/src', arq)).sort();
+  assert.deepEqual(inclusoes, [
+    ...sfxEsperados.map((arq) => path.join(WEB_SFX, arq)),
+    ...fundosEsperados.map((arq) => path.join(WEB_FUNDOS, arq)),
+  ].sort());
 
   for (const arq of fundosEsperados) {
     const a = fs.readFileSync(path.join(WEB_FUNDOS, arq));
-    const b = fs.readFileSync(path.join(MOB_FUNDOS, arq));
-    assert.equal(Buffer.compare(a, b), 0, `Fundo ${arq} difere entre web e mobile`);
     assert.ok(a.length <= 1024 * 1024, `Fundo ${arq} excede 1 MB (${a.length} bytes)`);
   }
 
@@ -45,13 +41,13 @@ test('Mesmos IDs de SFX e fundos declarados no mobile (FONTES_SFX e FONTES_FUNDO
   const webSrc = fs.readFileSync(path.join(RAIZ, 'src/app/sons.ts'), 'utf8');
 
   for (const [id, def] of Object.entries(CATALOGO_EFEITOS)) {
-    assert.match(mobSrc, new RegExp(`\\b${id}:\\s*require\\(['"]\\.\\./assets/sons/sfx/${def.arquivo}['"]\\)`), `Falta ${id} em FONTES_SFX`);
+    assert.match(mobSrc, new RegExp(`\\b${id}:\\s*require\\(['"](?:\\.\\./){3}public/sons/sfx/${def.arquivo}['"]\\)`), `Falta ${id} em FONTES_SFX`);
   }
   assert.match(webSrc, /faixa\.id === 'lofi_estudo'/);
   // O app leva só a música que toca (uma música só, 19/11): o Lo-fi de Estudo. Os outros climas viram o Lo-fi
   // (fundoUnicoDaPreferencia) e não entram no pacote do app.
   const lofi = CATALOGO_FUNDOS.find((def) => def.id === 'lofi_estudo');
-  assert.match(mobSrc, new RegExp(`\\blofi_estudo:\\s*require\\(['"]\\.\\./assets/sons/fundos/${lofi.arquivo}['"]\\)`), 'Falta lofi_estudo em FONTES_FUNDOS');
+  assert.match(mobSrc, new RegExp(`\\blofi_estudo:\\s*require\\(['"](?:\\.\\./){3}public/sons/fundos/${lofi.arquivo}['"]\\)`), 'Falta lofi_estudo em FONTES_FUNDOS');
 
 });
 

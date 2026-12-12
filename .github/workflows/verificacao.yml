@@ -50,10 +50,8 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       # O cliente gerado do Prisma: vários testes sem banco importam módulos que o carregam.
-      - name: Ambiente do piloto local (adaptadores falsos)
-        run: |
-          bash scripts/ci/ambiente.sh
-          npm run db:generate
+      - name: Gerar cliente do Prisma sem .env
+        run: npm run db:generate
 
       - name: Testes de interface, paridade, e-mail e beta
         run: node scripts/ci/rodar-testes.mjs interface --paralelo 4
@@ -75,10 +73,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
-      - name: Ambiente do piloto local (adaptadores falsos)
-        run: |
-          bash scripts/ci/ambiente.sh
-          npm run db:generate
+      - name: Gerar cliente do Prisma sem .env
+        run: npm run db:generate
 
       - name: Testes de formatos da lição, domínio e IA simulada
         run: node scripts/ci/rodar-testes.mjs formatos --paralelo 4

@@ -12,8 +12,8 @@ import { Abertura, ocultarSplashNativo } from '../src/abertura';
 
 export default function Layout() {
   const [carregadas, erro] = useFonts({
-    [fontes.titulo]: require('../assets/fontes/Quicksand.ttf'),
-    [fontes.corpo]: require('../assets/fontes/Nunito.ttf'),
+    [fontes.titulo]: require('../../../public/marca/Quicksand[wght].ttf'),
+    [fontes.corpo]: require('../../../public/marca/Nunito[wght].ttf'),
   });
   // As telas montam com as fontes prontas (ou com a falha delas). Um texto que chega a ser medido com a fonte do sistema
   // não se mede de novo quando a Nunito chega: no Android, o fim dele sumia na primeira abertura ("Entra", "Ver como" e

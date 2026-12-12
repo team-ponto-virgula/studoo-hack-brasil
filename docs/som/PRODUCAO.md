@@ -1,7 +1,7 @@
 # Produção dos sons do Studoo
 
 **Estado:** 19/11, revisão do Sound Designer a pedido do dono ("as músicas ruins", "atraso nos sons").
-Vale para `public/sons/` (web) e `apps/mobile/assets/sons/` (app), que são byte a byte iguais.
+Web e app compartilham os originais em `public/sons/`. O Metro inclui esses arquivos no pacote do app via `require` estático. O áudio toca sem acesso à rede.
 A regra de onde o som toca e como a pessoa controla continua na [spec 12](../specs/12-som.md).
 
 **Decisão do dono (19/11):** só o Lo-fi de Estudo (`lofi_estudo`, versão de d5bf5aa) toca, em laço, no app inteiro, com os efeitos por cima, sem parar nem baixar a música. Os outros quatro arranjos ficam aqui como registro de produção e não são oferecidos na folha "Som". Recomendação do Designer: tirá-los do pacote do app e de `public/` (são uns 3,5 MB), mantendo as fontes que geram tudo.

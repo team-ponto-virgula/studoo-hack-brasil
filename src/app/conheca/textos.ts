@@ -3,7 +3,7 @@ export const linhasDoTitulo = ['Seu caderno', 'vira lição.'] as const;
 export const textos = {
   pagina: {
     titulo: `Studoo — ${linhasDoTitulo.join(' ')}`,
-    descricao: 'Transforme uma foto, um PDF ou um assunto em lições curtas. Resolva uma questão com o Stu e descubra como ele ajuda quando você erra. Projeto do Hack Brasil 2026, trilha Acesso à educação.',
+    descricao: 'Estude grátis pelo celular. A IA do Studoo cria lições a partir de uma foto do caderno, PDF ou tema. Resolva uma questão com o Stu sem criar conta.',
   },
   pular: 'Pular para o conteúdo',
   cabecalho: { entrar: 'Entrar', abrir: 'Abrir o Studoo', instalar: 'Instalar', comecar: 'Experimentar grátis' },
@@ -13,7 +13,7 @@ export const textos = {
   visitanteIndisponivel: 'Entrar',
   heroi: {
     titulo: linhasDoTitulo.join(' '),
-    subtitulo: 'Mande uma foto, um PDF ou só o assunto que você quer estudar. O Stu cria lições curtas e explica de outro jeito quando você erra.',
+    subtitulo: 'Estuda sozinho pelo celular? Envie uma foto do caderno, um PDF ou só o assunto. A IA do Studoo cria exercícios e explica de outro jeito quando você erra.',
     /** O que o Stu diz ao lado do título: é ele quem recebe a pessoa. */
     ola: 'Oi! Eu sou o Stu.',
     /** As três entradas do Studoo, nas fichas que flutuam ao lado do Stu. */
@@ -125,9 +125,9 @@ export const textos = {
   paradas: [
     {
       id: 'material', regiao: 'floresta', atalho: 'Como funciona', lugar: 'Floresta das Anotações',
-      titulo: 'Seu caderno vira lição.',
-      linha: 'Mande uma foto, um PDF ou um documento. Cada lição mostra de onde tirou a ideia, com o trecho do seu material.',
-      fala: 'Eu não invento nada. Toque no [1] e veja de onde saiu.',
+      titulo: 'De onde veio essa explicação?',
+      linha: 'O Studoo procura o trecho citado na página do seu arquivo. Se não encontrar, ele avisa. Confira um exemplo com o material que usamos no teste.',
+      fala: 'Toque no [1] e confira o trecho no seu material.',
     },
     {
       id: 'ponte', regiao: 'lago', atalho: 'Lição interativa', lugar: 'Lago da Ponte',
@@ -159,22 +159,21 @@ export const textos = {
     formatos: ['Foto', 'PDF', 'DOCX', 'CSV'],
     ouAssunto: 'ou só o assunto',
     anotacao: {
-      legenda: 'Anotação de exemplo',
+      legenda: 'Material do teste · página 1',
       titulo: 'Frações',
       /** A frase marcada é a que a lição cita em [1]. */
-      marcada: 'O número de baixo conta todas as partes iguais.',
-      resto: 'O de cima conta as partes que escolhemos.',
+      marcada: 'O número de baixo, chamado denominador, indica em quantas partes iguais o inteiro foi dividido. O número de cima, chamado numerador, indica quantas dessas partes foram consideradas.',
     },
     vira: 'vira',
     licao: {
-      legenda: 'Lição de exemplo, montada com a anotação',
+      legenda: 'Explicação adaptada para a demonstração. A citação vem do arquivo original.',
       selo: 'Conceito',
-      titulo: 'Numerador e denominador',
+      titulo: 'O que uma fração representa',
       quem: 'O Stu explica',
-      texto: 'Toda fração tem dois números. O de baixo diz em quantas partes iguais o inteiro foi dividido. O de cima diz quantas dessas partes foram escolhidas.',
+      texto: 'Divida uma barra de chocolate em 6 pedaços iguais. Se você pegar 2, pegou 2/6 da barra. O 6 conta todos os pedaços e o 2 conta os que você pegou.',
       baseado: 'Baseado no seu material',
       fonte: 'Fonte do seu material',
-      origem: 'Anotação de exemplo',
+      origem: 'Página 1',
     },
     noApp: {
       legenda: 'No app, com um PDF de verdade',
@@ -204,6 +203,18 @@ export const textos = {
       'O número de baixo conta a barra inteira: 8.',
       'O de cima conta só os pedaços que você separou.',
     ],
+    passosPorErro: {
+      '3/5': [
+        'Imagine uma caixa com 3 lápis azuis e 5 amarelos.',
+        'Para saber quantos lápis há na caixa, some os dois grupos.',
+        'Na fração de lápis azuis, coloque 3 em cima e o total embaixo.',
+      ],
+      '5/8': [
+        'Imagine uma pizza com 8 fatias iguais. Sobraram 5.',
+        'Para descobrir quantas fatias foram comidas, tire as 5 que sobraram do total.',
+        'Escreva quantas foram comidas em cima e mantenha o 8 embaixo.',
+      ],
+    },
     /** Dito junto da pista (o leitor de tela ouve onde está o reforço). */
     vejaAPonte: 'Logo abaixo, o Stu montou outro jeito de entender.',
     tenteDeNovo: 'Agora volte ao retângulo e tente de novo.',
@@ -212,12 +223,13 @@ export const textos = {
     falas: { montada: 'Três tábuas e a gente chega do outro lado.', atravessada: 'Chegamos! Errar fazia parte do caminho.' },
     verPonte: 'Ver a ponte mesmo assim',
     dePrimeira: 'De primeira! Se errasse, o Stu montaria uma ponte de 3 passos.',
-    seguir: 'Escolher meu assunto',
+    seguir: 'Ensinar ao Stu',
     refazer: 'Refazer',
     semScript: { resumo: 'Ver a resposta', texto: 'Três das oito partes estão pintadas. A resposta é 3/8.' },
     noApp: { legenda: 'No app, a ponte é assim', alt: 'A ponte do Studoo: outro jeito de entender, em 3 passos' },
   },
   ensinar: {
+    seguir: 'Escolher meu assunto',
     legenda: 'Escolha uma explicação de exemplo',
     explicacoes: [
       {
@@ -237,7 +249,7 @@ export const textos = {
     ouvindo: 'O Stu está ouvindo…',
     fezSentido: 'O que fez sentido',
     revisar: 'O que revisar',
-    aviso: 'Retorno de exemplo. No app, o Stu responde ao que você escrever.',
+    aviso: 'Aqui, as respostas são exemplos. No app, você pode explicar por texto ou voz.',
     noApp: { legenda: 'No app, o retorno do Stu', alt: 'O retorno do Stu à sua explicação' },
   },
   assuntos: {

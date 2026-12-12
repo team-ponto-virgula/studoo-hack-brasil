@@ -43,12 +43,12 @@ for (const [arquivo, conteudo] of texto) {
   for (const [, id] of conteudo.matchAll(/opcoes\.som === undefined \? '(\w+)'/g)) anotar(id, arquivo);
 }
 
-test('cada efeito disparado no app existe no catálogo e tem o arquivo em apps/mobile/assets/sons/sfx', () => {
+test('cada efeito disparado no app existe no catálogo e tem o arquivo em public/sons/sfx', () => {
   assert.ok(efeitos.size >= 20, 'o catálogo foi lido');
   assert.ok(disparos.size > 0, 'há disparos no código');
   for (const [id, onde] of disparos) {
     assert.ok(efeitos.has(id), `"${id}" (em ${onde.join(', ')}) existe no catálogo`);
-    assert.ok(existsSync(join(app, 'assets/sons/sfx', efeitos.get(id))), `arquivo de "${id}" existe no app`);
+    assert.ok(existsSync(join(raiz, 'public/sons/sfx', efeitos.get(id))), `arquivo de "${id}" existe no app`);
   }
 });
 

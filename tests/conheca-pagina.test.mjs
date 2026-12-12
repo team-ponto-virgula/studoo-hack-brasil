@@ -216,8 +216,6 @@ test('o marco fica com o centro do nó na fronteira da região, a etiqueta tem o
   assert.doesNotMatch(etiqueta, /flex-wrap|inline-flex/);
   // O alto prende as camadas dele: sem isso o chão do alto (z-index 1) cortava o primeiro marco e escondia a onda da primeira parada.
   assert.match(css, /\.cn-heroi \{\n  position: relative; isolation: isolate; overflow: clip;/);
-  // Nas telas largas a estrada que sai dos pés do Stu já chega ao primeiro marco, e o trecho próprio dele não aparece em dobro.
-  assert.match(css, /@media \(min-width: 1040px\) \{\n  \.cn-colinas__estrada \{ display: inline; \}\n  \.cn-regiao\[data-parada='1'\] \.cn-marco__estrada \{ visibility: hidden; \}\n\}/);
   // O cartão de explicação mais curto não espalha o rótulo e o texto pela altura do vizinho.
   assert.match(css, /\.cn-explicacao__cartao \{ display: grid; align-content: start; gap: 6px; height: 100%;/);
 });
@@ -254,11 +252,17 @@ test('a anotação, a lição com a fonte e a questão chegam no HTML, inclusive
   for (const visitante of [true, false]) {
     const html = desenhar({ visitante });
     const material = html.match(/<section id="material"[\s\S]*?<\/section>/)[0];
-    assert.match(material, /<figcaption>Anotação de exemplo<\/figcaption>/);
-    assert.match(material, /<mark class="cn-marca" id="cn-trecho-1">O número de baixo conta todas as partes iguais\.<\/mark>/);
+    assert.match(material, /<figcaption>Material do teste · página 1<\/figcaption>/);
+    const teste = JSON.parse(ler('docs/avaliacao-citacao/resultado.json'));
+    const fonte = teste.resultados.find((r) => r.material === 'fracoes.docx').detalhes[0];
+    assert.equal(fonte.pagina, 1);
+    assert.ok(ler('docs/avaliacao-citacao/materiais/fracoes.txt').includes(fonte.trecho));
+    assert.ok(material.includes(`<mark class="cn-marca" id="cn-trecho-1">${fonte.trecho}</mark>`));
+    assert.ok(material.includes(fonte.titulo));
     assert.match(material, /<button type="button" class="cn-citar" aria-expanded="false" aria-controls="cn-fonte-1">/);
     assert.match(material, /<div class="cn-fonte" id="cn-fonte-1" hidden="">/, 'a fonte abre quando a pessoa toca no [1]');
-    assert.ok(texto(material).includes('“O número de baixo conta todas as partes iguais.”'), 'a fonte cita a frase da anotação');
+    assert.ok(texto(material).includes(`“${fonte.trecho}”`), 'a fonte reproduz exatamente o trecho do teste');
+    assert.ok(material.includes('/docs/avaliacao-citacao/materiais/fracoes.txt'));
     assert.ok(texto(material).includes(textos.material.licao.legenda), 'a lição é um exemplo, e a página diz');
     const ponte = html.match(/<section id="ponte"[\s\S]*?<\/section>/)[0];
     assert.match(ponte, /role="img" aria-label="Retângulo dividido em oito partes iguais\. Três estão pintadas com listras\."/);
@@ -274,6 +278,10 @@ test('a anotação, a lição com a fonte e a questão chegam no HTML, inclusive
   assert.deepEqual([estadoDaPonte(false, false), estadoDaPonte(true, false), estadoDaPonte(true, true), estadoDaPonte(false, true)], ['vazia', 'montada', 'atravessada', 'vazia']);
   assert.equal(textos.ponte.respostas.filter((resposta) => resposta.fracao === textos.ponte.certa).length, 1, 'uma resposta certa só');
   assert.equal(textos.ponte.passos.length, 3, 'a ponte tem três tábuas, como no app');
+  const erros = textos.ponte.respostas.filter(({ fracao }) => fracao !== textos.ponte.certa);
+  const reforcos = erros.map(({ fracao }) => textos.ponte.passosPorErro[fracao]);
+  assert.ok(reforcos.every((passos) => passos.length === 3));
+  assert.equal(new Set(reforcos.map((passos) => passos.join(' '))).size, erros.length, 'cada erro ensina por um caminho próprio');
 });
 
 test('computador: nenhum botão baixa o arquivo; "Experimentar sem conta" é o principal e o QR está na seção de instalação', () => {
@@ -565,8 +573,6 @@ test('contraste: o texto passa de 4,5:1 sobre o céu do alto, sobre o chão e o 
   assert.ok(razao('#2563ff', ceu[0]) < 4.5, 'e é por isso que o azul da ação não serve de texto ali');
   for (const cor of ['#2563ff', '#2459ed', '#2d385f']) assert.ok(razao(cor, '#ffffff') >= 4.5, 'barra de navegação');
   assert.ok(razao('#365fcb', '#e2ecff') >= 4.5, 'saudação no caderno');
-  // Cada região: o texto fica sobre o chão e, às vezes, sobre uma mancha do relevo (a 55%).
-  assert.match(css, /\.cn-regiao__enfeites::before, \.cn-regiao__enfeites::after \{[^}]*background: var\(--relevo\); opacity: 0\.55; \}/);
   for (const parada of textos.paradas) {
     const regiao = regioesMundo.find((r) => r.id === parada.regiao);
     for (const fundo of [coresMundo[regiao.chao].toLowerCase(), mistura(coresMundo[regiao.relevo].toLowerCase(), coresMundo[regiao.chao].toLowerCase(), 0.55)]) {
@@ -649,8 +655,9 @@ test('cada tela do app tem a sua descrição, e nada é anunciado sozinho', () =
   for (const alt of [textos.material.noApp.alt, textos.ponte.noApp.alt, textos.ensinar.noApp.alt, textos.assuntos.noApp.alt, textos.sincronia.celularAlt, textos.sincronia.janelaAlt]) assert.ok(html.includes(`alt="${alt}"`), alt);
   assert.doesNotMatch(html, /aria-live/);
   assert.equal((html.match(/role="status"/g) ?? []).length, 2, 'só o retorno da questão e o retorno do Stu: os dois respondem a um toque da pessoa');
-  // O cenário é desenho: fica fora do leitor de tela.
-  for (const classe of ['cn-heroi__ceu', 'cn-heroi__chao', 'cn-regiao__enfeites', 'cn-chegada__ceu', 'cn-entradas']) assert.match(html, new RegExp(`class="${classe}" aria-hidden="true"`), classe);
+  // O tema Fita não usa o cenário antigo. Os desenhos que ficam são decorativos.
+  assert.doesNotMatch(html, /cn-heroi__ceu|cn-regiao__enfeites|cn-lago__enfeite|cn-colinas/);
+  for (const classe of ['cn-heroi__chao', 'cn-chegada__ceu', 'cn-entradas']) assert.match(html, new RegExp(`class="${classe}" aria-hidden="true"`), classe);
 });
 
 test('as molduras seguem a plataforma da captura e são realistas, desenhadas em CSS: ilha e botões dos dois lados no iPhone, furo de câmera e botões à direita no Android, e nada da barra de status desenhado', () => {
@@ -914,8 +921,8 @@ test('movimento só dentro de prefers-reduced-motion: no-preference, e nada se m
   for (const nome of ['cn-entrar', 'cn-aceno', 'cn-marcador', 'cn-tabua-cai', 'cn-passos', 'cn-pulo']) assert.match(css, new RegExp(`@keyframes ${nome} `));
   assert.match(css, /cubic-bezier\(0\.2, 0\.8, 0\.2, 1\)/);
   assert.match(css, /\[data-revelar\]\[data-oculto\]:not\(\[data-revelado\]\) \{ opacity: 0; transform: translateY\(16px\); \}/);
-  // O céu do alto só acompanha a rolagem onde o navegador liga a animação a ela: quem move é a própria pessoa.
-  assert.match(css, /@supports \(animation-timeline: scroll\(\)\) \{\n    \.cn-heroi__ceu \{ animation: cn-ceu-se-afasta linear both; animation-timeline: scroll\(root block\); animation-range: 0 90vh; \}/);
+  // A ilustração do alto só acompanha a rolagem onde o navegador liga a animação a ela: quem move é a própria pessoa.
+  assert.match(css, /@supports \(animation-timeline: scroll\(\)\) \{\n    \.cn-heroi__palco \{ animation: cn-palco-se-afasta linear both; animation-timeline: scroll\(root block\); animation-range: 0 90vh; \}/);
   // Parada, a página mostra o estado final inteiro: as tábuas no lugar e o Stu do outro lado.
   assert.ok(sobra.includes(".cn-ponte:not([data-ponte='vazia']) .cn-lago__tabua { opacity: 1; }"));
   assert.ok(sobra.includes(".cn-ponte[data-ponte='atravessada'] .cn-lago__stu { left: 70%; }"));
@@ -962,7 +969,8 @@ test('a pele Fita vem depois da folha da página, usa os tokens da Fita e não p
   const chao = desenhar().match(/<div class="cn-heroi__chao" aria-hidden="true">([\s\S]*?)<a class="cn-comecar"/)[1];
   assert.equal((chao.match(/class="cn-adesiva"/g) ?? []).length, 2);
   assert.ok(chao.indexOf('data-cor="azul"') < chao.indexOf('data-cor="amarela"'));
-  for (const ideia of IDEIAS_DO_S3) assert.ok(chao.includes(`>${fichaDaIdeia(ideia).nome}<`), ideia);
+  for (const ideia of IDEIAS_DO_S3) assert.ok(chao.includes(fichaDaIdeia(ideia).nome), ideia);
+  assert.equal(texto(chao).trim(), '', 'o texto extraído não repete os seis assuntos das fitas');
   assert.doesNotMatch(chao, /<(a|button|input)\b|tabindex/);
 });
 
@@ -976,5 +984,61 @@ test('o menu compacto tem um botão com nome, estado, lista de destinos e retorn
   for (const evento of ['keydown', 'focusin', 'pointerdown']) {
     assert.ok(trilha.includes(`addEventListener('${evento}'`));
     assert.ok(trilha.includes(`removeEventListener('${evento}'`));
+  }
+});
+
+test('a primeira leitura do HTML já mostra o produto, o acesso, as fontes e os limites do teste', () => {
+  for (const aparelho of ['computador', 'android', 'iphone', 'ipad']) {
+    const html = desenhar({ aparelho, dominioProprio: true });
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g)];
+    assert.equal(scripts.length, 1);
+    assert.ok(scripts[0].index < html.indexOf('<header'), 'dados estruturados antes das ilustrações');
+    const dados = JSON.parse(scripts[0][1]);
+    const principal = html.split('<main>')[1].split('</main>')[0];
+    const alto = principal.split('</section>')[0];
+    const [experimentar] = achar(alto, 'Experimentar sem conta');
+    assert.equal(experimentar.tag, 'a');
+    assert.ok(experimentar.atributos.includes('href="https://app.hellostudoo.com.br/conheca/continuar#iniciar=1"'));
+    for (const link of [dados.potentialAction.target, dados.isBasedOn.codeRepository, '/privacidade', 'https://hackbrasil.com/projetos/studoo']) {
+      assert.ok(alto.includes(`href="${link}"`), link);
+    }
+    assert.ok(!textos.paradas.some((p) => p.titulo === textos.heroi.titulo));
+    assert.match(texto(principal), /87% dos usuários.*21 de 22 lições.*DOCX.*não avaliou manuscritos nem aprendizagem/);
+    assert.match(principal, /href="https:\/\/cetic\.br\/pt\/tics\/domicilios\/2025\/individuos\/C16A\/"/);
+    assert.match(principal, /href="[^"]+\/docs\/avaliacao-citacao\/LEIA-ME.md"/);
+    assert.match(texto(principal), /permissão antes de enviar o material/);
+    assert.match(texto(principal), /5,2% dos estudantes do 3º ano.*finalista do Hack Brasil 2026.*66 equipes finalistas entre 855 inscritas/);
+    assert.match(principal, /href="https:\/\/todospelaeducacao\.org\.br\/[^"]+"/);
+    assert.equal(achar(desenhar({ aparelho, dominioProprio: true, visitante: false }), 'Experimentar sem conta').length, 0);
+  }
+});
+
+test('o recorte da fonte cobre a saudação do Stu e reduz o tamanho do download', () => {
+  const css = ler('src/app/conheca/stu-no-caderno.css');
+  assert.ok(css.includes("url('/marca/caveat-ola.woff2')"));
+  assert.ok(!css.includes("url('/marca/caveat-latim.woff2')"));
+  assert.ok([...textos.heroi.ola].every((letra) => 'Oi! Eu sou o Stu.'.includes(letra)), 'atualize o recorte da Caveat ao mudar a saudação');
+  const bytes = (nome) => statSync(join(raiz, 'public/marca', nome)).size;
+  assert.ok(bytes('caveat-ola.woff2') < bytes('caveat-latim.woff2'));
+});
+
+test('a tabela confere com os textos dos seis materiais e a explicação funciona também sem JavaScript', () => {
+  const html = desenhar();
+  const tabela = html.match(/<details class="cn-medicao">([\s\S]*?)<\/details>/)[1];
+  const linhas = [...tabela.matchAll(/<th scope="row">([^<]+)<\/th><td>(\d+) de (\d+)<\/td>/g)];
+  const { resultados } = JSON.parse(ler('docs/avaliacao-citacao/resultado.json'));
+  assert.equal(linhas.length, 6);
+  assert.equal(linhas.length, resultados.length);
+  for (const [i, { material, detalhes }] of resultados.entries()) {
+    const original = ler('docs/avaliacao-citacao/materiais/' + material.replace('.docx', '.txt')).replace(/\s+/g, ' ');
+    const encontrados = detalhes.filter(({ trecho }) => trecho && original.includes(trecho.replace(/\s+/g, ' ')));
+    assert.equal(Number(linhas[i][2]), encontrados.length, material);
+    assert.equal(Number(linhas[i][3]), detalhes.length, material);
+  }
+  assert.ok(linhas.some(([, nome, ok, total]) => nome === 'Verbos em inglês' && ok === '3' && total === '4'));
+  const semScript = html.match(/<section id="ensinar"[\s\S]*?<noscript>([\s\S]*?)<\/noscript>/)[1];
+  for (const opcao of textos.ensinar.explicacoes) {
+    assert.ok(semScript.includes(opcao.texto));
+    assert.ok(semScript.includes(opcao.revisar[0]));
   }
 });

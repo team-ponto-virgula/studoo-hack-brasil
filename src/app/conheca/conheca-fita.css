@@ -17,9 +17,6 @@ div.cn-pagina {
   color: var(--tinta);
 }
 
-/* ---------- O cenário do mundo sai: a Fita é papel, tinta e fita ---------- */
-.cn-pagina .cn-heroi__ceu, .cn-pagina .cn-colinas, .cn-pagina .cn-heroi__chao > .cn-enfeite, .cn-pagina .cn-regiao__enfeites, .cn-pagina .cn-lago__enfeite { display: none; }
-
 /* ---------- Letra: título em Quicksand, apertado; rótulo curto em mono, caixa alta e espaçado (o olho) ---------- */
 .cn-pagina .cn-heroi__titulo, .cn-pagina .cn-titulo, .cn-pagina .cn-questao h3, .cn-pagina .cn-visor__barra h2 { font-family: Quicksand, sans-serif; font-weight: 700; color: var(--tinta); }
 .cn-pagina .cn-heroi__titulo { line-height: 1.04; letter-spacing: -0.045em; }
@@ -62,12 +59,13 @@ div.cn-pagina {
 }
 .cn-adesiva[data-cor='amarela'] { top: 44px; z-index: 2; background: var(--marca); color: var(--tinta); transform: rotate(1.6deg); }
 .cn-adesiva[data-cor='azul'] { top: 62px; z-index: 1; justify-content: flex-end; background: var(--acao); color: var(--fundo); transform: rotate(-2.4deg); }
-.cn-adesiva__ideia { display: inline-flex; flex: none; align-items: center; }
-.cn-adesiva__ideia::after { content: '✦'; margin-inline: 22px; font-size: 0.9em; letter-spacing: 0; }
+.cn-adesiva::before {
+  white-space: pre;
+  content: attr(data-assuntos) '   ✦   ' attr(data-assuntos) '   ✦   ' attr(data-assuntos) '   ✦   ' attr(data-assuntos) '   ✦   ' attr(data-assuntos);
+}
 
 /* ---------- As paradas: papel, o picote na fronteira e a fita azul que chega ao marco ---------- */
 .cn-pagina .cn-regiao { background: var(--papel); }
-.cn-pagina .cn-regiao__enfeites::before, .cn-pagina .cn-regiao__enfeites::after { content: none; }
 /* A onda da fronteira vira o picote do bilhete: traço de 6, vão de 5, 2 de altura. */
 .cn-pagina .cn-onda { bottom: 100%; height: 2px; background: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 11px); }
 .cn-pagina .cn-onda path { display: none; }

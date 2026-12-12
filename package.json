@@ -11,6 +11,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "pretest": "npm run db:generate",
+    "test": "node apps/mobile/conferencia-nativa/conferir-fluxos.mjs && node scripts/ci/rodar-testes.mjs --conferir && node scripts/ci/rodar-testes.mjs interface && node scripts/ci/rodar-testes.mjs formatos",
     "predev": "npm run db:generate",
     "dev": "next dev --hostname localhost",
     "demo:zerar": "node --env-file=.env --import tsx scripts/zerar-demo.ts",
@@ -20,8 +22,8 @@
     "pretypecheck": "npm run db:generate",
     "typecheck": "next typegen && tsc --noEmit",
     "test:marco": "node --env-file=.env --test tests/marco-local.test.mjs",
-    "test:dominio": "node --env-file=.env --import tsx --test tests/dominio-geracao.test.mjs tests/ponte-reaberta.test.mjs tests/pedido-criacao-contrato.test.mjs",
-    "test:formatos": "node --env-file=.env --import tsx --test tests/licao-formatos.test.mjs tests/formula-latex.test.mjs tests/visuais-contrato.test.mjs tests/motor-visuais.test.mjs tests/visuais-servidor.test.mjs tests/resolucao-vazamento.test.mjs tests/formula-forma-ia.test.mjs tests/sua-vez-embaralhado.test.mjs tests/formula-espacos.test.mjs tests/formula-no-texto.test.mjs tests/glifos-nunito.test.mjs tests/cifrao-cru.test.mjs tests/funcao-expressao.test.mjs tests/funcao-visual.test.mjs tests/funcao-motor.test.mjs tests/funcao-servidor.test.mjs tests/formula-funcoes.test.mjs tests/caixa-do-par.test.mjs tests/funcao-rotulos.test.mjs tests/latex-solto.test.mjs",
+    "test:dominio": "node --import ./scripts/ci/sem-banco.mjs --import tsx --test tests/dominio-geracao.test.mjs tests/ponte-reaberta.test.mjs tests/pedido-criacao-contrato.test.mjs",
+    "test:formatos": "node --import ./scripts/ci/sem-banco.mjs --import tsx --test tests/licao-formatos.test.mjs tests/formula-latex.test.mjs tests/visuais-contrato.test.mjs tests/motor-visuais.test.mjs tests/visuais-servidor.test.mjs tests/resolucao-vazamento.test.mjs tests/formula-forma-ia.test.mjs tests/sua-vez-embaralhado.test.mjs tests/formula-espacos.test.mjs tests/formula-no-texto.test.mjs tests/glifos-nunito.test.mjs tests/cifrao-cru.test.mjs tests/funcao-expressao.test.mjs tests/funcao-visual.test.mjs tests/funcao-motor.test.mjs tests/funcao-servidor.test.mjs tests/formula-funcoes.test.mjs tests/caixa-do-par.test.mjs tests/funcao-rotulos.test.mjs tests/latex-solto.test.mjs",
     "test:trilha": "node --env-file=.env --import tsx --test tests/trilha-ao-vivo.test.mjs tests/verificar-publicado.test.mjs tests/matematica-ao-vivo.test.mjs",
     "test:mobile": "node --env-file=.env --test tests/marco-mobile-local.test.mjs",
     "test:movimento": "node --test tests/movimento-mobile.test.mjs",
@@ -29,7 +31,7 @@
     "test:google-mobile": "node --import tsx --test tests/google-mobile.test.mjs tests/visitante-mobile.test.mjs",
     "test:visitante-mobile": "node --import tsx --test tests/visitante-mobile.test.mjs",
     "test:acesso": "node --env-file=.env --import tsx --test --test-concurrency=1 tests/onboarding-retencao.test.mjs tests/acesso-google-recuperacao.test.mjs tests/canal-mobile-proxy.test.mjs tests/limite-persistente.test.mjs tests/visitante.test.mjs tests/origem-app-dominio.test.mjs tests/tempo-de-resposta.test.mjs tests/visitante-continuidade.test.mjs tests/limpeza-sessoes-contadores.test.mjs",
-    "test:ia": "node --import tsx --test tests/assuntos-stu.test.mjs tests/ia-openai.test.mjs tests/ia-matematica.test.mjs tests/apoio-texto-simples.test.mjs tests/erro-500-registro.test.mjs tests/ensine-stu-falso.test.mjs tests/conceito-curto.test.mjs tests/dica-da-lacuna.test.mjs tests/docx-equacao.test.mjs",
+    "test:ia": "node --import ./scripts/ci/sem-banco.mjs --import tsx --test tests/assuntos-stu.test.mjs tests/ia-openai.test.mjs tests/ia-matematica.test.mjs tests/apoio-texto-simples.test.mjs tests/erro-500-registro.test.mjs tests/ensine-stu-falso.test.mjs tests/conceito-curto.test.mjs tests/dica-da-lacuna.test.mjs tests/docx-equacao.test.mjs",
     "ia:conferir": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/conferir-openai.ts",
     "voz:conferir": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/conferir-voz-ao-vivo.ts",
     "db:generate": "prisma generate",

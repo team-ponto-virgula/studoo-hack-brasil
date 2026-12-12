@@ -20,19 +20,16 @@ export const estadoDaPonte = (ponte: boolean, acertou: boolean): EstadoDaPonte =
  * de primeira pode ver a ponte mesmo assim. O lago ao lado é só o desenho do que o cartão diz (fora do leitor de tela): as tábuas caem no lugar e o
  * Stu atravessa; a fala dele, embaixo, acompanha. A resposta e as pistas ficam apenas nesta página.
  */
-export function PonteViva({ stu, fala, enfeites }: {
+export function PonteViva({ stu, fala }: {
   /** O Stu da parada, embaixo do lago. */
   stu: ReactNode;
   /** O que ele diz antes de a pessoa responder; depois, a fala acompanha a ponte. */
   fala: string;
-  /**
-   * Os desenhos do mundo em volta do lago (barco, árvore…). Vêm prontos do servidor: importar `ui/mundo` aqui levava a folha de estilos dele para o
-   * pedaço desta ilha, e o build com webpack a pedia como script (erro no console e os desenhos sem tamanho).
-   */
-  enfeites: ReactNode;
 }) {
   const [escolhida, setEscolhida] = useState<Resposta | null>(null);
-  const [ponte, setPonte] = useState(false);
+  // Ao acertar depois da pista, mantenha visível o caminho que ajudou o estudante.
+  const [passos, setPassos] = useState<readonly string[] | null>(null);
+  const ponte = passos !== null;
   const primeira = useRef<HTMLButtonElement>(null);
   const acertou = escolhida?.fracao === t.certa;
   const resultado = escolhida ? (acertou ? 'acerto' : 'pista') : undefined;
@@ -41,7 +38,7 @@ export function PonteViva({ stu, fala, enfeites }: {
   function escolher(opcao: Resposta) {
     if (acertou) return;
     setEscolhida(opcao);
-    if (opcao.fracao !== t.certa) setPonte(true);
+    if (opcao.fracao !== t.certa) setPassos(t.passosPorErro[opcao.fracao]);
   }
 
   return (
@@ -68,11 +65,11 @@ export function PonteViva({ stu, fala, enfeites }: {
               : t.escolha}
           </p>
         </div>
-        {ponte && (
+        {passos && (
           <div className="cn-tabuas" role="group" aria-labelledby="cn-tabuas-titulo">
             <p className="cn-tabuas__titulo" id="cn-tabuas-titulo">{t.outroJeito}</p>
             <ol className="cn-tabuas__lista">
-              {t.passos.map((passo, i) => (
+              {passos.map((passo, i) => (
                 <li key={passo} style={{ '--i': i } as CSSProperties}><span className="cn-tabuas__numero" aria-hidden="true">{i + 1}</span>{passo}</li>
               ))}
             </ol>
@@ -81,9 +78,9 @@ export function PonteViva({ stu, fala, enfeites }: {
         )}
         {acertou && (
           <div className="cn-questao__fim">
-            {!ponte && <button type="button" className="cn-questao__ponte" onClick={() => setPonte(true)}>{t.verPonte}</button>}
-            <a href="#assuntos">{t.seguir} <span aria-hidden="true">↓</span></a>
-            <button type="button" onClick={() => { setEscolhida(null); setPonte(false); primeira.current?.focus(); }}>{t.refazer}</button>
+            {!ponte && <button type="button" className="cn-questao__ponte" onClick={() => setPassos(t.passos)}>{t.verPonte}</button>}
+            <a href="#ensinar">{t.seguir} <span aria-hidden="true">↓</span></a>
+            <button type="button" onClick={() => { setEscolhida(null); setPassos(null); primeira.current?.focus(); }}>{t.refazer}</button>
           </div>
         )}
         <noscript><details><summary>{t.semScript.resumo}</summary>{t.semScript.texto}</details></noscript>
@@ -110,7 +107,6 @@ export function PonteViva({ stu, fala, enfeites }: {
             </g>
           ))}
         </svg>
-        {enfeites}
         <span className="cn-lago__placa cn-lago__placa--travou">{t.ondeTravou}</span>
         <span className="cn-lago__placa cn-lago__placa--exercicio">{t.exercicio}</span>
         <span className="cn-lago__stu">
