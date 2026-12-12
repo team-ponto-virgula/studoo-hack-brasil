@@ -119,4 +119,21 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
   const app = readFileSync(join(raiz, 'apps/mobile/src/estudo.tsx'), 'utf8');
   assert.match(app, /testID="gerar-trilha"[\s\S]*?<FitasDeIdeias/);
   assert.match(app, /criar: \{ minHeight: 56 \}/);
+  assert.match(formulario, /aria-describedby="[^"]*objetivo-atalho/);
+  assert.match(formulario, /aria-keyshortcuts="Control\+Enter Meta\+Enter"/);
+});
+
+test('#321: o atalho de assunto aceita Ctrl ou Cmd com Enter e ignora composição, repetição e outras teclas', async () => {
+  const { deveAcionarAtalhoDoPedido } = await import('../src/app/pedido.tsx');
+  const tecla = { key: 'Enter', ctrlKey: false, metaKey: false, nativeEvent: { isComposing: false, keyCode: 13 } };
+  assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, ctrlKey: true }), true);
+  assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, metaKey: true }), true);
+  assert.equal(deveAcionarAtalhoDoPedido(tecla), false);
+  for (const outro of [{ repeat: true }, { shiftKey: true }, { altKey: true }, { key: 'Tab' }, { defaultPrevented: true },
+    { nativeEvent: { ...tecla.nativeEvent, isComposing: true } }, { nativeEvent: { ...tecla.nativeEvent, keyCode: 229 } }]) {
+    assert.equal(deveAcionarAtalhoDoPedido({ ...tecla, ctrlKey: true, ...outro }), false);
+  }
+  const fonte = readFileSync(join(raiz, 'src/app/pedido.tsx'), 'utf8');
+  assert.match(fonte, /<textarea ref=\{campo\} id="objetivo"[^>]*onChange=\{evento => mudarTema\(evento\.target\.value\)\} onKeyDown=\{atalhoDoCampo\}/);
+  assert.match(fonte, /function tentar\(\) \{\s*if \(ocupado \|\| diagnosticoAberto \|\| modo !== 'ideia' \|\| !texto\) return;/);
 });

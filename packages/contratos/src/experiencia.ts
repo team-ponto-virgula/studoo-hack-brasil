@@ -1066,6 +1066,7 @@ export const mensagens = {
         curto: (minimo: number) => `Escreva pelo menos ${contagemDeCaracteres(minimo)} para a IA entender o que você quer estudar.`,
         contador: (usados: number, maximo: number) => `${usados} de ${contagemDeCaracteres(maximo)}`,
         sugestoes: 'Ideias para começar',
+        atalho: 'Ctrl + Enter ou ⌘ + Enter para continuar',
         areas: 'Áreas de interesse',
         temas: [
             { id: 'populares', nome: 'Populares', exemplos: ['Frações', 'História do Brasil para a prova', 'Inglês para conversar em viagens', 'Violão do zero: primeiros acordes', 'Culinária: receitas básicas', 'Fotografia com o celular'] },
