@@ -1007,6 +1007,8 @@ test('a primeira leitura do HTML já mostra o produto, o acesso, as fontes e os 
     assert.match(principal, /href="https:\/\/cetic\.br\/pt\/tics\/domicilios\/2025\/individuos\/C16A\/"/);
     assert.match(principal, /href="[^"]+\/docs\/avaliacao-citacao\/LEIA-ME.md"/);
     assert.match(texto(principal), /permissão antes de enviar o material/);
+    assert.match(texto(principal), /5,2% dos estudantes do 3º ano.*finalista do Hack Brasil 2026.*66 equipes finalistas entre 855 inscritas/);
+    assert.match(principal, /href="https:\/\/todospelaeducacao\.org\.br\/[^"]+"/);
     assert.equal(achar(desenhar({ aparelho, dominioProprio: true, visitante: false }), 'Experimentar sem conta').length, 0);
   }
 });

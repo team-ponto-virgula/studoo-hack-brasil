@@ -18,7 +18,7 @@ test('robots.txt disponibiliza as mesmas páginas para buscadores e robôs de IA
   const site = regrasDeRastreamento('hellostudoo.com.br');
   assert.equal(site, regrasDeRastreamento('www.hellostudoo.com.br:443'));
   const regras = site.split('\n');
-  for (const agente of ['*', 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'Claude-SearchBot', 'PerplexityBot']) {
+  for (const agente of ['*', 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'FirecrawlAgent']) {
     assert.ok(regras.includes(`User-agent: ${agente}`));
     assert.ok(regras.indexOf(`User-agent: ${agente}`) < regras.indexOf('Allow: /$'));
   }

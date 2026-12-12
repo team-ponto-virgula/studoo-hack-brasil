@@ -46,6 +46,16 @@ export function Evidencias() {
         </details>
         <a href={`${REPOSITORIO_PUBLICO}/blob/main/docs/avaliacao-citacao/LEIA-ME.md`}>Consultar o método e os arquivos originais</a>
       </div>
+      <div>
+        <h3>Por que reforço de matemática?</h3>
+        <p>Em 2023, só <strong>5,2% dos estudantes do 3º ano do ensino médio da rede pública</strong> atingiram o nível adequado em matemática. Quando você erra, o Studoo explica de outro jeito para você tentar de novo.</p>
+        <a href="https://todospelaeducacao.org.br/wordpress/wp-content/uploads/2025/04/estudo-aprendizagem-na-educacao-basica-no-brasil-pos-pandemia-todos-pela-educacaodocx.pdf">Saeb 2023 · Todos Pela Educação</a>
+      </div>
+      <div>
+        <h3>Quem faz o Studoo?</h3>
+        <p>O time <strong>Ponto e Vírgula</strong>, de Júlio Akamine e Miguel Vaz, é <strong>finalista do Hack Brasil 2026</strong> na trilha Acesso à educação: uma das 66 equipes finalistas entre 855 inscritas. O Studoo é grátis, em português e de código aberto.</p>
+        <a href="https://hackbrasil.com/projetos/studoo">Ver o projeto no Hack Brasil</a>{' · '}<a href={REPOSITORIO_PUBLICO}>Ver o código no GitHub</a>
+      </div>
       <p className="cn-dados"><strong>Você decide quando usar a IA.</strong> Pedimos sua permissão antes de enviar o material. O texto extraído expira em 24 horas. Citações e fotos reduzidas podem ficar na lição. <a href="/privacidade">Política de privacidade</a></p>
     </aside>
   );
