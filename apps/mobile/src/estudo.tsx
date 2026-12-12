@@ -1947,13 +1947,12 @@ function Pedido({ cliente, visitante, criarConta, onProposta, aoDesconectar, obj
           <Picote />
           {alternar}
         </Bilhete>
+        <Botao plano rotulo={mensagens.inicio.criar} testID="gerar-trilha" icone="seta" fonte={17} estilo={estudoEstilos.criar}
+          desativado={ocupado || recusado || !texto} acao={tentar} />
         {/* As ideias como fitas adesivas que rolam e param no toque; o Stu em pé na amarela. Com o material aberto, saem de
             cena (o letreiro não anda fora de vista). */}
         {modo === 'ideia' && <FitasDeIdeias rotulo={mensagens.pedido.sugestoes} desativada={ocupado} stu={stuDoPedido}
           amarela={ideias.filter((_, indice) => indice % 2 === 0)} azul={[...ideias.filter((_, indice) => indice % 2 === 1), surpresa]} />}
-        {/* Protótipo s1-b: "Montar minha trilha" depois das fitas; a ordem de foco segue a visual, como na web. */}
-        <Botao plano rotulo={mensagens.inicio.criar} testID="gerar-trilha" icone="seta" fonte={17} estilo={estudoEstilos.criar}
-          desativado={ocupado || recusado || !texto} acao={tentar} />
       </View>
       {modo === 'material' && alternar}
       {/* Fita: o pé do pedido é "Outros caminhos" (olho mono, bilhetes-faixa e o link discreto), como na web. */}
@@ -3771,7 +3770,7 @@ const estudoEstilos = StyleSheet.create({
   // A confirmação na lista segue .trilha-aviso da web. O aviso de cancelamento continua usando o estilo neutro.
   avisoTrilhaSalva: { marginTop: 0, borderRadius: 14, backgroundColor: '#E3F6EA', color: '#14513B', fontWeight: '800' },
   // Fita: o ingresso (.pedido-ingresso), 18 abaixo do título; o campo some dentro do bilhete, com a letra grande da web (24/30).
-  ingresso: { marginTop: 18 },
+  ingresso: { marginTop: 18, marginBottom: 14 },
   campoPedido: { gap: 6, paddingTop: 14, paddingBottom: 14, paddingHorizontal: 18 },
   campoSemRelevo: { borderRadius: 0 },
   entradaPedido: { minHeight: 60, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', boxShadow: 'none',
@@ -3781,7 +3780,7 @@ const estudoEstilos = StyleSheet.create({
   entradaPedidoVazia: { fontWeight: '600' },
   // A face do "Montar minha trilha" tem 56 na web (o degrau de 4 vem por fora).
   // Logo depois do ingresso: o mesmo vão de 14 do formulário da web (.pedido-formulario gap).
-  criar: { minHeight: 52 },
+  criar: { minHeight: 56 },
   acaoPiloto: { minHeight: 52 },
   campoErro: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   campoErroTexto: { flex: 1, color: cores.erro, fontFamily: fontes.corpo, fontWeight: '700', fontSize: 14, lineHeight: 20 },

@@ -279,6 +279,7 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           <div className="picote" aria-hidden="true" />
           {alternar}
         </div>
+        <Botao type="submit" className="pedido-criar" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
         {/* Fita: as ideias são fitas adesivas que rolam como letreiro (a amarela por cima, com o Stu em pé nela) e param no toque.
             A segunda volta do letreiro é só a continuação visual: fora do leitor de tela e do Tab, mas tocável. */}
         <div className="pedido-ideias" role="group" aria-label={mensagens.pedido.sugestoes}>
@@ -304,8 +305,6 @@ export function Pedido({ onProposta, objetivo, ocupado, aviso, falha, temPlanos,
           ))}
           <div className="pedido-fitas__stu" aria-hidden="true">{stu}</div>
         </div>
-        {/* Protótipo s1-b: as fitas entre o ingresso e "Montar minha trilha". O DOM segue a ordem visual, então o Tab também. */}
-        <Botao type="submit" className="pedido-criar" disabled={ocupado || !texto || recusado}>{mensagens.inicio.criar}<Icone nome="seta" /></Botao>
       </form>
       {modo === 'material' && alternar}
       {/* Fita: o rodapé vira "Outros caminhos" (olho mono, bilhetes-faixa e o link discreto em fita-pedido.css). As saídas seguem

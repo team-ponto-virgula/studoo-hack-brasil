@@ -88,9 +88,7 @@ test('#321: o login desktop baixo reduz o espaço acima dos campos e mantém a a
 
 // Fita (docs/ui/DIRECAO-FITA.md §3, 28/11): a fileira rolável de ideias virou duas fitas adesivas que rolam como letreiro e
 // param no toque (src/app/fita-pedido.css); com movimento reduzido, a fita para e rola com o dedo. Cada ideia segue um botão de 44.
-// Revisão da Garça (28/11): a ordem vem do HTML renderizado, não da posição no fonte. Regra do Miguel (28/11, protótipo primeiro):
-// volta o s1-b, com as fitas entre o ingresso e "Montar minha trilha"; o DOM segue a ordem visual, então o Tab vai do campo à
-// "Tenho um material" (canhoto), às ideias e por fim à ação principal. A segunda volta do letreiro fica fora do Tab e do leitor.
+// #321: a ação vem antes das fitas tanto no layout quanto no HTML. A segunda volta fica fora do Tab e do leitor.
 test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me fecha a fita azul', async () => {
   const { Pedido } = await import('../src/app/pedido.tsx');
   const html = renderToStaticMarkup(createElement(Pedido, {
@@ -104,8 +102,8 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
     .map(([, tag, atributos]) => tag === 'textarea' ? 'campo' : (atributos.match(/class="([^"]*)"/)?.[1] ?? ''));
   assert.equal(controles[0], 'campo');
   assert.match(controles[1], /pedido-alternar/);
-  assert.match(controles.at(-1), /pedido-criar/, 'a ação principal depois das fitas, como na tela');
-  const ideias = controles.slice(2, -1);
+  assert.match(controles[2], /pedido-criar/, 'a ação principal vem antes das fitas');
+  const ideias = controles.slice(3);
   assert.ok(ideias.length >= 3 && ideias.every((classe) => /pedido-ideia/.test(classe)), 'depois, só as ideias');
   assert.match(ideias.at(-1), /pedido-ideia--surpresa/, 'Surpreenda-me fecha a fita azul');
   assert.equal((formulario.match(/class="pedido-fita__volta" aria-hidden="true" inert=""/g) ?? []).length, 2, 'a cópia inteira é inerte e fica fora da leitura e do foco');
@@ -117,4 +115,8 @@ test('no pedido as sugestões são fitas em letreiro, tocáveis, e Surpreenda-me
   assert.match(estilo, /\.pedido-ideias:has\(:focus-visible\)[\s\S]*?\.pedido-fita__volta\s*\{[^}]*flex-wrap: wrap/);
   assert.match(estilo, /prefers-reduced-motion: reduce\) \{[^@]*\.pedido-fita \{ overflow-x: auto;/);
   assert.match(estilo, /\.pedido-ideia \{[^}]*min-height: 44px/);
+  assert.match(estilo, /\.pedido-criar \{ width: 100%; min-height: 56px;/);
+  const app = readFileSync(join(raiz, 'apps/mobile/src/estudo.tsx'), 'utf8');
+  assert.match(app, /testID="gerar-trilha"[\s\S]*?<FitasDeIdeias/);
+  assert.match(app, /criar: \{ minHeight: 56 \}/);
 });
